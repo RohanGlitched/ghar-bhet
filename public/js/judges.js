@@ -306,9 +306,9 @@ const CASES = [
   { cat: "Hinglish", type: "newborn", lang: "hi", text: "Didi baby ka weight two point one kg hai, 4 days old, baby is not feeding properly and chest is going in",
     look: "English numbers inside Hindi. Chest indrawing, so go now.", ok: ({ r, f }) => r.weight_g === 2100 && r.day === 4 && fired(f, "nb_chest_indrawing"),
     show: ({ r }) => [`${r.weight_g} g`, `day ${r.day}`] },
-  { cat: "Known limit", known: true, type: "anc", lang: "mr", text: "Aaj Sangitachi BP ghetli, ekshe chalis baay navvad, albumin nahi, aathva mahina",
-    look: "A miss from the sealed test set: it does not read this spelling of 140/90. It is not silent: it says it heard BP without numbers and asks again.",
-    ok: ({ r, res }) => !has(r.bp_sys) && (res.doubts || []).some((d) => d.field === "bp"),
+  { cat: "Fixed after the sealed run", type: "anc", lang: "mr", text: "Aaj Sangitachi BP ghetli, ekshe chalis baay navvad, albumin nahi, aathva mahina",
+    look: "A miss in the sealed test set's first run (Roman Marathi 'ekshe chalis baay navvad'). Fixed afterwards, so this one is no longer independent: 140/90, refer today.",
+    ok: ({ r, f }) => r.bp_sys === 140 && r.bp_dia === 90 && fired(f, "anc_hypertension"),
     show: ({ r }) => [has(r.bp_sys) ? `BP ${r.bp_sys}/${r.bp_dia}` : "BP: not read"] },
 ];
 function renderCases() {

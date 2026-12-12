@@ -96,7 +96,7 @@
   <h2 class="s" id="privacy">Data and privacy</h2>
   <ul class="muted" style="max-width:72ch">
     <li><b>Her voice:</b> Chrome and Edge send her audio to Google's or Microsoft's speech service to turn it into text. The text, not the audio, reaches Ghar Bhet, and we store no audio.</li>
-    <li><b>The phone's voice:</b> spoken lines, including the first name and danger signs, go to Google Cloud Text-to-Speech to make the voice. They are cached in memory only.</li>
+    <li><b>The phone's voice:</b> spoken lines, including the first name and danger signs, go to Google Cloud Text-to-Speech to make the voice. A read-back with a name stays in the server's memory only; the fixed lines (questions and alerts, no names) are stored once in our Cloud Storage bucket so they are not made again.</li>
     <li><b>The register:</b> it keeps a first name, the visit fields and the transcript. On the live demo it is kept in our own Cloud Storage bucket and cleared after 6 hours.</li>
     <li><b>The demo board:</b> the people are made-up samples. Each browser sees the sample village plus its own saves.</li>
     <li><b>For a pilot:</b> an Indian speech engine (Bhashini, or a self-hosted IndicConformer) so audio stays in India, a consent form, and a nurse login under India's data protection law (DPDP Act 2023).</li>

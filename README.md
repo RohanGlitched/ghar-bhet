@@ -40,7 +40,7 @@ The brief asks for "something people in India do today by typing, tapping or fil
 ### 1. Judge the idea: "Is the problem real and frequent, and does voice make it better?"
 
 - **Real.** Watched on 45 home newborn visits, ASHAs checked for lethargy in 33% and jaundice in 24%, and "had difficulty sequentially asking questions and examining newborns while simultaneously recording information" (Das et al., *Indian Pediatrics* 2014;51:142). In Pune district, two-thirds of ASHAs felt tired and rushed, and low literacy affected record keeping (Kawade et al., *Human Resources for Health* 2021). ASHAs in Maharashtra describe writing every visit twice, on paper and in apps, late into the night (New Lines Magazine).
-- **Frequent.** About 1.5 crore newborns a year get ASHA home visits (SSBSK 2026), at least 4 visits each: over 6 crore newborn visit records a year, before pregnancy and after-birth visits. India registered 2.54 crore births in 2022 (CRS).
+- **Frequent.** About 1.5 crore newborns a year get ASHA home visits (SSBSK 2026), at least 4 visits each: over 6 crore newborn visit records a year, not counting pregnancy and after-birth visits. India registered 2.54 crore births in 2022 (CRS).
 - **Voice makes it better.** Her hands are on a baby, a thermometer or a weighing sling; speaking keeps them there while the record fills, which is exactly the difficulty the 2014 study saw. In a 2024 pilot ASHAs found typing Hindi hard and used voice dictation instead (ASHABot, arXiv 2409.10913). And a danger sign said out loud is heard in the home, not found later at her desk.
 
 ### 2. Design it voice-first: "People finish the main flow by speaking."
@@ -118,7 +118,7 @@ npm run e2e -- http://localhost:8091
 - **The main test sentences are written, not recorded.** They are in the style ASHAs speak. Real speech is measured on a small set (Wispr Flow and the browser mic); a pilot must measure it at scale.
 - **Speech recognition depends on the browser** and needs a connection. Chrome and Edge listen in Hindi, Marathi and English; other browsers can type.
 - **The village on the nurse's board is a made-up sample.** Each browser sees the sample village plus its own saves. A pilot adds a nurse login.
-- **Privacy.** Chrome and Edge send her audio to Google's or Microsoft's speech service to turn it into text; we store no audio. Spoken lines, including the first name and danger signs, go to Google Cloud Text-to-Speech to make the voice, cached in memory only. The live demo's register is kept in our own Cloud Storage bucket and cleared after 6 hours. For a pilot: an Indian speech engine (Bhashini or a self-hosted IndicConformer) so audio stays in India, consent, and a nurse login under the DPDP Act 2023.
+- **Privacy.** Chrome and Edge send her audio to Google's or Microsoft's speech service to turn it into text; we store no audio. Spoken lines, including the first name and danger signs, go to Google Cloud Text-to-Speech to make the voice. Read-backs with a name stay in memory only; the fixed lines (no names) are stored once in our bucket. The live demo's register is kept in our own Cloud Storage bucket and cleared after 6 hours. For a pilot: an Indian speech engine (Bhashini or a self-hosted IndicConformer) so audio stays in India, consent, and a nurse login under the DPDP Act 2023.
 - **Not integrated with government systems** (RCH, ANMOL, the planned Shaishav app). The record follows the MCP card and SSBSK fields so it could feed them.
 
 ## Sources

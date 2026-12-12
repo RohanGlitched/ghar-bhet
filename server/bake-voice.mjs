@@ -13,7 +13,7 @@ for (const lang of ["hi", "mr", "en"]) {
 const seen = new Set(), todo = lines.filter(([t, l]) => !seen.has(l + t) && seen.add(l + t));
 let chars = 0, made = 0;
 for (const [text, lang] of todo) {
-  try { await synth(text, lang); made++; chars += text.length; process.stdout.write("."); }
+  try { await synth(text, lang, { persist: true }); made++; chars += text.length; process.stdout.write("."); }
   catch (e) { console.log(`\n${lang}: ${e.message} (${text.slice(0, 40)}…)`); }
   await new Promise((r) => setTimeout(r, 400)); // let the bucket upload finish and stay well under rate limits
 }

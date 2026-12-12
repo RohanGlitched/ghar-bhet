@@ -60,8 +60,9 @@ const keyOf = (text, lang) => createHash("sha1").update(`${VOICE}|${lang}|${Stri
 /** True when this line is already made: serving it costs nothing, so it isn't rate-limited. */
 export const isCached = (text, lang) => ON && cache.has(keyOf(text, lang));
 
-/** MP3 bytes for one line, or throws { status }. */
-export async function synth(text, lang) {
+/** MP3 bytes for one line, or throws { status }. Only fixed shared lines (persist) are kept in the bucket;
+ *  a read-back, which holds a person's name and values, stays in memory only. */
+export async function synth(text, lang, { persist = false } = {}) {
   if (!ON) throw Object.assign(new Error("The cloud voice is off."), { status: 404 });
   text = String(text || "").replace(/\s+/g, " ").trim();
   if (!text || text.length > MAX_TEXT || !LANG[lang]) throw Object.assign(new Error("Send text (at most 600 characters) and lang hi, mr or en."), { status: 400 });
@@ -85,6 +86,6 @@ export async function synth(text, lang) {
   const buf = Buffer.from(j.audioContent, "base64");
   cache.set(key, buf);
   while (cache.size > MAX_CACHE) cache.delete(cache.keys().next().value);
-  bucketPut(key, buf);
+  if (persist) bucketPut(key, buf);
   return buf;
 }

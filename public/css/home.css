@@ -11,6 +11,8 @@
 .hero .lead { font-size: 17px; color: var(--ink-2); max-width: 66ch; margin: 0 0 20px; }
 .cta { display: flex; gap: 10px; flex-wrap: wrap; }
 .hero .cta { justify-content: center; }
+.hero .stakes { margin: 18px auto 0; max-width: 58ch; font-size: 14px; line-height: 1.5; color: var(--ink-2); text-wrap: balance; }
+.hero .stakes .src { display: block; margin-top: 3px; font-size: 12px; color: var(--ink-3, var(--ink-2)); opacity: .8; }
 .hero .cta .btn { min-height: 46px; padding: 0 18px; font-size: 15px; }
 
 /* the stage */
@@ -204,6 +206,12 @@
 .biz-c p { margin: 0; font-size: 14.5px; color: var(--ink-2); line-height: 1.55; }
 .biz-c .biz-est { margin-top: 6px; padding: 12px 14px; border-radius: 10px; background: var(--sunk); border: 1px solid var(--line-2); font-size: 13.5px; }
 .biz-est .mono { display: block; font-size: 11px; color: var(--ink-3); margin-bottom: 4px; }
+.biz-nums { list-style: none; margin: 28px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.biz-nums li { display: grid; gap: 6px; align-content: start; }
+.biz-nums b { font-size: 26px; font-weight: 600; letter-spacing: -.025em; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.biz-nums span { font-size: 14px; color: var(--ink-2); line-height: 1.5; }
+.biz-nums b .cite { font-size: 12px; font-weight: 500; color: var(--ink-3); margin-left: 3px; vertical-align: super; line-height: 0; }
+.biz-note { margin: 12px 0 0; font-size: 12.5px; color: var(--ink-3); }
 .plan90 { margin-top: 40px; }
 .plan90 h3 { margin: 0 0 16px; font-size: 16px; font-weight: 600; }
 .plan90 ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
@@ -236,6 +244,7 @@
   .st-left { grid-area: left; } .st-body { grid-area: body; } .st-right { grid-area: right; }
 }
 @media (max-width: 960px) {
+  .biz-nums { grid-template-columns: minmax(0, 1fr); gap: 18px; }
   .hero { padding-top: 40px; }
   .stage { grid-template-columns: minmax(0, 1fr); grid-template-areas: none; gap: 0; padding: 16px; }
   .st-left { display: contents; }

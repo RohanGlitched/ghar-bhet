@@ -151,7 +151,7 @@ async function api(req, res, url) {
         const why = allowSpeak(req); if (why) return limited(res, why, "spoken lines");
         if (!spendSpeech(req, String(b.text || "").length)) return send(res, 429, { error: "This device has used today's natural-voice allowance; the phone's own voice speaks instead." });
       }
-      const mp3 = await synth(b.text, b.lang);
+      const mp3 = await synth(b.text, b.lang, { persist: b.shared === true });
       res.writeHead(200, { "content-type": "audio/mpeg", "cache-control": "private, max-age=86400", ...SECURITY });
       return res.end(mp3);
     } catch (e) { return send(res, e.status || 500, { error: e.message }); }

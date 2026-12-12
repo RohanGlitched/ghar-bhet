@@ -51,10 +51,10 @@ let clip = null;         // the <audio> playing now
 if (typeof window !== "undefined" && !window.__GB_TIMING && typeof fetch === "function") {
   fetch("/api/health").then((r) => r.json()).then((j) => { cloud.on = !!j.tts; }).catch(() => {}).finally(() => { cloud.checked = true; });
 }
-async function cloudClip(text, lang, ms = 4000) {
+async function cloudClip(text, lang, ms = 4000, shared = false) {
   const key = `${lang}|${text}`;
   if (clips.has(key)) return clips.get(key);
-  const r = await fetch("/api/tts", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text, lang }), signal: AbortSignal.timeout(ms) });
+  const r = await fetch("/api/tts", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text, lang, ...(shared ? { shared: true } : {}) }), signal: AbortSignal.timeout(ms) });
   if (!r.ok) throw new Error("cloud voice " + r.status);
   const url = URL.createObjectURL(await r.blob());
   clips.set(key, url);
@@ -63,7 +63,7 @@ async function cloudClip(text, lang, ms = 4000) {
 /** Fetch lines ahead of time so they play at once (best effort). */
 export async function warmVoice(lines, lang) {
   if (!cloud.on) return;
-  for (const t of lines) { if (!t) continue; try { await cloudClip(String(t), lang, 15000); } catch { return; } } // one at a time; stop at the first refusal
+  for (const t of lines) { if (!t) continue; try { await cloudClip(String(t), lang, 15000, true); } catch { return; } } // one at a time; stop at the first refusal. These are the fixed lines, the only ones stored on the server.
 }
 
 /** Say a line. Resolves when it has been spoken (or the call ended). */

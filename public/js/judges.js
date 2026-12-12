@@ -387,7 +387,7 @@ function renderStats() {
 
 async function renderMeasured() {
   const get = (f) => fetch(`/data/${f}`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-  const [h1, h2, a1, a2, v2, w, c] = await Promise.all(["eval-heldout-run1.json", "eval-heldout2.json", "eval-adversarial-run1.json", "eval-adversarial2-run1.json", "eval-vignettes2-run1.json", "eval-realspeech-wispr.json", "eval-realspeech-browser.json"].map(get));
+  const [h1, h2, a1, a2, v2, w, c] = await Promise.all(["eval-heldout-run1.json", "eval-heldout2.json", "eval-adversarial-run1.json", "eval-adversarial2-run1.json", "eval-vignettes2-run1.json", "eval-realspeech-wispr-run1.json", "eval-realspeech-browser-run1.json"].map(get));
   const typed = (d, label) => d && `<tr><th scope="row">${label(d)}</th><td class="n">${d.typed.fields.recall}%<small>${d.typed.fields.correct} of ${d.typed.fields.gold}</small></td><td class="n">${d.typed.danger.caught} of ${d.typed.danger.visits}</td><td class="n">${d.typed.danger.false_alarms} of ${d.typed.danger.normal_visits}</td></tr>`;
   const speech = (d, eng) => d && `<tr><th scope="row">${d.heard} visits read aloud, through ${eng}</th><td class="n">${d.spoken.fields.recall}%<small>written: ${d.written.fields.recall}%</small></td><td class="n">${d.spoken.danger.caught} of ${d.spoken.danger.visits}</td><td class="n">${d.spoken.danger.false_alarms} of ${d.spoken.danger.normal_visits}</td></tr>`;
   const rowsHTML = [

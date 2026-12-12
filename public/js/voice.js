@@ -262,7 +262,7 @@ export function dictate({ lang = "hi", onInterim, onPhrase, onError, onPause, on
   const arm = (ms) => { clearTimeout(quiet); if (ms == null) { S.deadline = 0; return; } S.deadline = Date.now() + ms; quiet = setTimeout(timeUp, ms); };
   const armAfterSpeech = () => {
     // one answer: end soon after the final text; while only partial words have come, give the final text time to arrive
-    arm(single ? ((S.lastInterim || "").trim() ? 2200 : 1400) : quietMs); // 1.4 s: a breath between two phrases stays in the same turn
+    arm(single ? ((S.lastInterim || "").trim() ? 2200 : 2000) : quietMs); // 2 s: a breath between two phrases stays in the same turn
     clearTimeout(pauseT);
     if (pauseMs && onPause) pauseT = setTimeout(() => { if (!stopped && !paused) onPause(); }, pauseMs);
   };

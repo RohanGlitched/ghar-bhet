@@ -162,3 +162,21 @@ test("ASHA end-user round 2: honorifics glued to names, chatter, a reading after
   assert.deepEqual(understand("paanch tarikh ko hui delivery", "newborn").birthDate, { day: 5 });
   assert.equal(understand("5 तारखेला ताप आला", "newborn").birthDate, null);
 });
+
+test("ASHA end-user round 3: birth weight markers, temperature said as two numbers, 'no danger sign' in a long phrase, 'I'll tell later'", () => {
+  let r = R("डिस्चार्ज कार्ड वर जन्माचं वजन 2 किलो 600 आज वजन 2 किलो 550", "newborn");
+  assert.deepEqual([r.birth_weight_g, r.weight_g, r.name], [2600, 2550, undefined]);
+  r = R("डिस्चार्ज कार्ड वर 2 किलो 600", "newborn"); assert.deepEqual([r.birth_weight_g, r.weight_g], [2600, undefined]);
+  r = R("जन्माचं वजन 2 किलो 600", "newborn"); assert.deepEqual([r.birth_weight_g, r.name], [2600, undefined]);
+  r = R("जन्मतः वजन 2 किलो 600 आता 2 किलो 500", "newborn"); assert.deepEqual([r.birth_weight_g, r.weight_g], [2600, 2500]);
+  r = R("हॉस्पिटल मध्ये वजन 2 किलो 600 होतं आज 2 किलो 550", "newborn"); assert.deepEqual([r.birth_weight_g, r.weight_g], [2600, 2550]);
+  r = R("janam ke samay wajan 2600 gram aaj 2550", "newborn"); assert.deepEqual([r.birth_weight_g, r.weight_g], [2600, 2550]);
+  r = R("discharge card pe 2 kilo 600 likha hai aaj 2 kilo 550", "newborn"); assert.deepEqual([r.birth_weight_g, r.weight_g], [2600, 2550]);
+  r = R("janma vajan 2 kilo 600", "newborn"); assert.deepEqual([r.birth_weight_g, r.name], [2600, undefined]);
+  assert.equal(R("aankh se discharge aa raha hai wajan 2 kilo 600", "newborn").weight_g, 2600); // an eye discharge is not the discharge card
+  for (const s of ["तापमान छत्तीस सात", "taapmaan chhattis saat", "temperature thirty six seven", "तापमान छत्तीस दशांश सात", "तापमान छत्तीस दशमलव सात", "temperature 36 7"]) assert.equal(R(s, "newborn").temp_c, 36.7, s);
+  r = R("temperature 36 saans 44", "newborn"); assert.deepEqual([r.temp_c, r.resp_rate], [36, 44]);
+  r = R("temperature 37 7 din ka baby", "newborn"); assert.deepEqual([r.temp_c, r.day], [37, 7]);
+  assert.ok(understand("रेखाचं बाळ पाचवा दिवस वजन 2 किलो 700 दूध ठीक पी रहा है नो डेंजर साइन", "newborn").cleared);
+  for (const s of ["नंतर सांगते", "baad mein batati hoon", "वजन बाद में बताती हूँ"]) { r = R(s, "newborn"); assert.deepEqual(Object.keys(r), ["type"], s); }
+});

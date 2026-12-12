@@ -338,7 +338,8 @@ export class Store {
       ...(Array.isArray(body.notAsked) && body.notAsked.length ? { notAsked: body.notAsked.filter((x) => typeof x === "string").slice(0, 12).map((x) => clean(x, 40)).filter(Boolean) } : {}),
       ...(Object.keys(carried).length ? { carried: Object.fromEntries(Object.entries(carried).map(([k, x]) => [k, { from: x.from, at: x.at }])) } : {}),
       transcript: { checked: heard.ok, added: extra.flags.map((f) => f.code), conflicts: extra.flags.filter((f) => f.conflict).map((f) => f.code), heard: extra.heard, disagree: extra.disagree },
-      referral: refer ? { status: "open", at: now, urgent } : null,
+      // the family refused at the visit: recorded at once, so the nurse's "Referrals stuck" list shows it today
+      referral: refer ? { status: "open", at: now, urgent, ...(body.refused === true ? { outcome: "refused", outcomeAt: now, outcomeBy: "ASHA, at the visit" } : {}) } : null,
       ...(sid ? { sid } : {}),
     };
     if (type === "newborn" && refer) clock.atRisk = true;

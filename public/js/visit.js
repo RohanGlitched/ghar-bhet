@@ -29,6 +29,8 @@ let evidence = {};       // field -> { u, start, end }
 let flags = [];
 let doubts = {};         // key -> { field, heard, say_en, ... }
 let unread = [];         // body-related words the reader could not place: [{ u, text }]
+let refused = false;
+let carryText = null;     // a sentence about the next visit, said while the phone asked to save this one      // the family said they will not go: saved with the referral, so the nurse follows up today
 let corrected = new Set(); // fields she corrected by voice ("nahi nahi, 37"), sent so the server ignores the old value
 let cross = [];          // the other patient's signs heard in this visit (the mother in a baby's visit, the baby after birth): [{ who, type, text, flags }]
 let spoken = new Set();  // alert codes already said out loud
@@ -70,6 +72,7 @@ const LINES = {
   cleared: { en: "Cleared. Say undo to bring it back.", hi: "मिटा दिया। वापस लाने के लिए 'वापस' बोलिए।", mr: "पुसली. परत आणण्यासाठी 'परत' म्हणा." },
   notSavedYet: { en: "All right, not saved yet.", hi: "ठीक है, अभी सेव नहीं किया।", mr: "ठीक आहे, अजून जतन केले नाही." },
   urgentSaveTip: { en: "If you need to leave now, say save; the other questions can wait.", hi: "अभी जाना हो तो 'सेव करो' बोलिए, बाकी सवाल बाद में।", mr: "आत्ता निघायचं असेल तर 'जतन करा' म्हणा, बाकी प्रश्न नंतर." },
+  refusedSay: { en: "Tell the family: the 108 ambulance is free, and this sign can take the baby's or mother's life. Please go today. I am telling the nurse now.", hi: "परिवार को बताइए: 108 एम्बुलेंस मुफ़्त है, और यह लक्षण जान ले सकता है। आज ही अस्पताल जाइए। मैं नर्स को अभी बता रही हूँ।", mr: "घरच्यांना सांगा: 108 रुग्णवाहिका मोफत आहे, आणि हे लक्षण जीव घेऊ शकतं. आजच दवाखान्यात जा. मी नर्सला आत्ता कळवते." },
   urgentSave: { en: "The other questions can wait. Save and send to the nurse now?", hi: "बाकी सवाल बाद में। अभी सेव करके नर्स को भेजूँ?", mr: "बाकी प्रश्न नंतर. आत्ता जतन करून नर्सला पाठवू?" },
   restored: { en: "The visit is back.", hi: "विज़िट वापस आ गई।", mr: "भेट परत आली." },
   savedRefer: { en: "Visit saved. Referral sent to the nurse.", hi: "विज़िट सेव हो गई। नर्स को रेफरल भेज दिया।", mr: "भेट जतन झाली. नर्सला रेफरल पाठवला." },
@@ -152,7 +155,7 @@ function strip(k) {
 const W = (s) => new RegExp(`^(?:${s})$`);
 const CORE = {
   // Chrome's Hindi recogniser writes a spoken "save karo" as "से करो", "से वर्क करो", "सेफ करो" or spells it out; "submit karo" is what people say next
-  save: W("save|save it|save the visit|sev|seva|सेव|सेव्ह|जतन|jatan|visit save|विजिट सेव|सेव विजिट|सेव द विजिट|से|से वर्क|सेव्ड|सेफ|safe|सेव कर|एस ए वी ए|एस ए वी ई|s a v e|submit|सबमिट|सब्मिट|jama|जमा|visit jama|विजिट जमा|record save|रिकॉर्ड सेव|save visit|सेव विज़िट"),
+  save: W("नर्सला कळवा|नर्सला सांगा|narsala kalva|nursela kalva|नर्स को बता दो|नर्स को बताओ|नर्स को बताइए|nurse ko bata do|nurse ko batao|tell the nurse|send to the nurse|save|save it|save the visit|sev|seva|सेव|सेव्ह|जतन|jatan|visit save|विजिट सेव|सेव विजिट|सेव द विजिट|से|से वर्क|सेव्ड|सेफ|safe|सेव कर|एस ए वी ए|एस ए वी ई|s a v e|submit|सबमिट|सब्मिट|jama|जमा|visit jama|विजिट जमा|record save|रिकॉर्ड सेव|save visit|सेव विज़िट"),
   stop: W("bas bas|बस बस|bas|बस|bas itna|बस इतना|bas itna hi|बस इतना ही|bas ho gaya|बस हो गया|that's all|thats all|stop|stop listening|done|ho gaya|हो गया|झालं|jhala|zala|संपलं|स्टॉप|डन"),
   read: W("padh ke suna do|padhke suna do|ek baar padh ke sunao|phir se padho|पढ के सुना दो|पढ के सुना दीजिए|एक बार पढ के सुनाओ|फिर से पढो|पढ के सुनाइए|padh ke sunao|padhke sunao|padh kar sunao|padhkar sunao|पढ के सुनाओ|पढकर सुनाओ|पढ के सुनाइए|पढकर सुनाइए|पढ के सुनाइये|वाचून दाखवा|वाचून दाखव|vachun dakhva|vaachun daakhva|read back|read it back|read the record|read it out|sunao|सुनाओ|सुनाइए|फिर से सुनाओ|रीड बैक|रीड बॅक"),
   fresh: W("naya shuru karo|नया शुरू करो|नई शुरू करो|new visit|naya|nayi visit|naya visit|नया|नई विजिट|नया विजिट|नवीन|नवीन भेट|naveen|navin|next visit|अगली विजिट"),
@@ -184,6 +187,8 @@ function command(text) {
   }
   // "I did not check the danger signs" / "lakshan check nahi kiye": not checked, never "no"
   if (k0.split(" ").length <= 8 && /(did ?n.?t|did not|not|nahi|nahin|नहीं|नही|नाही)\s+(check|checked|dekh|dekha|dekhe|jaanch|jaancha|tapas|देख|जांच|जाँच|तपास|चेक)|(check|checked|dekha|dekhe|jaancha|tapasle|tapasli|देखा|देखे|जांचा|जाँचा|तपासल|चेक)\w*\s*(nahi|nahin|नहीं|नही|नाही|kiye nahi|kiya nahi|not)/i.test(k0)) return "unchecked";
+  // "वजन नहीं किया मशीन खराब है": not done, anywhere in a short sentence
+  if (k0.split(" ").length <= 9 && /(नहीं किया|नही किया|नहीं लिया|नही लिया|nahi kiya|nahi liya|मशीन (खराब|ख़राब)|machine kharab|केलं नाही|घेतलं नाही|kela nahi|ghetla nahi|नंतर सांगते|बाद में बताती|baad mein batati|nantar sangte)/.test(k0) && !numbersIn(k0).length) return /नंतर सांगते|बाद में बताती|baad mein batati|nantar sangte/.test(k0) ? "skip" : "unchecked";
   // a reply the reader can read ("बच्चा हिल नहीं रहा", "khoon nahi", "baby not feeding") is content, never a bare yes or no
   if (saysSomething(text)) return null;
   if (is("yes") || (!k && /^(ji|jee|जी|ok|okay|theek hai|thik hai|ठीक है)$/.test(k0))) return "yes";
@@ -200,10 +205,14 @@ const SWITCH_SAVE = {
   pnc: { hi: "माँ की विज़िट पहले सेव करूँ? फिर अगली विज़िट।", mr: "आईची भेट आधी जतन करू? मग पुढची भेट.", en: "Save the mother's visit first, then start the next one?" },
   anc: { hi: "यह विज़िट पहले सेव करूँ? फिर अगली विज़िट।", mr: "ही भेट आधी जतन करू? मग पुढची भेट.", en: "Save this visit first, then start the next one?" },
 };
+// the family says they will not go to the hospital
+const REFUSE = /(नाही जाणार|जाणार नाही|नहीं जाएंगे|नहीं जायेंगे|नहीं जाएँगे|नही जाएंगे|नहीं ले जाएंगे|nahi jayenge|nahi jaenge|nahi janar|janar nahi|नको दवाखाना|दवाखान्यात नको|अस्पताल नहीं|hospital nahi|won't go|will not go|not going to (the )?hospital|refuse|मना कर|नकार)/;
 // talk to the family during a visit, never an answer: ignored quietly instead of "didn't catch that"
 const CHATTER = /(टीव्ही|टीवी|\btv\b|t v|बंद कर|band kar|बसा|बैठो|बैठिए|baitho|basa|चहा|चाय|chai|chaha|पाणी द्या|पानी (दो|लाओ|ला)|इकडे ये|इधर आ|idhar aa|ikade ye|फोन आला|फोन आया|phone aaya|बाहेर गेले|बाहर गए|दार लाव|दरवाज़ा|darwaza|आवाज कमी|आवाज़ कम|awaaz kam|मुलांना|बच्चों को (बाहर|चुप)|शांत बसा|चुप रहो|chup raho)/;
 const NEG_WORD = /^(nahi|nahin|nai|नहीं|नही|नाही|no|not|nope|ajibat|अजिबात|never|kabhi|कभी)$/;
 const NEG_FILL = /^(bilkul|बिल्कुल|बिलकुल|bhi|भी|ekdum|एकदम|at|all|absolutely|ji|जी|kuch|कुछ|kahi|काही|re|ho|हो|अजून|ajun|abhi|अभी|toh|तो)$/;
+/** True when the words read as a visit of another type (the next visit, said during the switch question). */
+function understandAs(text, type) { try { const r = understand(text, type).record || {}; return Object.keys(r).some((f) => f !== "type" && f !== "name"); } catch { return false; } }
 /** True when the reader finds a value or a sign in the words (a sign said absent counts: it names which sign). */
 function saysSomething(text) {
   try {
@@ -796,7 +805,7 @@ function apply(text, via, prefix = "", set = null, display = null) {
 /** Re-read every utterance (after the visit type changed). */
 function rebuild() {
   const old = utter;
-  utter = []; record = { type: TYPE }; evidence = {}; doubts = {}; unread = []; cross = []; corrected = new Set();
+  utter = []; record = { type: TYPE }; evidence = {}; doubts = {}; unread = []; cross = []; corrected = new Set(); refused = false;
   for (const u of old) apply(u.read || u.text, u.via, u.prefix, u.set, u.read ? u.text : null);
   flags = check();
 }
@@ -814,8 +823,8 @@ const firstAidLine = (ow) => (LANG === "hi" ? "रास्ते में: " :
 function dangerChime() { try { tone([880, 660], 0.18, 0, 0.09); tone([880, 660], 0.18, 0.26, 0.09); navigator.vibrate?.([250, 100, 250]); } catch {} }
 let alertBusy = false, alertGen = 0;
 /** After the first go-now alert: one real question, "save and send to the nurse now?" (the other questions can wait). */
-function offerUrgentSave() {
-  if (spoken.has("tip:urgent-save") || saved || playing || pending) return;
+function offerUrgentSave(again = false) {
+  if ((!again && spoken.has("tip:urgent-save")) || saved || playing || pending) return;
   spoken.add("tip:urgent-save");
   pending = { kind: "save", urgentOffer: true, needName: false, missing: missing().map(rowKey) };
   say(L(LINES.urgentSave)).then(() => { if (pending?.urgentOffer) openAnswerMic(null); });
@@ -975,6 +984,14 @@ function applyCorrection(field, text, rest, via) {
 function take(text, via = "voice") {
   text = String(text || "").trim();
   if (!text) return;
+  // the family refuses the hospital: one line she can use, and the nurse is told (never ignored)
+  if (!saved && REFUSE.test(norm(text)) && (flags.some((f) => f.severity === "refer_now") || cross.some((c) => c.flags.some((f) => f.severity === "refer_now")))) {
+    refused = true; utter.push({ text, via, prefix: "", set: {} });
+    if (pending?.urgentOffer) pending = null;
+    logHeard("refused", text, "family refused the referral");
+    say(L(LINES.refusedSay), { now: true }).then(() => { if (!saved) offerUrgentSave(true); });
+    render(); return;
+  }
   const cmd = command(text);
   // "phir se bolo" / "madad": say the question (or the open yes/no) again, or what she can say now; nothing changes
   if (cmd === "repeat") return repeatLine();
@@ -989,6 +1006,7 @@ function take(text, via = "voice") {
       if (record.name) { pending = null; return askSave(); }
     }
     // an unclear reply keeps the yes/no question open once, and asks again
+    if (pending.kind === "switchSave" && !cmd && understandAs(text, pending.to)) { carryText = { text, via }; return confirmPending(true); } // she went on to the next visit: save this one, keep her words
     if (pending.urgentOffer && !cmd) { pending = null; } // anything but yes / no / save: she carried on with the visit, so read it
     else if (!cmd && !pending.reasked && pending.kind !== "confirmBack") { pending.reasked = true; say(L(LINES.yesNo), { now: true }).then(() => { if (pending) openAnswerMic(null); }); render(); return; }
     if (pending?.kind === "save" && !pending.urgentOffer) say(L(LINES.notSavedYet)); // she should know nothing was saved
@@ -1044,8 +1062,16 @@ function take(text, via = "voice") {
     // but only when the words alone don't already fill that field
     const words = norm(text).split(" ").length;
     let prefix = "";
-    if (q && q.prefix && words <= 5 && !corr) { let dry = {}; try { dry = understand(readText, TYPE).record || {}; } catch {} if (!q.fields.some((f) => dry[f] != null)) prefix = q.prefix + " "; }
+    const birthQ = q?.field === "birth_weight_g";
+    if (q && q.prefix && (words <= 5 || birthQ) && !corr) { let dry = {}; try { dry = understand(readText, TYPE).record || {}; } catch {} if (!q.fields.some((f) => dry[f] != null)) prefix = q.prefix + " "; }
+    const todayWeight = record.weight_g;
     changed = apply(readText, via, prefix, null, display);
+    // an answer to "weight at birth?" never overwrites today's weight
+    if (birthQ && todayWeight != null && record.weight_g !== todayWeight && record.birth_weight_g == null) {
+      record.birth_weight_g = record.weight_g; record.weight_g = todayWeight;
+      if (evidence.weight_g) { evidence.birth_weight_g = evidence.weight_g; }
+      changed = changed.map((c) => (c === "weight_g" ? "birth_weight_g" : c));
+    }
     if (corr?.plain) {
       const fields = changed.filter((c) => !c.startsWith("doubt") && c !== "unread");
       if (fields.length) backFields = fields; else say(L(LINES.noRecent));
@@ -1063,7 +1089,7 @@ function take(text, via = "voice") {
     const hit = changed.includes("followup") || changed.includes("unchecked") || changed.includes("severity") || changed.includes("doubt-ok") || (q.field === "danger" ? changed.some((c) => c.startsWith("symptoms.")) : q.fields.some((f) => changed.includes(f) || (f === "bp_sys" && changed.includes("bp_dia")))) && !changed.includes("doubt:" + q.field);
     if (hit && count && count.key === q.key) stopCount();
     if (hit && hold) stopHold();
-    if (!hit && !changed.filter((c) => c !== "unread").length && !spokeDanger && CHATTER.test(norm(text)) && !/\d/.test(text) && !unread.some((x) => x.text === text)) {
+    if (!hit && !changed.filter((c) => c !== "unread").length && !spokeDanger && (CHATTER.test(norm(text)) || norm(text).split(" ").length <= 2) && !/\d/.test(text) && !unread.some((x) => x.text === text)) {
       // she is talking to the family ("TV band karo", "chaha ghya"): no telling-off, the mic stays open for her answer
       logHeard("chatter", text, "ignored quietly"); asking = q; render(); afterTurn(true); return;
     }
@@ -1462,8 +1488,11 @@ function confirmPending(yes) {
     }
   }
   else if (p.kind === "switchSave") {
-    if (yes) { save().then(() => { if (saved) { switchType(p.to, { announce: false }); say(L(TYPE_SET[p.to])); } }); }
-    else { switchType(p.to, { announce: false }); say(L(TYPE_SET[p.to]), { now: true }); }
+    const go = () => { switchType(p.to, { announce: false }); say(L(TYPE_SET[p.to]), { now: !yes }).then(() => {
+      if (carryText) { const c = carryText; carryText = null; take(c.text, c.via); } // what she said about the next visit is kept
+      else if (micState.granted && !session) startListening("visit");
+    }); };
+    if (yes) save().then(() => { if (saved) go(); }); else go();
   }
   else if (p.kind === "clear") { if (yes) { clearVisit(); say(L(LINES.cleared), { now: true }); } else { say(L(LINES.kept), { now: true }); render(); } }
   else if (p.kind === "correct") {
@@ -1520,7 +1549,7 @@ function savedBox(v, { queued = false } = {}) {
   const heard = v.flags.filter((f) => f.from === "transcript" || f.conflict);
   return `<div class="saved-box${refer.length ? " is-refer" : ""}">
     <div class="register"><div class="reg-head"><span>${queued ? "Saved on this phone, waiting for signal" : "Saved to the village register"}<small>${esc(TITLES[v.type])}</small></span><span>${new Date(v.at).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span></div>
-    <table>${rows.map(([l, x]) => `<tr><th>${esc(l)}</th><td>${esc(x)}</td></tr>`).join("")}${yes.length ? `<tr><th>Signs present</th><td>${esc(yes.join(", "))}</td></tr>` : ""}${no.length ? `<tr><th>Checked, not present</th><td>${esc(no.join(", "))}</td></tr>` : ""}${unchecked.length ? `<tr><th>Not checked</th><td>${esc(unchecked.join(", "))}</td></tr>` : ""}${notAsked.length ? `<tr><th>Not asked</th><td>${esc(notAsked.join(", "))}</td></tr>` : ""}<tr><th>Result</th><td>${refer.length ? stampHTML(refer, false).replace('class="stamp', 'class="stamp small-stamp') : v.flags.length ? "Watch" : dangerOpen() || notChecked.has("danger") ? "Danger signs not checked" : "No danger signs"}</td></tr></table></div>
+    <table>${rows.map(([l, x]) => `<tr><th>${esc(l)}</th><td>${esc(x)}</td></tr>`).join("")}${yes.length ? `<tr><th>Signs present</th><td>${esc(yes.join(", "))}</td></tr>` : ""}${no.length ? `<tr><th>Checked, not present</th><td>${esc(no.join(", "))}</td></tr>` : ""}${unchecked.length ? `<tr><th>Not checked</th><td>${esc(unchecked.join(", "))}</td></tr>` : ""}${notAsked.length ? `<tr><th>Not asked</th><td>${esc(notAsked.join(", "))}</td></tr>` : ""}<tr><th>Result</th><td>${refer.length ? stampHTML(refer, false).replace('class="stamp', 'class="stamp small-stamp') : v.flags.length ? (dangerOpen() || notChecked.has("danger") ? "Watch · danger signs not checked" : "Watch") : dangerOpen() || notChecked.has("danger") ? "Danger signs not checked" : "No danger signs"}</td></tr></table></div>
     ${heard.length ? `<p class="alert watch" style="margin:0"><b>${heard.some((f) => f.conflict) ? "Said in the visit, but the record disagrees (the nurse will check):" : "Also heard in what was said:"}</b> ${esc(heard.map((f) => f.title).join(", "))}. The nurse will see this on the slip.</p>` : ""}
     <div class="saved-links">${refer.length && !queued ? `<a class="btn refer" href="/slip/${esc(v.id)}">Open the referral slip</a>` : ""}${refer.length ? `<a class="btn ghost call" href="tel:108">Call 108</a>` : ""}${queued ? "" : `<a class="btn ghost" href="/anm">See it on the nurse's board</a>`}</div>
     <p class="faint" id="saved-note" style="margin:0">${queued ? "Saved on this phone. It will be sent to the nurse when there is signal." : `Saved to the register${refer.length ? " and sent to the nurse's board as an open referral" : ""}. ${v.via === "voice" ? (utter.some((u) => u.via === "dictated") ? "Dictated (Wispr Flow or the keyboard's mic)." : "Recorded by voice.") : utter.some((u) => u.via === "example") ? "From a sample visit." : "Typed."}`}</p></div>`;
@@ -1533,7 +1562,7 @@ async function save() {
   saving = true; pending = null;
   const btn = $("#save"); btn.disabled = true; $("#save [data-ui]").textContent = t("saving");
   record.type = TYPE;
-  const body = { type: TYPE, record: JSON.parse(JSON.stringify(record)), corrected: [...corrected], others: cross.filter((c) => c.flags.length).map((c) => ({ who: c.who, text: c.text, codes: c.flags.map((f) => f.code) })), said: utter.map((u) => u.text), lang: LANG, via: utter.every((u) => u.via !== "voice" && u.via !== "dictated") ? "typed" : "voice" };
+  const body = { type: TYPE, record: JSON.parse(JSON.stringify(record)), corrected: [...corrected], ...(refused ? { refused: true } : {}), others: cross.filter((c) => c.flags.length).map((c) => ({ who: c.who, text: c.text, codes: c.flags.map((f) => f.code) })), said: utter.map((u) => u.text), lang: LANG, via: utter.every((u) => u.via !== "voice" && u.via !== "dictated") ? "typed" : "voice" };
   if (personId) body.personId = personId;
   delete body.record.prev_weight_g; // the server sets the previous weight itself
   body.sid = sessionId(); // the demo board shows the sample village plus this browser's own saves
@@ -1607,7 +1636,7 @@ function speakBack(fields) {
 function snapshot() { return JSON.parse(JSON.stringify({ TYPE, utter, record, evidence, doubts, unread, cross, spoken: [...spoken], skipped: [...skipped], notChecked: [...notChecked] })); }
 function resetVisit() {
   clearTimeout(turnTimer); stopCount();
-  utter = []; record = { type: TYPE }; evidence = {}; flags = []; doubts = {}; unread = []; cross = []; corrected = new Set(); spoken = new Set(); asked = new Map(); skipped = new Set(); notChecked = new Set();
+  utter = []; record = { type: TYPE }; evidence = {}; flags = []; doubts = {}; unread = []; cross = []; corrected = new Set(); refused = false; spoken = new Set(); asked = new Map(); skipped = new Set(); notChecked = new Set();
   asking = null; followUp = null; pending = null; retries = 0; lastFilled = new Set(); saved = null; offerSave = false; lastError = null; toldTapToAnswer = false;
   stopHold(); stopAsking = false; lastBas = 0; shownRefer = new Set();
   if (banner?.kind !== "person") banner = null;
@@ -1727,7 +1756,7 @@ paintType();
 render(); loadVillage(); flushOutbox();
 if (!support().stt) { setStatus("This browser can't listen for speech. Type the visit below, or open this page in Chrome or Edge."); $("#type-box").open = true; }
 // the cloud voice: fetch this visit's questions and the usual lines ahead, so they play at once
-function warmLines() { try { warmVoice([...(R.urgentLines ? R.urgentLines(TYPE, LANG) : []), ...(R.firstAidLines ? R.firstAidLines(LANG) : []), L(GUIDE[TYPE]), ...ASK[TYPE].map((r) => L(r[2])), L(LINES.reprompt), L(LINES.confirmSave), L(LINES.saved), L(LINES.savedRefer), L(LINES.allDone)], LANG); } catch {} }
+function warmLines() { try { warmVoice([...(R.urgentLines ? R.urgentLines(TYPE, LANG) : []), ...(R.firstAidLines ? R.firstAidLines(LANG) : []), L(LINES.urgentSave), L(LINES.refusedSay), L(SWITCH_SAVE[TYPE] || SWITCH_SAVE.anc), L(GUIDE[TYPE]), ...ASK[TYPE].map((r) => L(r[2])), L(LINES.reprompt), L(LINES.confirmSave), L(LINES.saved), L(LINES.savedRefer), L(LINES.allDone)], LANG); } catch {} }
 (function waitCloud(n = 0) { if (cloud.checked) { if (cloud.on) warmLines(); } else if (n < 40) setTimeout(() => waitCloud(n + 1), 250); })();
 document.querySelectorAll("[data-lang], [data-type]").forEach((b) => b.addEventListener("click", () => setTimeout(warmLines, 50)));
 // a visit left unsaved by a reload or a closed tab (within 3 hours) can be brought back with "wapas" or Undo

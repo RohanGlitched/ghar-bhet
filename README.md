@@ -2,7 +2,7 @@
 
 <p align="center">
 <img alt="tests" src="https://img.shields.io/badge/unit%20tests-passing-1d7347">
-<img alt="voice scenarios" src="https://img.shields.io/badge/browser%20voice%20scenarios-113%20passing-1d7347">
+<img alt="voice scenarios" src="https://img.shields.io/badge/browser%20voice%20scenarios-115%20passing-1d7347">
 <img alt="danger decided by" src="https://img.shields.io/badge/danger%20decided%20by-cited%20rules%2C%20no%20AI-16191d">
 <img alt="dependencies" src="https://img.shields.io/badge/npm%20dependencies-0-16191d">
 <img alt="languages" src="https://img.shields.io/badge/speaks-Hindi%20%C2%B7%20Marathi%20%C2%B7%20English-f2b705">
@@ -106,7 +106,7 @@ flowchart LR
 npm test                          # reader, every rule threshold, server, known failure cases
 node eval/run.js heldout          # the held-out set with today's rules
 node eval/run.js vignettes        # the guideline cases
-# 113 browser voice scenarios with a fake recogniser:
+# 115 browser voice scenarios with a fake recogniser:
 #   npm i --no-save playwright && npx playwright install chromium
 #   PORT=8091 ALLOW_RESET=1 node server/index.js   (in another terminal)
 npm run e2e -- http://localhost:8091

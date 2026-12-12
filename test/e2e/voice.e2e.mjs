@@ -335,6 +335,34 @@ await run("ASHA r2: family chatter during a question is ignored quietly", async 
   await ctx.close();
 });
 
+/* ASHA judge round 3 */
+await run("ASHA r3: family refusal is heard and sent", async () => {
+  const { ctx, page } = await open("/visit?type=newborn&lang=mr");
+  await tapMic(page);
+  await say(page, "रेखा ताईंचं बाळ तिसरा दिवस दूध ओढत नाही");
+  await until(page, () => window.__gb().pending === "save", null, 10000);
+  await until(page, () => window.__sr.current?.running && !window.speechSynthesis.speaking, null, 8000);
+  await say(page, "आम्ही दवाखान्यात नाही जाणार");
+  const told = await until(page, () => window.__spoken.some((x) => /108 रुग्णवाहिका मोफत/.test(x.text)), null, 8000);
+  await until(page, () => window.__gb().pending === "save" && window.__sr.current?.running && !window.speechSynthesis.speaking, null, 10000);
+  await say(page, "हो");
+  const savedNow = await until(page, () => !!window.__gb().saved, null, 8000);
+  ok("'आम्ही दवाखान्यात नाही जाणार' gets the persuasion line, and the save sends it as refused", told && savedNow, JSON.stringify({ told, savedNow, sp: (await spoken(page)).slice(-3) }));
+  await ctx.close();
+});
+await run("ASHA r3: birth weight answer never overwrites today's weight", async () => {
+  const { ctx, page } = await open("/visit?type=newborn&lang=mr");
+  await tapMic(page);
+  await say(page, "सुनीता यांचं बाळ पहिला दिवस आज वजन 2 किलो 550 तापमान 36.8 श्वास 44 दूध नीट पितं धोक्याचं लक्षण नाही");
+  const asked = await until(page, () => String(window.__gb().asking || "").includes("birth_weight"), null, 15000);
+  await until(page, () => window.__sr.current?.running && !window.speechSynthesis.speaking, null, 8000);
+  await say(page, "डिस्चार्ज कार्ड वर 2 किलो 600");
+  await sleep(1500);
+  const r = (await gb(page)).record;
+  ok("'डिस्चार्ज कार्ड वर 2 किलो 600' to the birth-weight question keeps today's 2550 g", r.weight_g === 2550 && (r.birth_weight_g === 2600 || r.birth_weight_g == null), JSON.stringify({ asked, r }));
+  await ctx.close();
+});
+
 await run("nahi cancels a voice save", async () => {
   const { ctx, page } = await open("/visit?type=newborn&lang=hi");
   await tapMic(page);
@@ -1102,10 +1130,10 @@ await run("repeat and help", async () => {
   const help = await until(page, () => window.__spoken.some((x) => /'छोड़ो', 'पता नहीं', 'रुको'/.test(x.text)));
   await until(page, () => window.__sr.current?.running && !window.speechSynthesis.speaking);
   for (const w of ["kela", "kela", "kela"]) { await until(page, () => window.__sr.current?.running && !window.speechSynthesis.speaking); await say(page, w); await sleep(400); }
-  await sleep(1200);
+  await sleep(3200); // the answer mic now waits 2 s after her last words (Dec 12, ASHA judge)
   const s = await gb(page);
   // a bare word after "BP kitna hai?" becomes "BP heard, no numbers": the phone keeps asking for the BP
-  ok("'phir se bolo' re-speaks the question and 'madad' lists what to say, changing nothing; replies that fill nothing keep the BP question open", again && help && /^(bp_sys|doubt:bp)/.test(s.asking || "") && JSON.stringify(s.record) === rec0, JSON.stringify({ again, help, asking: s.asking }));
+  ok("'phir se bolo' re-speaks the question and 'madad' lists what to say, changing nothing; replies that fill nothing keep the BP question open", again && help && /^(bp_sys|doubt:bp)/.test(s.asking || "") && JSON.stringify(s.record) === rec0, JSON.stringify({ again, help, asking: s.asking, heard: s.heard, mode: s.mode, pending: s.pending }));
   await say(page, "save karo");
   await until(page, () => window.__gb().pending === "save" && window.__spoken.some((x) => /सेव करूँ/.test(x.text)) && window.__sr.current?.running && !window.speechSynthesis.speaking);
   await sleep(300);

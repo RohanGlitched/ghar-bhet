@@ -95,7 +95,7 @@ const ROMAN = {
 const KS = (list) => new Set(list.flatMap((w) => (devEn(K(w)) ? [K(w), devEn(K(w))] : [K(w)])));
 const HUNDRED = KS(["सौ", "sau", "hundred", "शंभर", "shambhar", "शेकडा", "she", "शे"]); // "teen she" = 300
 const THOUSAND = KS(["हज़ार", "हजार", "hazar", "hajar", "hazaar", "thousand"]);
-const POINT = KS(["point", "pt", "पॉइंट", "पॉईंट", "पोइंट", "दशमलव", "पाइंट", "पॉंइट", "पूर्णांक", "purnank", "poornank"]);
+const POINT = KS(["दशांश", "dashansh", "dashaansh", "point", "pt", "पॉइंट", "पॉईंट", "पोइंट", "दशमलव", "पाइंट", "पॉंइट", "पूर्णांक", "purnank", "poornank"]);
 const HALFWORD = { "डेढ़": 1.5, "डेढ": 1.5, "dedh": 1.5, "dhedh": 1.5, "ढाई": 2.5, "dhai": 2.5, "दीड": 1.5, "did": 1.5, "deed": 1.5, "deedh": 1.5, "didh": 1.5, "deeD": 1.5, "अडीच": 2.5, "adich": 2.5, "adeech": 2.5, "aadich": 2.5 };
 const MOD = { "सवा": 0.25, "sava": 0.25, "sawa": 0.25, "सव्वा": 0.25, "savva": 0.25, "साढ़े": 0.5, "साढे": 0.5, "sadhe": 0.5, "saadhe": 0.5, "saade": 0.5, "saadey": 0.5, "sadhey": 0.5, "saadhey": 0.5, "साडे": 0.5, "sade": 0.5, "पौने": -0.25, "paune": -0.25, "पावणे": -0.25, "pavne": -0.25, "paavne": -0.25, "pavane": -0.25, "paavane": -0.25, "paone": -0.25, "pone": -0.25 };
 
@@ -778,7 +778,7 @@ const HONORIFIC = /^(यांच|यांना|यांनी|ताई|द�
 // the same said glued to the name: "शांताबाईंचं", "कमलआक्कांचं" (the name is what comes before)
 const HONOR_GLUED = /(बाईं|बाई|ताईं|ताई|आक्कां|आक्का|अक्कां|अक्का|मावशीं|मावशी|काकूं|काकू|दीदीं|दीदी)$/;
 // words that start like these are never names (dates, verbs, honorifics, places around the cord)
-const NOT_NAME_PREFIX = /^(तारख|तारीख|tarikh|tareekh|tarakh|lihil|लिहिल|यांच|यांना|ताईं|ताईच|आक्क|अक्क|मावश|काकू|बाईं|बाईच|खून|रक्त|आजूबाजू|aajubaaju|ajubaju|भोवत|bhovat)/;
+const NOT_NAME_PREFIX = /^(जन्म|janm|janam|डिस्चार्ज|discharg|हॉस्पिटल|hospital|नंतर|nantar|सांगत|sangat|batati|batata|बताती|बताता|तारख|तारीख|tarikh|tareekh|tarakh|lihil|लिहिल|यांच|यांना|ताईं|ताईच|आक्क|अक्क|मावश|काकू|बाईं|बाईच|खून|रक्त|आजूबाजू|aajubaaju|ajubaju|भोवत|bhovat)/;
 const NOT_NAME_RE = /^(basa|बसा|बस|baitho|बैठो|baitha|बैठा|chala|चला|chalo|चलो|thamba|थांबा|ruko|रुको|रुका|ya|या|aao|आओ|aaiye|आइए|ये|ye|thik|theek|thick|achha|accha|acha|haan|han|haa|doing|does|giving|taking|kmc|kangaroo|pichh?l[aeiy]|पिछल[ाीे]|pehl[aei]|पहल[ाीे]|jeen[ae]|jine|जीने|जीना|jeev|जीव|chukl|चुकल|ti|ती|तिचा|तिची|तिचे|तिला|tichi|ticha|tila|usko|usse|unko|inko|wo|woh|vo|ye|yeh|वो|ये|वह|यह|उसको|उनको|kal|कल|aaj|आज|ab|अब|mahine|महीने|baar|बार|galat|गलत|galti|गलती|dobara|दोबारा|recount|matlab|मतलब)$/;
 function okName(w) {
   const lo = K(w);
@@ -1162,12 +1162,15 @@ export function understand(text, hint) {
       const unitOk = u == null || UNIT_G.has(u) || !(DAY.has(u) || WEEKS.has(u) || MONTH.has(u) || MINUTE.has(u) || TABLET.has(u) || UNIT_F.has(u) || UNIT_C.has(u) || UNIT_KG.has(u) || /^(degree|डिग्री|°|ghant|घंट|hour|saal|साल|baar|बार|times|din|दिन|divas|दिवस)/.test(u));
       if (n.value >= 400 && unitOk && anchors.some((an) => an.i1 <= n.i0 && n.i0 - an.i1 <= 14 && !tok.slice(an.i1, n.i0).some((x) => x.t === "।" || x.t === "." || x.t === "?"))) add(tryAt(n));
     }
-    if (type === "newborn") for (const n of nums) if ((n.value >= 400 || n.value < 10) && tok.slice(Math.max(0, n.i0 - 4), n.i0).some((x) => BIRTH.has(x.lo)) && anchors.some((an) => Math.abs(an.i0 - n.i0) <= 14)) add(tryAt(n));
+    // where a birth weight is said: "जन्माचं वजन", "जन्मतः", "janam ke samay", "डिस्चार्ज कार्ड वर", "discharge card pe",
+    // "हॉस्पिटल मध्ये वजन" (said for the hospital, not today: no now-word just before it)
+    const birthW = (k) => BIRTH.has(tok[k].lo) || /^(जन्माच|जन्मत|जन्मावेळ|janmach|janma$|janmat|janmaveli)/.test(tok[k].lo) || (/^(discharge|डिस्चार्ज|डिस्चार्जच्या)$/.test(tok[k].lo) && /^(card|कार्ड|कार्डवर|kard|slip|paper|पेपर|summary|समरी|पत्र)/.test(tok[k + 1]?.lo || "")) || (/^(hospital|हॉस्पिटल|हॉस्पिटलमध्ये|अस्पताल|aspatal|दवाखान|davakhan)/.test(tok[k].lo) && !tok.slice(Math.max(0, k - 3), k).some((x) => NOW.has(x.lo)));
+    if (type === "newborn") for (const n of nums) if ((n.value >= 400 || n.value < 10) && tok.slice(Math.max(0, n.i0 - 4), n.i0).some((x, q) => birthW(Math.max(0, n.i0 - 4) + q)) && (anchors.some((an) => Math.abs(an.i0 - n.i0) <= 14) || UNIT_KG.has(tok[n.i1]?.lo) || UNIT_G.has(tok[n.i1]?.lo))) add(tryAt(n));
     cands.sort((a, b) => a.i0 - b.i0);
     if (type === "newborn") {
       // "janam ke samay vajan 1700 tha, ab 2600 hai": birth weight and weight now
       // "birth weight 2.8 today 2.5": a now-word or another number after the birth word starts today's weight
-      const birthBefore = (c) => { const from = Math.max(0, c.i0 - 4); const at = tok.slice(from, c.i0).map((x) => BIRTH.has(x.lo)).lastIndexOf(true); return at >= 0 && !tok.slice(from + at + 1, c.i0).some((x, q) => NOW.has(x.lo) || readNumber(tok, from + at + 1 + q)); };
+      const birthBefore = (c) => { const from = Math.max(0, c.i0 - 4); const at = tok.slice(from, c.i0).map((x, q) => birthW(from + q)).lastIndexOf(true); return at >= 0 && !tok.slice(from + at + 1, c.i0).some((x, q) => NOW.has(x.lo) || readNumber(tok, from + at + 1 + q)); };
       const atBirth = cands.filter((c) => birthBefore(c) || (birthAt(c.i0) && pastAt(c.i0) && !NOW.has(tok[c.i0 - 1]?.lo)));
       const now = cands.filter((c) => !atBirth.includes(c));
       // twins ("judwa", "जुड़वा", "जुळी", "twins"): one record holds one baby; keep the lower weight
@@ -1214,6 +1217,16 @@ export function understand(text, hint) {
       if (after) return after;
       return [...nums].reverse().find((n) => n.i1 <= an.i0 && an.i0 - n.i1 <= 3 && !crossesBreak(tok, n.i1, an.i0) && !fieldBetween(n.i1, an.i0) && !fieldBetween(Math.max(0, n.i0 - 2), n.i0)) || null;
     };
+    // "तापमान छत्तीस सात", "temperature thirty six seven": 36.7 said as two numbers. Only a whole 34-42 then one
+    // digit 0-9 right after it, with no unit or field word after the digit ("temperature 37 7 din ka" stays 37)
+    const withTenth = (n) => {
+      if (!n || n.range || !Number.isInteger(n.value) || n.value < 34 || n.value > 42) return n;
+      const m = nums.find((x) => x.i0 === n.i1);
+      if (!m || m.range || !Number.isInteger(m.value) || m.value < 0 || m.value > 9 || m.i1 - m.i0 !== 1) return n;
+      const u = tok[m.i1];
+      if (u && !BREAK.has(u.t) && (UNIT_KG.has(u.lo) || UNIT_G.has(u.lo) || UNIT_F.has(u.lo) || UNIT_C.has(u.lo) || DAY.has(u.lo) || WEEKS.has(u.lo) || MONTH.has(u.lo) || MINUTE.has(u.lo) || TABLET.has(u.lo) || FIELD_W.test(u.lo) || /^(din|दिन|दिवस|divas|ghant|घंट|hour|saal|साल|baar|बार|times|pad|पैड|पॅड|tarikh|तारख|degree|डिग्री)/.test(u.lo))) return n;
+      return { value: n.value + m.value / 10, i0: n.i0, i1: m.i1 };
+    };
     const cands = [];
     for (const an of anchors) {
       if (otherAt(an.i0)) continue; // "baby ka temperature 38" in a mother's visit
@@ -1224,7 +1237,7 @@ export function understand(text, hint) {
         if (n && okT(n) && (n.value % 1 !== 0 || UNIT_F.has(tok[n.i1]?.lo) || UNIT_C.has(tok[n.i1]?.lo) || /^(degree|डिग्री|°)$/.test(tok[n.i1]?.lo || tok[n.i1]?.t || "")) && !otherAt(an.i0) && !cands.includes(n)) cands.push(n);
         continue;
       }
-      const n = tempNear(an);
+      const n = withTenth(tempNear(an));
       if (n && okT(n) && !cands.includes(n)) cands.push(n);
       // a number after "temperature/bukhar/taap" that is not a temperature is asked back, never dropped
       else if (n && !okT(n) && n.i0 >= an.i1 && !DAY.has(tok[n.i1]?.lo) && !WEEKS.has(tok[n.i1]?.lo) && !MONTH.has(tok[n.i1]?.lo) && !/^(ghant|घंट|hour|din|दिन|दिवस|pad|पैड|पॅड|minute|मिनट|saal|साल|tablet|goli|गोली)/.test(tok[n.i1]?.lo || "") && !SINCE.has(tok[n.i1]?.lo)) doubt("temp", n.value, { say_en: `Did you say temperature ${n.value}?`, say_hi: `क्या तापमान ${n.value} है?`, say_mr: `तापमान ${n.value} आहे का?` });

@@ -11,121 +11,107 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/app.css">
-<style>
-  .e-wrap { padding-top: 48px; padding-bottom: 80px; }
-  .e-wrap .lead.head { font-size: 20px; color: var(--ink); max-width: 60ch; }
-  /* first run vs after fixes, fields read right */
-  .pair { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px 18px; margin: 8px 0 28px; }
-  .pair-h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px 20px; flex-wrap: wrap; margin-bottom: 14px; }
-  .pair-h h2 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
-  .pair-key { display: flex; gap: 16px; font-size: 12.5px; color: var(--ink-2); }
-  .pair-key i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
-  .k1 { background: var(--ink-4); } .k2 { background: var(--accent); }
-  .pr { display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr); gap: 4px 20px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line-2); }
-  .pr:first-of-type { border-top: 0; }
-  .pr-l { font-size: 14px; color: var(--ink); line-height: 1.35; }
-  .pr-l small { display: block; font-size: 12px; color: var(--ink-3); }
-  .bars { display: grid; gap: 2px; }
-  .bar { display: grid; grid-template-columns: minmax(0, 1fr) 236px; align-items: center; gap: 10px; height: 18px; }
-  .trk { display: block; height: 14px; }
-  .bar i { display: block; height: 14px; border-radius: 0 4px 4px 0; background: var(--ink-4); min-width: 2px; }
-  .bar.after i { background: var(--accent); }
-  .bar b { font: 500 12.5px/1 var(--mono); color: var(--ink); white-space: nowrap; }
-  .bar b small { color: var(--ink-3); font: inherit; margin-left: 6px; }
-  .pair-cap { margin: 12px 0 0; font-size: 12.5px; color: var(--ink-3); }
-  @media (max-width: 640px) { .pr { grid-template-columns: 1fr; } .pair { padding: 16px 14px 14px; } .bar { grid-template-columns: minmax(0, 1fr) auto; } .bar b small { display: none; } }
-  .e-wrap h1 { font-weight: 600; letter-spacing: -.03em; font-size: clamp(30px, 3.4vw, 42px); line-height: 1.1; margin: 0 0 14px; max-width: 24ch; }
-  .runs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 24px 0; }
-  @media (max-width: 800px) { .runs { grid-template-columns: 1fr; } }
-  .run { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px; }
-  .run h2 { font-size: 16px; font-weight: 600; margin: 0 0 4px; letter-spacing: -.01em; }
-  .run.headline { box-shadow: inset 0 3px 0 var(--ink); }
-  .run .faint { font-size: 13px; line-height: 1.5; }
-  .nums { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0; margin-top: 16px; border-top: 1px solid var(--line-2); }
-  .nums div { padding: 14px 0 4px; }
-  .nums div:nth-child(even) { padding-left: 18px; border-left: 1px solid var(--line-2); }
-  .nums div:nth-child(n+3) { border-top: 1px solid var(--line-2); }
-  .nums div b { display: block; font-weight: 600; letter-spacing: -.03em; font-variant-numeric: tabular-nums; font-size: 28px; line-height: 1.1; }
-  .nums div span { font-size: 13px; color: var(--ink-2); }
-  table.t { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
-  table.t th, table.t td { padding: 11px 14px; border-top: 1px solid var(--line-2); text-align: left; vertical-align: top; }
-  table.t thead th { border-top: 0; background: var(--sunk); font-size: 12.5px; color: var(--ink-3); font-weight: 500; border-bottom: 1px solid var(--line); }
-  table.t tbody tr:first-child td { border-top: 0; }
-  table.t td.n { font-weight: 500; font-variant-numeric: tabular-nums; font-family: var(--mono); font-size: 13px; color: var(--ink); white-space: nowrap; }
-  .tblwrap { overflow-x: auto; border-radius: 12px; }
-  h2.s { font-weight: 600; letter-spacing: -.022em; font-size: 24px; margin: 64px 0 12px; padding-top: 28px; border-top: 1px solid var(--line); }
-  .muted, .lead { max-width: 72ch; }
-  ol.muted, ul.muted { padding-left: 20px; display: grid; gap: 8px; font-size: 15px; }
-  .miss { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px 12px 19px; margin-bottom: 10px; overflow: hidden; font-size: 14px; }
-  .miss::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--watch); }
-  .miss.danger::before { background: var(--danger); }
-  .miss p { margin: 0 0 4px; }
-  .miss .said { font-size: 17px; margin-bottom: 8px; }
-  .miss code { font-size: 11px; color: var(--ink-3); margin-left: 4px; }
-  .miss .faint { font-family: var(--mono); font-size: 11.5px; margin: 6px 0 0; }
-</style>
+<link rel="stylesheet" href="/css/evidence.css">
 </head>
 <body>
 <header id="top"></header>
-<main class="wrap e-wrap">
-  <h1>How accurately it reads a visit</h1>
-  <p class="lead head" id="headline">On 60 sealed visit transcripts it had never seen, the first run read 96.6% of record fields right and flagged 37 of 38 danger visits.</p>
-  <div class="pair" id="pair" role="figure" aria-labelledby="pair-h"><p class="faint">Loading results…</p></div>
-  <p class="lead">Trust the first-run numbers. The higher numbers come after we fixed the misses on the same visits, so they are not independent. Real speech is measured separately, <a href="#speech-h">below</a>.</p>
-  <div class="tblwrap"><table class="t"><thead><tr><th>Test (first run, before any fix)</th><th>Fields read right</th><th>Danger visits flagged</th><th>Normal visits wrongly flagged</th></tr></thead><tbody>
-    <tr><td>60 everyday visits (our own spec)</td><td class="n">96.6%</td><td class="n">37 of 38</td><td class="n">1 of 22</td></tr>
-    <tr><td>100 tricky visits by a separate writer that never saw the code</td><td class="n">88.3%</td><td class="n">50 of 59</td><td class="n">7 of 41</td></tr>
-    <tr><td>60 English clinical-shorthand visits by another such writer</td><td class="n">80.3%</td><td class="n">36 of 39</td><td class="n">9 of 21</td></tr>
-    <tr><td>Final sealed set: 60 visits written on 27 Nov, after the reader was frozen, run once</td><td class="n">91.1%</td><td class="n">36 of 37</td><td class="n">1 of 23</td></tr>
-    <tr><td>40 sealed cases labelled from the guideline text (refer or not)</td><td class="n">n/a</td><td class="n">25 of 27</td><td class="n">3 of 13</td></tr>
-  </tbody></table></div>
-  <p class="faint">"Danger visits flagged" is measured against our own rule table. Against cases labelled from the guideline text alone, the first rule table caught 11 of 24 that should refer; see below.</p>
-  <p class="muted"> The transcripts and their right answers were written from the record format and the government rules alone, by a separate AI writing pass that never saw the reader's code; they are written the way ASHAs speak, not recorded.</p>
-  <p class="faint">Reproduce it: every number here comes from <code>node eval/run.js</code> on files in the <a href="https://github.com/RohanGlitched/ghar-bhet/tree/main/eval">repository's eval folder</a>.</p>
+<main class="wrap ev">
 
-  <div class="runs" id="runs"><p class="faint">Loading results…</p></div>
+  <section class="ev-sec" data-nav="Headline" aria-labelledby="ev-title">
+    <h1 id="ev-title">How accurately it reads a visit</h1>
+    <p class="ev-lead" id="headline">The first run on sealed visit transcripts it had never seen, before any fix.</p>
+    <dl class="ev-stats" id="stats"></dl>
 
-  <h2 class="s">A harder, independent test</h2>
-  <p class="muted" style="max-width:72ch">Our own test visits share a spec with the reader. So a separate writer that never saw the code, given only the spec, wrote 100 deliberately tricky visits, and we ran them once before changing anything. It is a lower number than the first test, and it is the more realistic one.</p>
-  <div class="runs" id="adv"></div>
+    <div class="sb" id="pair" role="figure" aria-labelledby="pair-h"><p class="faint">Loading results…</p></div>
+    <p class="ev-note">Visits written the way ASHAs speak by a separate AI writing pass that never saw the code. Danger flags are scored against our rule table (labels from the guideline text: <a href="#vig-h">Guidelines</a>). Reproduce with <code>node eval/run.js</code> in the <a href="https://github.com/RohanGlitched/ghar-bhet/tree/main/eval">eval folder</a>.</p>
+  </section>
 
-  <h2 class="s" id="speech-h">Real speech</h2>
-  <p class="muted">Everything above is measured on written transcripts. Real speech has been tested on a small set only: the builder read 12 test visits aloud, once through Wispr Flow and once through Chrome's mic, and the reader was scored on exactly what each engine wrote. Mishearings cost fields far more than danger flags. A pilot must measure speech at scale.</p>
-  <p class="muted"><b>Re-scored on 12 Dec with the current reader:</b> the same 12 Chrome-mic transcripts now give 61.4% of fields right (was 54.4%), 85.4% of filled fields correct (was 79.5%) and 8 of 8 danger visits flagged (was 7 of 8), with 0 of 4 false alarms. These transcripts were looked at while fixing the reader, so this is not an unseen test; the first run below stays the honest number.</p>
-  <div class="runs" id="speech"></div>
+  <section class="ev-sec" data-nav="Each test" aria-labelledby="runs-h">
+    <div class="ev-h">
+      <h2 id="runs-h">Each test, in full</h2>
+      <p>Sealed first runs lead. Runs after fixes used the same visits, so they're marked tuned.</p>
+    </div>
+    <div id="runs"><p class="faint">Loading results…</p></div>
+  </section>
 
-  <h2 class="s">Checked against the guidelines</h2>
-  <div class="runs" id="vig"></div>
+  <section class="ev-sec" data-nav="Real speech" aria-labelledby="speech-h">
+    <div class="ev-h">
+      <h2 id="speech-h">Real speech</h2>
+      <p>12 visits read aloud, scored on exactly what each speech engine wrote. Mishearings cost fields far more than danger flags.</p>
+    </div>
+    <div id="speech"></div>
+  </section>
 
-  <h2 class="s" id="llm-h">Compared with a large AI model</h2>
-  <p class="muted" style="max-width:72ch">We gave the second sealed set to Gemini 3.5 Flash (temperature 0, the same record format, no examples from any test set) and scored it with the same checker and the same rules. It read more fields right and flagged the same danger visits. Our reader runs on the phone with no signal, answers instantly, costs nothing per visit and gives the same answer every time, so it stays the one that decides. A model like this fits as a second reader on the nurse's board, suggesting fields to check, never deciding.</p>
-  <div class="tblwrap" id="llm"></div>
+  <section class="ev-sec" data-nav="Guidelines" aria-labelledby="vig-h">
+    <div class="ev-h">
+      <h2 id="vig-h">Checked against the guidelines</h2>
+      <p>Short cases labelled “refer” or not straight from the guideline text, before the rules ran.</p>
+    </div>
+    <div class="rc-grid" id="vig"></div>
+  </section>
 
-  <h2 class="s">How the test works</h2>
-  <ol class="muted" style="max-width:72ch">
-    <li><b>The contract first.</b> We wrote the record format and the danger rules (<a href="/how">see them</a>) before any test sentence existed.</li>
-    <li><b>A separate AI writing pass</b>, given only the spec and never the code, wrote visits the way ASHAs talk: Hindi and Marathi in Devanagari and Roman script, Indian English, mixed language, numbers as words and fractions ("dedh sau" = 150, Marathi "paavne don" = 1¾, "one forty by ninety"), Fahrenheit, negations, self-corrections, months instead of weeks, local idioms, and visits with no danger at all. A checker re-computed every right answer from the rules.</li>
-    <li><b>Tuning sets.</b> We improved the reader on 200 of these sentences (120 + 80). Those scores are near 100% because we tuned on them, so we don't quote them as accuracy.</li>
-    <li><b>Held-out set.</b> 60 sentences stayed sealed until the reader was finished. The <b>first run</b> is the honest measure. We then fixed the gaps that run exposed and ran it again; that second number is shown separately because the fixes were made after reading its misses.</li>
-    <li><b>A second sealed set</b> of 60 sentences, written after those fixes, was kept unopened and run once, before submission. Its result is in the table and chart at the top of this page.</li>
-  </ol>
+  <section class="ev-sec" data-nav="AI model" aria-labelledby="llm-h">
+    <div class="ev-h">
+      <h2 id="llm-h">Compared with a large AI model</h2>
+      <p>Gemini 3.5 Flash read the second sealed set, scored by the same checker and rules. It read more fields right and flagged the same danger visits. Ours stays the one that decides; a model fits as a second reader on the nurse's board.</p>
+    </div>
+    <ul class="why-row" aria-label="Why the fixed reader decides">
+      <li>Works with no signal</li><li>Answers instantly</li><li>Free per visit</li><li>Same answer every time</li>
+    </ul>
+    <div id="llm"></div>
+  </section>
 
-  <h2 class="s">First held-out run, by field</h2>
-  <div class="tblwrap" id="fields"></div>
+  <section class="ev-sec" data-nav="Method" aria-labelledby="method-h">
+    <div class="ev-h">
+      <h2 id="method-h">How the test works</h2>
+      <p>The rules came first. The test visits came from someone who never saw the code.</p>
+    </div>
+    <ol class="steps">
+      <li><b>Contract first</b><span>Record format and danger rules (<a href="/how">see them</a>) written before any test sentence.</span></li>
+      <li><b>Separate writer</b><span>An AI writing pass, given only the spec, wrote visits the way ASHAs talk.</span></li>
+      <li><b>Tuning sets</b><span>200 sentences (120 + 80) used to improve the reader. Not quoted as accuracy.</span></li>
+      <li class="key"><b>Sealed set</b><span>60 kept unopened until the reader was done. The first run is the honest measure.</span></li>
+      <li class="key"><b>Second sealed set</b><span>60 more, written after the fixes, run once before submission.</span></li>
+    </ol>
+    <details class="xp">
+      <summary><b>What the visits sound like</b><span>Languages, numbers, idioms</span></summary>
+      <div class="xp-body"><p>Hindi and Marathi in Devanagari and Roman script, Indian English and mixed language; numbers as words and fractions (“dedh sau” = 150, Marathi “paavne don” = 1¾, “one forty by ninety”); Fahrenheit; negations and self-corrections; months instead of weeks; local idioms; and visits with no danger at all. A checker re-computed every right answer from the rules.</p></div>
+    </details>
+  </section>
 
-  <h2 class="s">First held-out run, by language</h2>
-  <div class="tblwrap" id="langs"></div>
+  <section class="ev-sec" data-nav="Every miss" aria-labelledby="miss-h">
+    <div class="ev-h">
+      <h2 id="miss-h">Every miss, in the open</h2>
+      <p>The first sealed run, broken down by field and language, with each miss written out.</p>
+    </div>
+    <details class="xp" id="misses-x">
+      <summary><b>Every miss</b><span id="misses-n"></span></summary>
+      <div class="xp-body">
+        <p class="miss-key"><span><i class="d"></i>Missed danger or false alarm</span><span><i></i>Field read wrong</span><span>Shown in Roman letters</span></p>
+        <div id="misses"></div>
+      </div>
+    </details>
+    <details class="xp">
+      <summary><b>By field</b><span id="fields-n"></span></summary>
+      <div class="tblwrap" id="fields"></div>
+    </details>
+    <details class="xp">
+      <summary><b>By language</b><span id="langs-n"></span></summary>
+      <div id="langs"></div>
+    </details>
+  </section>
 
-  <h2 class="s">Every miss on the first held-out run</h2>
-  <p class="muted">Shown in Roman letters. Red is a missed danger visit or a false alarm; amber is a field read wrong. The rule and field names are in small grey text.</p>
-  <div id="misses"></div>
-
-  <h2 class="s">What this test can't show</h2>
-  <ul class="muted" style="max-width:72ch">
-    <li>The sentences were written in ASHAs' style, not recorded from ASHAs. Real speech adds speech-to-text errors before our reader sees the words; a pilot must measure the two together.</li>
-    <li>It measures written transcripts of speech. Real speech through Wispr Flow and the browser is measured separately on a small set (see Real speech above), not at scale.</li>
-    <li>The writer and the reader share one spec. If the spec misses how some ASHAs speak, both miss it together.</li>
-  </ul>
+  <section class="ev-sec" data-nav="Limits" aria-labelledby="lim-h">
+    <div class="ev-h">
+      <h2 id="lim-h">What these tests don't cover yet</h2>
+      <p>A pilot with real ASHAs measures these next.</p>
+    </div>
+    <ul class="limits">
+      <li><b>Written, not recorded</b>The visits follow how ASHAs speak; none were recorded from ASHAs.</li>
+      <li><b>Speech at small scale</b>Real speech is measured on 12 visits. Speech-to-text and reading need testing together at scale.</li>
+      <li><b>One shared spec</b>The writer and the reader share a spec. If it misses how some ASHAs speak, both miss it.</li>
+    </ul>
+  </section>
 </main>
 <footer id="foot"></footer>
 <script type="module">
@@ -134,91 +120,183 @@ import { romanize } from "/js/understand.js";
 import { RULE_TABLE } from "/js/rules.js";
 mountChrome("/evidence");
 const get = (f) => fetch(`/data/${f}`).then((r) => r.ok ? r.json() : null).then((d) => (d && !d.pending ? d : null)).catch(() => null);
-const [r1, r2, h2, now, vig, rsW, rsB, adv1, advNow, adv21, adv2Now, vig2] = await Promise.all(["eval-heldout-run1.json", "eval-heldout-run2.json", "eval-heldout2.json", "eval-heldout.json", "eval-vignettes.json", "eval-realspeech-wispr-run1.json", "eval-realspeech-browser-run1.json", "eval-adversarial-run1.json", "eval-adversarial.json", "eval-adversarial2-run1.json", "eval-adversarial2.json", "eval-vignettes2-run1.json"].map(get));
-const card = (title, sub, r, cls = "") => r ? `<div class="run ${cls}"><h2>${title}</h2><p class="faint" style="margin:0">${sub}</p><div class="nums">
-  <div><b>${r.typed.fields.recall}%</b><span>of fields read right (${r.typed.fields.correct} of ${r.typed.fields.gold})</span></div>
-  <div><b>${r.typed.fields.precision}%</b><span>of filled fields correct</span></div>
-  <div><b>${r.typed.danger.caught} of ${r.typed.danger.visits}</b><span>danger visits flagged</span></div>
-  <div><b>${r.typed.danger.false_alarms} of ${r.typed.danger.normal_visits}</b><span>normal visits wrongly flagged</span></div></div>
-  <p class="faint" style="margin:10px 0 0">${r.typed.items} visits · per danger sign (not per visit): ${r.typed.flags.recall}% of signs caught, ${r.typed.flags.precision}% of raised signs were real · whole visit exactly right ${r.typed.exact_visits}% · with the visit type guessed instead of picked: ${r.auto.fields.recall}% of fields, ${r.auto.danger.caught} of ${r.auto.danger.visits} danger visits</p></div>` : "";
-document.getElementById("runs").innerHTML =
-  card("Held-out, first run", "60 sealed sentences, never seen before this run (first rule set, mohfw-2026.1, 37 rules). Run once, before any change.", r1, "headline") +
-  card("Held-out, after fixes", "Same 60 sentences, after fixing the gaps the first run found (rule set 2026.1).", r2) +
-  (now ? card("Held-out today", `Same 60 sentences with today's rule set (${esc(now.ruleset)}). The larger rule table turns 7 visits that were normal under the old rules into referrals (SSBSK 2026 Forms 3 and 4), so the split is ${now.typed.danger.visits} danger / ${now.typed.danger.normal_visits} normal. Tuned after reading them, so not independent.`, now) : "") +
-  (h2 ? card("Second sealed set", "60 new sentences written after the fixes, run once.", h2, "headline") : "");
-const rs = (eng, r) => r ? `<div class="run"><h2>Real speech: ${eng}</h2><p class="faint" style="margin:0">${r.heard} visits read aloud by a person, scored on the words the speech engine wrote. Same visits as written text for comparison.</p><div class="nums">
-  <div><b>${r.spoken.fields.recall}%</b><span>of fields right from speech (written: ${r.written.fields.recall}%)</span></div>
-  <div><b>${r.spoken.danger.caught} of ${r.spoken.danger.visits}</b><span>danger visits flagged from speech (written: ${r.written.danger.caught} of ${r.written.danger.visits})</span></div>
-  <div><b>${r.spoken.danger.false_alarms} of ${r.spoken.danger.normal_visits}</b><span>normal visits wrongly flagged from speech</span></div>
-  <div><b>${r.spoken.fields.precision}%</b><span>of filled fields correct from speech</span></div></div></div>` : "";
-document.getElementById("adv").innerHTML =
-  card("Independent set, first run", "100 tricky visits written by a separate writer that never saw the code: colloquial danger phrases, other people's symptoms, denials, mild vs severe, exact thresholds. Run once, before any change.", adv1, "headline") +
-  (advNow && adv1 && advNow.run_at !== adv1.run_at ? card("Independent set, after fixes", "Same 100 visits after fixing the gaps the first run found. Tuned on, so not independent.", advNow) : "") +
-  card("Second independent set, first run", "60 visits in mostly English and clinical shorthand (\u201cno h/o fits\u201d, \u201ctemp 101.4F\u201d, \u201cwt 2.1kg\u201d), written by another separate writer and run once against the reader as it was. False alarms: 9 of 21.", adv21, "headline") +
-  (adv2Now && adv21 && adv2Now.run_at !== adv21.run_at ? card("Second independent set, after fixes", `Same 60 after fixing what the first run found. Tuned on, so not independent. Newer rules (low mood after birth now refers; weight loss after birth weight is now checked) turn visits that were normal into danger visits, so the split is now ${adv2Now.typed.danger.visits} danger / ${adv2Now.typed.danger.normal_visits} normal.`, adv2Now) : "");
-document.getElementById("speech").innerHTML = (rs("Wispr Flow", rsW) + rs("browser microphone", rsB)) || `<p class="muted">Not run yet. A person reads 12 of the held-out visits aloud on the <a href="/dictation.html">real speech test page</a>, once through Wispr Flow and once through the browser's microphone; the results appear here.</p>`;
-const vig2Card = vig2 ? `<div class="run headline"><h2>Sealed guideline cases, first run on the shipped rules</h2><p class="faint" style="margin:0">${vig2.items} cases written by a separate writer from the guideline text alone (each label quotes its page), run once before any change.</p><div class="nums">
-  <div><b>${vig2.refer.tp} of ${vig2.refer.positives}</b><span>cases that should refer were caught</span></div>
-  <div><b>${vig2.refer.tn} of ${vig2.refer.negatives}</b><span>cases that should not refer were left alone</span></div>
-  <div><b>${vig2.urgent.caught} of ${vig2.urgent.gold}</b><span>urgent cases got an urgent flag</span></div>
-  <div><b>${vig2.urgent.precision}%</b><span>of urgent flags were on cases labelled urgent</span></div></div></div>` : "";
-document.getElementById("vig").innerHTML = vig2Card + (vig ? `<div class="run"><h2>Against the guideline text</h2><p class="faint" style="margin:0">${vig.items} short cases, each labelled "should refer" or not, and urgent or not, from the guideline wording before the rules were run.</p><div class="nums">
-  <div><b>11 of 24</b><span>should-refer cases caught on the first run, with the old 37-rule table</span></div>
-  <div><b>${vig.refer.tp} of ${vig.refer.positives}</b><span>caught today (${esc(vig.ruleset)}); three labels were corrected from the guideline text, and the cases are tuned on since, so not independent</span></div>
-  <div><b>${vig.refer.tn} of ${vig.refer.negatives}</b><span>cases that should not refer, left alone</span></div>
-  <div><b>${vig.urgent.caught} of ${vig.urgent.gold}</b><span>urgent cases got an urgent flag today</span></div></div>
-  <p class="faint" style="margin:10px 0 0">The first run showed the old table had no rules for high BP after birth, high-risk pregnancy or several newborn signs. Three labels were later corrected from the source text, not from the rules. Details in eval/README.md.</p></div>` : "");
-// first run vs after fixes, fields read right, from the published eval files
-{
-  const pct = (d) => d?.typed?.fields?.recall;
-  const rows = [
-    ["60 everyday visits, sealed", "our own spec", r1, r2],
-    ["100 tricky visits", "a separate writer", adv1, advNow],
-    ["60 clinical-shorthand visits", "another separate writer", adv21, adv2Now],
-    ["60 visits written on 27 Nov", "the second sealed set, run once", h2, null],
-  ].filter(([, , a]) => pct(a) != null);
-  const bar = (cls, v, note = "") => v == null ? "" : `<div class="bar ${cls}" title="${v}%"><span class="trk"><i style="width:${v}%"></i></span><b>${v}%${note ? `<small>${note}</small>` : ""}</b></div>`;
-  document.getElementById("pair").innerHTML = `<div class="pair-h"><h2 id="pair-h">Fields read right, first run and after fixes</h2><span class="pair-key"><span><i class="k1"></i>First run</span><span><i class="k2"></i>After fixes</span></span></div>`
-    + rows.map(([l, sub, a, b]) => `<div class="pr"><span class="pr-l">${esc(l)}<small>${esc(sub)}</small></span><div class="bars">${bar("first", pct(a), `${a.typed.danger.caught} of ${a.typed.danger.visits} danger visits`)}${b && pct(b) != null && b.run_at !== a.run_at ? bar("after", pct(b), "tuned on, not independent") : ""}</div></div>`).join("")
-    + `<p class="pair-cap">Bars start at 0%. "After fixes" was measured on the same visits after fixing what the first run missed. The full numbers are in the table below.</p>`;
-  if (r1) document.getElementById("headline").textContent = `On ${r1.typed.items} sealed visit transcripts it had never seen, the first run read ${pct(r1)}% of record fields right and flagged ${r1.typed.danger.caught} of ${r1.typed.danger.visits} danger visits.`;
-}
-const f = r1.typed.by_field;
-const NAMES = { name: "Name", day: "Day", weight_g: "Newborn weight", feeding: "Feeding", symptoms: "Signs (present or absent)", resp_rate: "Breaths a minute", temp_c: "Temperature", month: "Month of pregnancy", bp_sys: "BP (upper)", bp_dia: "BP (lower)", weeks: "Weeks of pregnancy", albumin: "Urine albumin", hb: "Hb", fetal_movement: "Baby's movement", ifa_tablets: "Iron tablets", weight_kg: "Mother's weight", pads: "Pads a day" };
-document.getElementById("fields").innerHTML = `<table class="t"><thead><tr><th>Field</th><th>In the answers</th><th>Read right</th><th>Recall</th><th>Precision</th></tr></thead><tbody>${Object.entries(f).sort((a, b) => b[1].gold - a[1].gold).map(([k, v]) => `<tr><td>${esc(NAMES[k] || k)}</td><td class="n">${v.gold}</td><td class="n">${v.hit}</td><td class="n">${v.recall ?? "—"}%</td><td class="n">${v.precision ?? "—"}%</td></tr>`).join("")}</tbody></table>`;
-const L = { "hi/devanagari": "Hindi, Devanagari", "hi/roman": "Hindi, Roman script", "mr/devanagari": "Marathi, Devanagari", "mr/roman": "Marathi, Roman script", "en/roman": "English", "mix/devanagari": "Mixed, Devanagari", "mix/roman": "Mixed, Roman script" };
-document.getElementById("langs").innerHTML = `<table class="t"><thead><tr><th>Language</th><th>Visits</th><th>Whole visit exactly right</th></tr></thead><tbody>${Object.entries(r1.typed.by_lang).map(([k, v]) => `<tr><td>${esc(L[k] || k)}</td><td class="n">${v.n}</td><td class="n">${v.ok} (${v.pct}%)</td></tr>`).join("")}</tbody></table><p class="faint">Small groups: the Roman-script Marathi group has 3 visits, so its percentage moves a lot with one miss.</p>`;
-const RULE_TITLE = Object.fromEntries(RULE_TABLE.map((r) => [r.code, r.title]));
-const flagName = (c) => `${esc(RULE_TITLE[c] || c.replace(/_/g, " "))} <code>${esc(c)}</code>`;
-const val = (x) => x === "undefined" ? "empty" : x === "true" ? "“yes”" : x === "false" ? "“no”" : x;
-function plain(w) {
-  const m = String(w).match(/^([\w.]+): want (.*?) got (.*)$/);
-  if (!m) return `<code>${esc(w)}</code>`;
-  const [, f, want, got] = m;
-  const label = f.startsWith("symptoms.") ? f.slice(9).replace(/_/g, " ") : (NAMES[f] || f);
-  return `${esc(label[0].toUpperCase() + label.slice(1))}: should be ${esc(val(want))}, read ${esc(val(got))} <code>${esc(f)}</code>`;
-}
-document.getElementById("misses").innerHTML = r1.typed.misses.map((m) => {
-  const danger = m.flags_want.join() !== [...m.flags_got].sort().join() && (m.flags_want.some((c) => !m.flags_got.includes(c)) || m.flags_got.some((c) => !m.flags_want.includes(c)));
-  const missed = m.flags_want.filter((c) => !m.flags_got.includes(c)), extra = m.flags_got.filter((c) => !m.flags_want.includes(c));
-  return `<div class="miss ${danger ? "danger" : ""}"><p class="said">${esc(romanize(m.said))}</p>${m.wrong.map((w) => `<p>${plain(w)}</p>`).join("")}${missed.length ? `<p><b>Missed danger sign:</b> ${missed.map(flagName).join(", ")}</p>` : ""}${extra.length ? `<p><b>False alarm:</b> ${extra.map(flagName).join(", ")}</p>` : ""}<p class="faint">${esc(m.id)}</p></div>`;
-}).join("");
+const [r1, r2, h2, now, vig, rsW, rsB, adv1, advNow, adv21, adv2Now, vig2, rsWnow, rsBnow, llm] = await Promise.all(["eval-heldout-run1.json", "eval-heldout-run2.json", "eval-heldout2.json", "eval-heldout.json", "eval-vignettes.json", "eval-realspeech-wispr-run1.json", "eval-realspeech-browser-run1.json", "eval-adversarial-run1.json", "eval-adversarial.json", "eval-adversarial2-run1.json", "eval-adversarial2.json", "eval-vignettes2-run1.json", "eval-realspeech-wispr.json", "eval-realspeech-browser.json", "eval-llm.json"].map(get));
+const $ = (id) => document.getElementById(id);
+const pct = (d) => d?.typed?.fields?.recall;
+const of = (a, b) => `${a} of ${b}`;
+const later = (a, b) => (a && b && b.run_at !== a.run_at ? b : null); // a tuned re-run on the same visits
+const day = (iso) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
+const track = (v, cls = "f") => `<span class="trk" aria-hidden="true"><i class="${cls}" style="width:${v}%"></i></span>`;
 
-const llm = await get("eval-llm.json");
+// ---- headline: the sealed first run ----
+if (r1) {
+  const d = r1.typed.danger;
+  $("headline").textContent = `The first run on ${r1.typed.items} sealed visit transcripts it had never seen, before any fix.`;
+  $("stats").innerHTML = [
+    [`${pct(r1)}<small>%</small>`, "of record fields read right"],
+    [of(d.caught, d.visits), "danger visits flagged"],
+    [of(d.false_alarms, d.normal_visits), "normal visits wrongly flagged"],
+  ].map(([v, l]) => `<div><dt>${l}</dt><dd>${v}</dd></div>`).join("");
+}
+
+// ---- scoreboard: every first run, with the tuned re-run hatched beside it ----
+{
+  const rows = [
+    ["Everyday visits", `${r1?.typed.items} sealed, our own spec`, r1, later(r1, r2)],
+    ["Tricky visits", `${adv1?.typed.items} by a separate writer`, adv1, later(adv1, advNow)],
+    ["Clinical shorthand", `${adv21?.typed.items} by another separate writer`, adv21, later(adv21, adv2Now)],
+    ["Second sealed set", `${h2?.typed.items} written on 27 Nov, run once`, h2, null],
+  ].filter(([, , a]) => pct(a) != null);
+  const fieldCell = (a, b) => {
+    const v = pct(a), t = pct(b);
+    const hatch = t != null && t > v ? `<i class="h" style="left:calc(${v}% - 4px);width:calc(${(t - v).toFixed(1)}% + 4px)"></i>` : "";
+    return `<div class="sb-cell-bar"><div class="sb-bar"><span class="trk" aria-hidden="true"><i class="f" style="width:${v}%"></i>${hatch}</span><b>${v}%</b></div>${t != null ? `<small class="sb-tuned">After fixes <span class="num">${t}%</span>, tuned on these visits</small>` : ""}</div>`;
+  };
+  const row = (l, sub, field, dz, fa) => `<div class="sb-row" role="row"><div class="sb-l" role="rowheader"><b>${esc(l)}</b><small>${esc(sub)}</small></div>${field}<div class="sb-n" role="cell" data-l="Danger visits flagged">${dz}</div><div class="sb-n" role="cell" data-l="Normal visits wrongly flagged">${fa}</div></div>`;
+  const body = rows.map(([l, sub, a, b]) => row(l, sub, fieldCell(a, b), of(a.typed.danger.caught, a.typed.danger.visits), of(a.typed.danger.false_alarms, a.typed.danger.normal_visits))).join("")
+    + (vig2 ? row("Guideline cases", `${vig2.items} labelled from the guideline text`, `<div class="sb-cell-bar sb-na">No record fields: refer or not</div>`, of(vig2.refer.tp, vig2.refer.positives), of(vig2.refer.fp, vig2.refer.negatives)) : "");
+  $("pair").innerHTML = `<div class="sb-top"><h2 id="pair-h">Every first run, before any fix</h2><span class="sb-key"><span><i></i>Sealed first run</span><span><i class="h"></i>After fixes (tuned, not independent)</span></span></div>`
+    + `<div role="table" aria-labelledby="pair-h"><div class="sb-row sb-head" role="row"><span role="columnheader">Test</span><span role="columnheader">Fields read right (bars start at 0%)</span><span role="columnheader">Danger visits flagged</span><span role="columnheader">Normal visits wrongly flagged</span></div>${body}</div>`;
+}
+
+// ---- each test, in tabs ----
+const card = (title, sub, r, kind) => r ? `<article class="rc ${kind}"><div class="rc-top"><h3>${title}</h3><span class="tag ${kind}">${kind === "sealed" ? "Sealed" : "Tuned"}</span></div><p class="rc-sub">${sub}</p>
+  <dl class="rc-nums">
+    <div><dt>fields read right <small>(${of(r.typed.fields.correct, r.typed.fields.gold)})</small></dt><dd>${r.typed.fields.recall}%</dd></div>
+    <div><dt>filled fields correct</dt><dd>${r.typed.fields.precision}%</dd></div>
+    <div><dt>danger visits flagged</dt><dd>${of(r.typed.danger.caught, r.typed.danger.visits)}</dd></div>
+    <div><dt>normal visits wrongly flagged</dt><dd>${of(r.typed.danger.false_alarms, r.typed.danger.normal_visits)}</dd></div>
+  </dl>
+  <details class="more rc-foot"><summary>More measures</summary><dl class="mini">
+    <dt>Danger signs caught (per sign)</dt><dd>${r.typed.flags.recall}%</dd>
+    <dt>Raised signs that were real</dt><dd>${r.typed.flags.precision}%</dd>
+    <dt>Whole visit exactly right</dt><dd>${r.typed.exact_visits}%</dd>
+    <dt>Visit type guessed, fields read right</dt><dd>${r.auto.fields.recall}%</dd>
+    <dt>Visit type guessed, danger visits flagged</dt><dd>${of(r.auto.danger.caught, r.auto.danger.visits)}</dd>
+  </dl></details></article>` : "";
+const tabs = [
+  { id: "everyday", label: "Everyday", r: r1, sub: "Visits written from our own spec, kept sealed until the reader was finished.", cards: [
+    card("First run", `${r1?.typed.items} sealed visits, first rule set (${esc(r1?.ruleset || "")}, 37 rules). Run once, before any change.`, r1, "sealed"),
+    card("After fixes", "Same visits, after fixing the gaps the first run found.", later(r1, r2), "tuned"),
+    now ? card("Today", `Same visits, today's rules (${esc(now.ruleset)}). The larger rule table (SSBSK 2026 Forms 3 and 4) turns 7 normal visits into referrals: ${now.typed.danger.visits} danger, ${now.typed.danger.normal_visits} normal.`, now, "tuned") : ""] },
+  { id: "tricky", label: "Tricky", r: adv1, sub: "Deliberately hard visits from a separate writer that never saw the code: colloquial danger phrases, other people's symptoms, denials, mild vs severe, exact thresholds.", cards: [
+    card("First run", `${adv1?.typed.items} visits, run once against the reader as it was.`, adv1, "sealed"),
+    card("After fixes", "Same visits, after fixing what the first run found.", later(adv1, advNow), "tuned")] },
+  { id: "shorthand", label: "Shorthand", r: adv21, sub: "Mostly English clinical shorthand (“no h/o fits”, “temp 101.4F”, “wt 2.1kg”) from another separate writer.", cards: [
+    card("First run", `${adv21?.typed.items} visits, run once against the reader as it was.`, adv21, "sealed"),
+    adv2Now && later(adv21, adv2Now) ? card("After fixes", `Same visits after fixes. Newer rules (low mood after birth refers; weight loss after birth is checked) make the split ${adv2Now.typed.danger.visits} danger, ${adv2Now.typed.danger.normal_visits} normal.`, adv2Now, "tuned") : ""] },
+  { id: "sealed2", label: "Second sealed", r: h2, sub: "Written after the fixes, kept unopened, run once before submission.", cards: [
+    card("First run", `${h2?.typed.items} new visits, run once.`, h2, "sealed")] },
+].filter((t) => t.r);
+$("runs").innerHTML = `<div class="tabs" role="tablist" aria-label="Tests">${tabs.map((t, i) => `<button role="tab" id="tab-${t.id}" aria-controls="panel-${t.id}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${t.label}<span class="num">${t.r.typed.items}</span></button>`).join("")}</div>`
+  + tabs.map((t, i) => `<div role="tabpanel" id="panel-${t.id}" aria-labelledby="tab-${t.id}" tabindex="0"${i ? " hidden" : ""}><p class="tab-sub">${t.sub}</p><div class="rc-grid">${t.cards.join("")}</div></div>`).join("");
+{
+  const list = [...document.querySelectorAll('#runs [role="tab"]')];
+  const pick = (tab, focus) => {
+    list.forEach((b) => { const on = b === tab; b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; $(b.getAttribute("aria-controls")).hidden = !on; });
+    if (focus) tab.focus();
+  };
+  list.forEach((b, i) => {
+    b.addEventListener("click", () => pick(b));
+    b.addEventListener("keydown", (e) => {
+      const k = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: list.length - 1 }[e.key];
+      if (k == null) return;
+      e.preventDefault(); pick(list[(k + list.length) % list.length], true);
+    });
+  });
+}
+
+// ---- real speech ----
+const same = (a, b) => JSON.stringify([a.spoken.fields, a.spoken.danger]) === JSON.stringify([b.spoken.fields, b.spoken.danger]);
+const rs = (eng, r, rNow) => {
+  if (!r) return "";
+  const again = later(r, rNow);
+  return `<article class="rc"><div class="rc-top"><h3>${eng}</h3><span class="tag sealed">First run</span></div><p class="rc-sub">${r.heard} visits read aloud by a person.</p>
+  <div class="sp-bars">
+    <div class="sp-bar"><span>From speech</span>${track(r.spoken.fields.recall)}<b>${r.spoken.fields.recall}%</b></div>
+    <div class="sp-bar"><span>From written text</span>${track(r.written.fields.recall, "s")}<b>${r.written.fields.recall}%</b></div>
+  </div>
+  <dl class="rc-nums">
+    <div><dt>danger visits flagged from speech <small>(written: ${of(r.written.danger.caught, r.written.danger.visits)})</small></dt><dd>${of(r.spoken.danger.caught, r.spoken.danger.visits)}</dd></div>
+    <div><dt>normal visits wrongly flagged</dt><dd>${of(r.spoken.danger.false_alarms, r.spoken.danger.normal_visits)}</dd></div>
+    <div><dt>filled fields correct from speech</dt><dd>${r.spoken.fields.precision}%</dd></div>
+    <div><dt>fields in the answers</dt><dd>${r.spoken.fields.gold}</dd></div>
+  </dl>
+  ${again ? `<p class="rescore"><b>Re-scored ${day(again.run_at)} with today's reader:</b> ${same(r, again) ? "same result." : `${again.spoken.fields.recall}% of fields, ${again.spoken.fields.precision}% of filled fields correct, ${of(again.spoken.danger.caught, again.spoken.danger.visits)} danger visits, ${of(again.spoken.danger.false_alarms, again.spoken.danger.normal_visits)} false alarms. Looked at while fixing the reader, so tuned.`}</p>` : ""}</article>`;
+};
+$("speech").innerHTML = (rs("Wispr Flow", rsW, rsWnow) + rs("Chrome microphone", rsB, rsBnow)) ? `<div class="sp-grid">${rs("Wispr Flow", rsW, rsWnow) + rs("Chrome microphone", rsB, rsBnow)}</div>`
+  : `<p class="muted">Not run yet. A person reads 12 of the held-out visits aloud on the <a href="/dictation.html">real speech test page</a>; the results appear here.</p>`;
+
+// ---- against the guidelines ----
+$("vig").innerHTML = (vig2 ? `<article class="rc sealed"><div class="rc-top"><h3>Sealed guideline cases</h3><span class="tag sealed">Sealed</span></div><p class="rc-sub">${vig2.items} cases by a separate writer from the guideline text alone, each label quoting its page. First run on the shipped rules.</p>
+  <dl class="rc-nums">
+    <div><dt>should refer, caught</dt><dd>${of(vig2.refer.tp, vig2.refer.positives)}</dd></div>
+    <div><dt>should not refer, left alone</dt><dd>${of(vig2.refer.tn, vig2.refer.negatives)}</dd></div>
+    <div><dt>urgent cases flagged urgent</dt><dd>${of(vig2.urgent.caught, vig2.urgent.gold)}</dd></div>
+    <div><dt>urgent flags on urgent cases</dt><dd>${vig2.urgent.precision}%</dd></div>
+  </dl><div class="rc-foot" style="height:14px"></div></article>` : "")
+  + (vig ? `<article class="rc"><div class="rc-top"><h3>First guideline cases</h3><span class="tag tuned">Tuned since</span></div><p class="rc-sub">${vig.items} short cases, labelled from the guideline wording.</p>
+  <dl class="rc-nums">
+    <div><dt>caught on the first run <small>(old 37-rule table)</small></dt><dd>11 of 24</dd></div>
+    <div><dt>caught today <small>(${esc(vig.ruleset)}, tuned)</small></dt><dd>${of(vig.refer.tp, vig.refer.positives)}</dd></div>
+    <div><dt>should not refer, left alone</dt><dd>${of(vig.refer.tn, vig.refer.negatives)}</dd></div>
+    <div><dt>urgent cases flagged urgent today</dt><dd>${of(vig.urgent.caught, vig.urgent.gold)}</dd></div>
+  </dl>
+  <details class="more rc-foot"><summary>What the first run changed</summary><p class="rc-sub" style="margin:0 0 14px">The old table had no rules for high BP after birth, high-risk pregnancy or several newborn signs; those were added. Three labels were later corrected from the source text, not from the rules. Details in eval/README.md.</p></details></article>` : "");
+
+// ---- compared with a large AI model ----
 if (llm?.sets?.heldout2) {
   const h = llm.sets.heldout2, L = h.llm, D = h.deterministic_typed, v = (x) => x?.mean ?? x, C = llm.harness_v1_alphabetical_keys?.sets?.heldout2?.consistency;
+  const nD = h.deterministic_counts?.danger_visits ?? 37, nN = h.deterministic_counts?.normal_visits ?? 23, S = h.deterministic_sealed_run1;
   const row = (k, a, b) => `<tr><td>${k}</td><td class="n">${a}</td><td class="n">${b}</td></tr>`;
-  document.getElementById("llm").innerHTML = `<table class="t"><thead><tr><th>Second sealed set, ${h.items} visits</th><th>Ghar Bhet reader</th><th>Gemini 3.5 Flash</th></tr></thead><tbody>`
+  $("llm").innerHTML = `<div class="tblwrap"><table class="t"><thead><tr><th>Second sealed set, ${h.items} visits</th><th>Ghar Bhet reader</th><th>Gemini 3.5 Flash</th></tr></thead><tbody>`
     + row("Fields read right", `${D.fields_recall}%`, `${v(L.fields_recall)}%`)
     + row("Filled fields correct", `${D.fields_precision}%`, `${v(L.fields_precision)}%`)
-    + row("Danger visits flagged", `${D.danger_caught} of 37`, `${v(L.danger_caught)} of 37`)
-    + row("Normal visits wrongly flagged", `${D.false_alarms} of 23`, `${v(L.false_alarms)} of 23`)
+    + row("Danger visits flagged", of(D.danger_caught, nD), of(v(L.danger_caught), nD))
+    + row("Normal visits wrongly flagged", of(D.false_alarms, nN), of(v(L.false_alarms), nN))
     + row("Danger signs caught", `${D.flags_recall}%`, `${v(L.flags_recall)}%`)
     + row("Whole visit exactly right", `${D.exact_visits}%`, `${v(L.exact_visits)}%`)
     + row("Time per visit", "instant, offline", `${(h.latency_ms.median_per_visit / 1000).toFixed(1)} s, online`)
-    + row("Same refer decision on every run", `${h.items} of ${h.items}`, C ? `${h.items - C.refer_decision_changed} of ${h.items}` : "not measured")
-    + `</tbody></table><p class="faint">Time is the median; the slowest tenth of model calls took ${Math.round(h.latency_ms.p90 / 1000)} s or more. One run of the model on ${esc(llm.date)} under rule set ${esc(llm.ruleset)}; our reader's column is today's reader, which was tuned after the first sealed run (that run: 36 of 37). The same-decision figure comes from 3 earlier runs at temperature 0 with a schema-order bug that lowered the model's field scores; the bug does not change how much a run varies. Prompt, raw runs and cost are in <a href="https://github.com/RohanGlitched/ghar-bhet/tree/main/eval">eval/</a> (llm.js, llm-results.json).</p>`;
+    + row("Same refer decision on every run", of(h.items, h.items), C ? of(h.items - C.refer_decision_changed, h.items) : "not measured")
+    + `</tbody></table></div><p class="ev-note">Our column is today's reader, tuned after this set's first run (${S ? of(S.danger_caught, nD) : "36 of 37"} danger visits then).</p>`
+    + `<details class="xp"><summary><b>About this comparison</b><span>Settings, timing, raw runs</span></summary><div class="xp-body"><ul>
+      <li>Temperature 0, the same record format, no examples from any test set. One run on ${esc(llm.date)} under rule set ${esc(llm.ruleset)}.</li>
+      <li>Time is the median; the slowest tenth of model calls took ${Math.round(h.latency_ms.p90 / 1000)} s or more.</li>
+      <li>The same-decision figure comes from 3 earlier runs at temperature 0 with a schema-order bug that lowered the model's field scores; the bug does not change how much a run varies.</li>
+      <li>Prompt, raw runs and cost are in <a href="https://github.com/RohanGlitched/ghar-bhet/tree/main/eval">eval/</a> (llm.js, llm-results.json).</li></ul></div></details>`;
 }
+
+// ---- every miss on the first sealed run ----
+if (r1) {
+  const f = r1.typed.by_field;
+  const NAMES = { name: "Name", day: "Day", weight_g: "Newborn weight", feeding: "Feeding", symptoms: "Signs (present or absent)", resp_rate: "Breaths a minute", temp_c: "Temperature", month: "Month of pregnancy", bp_sys: "BP (upper)", bp_dia: "BP (lower)", weeks: "Weeks of pregnancy", albumin: "Urine albumin", hb: "Hb", fetal_movement: "Baby's movement", ifa_tablets: "Iron tablets", weight_kg: "Mother's weight", pads: "Pads a day" };
+  const bar = (p) => p == null ? "" : `<span class="cellbar" aria-hidden="true"><i style="width:${p}%"></i></span>`;
+  $("fields-n").textContent = `${Object.keys(f).length} fields, recall and precision`;
+  $("fields").innerHTML = `<table class="t"><thead><tr><th>Field</th><th class="n r">In the answers</th><th class="n r">Read right</th><th class="n">Recall</th><th class="n r">Precision</th></tr></thead><tbody>${Object.entries(f).sort((a, b) => b[1].gold - a[1].gold).map(([k, v]) => `<tr><td>${esc(NAMES[k] || k)}</td><td class="n r">${v.gold}</td><td class="n r">${v.hit}</td><td class="n">${bar(v.recall)}${v.recall ?? "—"}%</td><td class="n r">${v.precision ?? "—"}%</td></tr>`).join("")}</tbody></table>`;
+  const LG = { "hi/devanagari": "Hindi, Devanagari", "hi/roman": "Hindi, Roman script", "mr/devanagari": "Marathi, Devanagari", "mr/roman": "Marathi, Roman script", "en/roman": "English", "mix/devanagari": "Mixed, Devanagari", "mix/roman": "Mixed, Roman script" };
+  $("langs-n").textContent = `${Object.keys(r1.typed.by_lang).length} groups, whole visit exactly right`;
+  $("langs").innerHTML = `<div class="tblwrap"><table class="t"><thead><tr><th>Language</th><th class="n r">Visits</th><th class="n">Whole visit exactly right</th></tr></thead><tbody>${Object.entries(r1.typed.by_lang).map(([k, v]) => `<tr><td>${esc(LG[k] || k)}</td><td class="n r">${v.n}</td><td class="n">${bar(v.pct)}${v.ok} (${v.pct}%)</td></tr>`).join("")}</tbody></table></div><p class="ev-note" style="margin:0;padding:12px 20px 16px">Small groups move a lot with one miss: Roman-script Marathi has ${r1.typed.by_lang["mr/roman"]?.n ?? 3} visits.</p>`;
+  const RULE_TITLE = Object.fromEntries(RULE_TABLE.map((r) => [r.code, r.title]));
+  const flagName = (c) => `${esc(RULE_TITLE[c] || c.replace(/_/g, " "))} <code>${esc(c)}</code>`;
+  const val = (x) => x === "undefined" ? "empty" : x === "true" ? "“yes”" : x === "false" ? "“no”" : x;
+  const plain = (w) => {
+    const m = String(w).match(/^([\w.]+): want (.*?) got (.*)$/);
+    if (!m) return `<code>${esc(w)}</code>`;
+    const [, fl, want, got] = m;
+    const label = fl.startsWith("symptoms.") ? fl.slice(9).replace(/_/g, " ") : (NAMES[fl] || fl);
+    return `${esc(label[0].toUpperCase() + label.slice(1))}: should be ${esc(val(want))}, read ${esc(val(got))} <code>${esc(fl)}</code>`;
+  };
+  const ms = r1.typed.misses;
+  $("misses-n").textContent = `${ms.length} visits on the first sealed run`;
+  $("misses").innerHTML = ms.map((m) => {
+    const danger = m.flags_want.join() !== [...m.flags_got].sort().join() && (m.flags_want.some((c) => !m.flags_got.includes(c)) || m.flags_got.some((c) => !m.flags_want.includes(c)));
+    const missed = m.flags_want.filter((c) => !m.flags_got.includes(c)), extra = m.flags_got.filter((c) => !m.flags_want.includes(c));
+    return `<div class="miss ${danger ? "danger" : ""}"><p class="said">${esc(romanize(m.said))}</p>${m.wrong.map((w) => `<p>${plain(w)}</p>`).join("")}${missed.length ? `<p><b>Missed danger sign:</b> ${missed.map(flagName).join(", ")}</p>` : ""}${extra.length ? `<p><b>False alarm:</b> ${extra.map(flagName).join(", ")}</p>` : ""}<p class="id">${esc(m.id)}</p></div>`;
+  }).join("");
+}
+// deep links (e.g. /evidence#misses) open the expander that holds them
+const reveal = () => { const id = location.hash.slice(1), t = id ? document.getElementById(decodeURIComponent(id)) : null; const d = t?.closest("details"); if (d) { d.open = true; requestAnimationFrame(() => t.scrollIntoView()); } };
+reveal(); addEventListener("hashchange", reveal);
 </script>
 </body>
 </html>

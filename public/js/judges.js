@@ -131,7 +131,8 @@ function run() {
 
   // timing: measured, on this device
   const t = ms < 0.1 ? "under 0.1" : ms < 10 ? ms.toFixed(2) : ms.toFixed(1);
-  $("#b-time").textContent = `Read in ${t} ms on this device${n > 1 ? `, average of ${n} runs` : ""}. No server call; no AI model reads it.`;
+  $("#b-time").textContent = `${t} ms on this device · no server, no AI model`;
+  $("#b-time").title = `Read in ${t} ms${n > 1 ? `, average of ${n} runs` : ""}. No server call; no AI model reads it.`;
 
   // the body
   body({ type: TYPE, record: res.record, flags, evidence: res.evidence, text });
@@ -161,7 +162,7 @@ function run() {
   $("#b-fired").innerHTML = flags.length ? flags.map((f) => {
     const [c, w] = SEV(f);
     const src = String(f.source || "").split(";")[0].trim();
-    return `<li><span class="sev ${c}">${w}</span><div><b>${esc(f.title)}</b><span class="why">${esc(f.why)}</span><span class="src" title="${esc(f.source)}">${esc(src)}</span><code class="code">${esc(f.code)}</code></div></li>`;
+    return `<li><span class="sev ${c}">${w}</span><details class="fx"><summary><b>${esc(f.title)}</b><span class="src" title="${esc(f.source)}">${esc(src)}</span></summary><span class="why">${esc(f.why)}</span><code class="code">${esc(f.code)}</code></details></li>`;
   }).join("") : `<li class="none">No rule fired.</li>`;
 
   // what it couldn't read, what it would ask back, and what it still needs
@@ -250,7 +251,8 @@ const SCRIPT = { type: "newborn", lang: "hi", text: "Sunita ka baby 7 din ka hai
   res._text = SCRIPT.text;
   $("#s-fill").textContent = rows(res).map((r) => (r.key === "name" ? r.value : r.key.startsWith("symptoms.") ? `${r.label.toLowerCase()}: ${r.value.toLowerCase()}` : r.key === "day" ? `day ${r.value}` : r.key === "feeding" ? `feeding ${r.value}` : r.value)).join(" · ");
   const v = verdictOf(flags, notes);
-  $("#s-verdict").innerHTML = `<q>${esc(v.word)}</q>, from ${flags.length} rules: ${esc(flags.map((f) => f.title.toLowerCase()).join(", "))}.`;
+  $("#s-verdict").innerHTML = `<q>${esc(v.word)}</q>, from ${flags.length} rules`;
+  $("#s-verdict").title = flags.map((f) => f.title).join(", ");
 }
 
 /* ---------------- try to break it ---------------- */
@@ -307,12 +309,20 @@ const CASES = [
     look: "English numbers inside Hindi. Chest indrawing, so go now.", ok: ({ r, f }) => r.weight_g === 2100 && r.day === 4 && fired(f, "nb_chest_indrawing"),
     show: ({ r }) => [`${r.weight_g} g`, `day ${r.day}`] },
   { cat: "Fixed after the sealed run", type: "anc", lang: "mr", text: "Aaj Sangitachi BP ghetli, ekshe chalis baay navvad, albumin nahi, aathva mahina",
-    look: "A miss in the sealed test set's first run (Roman Marathi 'ekshe chalis baay navvad'). Fixed afterwards, so this one is no longer independent: 140/90, refer today.",
+    look: "From the sealed set's first run (Roman Marathi 'ekshe chalis baay navvad'), fixed afterwards, so not independent. 140/90, refer today.",
     ok: ({ r, f }) => r.bp_sys === 140 && r.bp_dia === 90 && fired(f, "anc_hypertension"),
     show: ({ r }) => [has(r.bp_sys) ? `BP ${r.bp_sys}/${r.bp_dia}` : "BP: not read"] },
 ];
+// the tricky words in each case, cut straight from its sentence (checked below; falls back to the whole line)
+const HITS = [["ek kilo saat sau gram"], ["Hb saadhe aath"], ["38 nahi nahi 37.8"], ["2 kilo, nahi nahi, 1 kilo 700 gram"], ["pasli nahi chal rahi"],
+  ["saas ko bukhar hai, baby theek hai"], ["saas ko bukhar hai, Meena theek hai"], ["pichli baar wajan 2 kilo tha", "aaj 2 kilo 400 gram"], ["pichli baar BP 120 by 80 tha", "aaj 140 by 90"],
+  ["taapmaan 99.5 F"], ["taapmaan 99 F"], ["BP ek sau pachaas by sau"], ["BP deedshe by shambhar"], ["dudh pit nahi", "halchal karat nahi"],
+  ["wt 1.6kg, RR 64/min, temp 101.4F, poor suck"], ["severe headache and blurred vision, no h/o fits"], ["weight two point one kg"], ["ekshe chalis baay navvad"]];
+const hitOf = (c, i) => { const h = HITS[i]; return h && h.every((x) => c.text.includes(x)) ? h : [c.text]; };
+
 function renderCases() {
   let pass = 0, limits = 0, repeat = 0;
+  const marks = [];
   const one = (c, i) => {
     const { res, flags, notes } = read(c.text, c.type);
     const again = understand(c.text, c.type);
@@ -320,29 +330,35 @@ function renderCases() {
     const ctx = { r: res.record, f: flags, res };
     const ok = !!c.ok(ctx);
     if (c.known) limits++; else if (ok) pass++;
+    marks.push({ ok, cat: c.cat, i });
     const v = verdictOf(flags, notes, res.doubts || []);
     const chips = (c.show(ctx) || []).map((x) => `<span class="chip mono">${esc(x)}</span>`).join("");
     const status = ok
-      ? `<span class="st ok" title="Checked live on this device"><svg width="16" height="16" aria-hidden="true"><use href="#j-check"/></svg>${c.known ? "Behaves as described" : "As described"}</span>`
+      ? `<span class="st ok" title="Checked live on this device"><svg width="16" height="16" aria-hidden="true"><use href="#j-check"/></svg><span class="st-t">${c.known ? "Behaves as described" : "As described"}</span></span>`
       : `<span class="st bad"><svg width="16" height="16" aria-hidden="true"><use href="#j-dash"/></svg>Differs on this device</span>`;
-    return `<article class="case${c.known ? " known" : ""}" aria-labelledby="case-${i}">
-      <div class="case-main">
-        <span class="tl">${LANGS[c.lang].label} · ${TYPE_LABEL[c.type].toLowerCase()}${c.known ? ' · <b>known limit</b>' : ""}</span>
-        <q class="case-say" id="case-${i}" lang="${c.lang === "en" ? "en" : c.lang + "-Latn"}">${esc(c.text)}</q>
-        <p class="case-look">${esc(c.look)}</p>
-      </div>
-      <div class="case-res">
-        <div class="res-line"><span class="vchip ${v.cls}">${esc(v.word)}</span>${chips}</div>
-        ${status}
-        <div class="case-acts"><button type="button" class="btn small ghost case-load" data-i="${i}">Load into the bench</button><a class="lnk" href="${esc(visitURL(c.text, c.type, c.lang))}">Run the voice loop</a></div>
-      </div>
+    const ql = c.lang === "en" ? "en" : c.lang + "-Latn";
+    return `<article class="case${c.known ? " known" : ""}${ok ? "" : " differs"}" id="case-row-${i}">
+      <details class="case-d">
+        <summary>
+          <span class="case-hit" lang="${ql}">${hitOf(c, i).map((x) => `<q>${esc(x)}</q>`).join('<span class="gap" aria-hidden="true">…</span>')}</span>
+          <span class="case-res"><span class="vchip ${v.cls}">${esc(v.word)}</span>${chips}${status}</span>
+        </summary>
+        <div class="case-more">
+          <q class="case-say" id="case-${i}" lang="${ql}">${esc(c.text)}</q>
+          <p class="case-look">${esc(c.look)}</p>
+          <p class="case-meta"><span class="tl">${LANGS[c.lang].label} · ${TYPE_LABEL[c.type].toLowerCase()}${c.known ? " · <b>known limit</b>" : ""}</span><a class="lnk" href="${esc(visitURL(c.text, c.type, c.lang))}">Run the voice loop</a></p>
+        </div>
+      </details>
+      <button type="button" class="case-load" data-i="${i}" aria-label="Load into the bench: ${esc(c.text)}"><svg width="16" height="16" aria-hidden="true"><use href="#j-up"/></svg></button>
     </article>`;
   };
   const groups = [];
   CASES.forEach((c, i) => { const g = groups[groups.length - 1]; if (g && g.cat === c.cat) g.items.push([c, i]); else groups.push({ cat: c.cat, known: !!c.known, items: [[c, i]] }); });
-  const html = groups.map((g) => `<section class="cgroup${g.known ? " known" : ""}" aria-label="${esc(g.cat)}"><h3 class="cg-h">${esc(g.cat)}<span class="mono">${g.items.length}</span></h3><div class="cg-list">${g.items.map(([c, i]) => one(c, i)).join("")}</div></section>`).join("");
+  const html = groups.map((g) => `<section class="cgroup${g.known ? " known" : ""}" aria-labelledby="cg-${g.items[0][1]}"><h3 class="cg-h" id="cg-${g.items[0][1]}">${esc(g.cat)}</h3><div class="cg-list">${g.items.map(([c, i]) => one(c, i)).join("")}</div></section>`).join("");
   $("#cases").innerHTML = html;
   for (const b of document.querySelectorAll(".case-load")) b.addEventListener("click", () => { const c = CASES[+b.dataset.i]; c.btn = b; load(c); });
+  // one tick per check, in page order: a glance shows every result
+  $("#sc-strip").innerHTML = marks.map((m) => `<i class="${m.ok ? "ok" : "bad"}" title="${esc(m.cat)}"></i>`).join("");
   const normal = CASES.length - limits;
   $("#tally").innerHTML = `<b class="mono">${pass} of ${normal}</b> behave as described, checked live on this device when the page opened.${limits ? ` Plus ${limits} known limit, shown as it is.` : ""}`;
   return { repeat, total: CASES.length };
@@ -376,73 +392,71 @@ function renderStats() {
   const watch = RULE_TABLE.filter((r) => r.severity === "watch").length;
   const checks = Object.values(ASK_CHECKS).reduce((a, l) => a + l.length, 0);
   const per = ["newborn", "anc", "pnc"].map((t) => `${RULE_TABLE.filter((r) => r.type === t).length} ${TYPE_LABEL[t].toLowerCase()}`).join(" · ");
-  $("#stats").innerHTML = [
-    [n, "rules, each with a source", `${per}. Rule set ${RULESET.id}.`],
-    [urgent, "Go now", "Leave at once, call 108."],
-    [refer, "Refer today", "A doctor or the PHC today."],
-    [watch, "Watch", "Advise, check again, tell the nurse."],
-    [checks, "danger-sign questions", "Asked out loud when she didn't mention them."],
-  ].map(([b, l, s]) => `<li><b class="mono">${b}</b><span>${esc(l)}</span><small>${esc(s)}</small></li>`).join("");
+  $("#rs-n").textContent = n;
+  $("#rs-per").textContent = `${per} · rule set ${RULESET.id}`;
+  $("#rs-checks").textContent = checks;
+  const seg = [["urgent", urgent, "Go now", "Leave at once, call 108"], ["refer", refer, "Refer today", "A doctor or the PHC today"], ["watch", watch, "Watch", "Advise, check again, tell the nurse"]];
+  const bar = $("#rs-bar");
+  bar.setAttribute("aria-label", seg.map(([, c, l]) => `${c} ${l}`).join(", "));
+  bar.innerHTML = seg.map(([cls, c]) => `<i class="${cls}" style="flex:${c} 1 0"></i>`).join("");
+  $("#rs-key").innerHTML = seg.map(([cls, c, l, s]) => `<li class="${cls}"><b class="mono">${c}</b><span>${esc(l)}</span><small>${esc(s)}</small></li>`).join("");
 }
 
 async function renderMeasured() {
   const get = (f) => fetch(`/data/${f}`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
   const [h1, h2, a1, a2, v2, w, c] = await Promise.all(["eval-heldout-run1.json", "eval-heldout2.json", "eval-adversarial-run1.json", "eval-adversarial2-run1.json", "eval-vignettes2-run1.json", "eval-realspeech-wispr-run1.json", "eval-realspeech-browser-run1.json"].map(get));
-  const typed = (d, label) => d && `<tr><th scope="row">${label(d)}</th><td class="n">${d.typed.fields.recall}%<small>${d.typed.fields.correct} of ${d.typed.fields.gold}</small></td><td class="n">${d.typed.danger.caught} of ${d.typed.danger.visits}</td><td class="n">${d.typed.danger.false_alarms} of ${d.typed.danger.normal_visits}</td></tr>`;
-  const speech = (d, eng) => d && `<tr><th scope="row">${d.heard} visits read aloud, through ${eng}</th><td class="n">${d.spoken.fields.recall}%<small>written: ${d.written.fields.recall}%</small></td><td class="n">${d.spoken.danger.caught} of ${d.spoken.danger.visits}</td><td class="n">${d.spoken.danger.false_alarms} of ${d.spoken.danger.normal_visits}</td></tr>`;
+  // a thin bar under each share, drawn to scale (0 to 100%)
+  const pct = (v, sub) => `<td class="n"><span class="pv">${v}%</span><span class="pbar" aria-hidden="true"><i style="width:${Math.max(0, Math.min(100, +v))}%"></i></span>${sub ? `<small>${sub}</small>` : ""}</td>`;
+  const typed = (d, label) => d && `<tr><th scope="row">${label(d)}</th>${pct(d.typed.fields.recall, `${d.typed.fields.correct} of ${d.typed.fields.gold}`)}<td class="n">${d.typed.danger.caught} of ${d.typed.danger.visits}</td><td class="n">${d.typed.danger.false_alarms} of ${d.typed.danger.normal_visits}</td></tr>`;
+  const speech = (d, eng) => d && `<tr><th scope="row">${d.heard} visits read aloud, through ${eng}</th>${pct(d.spoken.fields.recall, `written: ${d.written.fields.recall}%`)}<td class="n">${d.spoken.danger.caught} of ${d.spoken.danger.visits}</td><td class="n">${d.spoken.danger.false_alarms} of ${d.spoken.danger.normal_visits}</td></tr>`;
+  const grp = (t) => `<tr class="grp"><th scope="rowgroup" colspan="4">${t}</th></tr>`;
   const rowsHTML = [
+    grp("Typed"),
     typed(h1, (d) => `${d.typed.items} everyday visits, sealed until the reader was done`),
     typed(h2, (d) => `${d.typed.items} new visits written after every fix, run once`),
     typed(a1, (d) => `${d.typed.items} tricky visits by a separate writer that never saw the code`),
     typed(a2, (d) => `${d.typed.items} English clinical-shorthand visits`),
     v2 && `<tr><th scope="row">${v2.items} cases labelled from guideline text only</th><td class="n faint">n/a</td><td class="n">${v2.refer.tp} of ${v2.refer.positives}</td><td class="n">${v2.refer.fp} of ${v2.refer.negatives}</td></tr>`,
+    (w || c) && grp("Spoken"),
     speech(w, "Wispr Flow"),
     speech(c, "Chrome's mic"),
   ].filter(Boolean).join("");
   $("#m-table").insertAdjacentHTML("beforeend", `<thead><tr><th scope="col">Test set, first run</th><th scope="col">Fields read right</th><th scope="col">Danger visits flagged</th><th scope="col">Normal visits flagged</th></tr></thead><tbody>${rowsHTML}</tbody>`);
   const parts = [];
   if (h1) parts.push(`Every miss is published: <a href="/evidence#misses">${h1.typed.misses.length} on the first sealed run</a>, with the words that caused each.`);
-  if (w && c) parts.push(`Speech-to-text sets the ceiling: on the same ${w.heard} visits, fields read right were ${w.written.fields.recall}% written, ${w.spoken.fields.recall}% through Wispr Flow and ${c.spoken.fields.recall}% through Chrome's mic, while danger visits flagged stayed at ${w.spoken.danger.caught} of ${w.spoken.danger.visits} and ${c.spoken.danger.caught} of ${c.spoken.danger.visits}. In a noisy hall, a headset helps.`);
+  if (w && c) parts.push(`In a noisy hall, a headset helps.`);
   $("#m-honest").innerHTML = parts.join(" ");
 }
-$("#m-tests").textContent = "Plus automated unit tests and a browser voice test suite in the repository.";
+$("#m-tests").textContent = "From the published eval files. Unit and browser voice tests live in the repository.";
 
 /* ---------------- criteria map ---------------- */
 const L = (href, t) => `<a href="${href}">${esc(t)}</a>`;
 const CRIT = [
   ["Round 1 · Mentors, 100 points", [
-    ["Build depth", "50%", "The logic, data and fallbacks you built beyond the APIs", [L("#bench", "Test bench"), L("#depth", "What holds it up"), L("/how#rules-title", "Every rule and its source"), L("https://github.com/RohanGlitched/ghar-bhet", "Source code")]],
-    ["Live reliability", "20%", "Mentors use it themselves, off-script, and it holds up", [L("#break", "Try to break it"), L("/visit", "Speak a visit"), L("#offline", "Offline outbox")]],
-    ["Voice-first flow", "15%", "How much of the core task runs on voice", [L("/visit", "The answer loop"), L("#cmds", "Spoken commands"), L("/anm#ask", "Ask the board out loud")]],
-    ["User fit for voice", "15%", "A clear user, a real pain point, and why voice wins", [L("/#problem", "The ASHA and the problem"), L("/#voice", "Why voice")]],
+    ["Build depth", "50%", "The logic, data and fallbacks you built beyond the APIs", [L("#bench", "Test bench"), L("#depth", "How it works"), L("/how#rules-title", "Every rule"), L("https://github.com/RohanGlitched/ghar-bhet", "Source code")]],
+    ["Live reliability", "20%", "Mentors use it themselves, off-script, and it holds up", [L("#break", "Break it"), L("/visit", "Speak a visit"), L("#offline", "Offline")]],
+    ["Voice-first flow", "15%", "How much of the core task runs on voice", [L("/visit", "Answer loop"), L("#cmds", "Commands"), L("/anm#ask", "Ask the board")]],
+    ["User fit for voice", "15%", "A clear user, a real pain point, and why voice wins", [L("/#problem", "The problem"), L("/#voice", "Why voice")]],
   ]],
   ["Round 2 · Investor jury, top 15", [
-    ["Problem and market", "", "", [L("/#problem", "The problem, with sources"), L("/#business", "Who pays")]],
-    ["Competitive edge and adoption", "", "", [L("#compare", "How it compares"), L("/#business", "Who pays, and the next 90 days"), L("#risks", "What it depends on")]],
-    ["Technical depth", "", "", [L("#depth", "What holds it up"), L("/evidence", "Test results"), L("/how", "Rules and method")]],
-    ["Risks", "", "", [L("#risks", "Risks and the plan for each"), L("/evidence#misses", "Every miss")]],
+    ["Problem and market", "", "", [L("/#problem", "The problem"), L("/#business", "Who pays")]],
+    ["Competitive edge and adoption", "", "", [L("#compare", "Compare"), L("/#business", "Next 90 days"), L("#risks", "Dependencies")]],
+    ["Technical depth", "", "", [L("#depth", "How it works"), L("/evidence", "Test results"), L("/how", "Method")]],
+    ["Risks", "", "", [L("#risks", "Risks and plans"), L("/evidence#misses", "Every miss")]],
   ]],
   ["Special awards", [
-    ["Best UX", "", "", [L("/visit", "Speak a visit"), L("/demo", "Phone and board, live"), L("/anm", "Nurse's board")]],
-    ["Moonshot", "", "", [L("/#next", "From one village to 10 lakh ASHAs"), L("/#business", "Who pays")]],
-    ["Best Use of Voice", "", "", [L("/visit", "Voice in, voice out"), L("#cmds", "Spoken commands"), L("/anm#ask", "Ask the board out loud")]],
+    ["Best UX", "", "", [L("/visit", "Speak a visit"), L("/demo", "Live demo"), L("/anm", "Nurse's board")]],
+    ["Moonshot", "", "", [L("/#next", "Scale plan"), L("/#business", "Who pays")]],
+    ["Best Use of Voice", "", "", [L("/visit", "Voice in and out"), L("#cmds", "Commands"), L("/anm#ask", "Ask the board")]],
   ]],
 ];
-$("#crit").innerHTML = CRIT.map(([g, list]) => `<div class="crit-g"><h3 class="j-h3">${esc(g)}</h3><dl>${list.map(([name, w, words, links]) =>
-  `<div class="crit-r"><dt><b>${esc(name)}</b>${w ? `<span class="w mono">${w}</span>` : ""}${words ? `<q>${esc(words)}</q>` : ""}</dt><dd>${links.join("")}</dd></div>`).join("")}</dl></div>`).join("");
-// anchors the criteria map points at
-$(".cmds").id = "cmds"; $(".offline").closest(".block").id = "offline";
-
-/* ---------------- in-page nav ---------------- */
 {
-  const links = [...document.querySelectorAll(".j-sub a")];
-  const map = new Map(links.map((a) => [a.getAttribute("href").slice(1), a]));
-  if ("IntersectionObserver" in window) {
-    const io = new IntersectionObserver((es) => {
-      for (const e of es) if (e.isIntersecting) { for (const a of links) a.removeAttribute("aria-current"); map.get(e.target.id)?.setAttribute("aria-current", "true"); }
-    }, { rootMargin: "-40% 0px -55% 0px" });
-    for (const id of map.keys()) { const s = document.getElementById(id); if (s) io.observe(s); }
-  }
+  const row = ([name, w, words, links]) => `<div class="crit-r"><dt><b>${esc(name)}</b>${w ? `<span class="w mono">${w}</span>` : ""}${words ? `<q>${esc(words)}</q>` : ""}</dt><dd>${links.join("")}</dd></div>`;
+  const [r1, ...rest] = CRIT;
+  // round 1 carries weights: draw them to scale as one bar
+  const wbar = `<div class="wbar" aria-hidden="true">${r1[1].map(([name, w]) => `<span style="flex:${parseFloat(w)} 1 0"><b class="mono">${w}</b><small>${esc(name)}</small></span>`).join("")}</div>`;
+  $("#crit").innerHTML = `<div class="crit-g r1"><h3 class="j-h3">${esc(r1[0])}</h3>${wbar}<dl>${r1[1].map(row).join("")}</dl></div>`
+    + `<div class="crit-pair">${rest.map(([g, list]) => `<div class="crit-g"><h3 class="j-h3">${esc(g)}</h3><dl>${list.map(row).join("")}</dl></div>`).join("")}</div>`;
 }
 
 /* ---------------- start ---------------- */

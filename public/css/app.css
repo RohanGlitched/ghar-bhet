@@ -322,3 +322,59 @@ footer .faint { color: var(--ink-3); font-size: 13px; }
 /* inside the /demo page's device frames */
 .embed .top, .embed .bottom-bar, .embed footer.foot, .embed .totop, .embed .skip { display: none !important; }
 .embed body { padding-bottom: 0 !important; }
+
+/* ---- The path: long-page navigator (built by mountPath in ui.js) ---- */
+[data-nav] { scroll-margin-top: 76px; }
+.path { position: fixed; left: 22px; top: 50%; transform: translate(-8px, -50%); z-index: 30; opacity: 0; pointer-events: none; transition: opacity .35s ease, transform .35s ease; display: none; }
+.path-on .path { opacity: 1; pointer-events: auto; transform: translate(0, -50%); }
+.path-svg { display: block; overflow: visible; }
+.path .trail { fill: none; stroke: var(--ink-4); stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: .1 5.5; opacity: .8; }
+.path .walked { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; transition: stroke-dashoffset .12s linear; }
+.path .walker { fill: var(--accent); stroke: var(--bg); stroke-width: 2.5; }
+.path ol { list-style: none; margin: 0; padding: 0; position: absolute; inset: 0; }
+.path li { position: absolute; left: calc(3px + var(--x)); }
+.path a { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink-3); height: 22px; border-radius: 8px; }
+.path a svg { width: 22px; height: 22px; flex: none; background: var(--bg); border-radius: 6px; transition: transform .2s ease; }
+.path .h-body { fill: var(--bg); stroke: var(--ink-4); stroke-width: 1.4; stroke-linejoin: round; transition: fill .25s, stroke .25s; }
+.path .h-door { fill: var(--ink-4); transition: fill .25s; }
+.path li.done .h-body { stroke: var(--accent); }
+.path li.done .h-door { fill: var(--accent-line); }
+.path li.here .h-body { fill: var(--accent); stroke: var(--accent); }
+.path li.here .h-door { fill: #F2B705; }
+.path li.here a svg { transform: scale(1.12); }
+.path a span { font-size: 13px; font-weight: 500; white-space: nowrap; padding: 3px 9px; border-radius: 7px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); opacity: 0; transform: translateX(-6px); transition: opacity .18s, transform .18s; pointer-events: none; }
+.path:hover a span, .path:focus-within a span { opacity: 1; transform: none; }
+.path li.here a span { color: var(--ink); }
+.path a:hover .h-body, .path a:focus-visible .h-body { stroke: var(--accent); }
+@media (min-width: 1560px) { .path li.here a span { opacity: 1; transform: none; background: transparent; border-color: transparent; box-shadow: none; padding-left: 0; } }
+@media (min-width: 1380px) { .path { display: block; } }
+
+.path-pill { position: fixed; right: 16px; bottom: 18px; z-index: 35; opacity: 0; transform: translateY(8px); pointer-events: none; transition: opacity .3s, transform .3s; }
+.path-on .path-pill, .path-pill.open { opacity: 1; transform: none; pointer-events: auto; }
+.path-pill > button { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px 0 8px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: 500 14px/1 var(--sans); box-shadow: var(--shadow); cursor: pointer; max-width: min(70vw, 300px); }
+.pp-house { width: 30px; height: 30px; border-radius: 50%; background: var(--accent); display: grid; place-items: center; flex: none; }
+.pp-house svg { width: 18px; height: 18px; }
+.pp-house .h-body { fill: var(--accent); stroke: var(--on-accent); stroke-width: 1.6; stroke-linejoin: round; }
+.pp-house .h-door { fill: #F2B705; }
+.pp-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pp-count { font: 500 12px/1 var(--mono); color: var(--ink-3); }
+.path-sheet { position: absolute; right: 0; bottom: 54px; width: min(320px, calc(100vw - 32px)); max-height: 70vh; overflow: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 24px 60px -20px rgba(0,0,0,.35); padding: 10px; }
+.path-sheet p { margin: 4px 10px 8px; font-size: 12.5px; color: var(--ink-3); }
+.path-sheet ol { list-style: none; margin: 0; padding: 0; position: relative; }
+.path-sheet ol::before { content: ""; position: absolute; left: 21px; top: 18px; bottom: 18px; border-left: 2px dotted var(--line); }
+.path-sheet a { position: relative; display: flex; align-items: center; gap: 12px; padding: 9px 10px; border-radius: 10px; text-decoration: none; color: var(--ink-2); font-size: 15px; }
+.path-sheet a:hover { background: var(--sunk); }
+.path-sheet a svg { width: 22px; height: 22px; flex: none; background: var(--surface); }
+.path-sheet .h-body { fill: var(--surface); stroke: var(--ink-4); stroke-width: 1.4; stroke-linejoin: round; }
+.path-sheet .h-door { fill: var(--ink-4); }
+.path-sheet li.here a { color: var(--ink); font-weight: 600; background: var(--accent-bg); }
+.path-sheet li.here .h-body { fill: var(--accent); stroke: var(--accent); }
+.path-sheet li.here .h-door { fill: #F2B705; }
+.path-sheet small { margin-left: auto; font: 500 11.5px/1 var(--mono); color: var(--ink-4); }
+.ps-top { width: 100%; margin-top: 6px; padding: 10px; border: 0; border-top: 1px solid var(--line-2); background: none; color: var(--ink-3); font: 500 13px/1 var(--sans); cursor: pointer; border-radius: 0 0 10px 10px; }
+.ps-top:hover { color: var(--accent); }
+@media (min-width: 1380px) { .path-pill { display: none; } }
+@media (max-width: 680px) { .path-pill { bottom: calc(76px + env(safe-area-inset-bottom)); right: 12px; } }
+.has-path .totop { display: none; }
+@media (min-width: 1380px) { .has-path .totop { display: grid; } }
+@media print { .path, .path-pill { display: none !important; } }

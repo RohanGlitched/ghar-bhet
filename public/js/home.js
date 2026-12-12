@@ -254,3 +254,58 @@ if (reduce) {
   S.done = true; S.banner = true; S.mode = "ready"; S.t = "0:07"; S.shown = S.flags;
   $("demo-alert").innerHTML = alertHTML(); render(); drawBody(false);
 } else { story(); requestAnimationFrame(waveFrame); }
+
+/* ---------- below the hero: three small interactive moments ---------- */
+const seen = (el, fn, opts = { threshold: 0.35 }) => {
+  if (!el) return;
+  if (!("IntersectionObserver" in window)) return fn(true);
+  new IntersectionObserver((es) => es.forEach((e) => fn(e.isIntersecting)), opts).observe(el);
+};
+
+/* 19 in every 1,000: a field of 1,000 dots, 19 marked (spread by a fixed seed, so it never jumps) */
+(function dots() {
+  const host = $("dots"); if (!host) return;
+  const COLS = 40, ROWS = 25, P = 10, MARK = 19;
+  let s = 1213141; const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647); rnd(); rnd();
+  const marked = new Set(); while (marked.size < MARK) marked.add(Math.floor(rnd() * COLS * ROWS));
+  let out = "", halos = "", k = 0;
+  for (let i = 0; i < COLS * ROWS; i++) {
+    const x = (i % COLS) * P + P / 2, y = Math.floor(i / COLS) * P + P / 2;
+    if (marked.has(i)) {
+      out += `<circle class="m${reduce ? "" : " wait"}" cx="${x}" cy="${y}" r="3.3" style="transition-delay:${(k++ * 70)}ms"/>`;
+      halos += `<circle class="halo" cx="${x}" cy="${y}" r="7"/>`;
+    } else out += `<circle cx="${x}" cy="${y}" r="2.3"/>`;
+  }
+  host.innerHTML = `<svg viewBox="0 0 ${COLS * P} ${ROWS * P}" aria-hidden="true" focusable="false">${out}${halos}</svg>`;
+  if (reduce) { host.classList.add("on"); return; }
+  let done = false;
+  seen(host, (v) => { if (!v || done) return; done = true; host.querySelectorAll("circle.wait").forEach((c) => c.classList.remove("wait")); host.classList.add("on"); });
+})();
+
+/* she says / the record reads: tap a phrase, or watch them turn over */
+(function converter() {
+  const box = $("conv"); if (!box) return;
+  const chips = [...box.querySelectorAll(".conv-chips button")], q = $("cv-q"), v = $("cv-v"), note = $("cv-note");
+  let at = 0, user = false, on = false, hover = false;
+  const show = (i) => {
+    at = i; const b = chips[i];
+    chips.forEach((c) => c.setAttribute("aria-pressed", String(c === b)));
+    q.textContent = b.textContent; q.lang = b.lang || "en"; note.textContent = b.dataset.note; v.textContent = b.dataset.v;
+    if (!reduce) for (const el of [q, v]) { el.classList.remove("swap"); void el.offsetWidth; el.classList.add("swap"); }
+  };
+  chips.forEach((c, i) => c.addEventListener("click", () => { user = true; show(i); }));
+  box.addEventListener("pointerenter", () => (hover = true)); box.addEventListener("pointerleave", () => (hover = false));
+  if (reduce) return;
+  seen(box, (vis) => (on = vis));
+  setInterval(() => { if (on && !user && !hover && !document.hidden && !box.contains(document.activeElement)) show((at + 1) % chips.length); }, 2600);
+})();
+
+/* results: written text, then real speech through two mics */
+(function results() {
+  const btns = [...document.querySelectorAll(".seg button")], n = $("res-n"), c = $("res-c");
+  btns.forEach((b) => b.addEventListener("click", () => {
+    btns.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    n.textContent = b.dataset.n; c.textContent = b.dataset.c;
+    if (!reduce) { n.classList.remove("swap"); void n.offsetWidth; n.classList.add("swap"); }
+  }));
+})();

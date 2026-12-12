@@ -160,7 +160,7 @@ export function mountChrome(active) {
     foot.innerHTML = `<div class="wrap"><div class="foot-grid">
       <div><a class="mark foot-brand" href="/" aria-label="Ghar Bhet home">${LOGO}<span>Ghar Bhet</span></a>
       <p>An ASHA speaks a home visit in Hindi, Marathi or English. The official record fills itself, and fixed government rules flag danger signs for mothers and newborns.</p>
-      <p class="faint">Ghar Bhet means "home visit" in Hindi and Marathi. The village on the nurse's board is a made-up sample. The rules support, and never replace, the nurse's and doctor's judgement. Built as decision support, not a medical device; that will be confirmed with the regulator before any pilot. Her audio is turned into text by the browser's speech service; spoken lines use Google Cloud's voice. <a href="/how#privacy">Privacy</a>.</p></div>
+      <p class="faint">Ghar Bhet means "home visit". The village on the nurse's board is a sample. Decision support for the nurse and doctor, not a medical device. <a href="/how#privacy">Privacy</a></p></div>
       <div><h4>Use it</h4><ul><li><a href="/visit">Speak a visit</a></li><li><a href="/visit?example=1">Try an example</a></li><li><a href="/anm">Nurse's board</a></li><li><a href="/demo">Live demo</a></li></ul></div>
       <div><h4>Proof</h4><ul><li><a href="/evidence">Test results</a></li><li><a href="/how">Rules and method</a></li><li><a href="https://github.com/RohanGlitched/ghar-bhet">Source code</a></li></ul></div>
       <div><h4>Sources</h4><ul><li><a href="https://nhm.gov.in/New-Update-2025-26/Guidelines/SSBSK/SSBSK_Operational%20Guidline_Final_06-08-2026.pdf">SSBSK guidelines 2026</a></li><li><a href="https://nhsrcindia.org/sites/default/files/2021-12/Care%20During%20Pregnancy%20and%20Childbirth%20Training%20Manual%20for%20CHO%20at%20AB-HWC.pdf">CHO pregnancy manual</a></li><li><a href="https://pib.gov.in/PressReleasePage.aspx?PRID=2096075">10.29 lakh ASHAs (PIB)</a></li></ul></div>
@@ -173,4 +173,72 @@ export function mountChrome(active) {
   t.addEventListener("click", () => scrollTo({ top: 0, behavior: "smooth" }));
   document.body.appendChild(t);
   addEventListener("scroll", () => t.classList.toggle("show", scrollY > 700), { passive: true });
+  mountPath();
+}
+
+// "The path": a village footpath with one house per section on long pages.
+// Built from elements carrying data-nav="Short label". The walker is the reader.
+const HOUSE = '<svg viewBox="0 0 20 20" aria-hidden="true"><path class="h-body" d="M3 9.2 10 3.5l7 5.7V16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><rect class="h-door" x="8.3" y="11" width="3.4" height="6" rx="1.2"/></svg>';
+export function mountPath() {
+  if (document.documentElement.classList.contains("embed") || document.querySelector(".path")) return;
+  const secs = [...document.querySelectorAll("main [data-nav]")].filter((el) => !el.closest("[hidden]"));
+  if (secs.length < 3) return;
+  const slug = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  secs.forEach((el, i) => { if (!el.id) el.id = `s-${slug(el.dataset.nav) || i}`; });
+  document.body.classList.add("has-path");
+  const n = secs.length, GAP = Math.max(30, Math.min(46, Math.floor((innerHeight * 0.62) / n))), H = GAP * (n - 1) + 24, X = (i) => 14 + (i % 2 ? 7 : -7) * (i === 0 || i === n - 1 ? 0.4 : 1), Y = (i) => 12 + i * GAP;
+  let d = `M${X(0)} ${Y(0)}`;
+  for (let i = 1; i < n; i++) { const my = (Y(i - 1) + Y(i)) / 2; d += ` C${X(i - 1)} ${my} ${X(i)} ${my} ${X(i)} ${Y(i)}`; }
+  const rail = document.createElement("nav");
+  rail.className = "path"; rail.setAttribute("aria-label", "On this page");
+  rail.innerHTML = `<svg class="path-svg" width="28" height="${H}" viewBox="0 0 28 ${H}" aria-hidden="true"><path class="trail" d="${d}"/><path class="walked" d="${d}"/><circle class="walker" r="3.2" cx="${X(0)}" cy="${Y(0)}"/></svg>
+    <ol>${secs.map((el, i) => `<li style="top:${Y(i) - 11}px;--x:${X(i) - 14}px"><a href="#${el.id}">${HOUSE}<span>${esc(el.dataset.nav)}</span></a></li>`).join("")}</ol>`;
+  document.body.appendChild(rail);
+  // compact version for narrower screens: a pill that opens the list
+  const pill = document.createElement("div");
+  pill.className = "path-pill";
+  pill.innerHTML = `<button type="button" aria-expanded="false" aria-controls="path-sheet"><span class="pp-house">${HOUSE}</span><span class="pp-label"></span><span class="pp-count"></span></button>
+    <div class="path-sheet" id="path-sheet" hidden><p>On this page</p><ol>${secs.map((el, i) => `<li><a href="#${el.id}">${HOUSE}<span>${esc(el.dataset.nav)}</span><small>${i + 1}</small></a></li>`).join("")}</ol><button type="button" class="ps-top">Back to top</button></div>`;
+  document.body.appendChild(pill);
+  const btn = pill.querySelector("button"), sheet = pill.querySelector(".path-sheet");
+  const open = (on) => { sheet.hidden = !on; btn.setAttribute("aria-expanded", String(on)); pill.classList.toggle("open", on); };
+  btn.addEventListener("click", () => open(sheet.hidden));
+  sheet.addEventListener("click", (e) => { if (e.target.closest("a")) open(false); });
+  pill.querySelector(".ps-top").addEventListener("click", () => { open(false); scrollTo({ top: 0, behavior: "smooth" }); });
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && !sheet.hidden) { open(false); btn.focus(); } });
+  document.addEventListener("click", (e) => { if (!sheet.hidden && !pill.contains(e.target)) open(false); });
+  // path geometry: cumulative length at each house
+  const walked = rail.querySelector(".walked"), walker = rail.querySelector(".walker");
+  const total = walked.getTotalLength();
+  const at = [0];
+  { let k = 0; for (let L = 0; L <= total && k < n - 1; L += 0.5) { if (walker && walked.getPointAtLength(L).y >= Y(k + 1) - 0.25) { at.push(L); k++; } } while (at.length < n) at.push(total); }
+  walked.style.strokeDasharray = `${total} ${total}`;
+  const links = [...rail.querySelectorAll("li")], sheetLinks = [...sheet.querySelectorAll("li")];
+  let last = -2, raf = 0;
+  const update = () => {
+    raf = 0;
+    const line = innerHeight * 0.35;
+    const tops = secs.map((el) => el.getBoundingClientRect().top);
+    let i = -1; for (let k = 0; k < n; k++) if (tops[k] <= line) i = k;
+    let len = 0;
+    if (i >= 0) {
+      const a = tops[i], b = i < n - 1 ? tops[i + 1] : secs[i].getBoundingClientRect().bottom;
+      const f = Math.max(0, Math.min(1, (line - a) / Math.max(1, b - a)));
+      len = i < n - 1 ? at[i] + (at[i + 1] - at[i]) * f : at[i];
+    }
+    walked.style.strokeDashoffset = String(total - len);
+    const pt = walked.getPointAtLength(len); walker.setAttribute("cx", pt.x); walker.setAttribute("cy", pt.y);
+    const endGone = secs[n - 1].getBoundingClientRect().bottom < innerHeight * 0.5;
+    document.body.classList.toggle("path-on", i >= 0 && !endGone && scrollY > innerHeight * 0.5);
+    if (i !== last) {
+      last = i;
+      links.forEach((li, k) => { li.classList.toggle("done", k < i); li.classList.toggle("here", k === i); li.querySelector("a").toggleAttribute("aria-current", k === i); });
+      sheetLinks.forEach((li, k) => li.classList.toggle("here", k === i));
+      pill.querySelector(".pp-label").textContent = i >= 0 ? secs[i].dataset.nav : secs[0].dataset.nav;
+      pill.querySelector(".pp-count").textContent = `${Math.max(1, i + 1)}/${n}`;
+    }
+  };
+  addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(update); }, { passive: true });
+  addEventListener("resize", () => { if (!raf) raf = requestAnimationFrame(update); });
+  update();
 }

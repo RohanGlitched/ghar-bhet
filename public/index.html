@@ -22,32 +22,27 @@
 <body>
 <header id="top"></header>
 <main>
-  <section class="hero-wrap" aria-label="Ghar Bhet">
+  <section class="hero-wrap" data-nav="The visit" aria-labelledby="h-hero">
     <div class="hero wrap">
-      <div class="hero-copy">
-        <p class="kicker"><span class="dot" aria-hidden="true"></span>For India's 10.29 lakh ASHAs, the village health workers</p>
-        <h1><span>She speaks the visit.</span> <span>The record fills itself.</span></h1>
-        <p class="lead">She talks through a home visit in Hindi, Marathi or English. The official record fills in, the baby is drawn from what she said, and fixed rules from government guidelines say when to go to hospital.</p>
-        <div class="cta">
-          <a class="btn voice" href="/visit"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/></svg>Speak a visit</a>
-          <a class="btn ghost" href="/visit?example=1">Try an example, no microphone</a>
-        </div>
-        <p class="stakes">19 in every 1,000 newborns in India die in their first month. When an ASHA sees a danger sign at a home visit, it has to reach a nurse the same hour.<span class="src">SRS 2021</span></p>
-        <p class="proof"><b>About 40 seconds</b> from a danger sign spoken to the referral on the nurse's board.<span class="src">Simulated field test, 12 Dec 2026: an AI tester played an ASHA on a phone-sized screen, her words fed in as text. Not yet with a real ASHA.</span></p>
+      <h1 id="h-hero"><span>She speaks the visit.</span> <span>The record fills itself.</span></h1>
+      <p class="lead">For India's village health workers, the ASHAs, in Hindi, Marathi or English. Fixed government rules flag the danger signs.</p>
+      <div class="cta">
+        <a class="btn voice" href="/visit"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/></svg>Speak a visit</a>
+        <a class="btn ghost" href="/visit?example=1">Try an example, no microphone</a>
       </div>
     </div>
 
     <figure class="hero-demo wrap" aria-label="A newborn visit being read into the record and drawn on the baby, replayed">
       <div class="stage" id="demo">
         <div class="st-left">
-          <div class="rh"><h3>Heard</h3><span class="rh-end"><span class="d-chip" id="d-chip" aria-hidden="true">Go now · 108</span><span class="meta mono" id="d-meta">Hindi</span></span></div>
+          <div class="rh"><h2>Heard</h2><span class="rh-end"><span class="d-chip" id="d-chip" aria-hidden="true">Go now · 108</span><span class="meta mono" id="d-meta">Hindi</span></span></div>
           <p class="d-said" id="d-said" lang="hi-Latn"></p>
           <p class="d-gloss" id="d-gloss">Sunita's baby, 7 days old. Weight 1 kilo 700 grams. Feeding less, and the chest is pulling in.</p>
           <div class="d-cap" id="d-cap" data-mode="idle" aria-hidden="true">
             <span class="d-mic" id="d-mic"></span><span class="d-wave" id="d-wave"></span><span class="d-tick" id="d-tick"></span><span class="d-lbl" id="d-lbl"></span><span class="d-tm mono" id="d-tm"></span>
           </div>
           <div class="d-board" id="d-board">
-            <div class="rh"><h3>Nurse's board</h3><span class="meta"><span class="live-dot" aria-hidden="true"></span>Live</span></div>
+            <div class="rh"><h2>Nurse's board</h2><span class="meta"><span class="live-dot" aria-hidden="true"></span>Live</span></div>
             <div class="brow"><span class="bar" aria-hidden="true"></span><div><b>Sunita's baby, 7 days</b><span>Go now, call 108</span></div><time class="mono">now</time></div>
           </div>
         </div>
@@ -56,81 +51,77 @@
           <div class="d-ref" id="d-ref"><div id="demo-alert"></div></div>
           <article class="d-sheet" aria-label="Newborn home visit record">
             <header class="d-sh">
-              <div><h3>Newborn home visit</h3><p>Home-based newborn care</p></div>
+              <div><h2>Newborn home visit</h2><p>Home-based newborn care</p></div>
               <div class="d-stat"><span class="tk" id="d-ticks" aria-hidden="true"></span><span class="mono" id="d-count">0/7</span><span class="d-tag" id="d-tag">Draft</span></div>
             </header>
             <div class="d-fields" id="d-fields"></div>
           </article>
         </div>
       </div>
-      <figcaption>A live replay: the real reader and rules, running in your browser on one sample visit. Point at or tap a field to see the words it came from.</figcaption>
+      <figcaption>A live replay with the real reader and rules. Tap a field to see the words it came from.</figcaption>
     </figure>
-
-    <ul class="facts wrap" aria-label="Key numbers">
-      <li><b>6 crore+</b><span>newborn home visits a year to record: about 1.5 crore babies, at least 4 visits each<small class="src-tag">SSBSK newborn guidelines 2026</small></span></li>
-      <li><b>96.6%</b><span>of record fields read right from written visit transcripts (first sealed run); through real speech, 70% with Wispr Flow and 54% with Chrome's mic on 12 visits</span></li>
-      <li><b>37 of 38</b><span>test visits with a danger sign flagged, first run on the sealed set</span></li>
-      <li><b>No model decides danger</b><span><span data-rules>100</span> fixed rules, each naming its source; <span data-choice>20</span> say where a threshold is our choice, pending a doctor’s review</span></li>
-    </ul>
   </section>
 
-  <section class="sec" id="problem">
-    <div class="wrap grid2">
-      <div>
-        <p class="eyebrow">The problem</p>
-        <h2 class="h2">A daily job, done on paper and then again in apps</h2>
-        <p class="lead">An ASHA is the health system's first contact for every pregnancy and newborn in her village. After each home visit she fills a register, a diary and, more and more, government apps.</p>
-        <div class="who">
-          <div><span class="who-n mono">ASHA</span><b>Speaks the visit</b><p>In the home, in her language, hands on the baby.</p></div>
-          <div><span class="who-n mono">ANM</span><b>Sees referrals live</b><p>The nurse she reports to gets each danger visit at once.</p></div>
-          <div><span class="who-n mono">PHC</span><b>Gets a referral slip</b><p>The doctor sees what was said and which rule fired.</p></div>
-        </div>
+  <section class="sec stakes-sec" id="problem" data-nav="Why it matters" aria-labelledby="h-stakes">
+    <div class="wrap stakes">
+      <div class="stakes-copy">
+        <h2 class="h2" id="h-stakes"><span class="n19">19</span> in every 1,000 newborns in India die in their first month.</h2>
+        <p class="sub">A danger sign seen at a home visit has to reach a nurse the same hour.</p>
+        <p class="src-tag">SRS 2021</p>
       </div>
-      <ul class="evid" aria-label="The problem, with sources">
-        <li><b>10.29 lakh</b><span>ASHAs serve India's villages; about 70,000 of them in Maharashtra.</span><sup class="cite">1</sup></li>
-        <li><b>1.5 crore</b><span>newborns a year get ASHA home visits, at least 4 each, not counting pregnancy and after-birth visits.</span><sup class="cite">2</sup></li>
-        <li><b>33%</b><span>of 45 watched newborn visits checked for lethargy; 24% checked for jaundice. Asking, examining and writing at once is hard.</span><sup class="cite">3</sup></li>
-        <li><b>Paper + app</b><span>ASHAs keep paper registers and app entries side by side, often finishing them late at night.</span><sup class="cite">4</sup></li>
-      </ul>
+      <div class="dots" id="dots" role="img" aria-label="A field of 1,000 dots with 19 marked: 19 in every 1,000 newborns"></div>
     </div>
     <div class="wrap">
-      <ol class="sources">
-        <li>PIB, January 2025</li><li>SSBSK newborn guidelines, 2026</li><li>Das et al., Indian Pediatrics, 2014</li><li>New Lines Magazine; Kawade et al., 2021</li><li>ASHABot pilot, 2024 (arXiv 2409.10913): ASHAs found typing Hindi hard and used voice notes instead</li>
-      </ol>
+      <ul class="figs" aria-label="The work, in numbers">
+        <li><b>10.29 lakh</b><span>ASHAs serve India's villages</span><small>PIB, January 2025</small></li>
+        <li><b>6 crore+</b><span>newborn home visits a year</span><small>1.5 crore babies, at least 4 visits each · SSBSK newborn guidelines 2026</small></li>
+        <li><b>33%</b><span>of 45 watched newborn visits checked for lethargy</span><small>Das et al., Indian Pediatrics, 2014</small></li>
+        <li><b>Paper + app</b><span>side by side, often finished late at night</span><small>New Lines Magazine; Kawade et al., 2021</small></li>
+      </ul>
     </div>
   </section>
 
-  <section class="sec" id="voice">
-    <div class="wrap grid2">
-      <div>
-        <p class="eyebrow">Why voice</p>
-        <h2 class="h2">Voice is already how she reports</h2>
-        <p class="lead">An ASHA already tells the nurse what she saw by talking. In a 2024 pilot, ASHAs found typing Hindi hard and sent voice notes instead.<sup class="cite">5</sup></p>
-        <ul class="reasons">
-          <li><b>Her hands stay on the baby.</b> She holds a baby, a thermometer or a weighing sling while the record fills.</li>
-          <li><b>She speaks, she doesn't type.</b> Hindi and Marathi numbers come as words, and Ghar Bhet reads them.</li>
-          <li><b>Danger is said out loud.</b> When a rule fires, the phone says it in her language, in the home.</li>
+  <section class="sec" id="voice" data-nav="Her words" aria-labelledby="h-voice">
+    <div class="wrap grid2 voice">
+      <div class="voice-copy">
+        <h2 class="h2" id="h-voice">She says the numbers her way.</h2>
+        <p class="sub">Hindi and Marathi number words go straight into the record.</p>
+        <ul class="why3">
+          <li><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13.5V6.5a1.5 1.5 0 0 1 3 0V12M11 11.5V5a1.5 1.5 0 0 1 3 0v6.5M14 11.5V6.5a1.5 1.5 0 0 1 3 0v7a6.5 6.5 0 0 1-6.5 6.5h-.6a5 5 0 0 1-4.1-2.2l-2.2-3.3a1.5 1.5 0 0 1 2.4-1.8L8 15"/></svg>Her hands stay on the baby</li>
+          <li><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/></svg>She speaks; she never types Hindi</li>
+          <li><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>Danger is said out loud, in her language</li>
         </ul>
+        <p class="src-tag">ASHAs in a 2024 pilot found typing Hindi hard and sent voice notes instead. ASHABot pilot, arXiv 2409.10913</p>
       </div>
-      <div class="numwords">
-        <div class="nw-head"><span>She says</span><span>The record reads</span></div>
-        <div class="nw-row"><q lang="hi-Latn">dedh sau</q><b class="mono">150</b></div>
-        <div class="nw-row"><q lang="hi-Latn">saadhe aath</q><b class="mono">8.5</b></div>
-        <div class="nw-row"><q lang="hi-Latn">ek kilo saat sau gram</q><b class="mono">1700 g</b></div>
-        <div class="nw-row"><q>one forty by ninety</q><b class="mono">140/90</b></div>
-        <div class="nw-row"><q lang="mr-Latn">deedshe</q><small>Marathi</small><b class="mono">150</b></div>
-        <div class="nw-row"><q lang="mr-Latn">paavne don</q><small>Marathi</small><b class="mono">1.75</b></div>
-        <div class="nw-row"><q lang="hi-Latn">nahi nahi, 37.8</q><small>a correction</small><b class="mono">37.8 °C</b></div>
+      <div class="conv" id="conv">
+        <div class="conv-stage">
+          <div class="conv-said"><span class="k">She says</span><q id="cv-q" lang="hi-Latn">dedh sau</q><small id="cv-note">Hindi</small></div>
+          <svg class="conv-arrow" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M6 14l6 6 6-6"/></svg>
+          <div class="conv-rec"><span class="k">The record reads</span><b class="mono" id="cv-v" aria-live="polite">150</b></div>
+        </div>
+        <div class="conv-chips" role="group" aria-label="Pick a spoken number">
+          <button type="button" aria-pressed="true" data-v="150" data-note="Hindi" lang="hi-Latn">dedh sau</button>
+          <button type="button" aria-pressed="false" data-v="8.5" data-note="Hindi" lang="hi-Latn">saadhe aath</button>
+          <button type="button" aria-pressed="false" data-v="1700 g" data-note="Hindi" lang="hi-Latn">ek kilo saat sau gram</button>
+          <button type="button" aria-pressed="false" data-v="140/90" data-note="English">one forty by ninety</button>
+          <button type="button" aria-pressed="false" data-v="150" data-note="Marathi" lang="mr-Latn">deedshe</button>
+          <button type="button" aria-pressed="false" data-v="1.75" data-note="Marathi" lang="mr-Latn">paavne don</button>
+          <button type="button" aria-pressed="false" data-v="37.8 °C" data-note="A correction" lang="hi-Latn">nahi nahi, 37.8</button>
+        </div>
       </div>
     </div>
   </section>
 
-  <section class="sec" id="anm">
+  <section class="sec" id="anm" data-nav="Nurse's board" aria-labelledby="h-anm">
     <div class="wrap grid2">
       <div>
-        <p class="eyebrow">The nurse's side</p>
-        <h2 class="h2">The nurse sees every referral as it happens</h2>
-        <p class="lead">Open referrals, who is due a visit today on the 2026 schedule, and the whole village on one map. She can ask it out loud: <q lang="hi-Latn">Aaj kaun kaun refer hua?</q> (Who was referred today?)</p>
+        <h2 class="h2" id="h-anm">On the nurse's board the moment she saves.</h2>
+        <ol class="relay" aria-label="Where a danger visit goes">
+          <li><span class="node mono">ASHA</span><b>Speaks the visit</b></li>
+          <li><span class="node mono">ANM</span><b>Sees it live</b></li>
+          <li><span class="node mono">PHC</span><b>Gets the slip</b></li>
+        </ol>
+        <p class="ask">Ask the board out loud: <q lang="hi-Latn">Aaj kaun kaun refer hua?</q> <span>Who was referred today?</span></p>
         <div class="cta"><a class="btn" href="/anm">Open the nurse's board</a><a class="btn ghost" href="/demo">Watch a visit arrive</a></div>
       </div>
       <div class="board-peek" aria-label="A referral on the nurse's board">
@@ -150,76 +141,95 @@
     </div>
   </section>
 
-  <section class="sec" id="business">
+  <section class="sec" id="results" data-nav="Results" aria-labelledby="h-res">
     <div class="wrap">
-      <div class="sec-head">
-        <p class="eyebrow">The business</p>
-        <h2 class="h2">Who pays, and how it grows</h2>
-        <p class="lead">States already pay ASHAs to keep these records, and the 2026 guidelines move them into a government app. Ghar Bhet makes that record fast, by voice.</p>
-      </div>
-      <div class="biz">
-        <div class="biz-c">
-          <span class="biz-k">Buyer</span>
-          <b>The state health mission (NHM)</b>
-          <p>Keeping records is already a paid ASHA task: Rs 500 a month in the 2013-14 incentive list, up to Rs 617 crore a year across 10.29 lakh ASHAs.<sup class="cite">1</sup> The 2026 newborn guidelines move home-visit recording into a government app, Shaishav, which feeds the JANANI portal.<sup class="cite">2</sup> We fill that record by voice.</p>
-          <p class="biz-fig"><b>Rs 375 crore a year<sup class="cite">4</sup></b><span>newborn-visit incentives: 1.5 crore babies at Rs 250 each (2014 rate). The visit record is the voucher for it.</span></p>
+      <h2 class="h2" id="h-res">Tested on visits it had never seen.</h2>
+      <div class="res">
+        <div class="res-main">
+          <div class="seg" role="group" aria-label="How the visit reached the reader">
+            <button type="button" aria-pressed="true" data-n="96.6%" data-c="of record fields read right from written visit transcripts, first sealed run">Written</button>
+            <button type="button" aria-pressed="false" data-n="70%" data-c="of record fields read right through real speech with Wispr Flow, on 12 visits">Wispr Flow</button>
+            <button type="button" aria-pressed="false" data-n="54%" data-c="of record fields read right through real speech with Chrome's mic, on 12 visits">Chrome mic</button>
+          </div>
+          <div class="res-out" aria-live="polite"><b class="res-n" id="res-n">96.6%</b><p id="res-c">of record fields read right from written visit transcripts, first sealed run</p></div>
         </div>
-        <div class="biz-c">
-          <span class="biz-k">How it's bought</span>
-          <b>A line in the state's yearly health plan</b>
-          <p>States fund new tools through the health mission's yearly plan (the NHM Programme Implementation Plan). Before that: a pilot funded by a foundation or CSR. The price per ASHA per year is set in the pilot, against the time it saves.</p>
-          <p class="biz-fig"><b>Rs 10 crore</b><span>for every Rs 100 per ASHA per year across India; Rs 70 lakh in Maharashtra. No price is set yet.</span></p>
-        </div>
-        <div class="biz-c">
-          <span class="biz-k">Cost to run</span>
-          <b>No model fee, and the voice is cached</b>
-          <p>Reading and the rules run in the phone's browser. The voice is a set of shared lines, made once and stored, plus a short read-back for each visit, about 200 characters.</p>
-          <p class="biz-fig"><b>About Rs 0.5 a visit<sup class="cite">3</sup></b><span>for the spoken read-back at Google's listed price (estimate below). The shared lines fit in the free tier.</span></p>
-        </div>
+        <ul class="res-side">
+          <li><b>37 of 38</b><span>danger visits flagged, first run on the sealed set</span></li>
+          <li><b>No model decides danger</b><span><span data-rules>100</span> fixed rules, each naming its source; <span data-choice>20</span> say where a threshold is our choice, pending a doctor’s review</span></li>
+        </ul>
       </div>
-      <p class="biz-note">The crore figures are what states already pay for this work, computed from the sources below; they are not our revenue.<br><span class="biz-est"><b>Estimate.</b> A 200-character read-back at Google's listed $30 per million characters<sup class="cite">3</sup> is about Rs 0.5 (US$0.006), at about Rs 84 to the US dollar. All fixed spoken lines in three languages come to under 24,000 characters, counted from the code: made once, that is under 3% of the 1 million characters a month in Google's free tier.</span></p>
-      <div class="plan90">
-        <h3>The next 90 days</h3>
-        <ol>
-          <li><span class="mono">Weeks 1–2</span><b>A doctor reviews the rules</b><p>A PHC medical officer reviews the rule table, rule by rule. Done when every rule is signed off or changed.</p></li>
-          <li><span class="mono">Weeks 3–4</span><b>5 ASHAs try it unaided</b><p>They run the user test written in <a href="https://github.com/RohanGlitched/ghar-bhet/blob/main/docs/USER-TEST.md">docs/USER-TEST.md</a>. Measured: time per visit, spoken vs written, and whether each finishes unaided.</p></li>
-          <li><span class="mono">Month 2</span><b>An Indian speech engine, measured</b><p>Bhashini or AI4Bharat IndicConformer, scored on the same test sets. The bar: more fields right than Chrome's mic, and every danger visit caught.</p></li>
-          <li><span class="mono">Month 3</span><b>A one-block pilot</b><p>With export to the official schema mapped in <a href="https://github.com/RohanGlitched/ghar-bhet/blob/main/docs/FIELD-MAP.md">docs/FIELD-MAP.md</a>.</p></li>
-        </ol>
+      <p class="more-links"><a href="/evidence">Every result and every miss</a><a href="/how">How the rules work</a></p>
+    </div>
+  </section>
+
+  <section class="sec" id="business" data-nav="Business" aria-labelledby="h-biz">
+    <div class="wrap">
+      <h2 class="h2" id="h-biz">States already pay for this record.</h2>
+      <p class="sub">The 2026 newborn guidelines move it into a government app. Ghar Bhet fills it by voice.</p>
+      <div class="money">
+        <div class="m-lead"><b>Rs 375 crore</b><span>a year in newborn-visit incentives; the visit record is the voucher</span><small>1.5 crore babies at Rs 250 each, 2014 rate · HBNC operational guidelines, 2014</small></div>
+        <div><b>Rs 10 crore</b><span>for every Rs 100 per ASHA per year, across India; no price set yet</span></div>
+        <div><b>About Rs 0.5</b><span>a visit to run the spoken read-back; no model fee</span><small>Estimate at Google Cloud's listed voice price</small></div>
       </div>
-      <ol class="sources">
-        <li>NHSRC, Update on the ASHA Programme, January 2014 (amounts may have changed since)</li><li>SSBSK newborn guidelines 2026, section 3.2.7</li><li>Google Cloud Text-to-Speech pricing, Chirp 3 HD voices</li><li>HBNC operational guidelines, 2014: Rs 250 per newborn for completing the home visits</li>
+      <ol class="buy" aria-label="How it is bought">
+        <li><small>Pilot</small><b>A foundation or CSR</b></li>
+        <li><small>Buyer</small><b>The state health mission (NHM)</b></li>
+        <li><small>Budget</small><b>A line in the state's yearly health plan</b></li>
       </ol>
+      <details class="how">
+        <summary>How we worked these out</summary>
+        <div class="how-b">
+          <p>Keeping records is already a paid ASHA task: Rs 500 a month in the 2013-14 incentive list, up to Rs 617 crore a year across 10.29 lakh ASHAs.<sup class="cite">1</sup> The 2026 newborn guidelines move home-visit recording into a government app, Shaishav, which feeds the JANANI portal.<sup class="cite">2</sup></p>
+          <p>The crore figures are what states already pay for this work, computed from the sources below; they are not our revenue. Rs 100 per ASHA per year is Rs 70 lakh in Maharashtra. The price per ASHA is set in the pilot, against the time it saves.</p>
+          <p>Reading and the rules run in the phone's browser. A 200-character read-back at Google's listed $30 per million characters<sup class="cite">3</sup> is about Rs 0.5 (US$0.006), at about Rs 84 to the US dollar. All fixed spoken lines in three languages come to under 24,000 characters, counted from the code: made once, that is under 3% of the 1 million characters a month in Google's free tier.</p>
+          <ol class="sources">
+            <li>NHSRC, Update on the ASHA Programme, January 2014 (amounts may have changed since)</li><li>SSBSK newborn guidelines 2026, section 3.2.7</li><li>Google Cloud Text-to-Speech pricing, Chirp 3 HD voices</li><li>HBNC operational guidelines, 2014: Rs 250 per newborn for completing the home visits</li>
+          </ol>
+        </div>
+      </details>
     </div>
   </section>
 
-  <section class="sec" id="next">
+  <section class="sec" id="next" data-nav="Road" aria-labelledby="h-road">
     <div class="wrap">
-      <div class="sec-head">
-        <p class="eyebrow">The road</p>
-        <h2 class="h2">No danger sign waits for paper</h2>
-        <p class="lead">The goal: every danger sign an ASHA hears, in any Indian village, on a nurse's board within the hour, and every referred baby's arrival at hospital confirmed. That is over 6 crore newborn visits a year (1.5 crore babies, at least 4 visits each).</p>
+      <h2 class="h2" id="h-road">No danger sign waits for paper.</h2>
+      <p class="sub">The goal: every danger sign on a nurse's board within the hour, and every referred baby's arrival confirmed.</p>
+      <div class="road">
+        <div class="lane built">
+          <h3>Built</h3>
+          <ul>
+            <li>The voice loop: speak, correct, save</li>
+            <li><span data-rules>100</span> rules, each with its source</li>
+            <li>The nurse's live board</li>
+            <li>Did the baby reach hospital?</li>
+            <li>Offline outbox</li>
+          </ul>
+        </div>
+        <div class="lane next">
+          <h3>Next 90 days</h3>
+          <ol>
+            <li><span class="mono">Weeks 1–2</span>A doctor reviews every rule</li>
+            <li><span class="mono">Weeks 3–4</span><a href="https://github.com/RohanGlitched/ghar-bhet/blob/main/docs/USER-TEST.md">5 ASHAs try it unaided</a></li>
+            <li><span class="mono">Month 2</span>An Indian speech engine, measured</li>
+            <li><span class="mono">Month 3</span><a href="https://github.com/RohanGlitched/ghar-bhet/blob/main/docs/FIELD-MAP.md">A one-block pilot in Pune</a></li>
+          </ol>
+        </div>
+        <div class="lane later">
+          <h3>Later</h3>
+          <ul>
+            <li>District, then Maharashtra, then India</li>
+            <li>More languages, as reviewed packs</li>
+            <li>The nurse's and CHO's forms</li>
+            <li>Speech on the phone itself</li>
+          </ul>
+        </div>
       </div>
-      <ul class="road">
-        <li><span class="tag built">Built</span><b>The voice loop</b><p>She speaks, it asks for what's missing, she corrects herself and saves, all by voice.</p></li>
-        <li><span class="tag built">Built</span><b><span data-rules>100</span> rules, each with its source</b><p>Each with its threshold and source, from Health Ministry manuals and the 2026 newborn guidelines.</p></li>
-        <li><span class="tag built">Built</span><b>The nurse's board</b><p>Referrals arrive live; she can ask it questions out loud.</p></li>
-        <li><span class="tag built">Built</span><b>Did the baby reach hospital?</b><p>Each referral records what happened next: reached, admitted, refused or not reachable. Referrals with no answer after 24 hours come back to the nurse.</p></li>
-        <li><span class="tag built">Built</span><b>Offline outbox</b><p>A visit saved without signal is sent when signal returns.</p></li>
-        <li><span class="tag next">Next</span><b>One Pune block pilot</b><p>Real ASHAs, real visits, speech and reading measured together.</p></li>
-        <li><span class="tag next">Next</span><b>An Indian speech engine</b><p>Bhashini or IndicConformer, so speech stays in India.</p></li>
-        <li><span class="tag next">Next</span><b>Export to the official record</b><p>The RCH and Shaishav fields, as mapped in the field map.</p></li>
-        <li><span class="tag later">Later</span><b>District, then Maharashtra, then India</b><p>About 70,000 ASHAs in Maharashtra; 10.29 lakh across India.</p></li>
-        <li><span class="tag later">Later</span><b>More languages, as language packs</b><p>Word lists drafted offline and reviewed by a native speaker. Each pack must pass the same sealed test sets before release. No model reads the visit or decides danger.</p></li>
-        <li><span class="tag later">Later</span><b>The same engine for other forms</b><p>The nurse's (ANM's) and the community health officer's (CHO's) forms.</p></li>
-        <li><span class="tag later">Later</span><b>Speech on the phone itself</b><p>On-device recognition, so a visit works with no signal at all.</p></li>
-      </ul>
     </div>
   </section>
 
-  <section class="end-cta">
+  <section class="end-cta" data-nav="Try it" aria-labelledby="h-end">
     <div class="wrap">
-      <h2>Speak a visit, and watch the record fill.</h2>
+      <h2 id="h-end">Speak a visit, and watch the record fill.</h2>
       <div class="cta"><a class="btn voice" href="/visit"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/></svg>Speak a visit</a><a class="btn ghost" href="/demo">Open the live demo</a><a class="btn ghost" href="/judges">For judges</a></div>
     </div>
   </section>

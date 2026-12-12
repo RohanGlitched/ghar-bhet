@@ -25,46 +25,46 @@
   <symbol id="j-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
   <symbol id="j-dash" viewBox="0 0 24 24"><path d="M6 12h12"/></symbol>
   <symbol id="j-speaker" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
-  <symbol id="j-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></symbol>
+  <symbol id="j-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
   <symbol id="j-ext" viewBox="0 0 24 24"><path d="M10 5.5H6A1.5 1.5 0 0 0 4.5 7v11A1.5 1.5 0 0 0 6 19.5h11a1.5 1.5 0 0 0 1.5-1.5v-4"/><path d="M14 4.5h5.5V10M19.5 4.5 11 13"/></symbol>
+  <symbol id="j-wifi" viewBox="0 0 24 24"><path d="M3.5 9.5a12 12 0 0 1 17 0M6.5 12.8a7.5 7.5 0 0 1 11 0M9.5 16a3 3 0 0 1 5 0"/><path d="M12 19.2h.01"/></symbol>
 </svg>
 <header id="top"></header>
 <main id="main" class="jx">
 
-  <!-- 1. Start here -->
-  <section class="j-hero" id="start" aria-labelledby="j-h1">
+  <!-- Start -->
+  <section class="j-hero" id="start" data-nav="Start" aria-labelledby="j-h1">
     <div class="wrap j-hero-in">
       <div class="j-hero-copy">
-        <p class="kicker"><span class="dot" aria-hidden="true"></span>For mentors and the jury, India Runs on Voice</p>
+        <p class="kicker"><span class="dot" aria-hidden="true"></span>For mentors and the jury · India Runs on Voice</p>
         <h1 id="j-h1">Test it yourself. Then try to break it.</h1>
-        <p class="j-lead">The real reader and the real rules run in your browser. No AI model reads the visit or decides danger, and there is no script to follow.</p>
-        <ul class="inv" aria-label="In short">
-          <li>For <b>10.29 lakh</b> ASHAs</li>
-          <li><b>6 crore+</b> newborn visits a year</li>
-          <li>Voice fills the official record</li>
-          <li><b data-rules>90</b> rules, each naming its source; no model decides danger</li>
-          <li class="inv-st"><span>Status</span>Not yet used by an ASHA; next is a Pune block pilot</li>
-        </ul>
-        <p class="inv-more"><a href="/#business">Who pays</a><a href="/#next">From one village to 10 lakh ASHAs</a></p>
-        <ol class="ways" aria-label="Three ways to test">
+        <p class="j-lead">The real reader and rules run in your browser. No AI model reads the visit or decides danger.</p>
+
+        <dl class="facts">
+          <div><dt>10.29 lakh</dt><dd>ASHAs it is built for</dd></div>
+          <div><dt>6 crore+</dt><dd>newborn visits a year</dd></div>
+          <div><dt data-rules>100</dt><dd>fixed rules, each with a source</dd></div>
+        </dl>
+        <p class="status"><span class="status-dot" aria-hidden="true"></span><b>Next</b> A one-block pilot in Pune · <a href="/#business">Who pays</a> · <a href="/#next">Scale plan</a></p>
+
+        <ul class="ways" aria-label="Three ways to test">
           <li><a class="way main" href="/visit">
-            <span class="way-ic"><svg width="22" height="22" aria-hidden="true"><use href="#j-mic"/></svg></span>
-            <span class="way-t"><b>Speak a visit</b><small>Chrome or Edge. Allow the mic. A headset helps in the hall.</small></span>
+            <span class="way-ic"><svg width="20" height="20" aria-hidden="true"><use href="#j-mic"/></svg></span>
+            <span class="way-t"><b>Speak a visit</b><small>Chrome or Edge · a headset helps</small></span>
           </a></li>
           <li><a class="way" href="#bench">
-            <span class="way-ic"><svg width="22" height="22" aria-hidden="true"><use href="#j-keys"/></svg></span>
-            <span class="way-t"><b>Type or dictate</b><small>Any browser. Wispr Flow or the keyboard mic can type into the box.</small></span>
+            <span class="way-ic"><svg width="20" height="20" aria-hidden="true"><use href="#j-keys"/></svg></span>
+            <span class="way-t"><b>Type or dictate</b><small>Any browser · Wispr Flow works</small></span>
           </a></li>
           <li><a class="way" href="/demo">
-            <span class="way-ic"><svg width="22" height="22" aria-hidden="true"><use href="#j-split"/></svg></span>
-            <span class="way-t"><b>Watch it live</b><small>The phone and the nurse's board, side by side.</small></span>
+            <span class="way-ic"><svg width="20" height="20" aria-hidden="true"><use href="#j-split"/></svg></span>
+            <span class="way-t"><b>Watch it live</b><small>Phone and nurse's board</small></span>
           </a></li>
-        </ol>
+        </ul>
       </div>
 
       <aside class="run60" aria-labelledby="run60-h">
-        <div class="run60-head"><h2 id="run60-h">The 60-second run</h2><span class="mono">on /visit, Hindi, newborn</span></div>
-        <p class="run60-label">Say this</p>
+        <div class="run60-head"><h2 id="run60-h">The 60-second run</h2><span class="mono">/visit · Hindi · newborn</span></div>
         <q class="run60-say" id="script-say" lang="hi-Latn"></q>
         <div class="run60-acts">
           <a class="btn voice" id="script-go" href="/visit"><svg width="18" height="18" aria-hidden="true" class="ic"><use href="#j-mic"/></svg>Open the visit with it</a>
@@ -72,28 +72,22 @@
         </div>
         <ol class="steps" aria-label="What you should see">
           <li><b>The record fills</b><span id="s-fill" class="mono"></span></li>
-          <li><b>The baby gets pins</b><span>Each value is drawn where it belongs on the body.</span></li>
-          <li><b>It shows the verdict and says it out loud</b><span id="s-verdict"></span></li>
-          <li><b>It asks for the temperature</b><span>Answer by voice: <q lang="hi-Latn">37.8</q>, or <q lang="hi-Latn">pata nahi</q>.</span></li>
-          <li><b>Say <q lang="hi-Latn">save karo</q>, then <q lang="hi-Latn">haan</q></b><span>It confirms out loud before it saves.</span></li>
-          <li><b>The nurse's board has it</b><span><a href="/anm">Open the board</a>. The referral is at the top.</span></li>
+          <li><b>Pins land on the baby</b></li>
+          <li><b>The verdict, said out loud</b><span id="s-verdict"></span></li>
+          <li><b>It asks for the temperature</b><span>Say <q lang="hi-Latn">37.8</q> or <q lang="hi-Latn">pata nahi</q></span></li>
+          <li><b><q lang="hi-Latn">save karo</q>, then <q lang="hi-Latn">haan</q></b></li>
+          <li><b>The referral tops <a href="/anm">the nurse's board</a></b></li>
         </ol>
       </aside>
     </div>
   </section>
 
-  <nav class="j-sub" aria-label="On this page">
-    <div class="wrap j-sub-in">
-      <a href="#bench">Test bench</a><a href="#break">Try to break it</a><a href="#depth">What holds it up</a><a href="#risks">Risks</a><a href="#criteria">Criteria map</a>
-    </div>
-  </nav>
-
-  <!-- 2. The live test bench -->
-  <section class="j-sec" id="bench" aria-labelledby="bench-h">
+  <!-- Test bench -->
+  <section class="j-sec" id="bench" data-nav="Test bench" aria-labelledby="bench-h">
     <div class="wrap">
       <div class="j-head">
         <h2 class="h2" id="bench-h">The live test bench</h2>
-        <p class="j-sub-lead">Type, paste, dictate or speak a visit. It is read on every keystroke.</p>
+        <p class="j-sub-lead">Type, paste, dictate or speak. Read on every keystroke.</p>
       </div>
 
       <div class="bench">
@@ -120,7 +114,7 @@
           </div>
 
           <div class="bench-acts">
-            <a class="btn voice" id="b-go" href="/visit">Continue this on the visit page</a>
+            <a class="btn voice" id="b-go" href="/visit">Continue on the visit page</a>
             <button type="button" class="btn ghost" id="b-hear" disabled><svg width="18" height="18" aria-hidden="true" class="ic"><use href="#j-speaker"/></svg>Hear the warning</button>
             <button type="button" class="btn ghost" id="b-clear">Clear</button>
           </div>
@@ -136,7 +130,7 @@
               <p class="heard" id="b-heard" lang="hi-Latn"></p>
             </section>
             <section class="pane">
-              <h3>Record <span class="h3-note">each value with her exact words; hover to see them above</span></h3>
+              <h3>Record <span class="h3-note">with her words; hover a row</span></h3>
               <div class="rec" id="b-rec"></div>
             </section>
             <section class="pane">
@@ -153,182 +147,218 @@
     </div>
   </section>
 
-  <!-- 3. Try to break it -->
-  <section class="j-sec" id="break" aria-labelledby="break-h">
+  <!-- Break it -->
+  <section class="j-sec" id="break" data-nav="Break it" aria-labelledby="break-h">
     <div class="wrap">
       <div class="j-head j-head-row">
         <div>
           <h2 class="h2" id="break-h">Try to break it</h2>
-          <p class="j-sub-lead">Hard, real cases. Click one to load it into the bench, or run it through the full voice loop.</p>
+          <p class="j-sub-lead">Hard, real cases, checked live. Open one for the why.</p>
         </div>
-        <p class="tally" id="tally" aria-live="polite"></p>
+        <div class="selfcheck">
+          <div class="sc-strip" id="sc-strip" aria-hidden="true"></div>
+          <p class="tally" id="tally" aria-live="polite"></p>
+        </div>
       </div>
       <div class="cases" id="cases"></div>
 
       <div class="lines-wrap">
-        <h3 class="j-h3">Exact lines</h3>
-        <p class="j-note">Each threshold is from the rule table. Load the value on the line, then one step across it.</p>
+        <div class="lines-head">
+          <h3 class="j-h3">Exact lines</h3>
+          <p class="j-note">On the threshold, then one step across. Click to load.</p>
+        </div>
         <div class="lines" id="lines" role="table" aria-label="Thresholds at the exact line"></div>
       </div>
     </div>
   </section>
 
-  <!-- 4. What holds it up -->
-  <section class="j-sec" id="depth" aria-labelledby="depth-h">
+  <!-- How it works -->
+  <section class="j-sec" id="depth" data-nav="How it works" aria-labelledby="depth-h">
     <div class="wrap">
       <div class="j-head">
         <h2 class="h2" id="depth-h">What holds it up</h2>
-        <p class="j-sub-lead">The logic, data and fallbacks under the voice.</p>
+        <p class="j-sub-lead">Logic, data and fallbacks under the voice.</p>
       </div>
 
-      <ul class="stats" id="stats" aria-label="The rule table, counted live"></ul>
-
-      <div class="pillars">
-        <article class="pillar">
+      <ol class="flow" aria-label="From her words to the nurse">
+        <li class="fl">
+          <span class="fl-k">In</span>
+          <h3>Her words</h3>
+          <p>Spoken, typed or dictated in Hindi, Marathi or English.</p>
+        </li>
+        <li class="fl">
+          <span class="fl-k">Read</span>
           <h3>A reader, not a model</h3>
-          <p>Plain JavaScript turns her words into the record. The same words always give the same record.</p>
+          <p>Plain JavaScript. Same words, same record.</p>
           <p class="proof mono" id="p-det"></p>
-        </article>
-        <article class="pillar">
+        </li>
+        <li class="fl">
+          <span class="fl-k">Kept</span>
           <h3>Her words, kept</h3>
-          <p>Every value keeps the exact span it came from, so the nurse can check it. See the right column of the bench's record.</p>
-        </article>
-        <article class="pillar">
+          <p>Every value keeps the exact words it came from, for the nurse to check.</p>
+        </li>
+        <li class="fl">
+          <span class="fl-k">Check</span>
           <h3>Fixed rules, each with a source</h3>
-          <p>Each flag names its Health Ministry manual or 2026 guideline and threshold. <span data-choice>6</span> rules say where a threshold or urgency is our choice, pending a doctor's review.</p>
-          <a class="more" href="/how#rules-title">Every rule, with threshold and source</a>
-        </article>
-        <article class="pillar">
-          <h3>Never silent</h3>
-          <p>Words it can't read are shown as not understood. A value that looks wrong is asked back out loud.</p>
-        </article>
+          <p>Health Ministry manuals and 2026 guidelines. <span data-choice>6</span> rules mark a threshold or urgency as our choice, pending a doctor's review.</p>
+          <a class="more" href="/how#rules-title">Every rule and source</a>
+        </li>
+      </ol>
+      <p class="never"><b>Never silent.</b> Words it can't read are shown as not understood; a value that looks wrong is asked back out loud.</p>
+
+      <div class="ruleset">
+        <div class="rs-head">
+          <p class="rs-big"><b class="mono" id="rs-n"></b> rules <span id="rs-per"></span></p>
+          <p class="rs-q"><b class="mono" id="rs-checks"></b> danger-sign questions, asked out loud when she didn't mention them</p>
+        </div>
+        <div class="rs-bar" id="rs-bar" role="img"></div>
+        <ul class="rs-key" id="rs-key"></ul>
       </div>
 
-      <div class="two">
-        <div class="block">
+      <div class="field">
+        <div class="block" id="cmds-block">
           <h3 class="j-h3">Say these, mid-visit</h3>
-          <p class="j-note">The answer loop on <a href="/visit">/visit</a>. Hindi shown; Marathi and English work too.</p>
-          <dl class="cmds">
-            <div><dt lang="hi-Latn">haan · nahi</dt><dd>Answers a yes or no question</dd></div>
-            <div><dt lang="hi-Latn">nahi nahi, 37.8</dt><dd>Corrects the value she just said</dd></div>
-            <div><dt lang="hi-Latn">ruko</dt><dd>Waits while she measures, up to 2 minutes</dd></div>
-            <div><dt lang="hi-Latn">chhodo</dt><dd>Skips this question</dd></div>
-            <div><dt lang="hi-Latn">pata nahi</dt><dd>Marks it as not checked</dd></div>
-            <div><dt lang="hi-Latn">save karo</dt><dd>Saves after a spoken <q lang="hi-Latn">haan</q></dd></div>
+          <p class="j-note">The answer loop on <a href="/visit">/visit</a>. Marathi and English work too.</p>
+          <dl class="cmds" id="cmds">
+            <div><dt lang="hi-Latn">haan · nahi</dt><dd>Yes or no</dd></div>
+            <div><dt lang="hi-Latn">nahi nahi, 37.8</dt><dd>Corrects the last value</dd></div>
+            <div><dt lang="hi-Latn">ruko</dt><dd>Waits up to 2 minutes</dd></div>
+            <div><dt lang="hi-Latn">chhodo</dt><dd>Skips the question</dd></div>
+            <div><dt lang="hi-Latn">pata nahi</dt><dd>Not checked</dd></div>
+            <div><dt lang="hi-Latn">save karo</dt><dd>Saves after <q lang="hi-Latn">haan</q></dd></div>
             <div><dt lang="hi-Latn">padh ke sunao</dt><dd>Reads the record back</dd></div>
-            <div><dt lang="hi-Latn">bas · naya</dt><dd>Closes the mic · starts the next visit</dd></div>
+            <div><dt lang="hi-Latn">bas · naya</dt><dd>Mic off · next visit</dd></div>
           </dl>
         </div>
-        <div class="block">
+        <div class="block" id="offline">
           <h3 class="j-h3">No signal? It still saves</h3>
-          <p class="j-note">The offline outbox, tested in four steps.</p>
+          <p class="j-note">Test the offline outbox in four steps.</p>
           <ol class="offline">
-            <li>Turn off Wi-Fi on this device.</li>
-            <li>On <a href="/visit">/visit</a>, type a visit and save it.</li>
-            <li>It says it is saved on this phone, waiting to send.</li>
-            <li>Turn Wi-Fi back on. It sends, and <a href="/anm">the board</a> shows it.</li>
+            <li><svg width="18" height="18" aria-hidden="true"><use href="#j-wifi"/></svg>Turn off Wi-Fi</li>
+            <li>Save a visit on <a href="/visit">/visit</a></li>
+            <li>“Saved on this phone, waiting to send”</li>
+            <li>Wi-Fi on: it reaches <a href="/anm">the board</a></li>
           </ol>
         </div>
       </div>
-
-      <div class="measured">
-        <div class="measured-head">
-          <h3 class="j-h3">Measured, first runs only</h3>
-          <p class="j-note" id="m-tests"></p>
-        </div>
-        <div class="tblwrap" tabindex="0" role="region" aria-label="Test results table, scrolls sideways"><table class="mt" id="m-table"><caption class="sr">Test results from the published eval files</caption></table></div>
-        <p class="honest" id="m-honest"></p>
-      </div>
     </div>
   </section>
 
-  <!-- 5. Risks -->
-  <section class="j-sec" id="risks" aria-labelledby="risks-h">
+  <!-- Results -->
+  <section class="j-sec" id="results" data-nav="Results" aria-labelledby="results-h">
+    <div class="wrap">
+      <div class="j-head j-head-row">
+        <div>
+          <h2 class="h2" id="results-h">Measured, first runs only</h2>
+          <p class="j-sub-lead" id="m-tests"></p>
+        </div>
+        <a class="more" href="/evidence">All test results</a>
+      </div>
+      <div class="tblwrap" tabindex="0" role="region" aria-label="Test results table, scrolls sideways"><table class="mt" id="m-table"><caption class="sr">Test results from the published eval files</caption></table></div>
+      <p class="honest" id="m-honest"></p>
+    </div>
+  </section>
+
+  <!-- Risks -->
+  <section class="j-sec" id="risks" data-nav="Risks" aria-labelledby="risks-h">
     <div class="wrap">
       <div class="j-head">
-        <h2 class="h2" id="risks-h">Risks and the plan for each</h2>
-        <p class="j-sub-lead">What could go wrong, what it depends on, and how it compares.</p>
+        <h2 class="h2" id="risks-h">Risks, and the plan for each</h2>
+        <p class="j-sub-lead">The plan in one line; open any for detail.</p>
       </div>
       <div class="risks">
-        <div class="rk-row rk-h"><span>Risk</span><span>Plan</span></div>
-        <div class="rk-row"><b>Clinical safety</b><p>"Not a medical device" is our design intent, not a classification; we would confirm with the regulator (CDSCO) before a pilot. The rules support the nurse's and doctor's judgement and never replace it. Each rule names its source; <span data-choice>6</span> say where a threshold or urgency is our choice. A PHC doctor reviews and signs off the whole table before any pilot.</p></div>
-        <div class="rk-row"><b>Field speech</b><p>The main test visits were written the way ASHAs speak, not recorded from ASHAs. Through real speech fewer fields are read right: on 12 visits read aloud, 70.2% through Wispr Flow and 54.4% through Chrome's mic. So the phone shows her words under every value, reads the record back and asks again. The Pune block pilot measures speech and reading together.</p></div>
-        <div class="rk-row"><b>Speech-to-text</b><p>Chrome and Edge listen in Hindi, Marathi and English and need a connection; other browsers can type. Bhashini or an open model (AI4Bharat IndicConformer) can be swapped in.</p></div>
-        <div class="rk-row"><b>Privacy</b><p>Chrome and Edge send her audio to Google's or Microsoft's speech service to turn it into text; we store no audio. Spoken lines, including the first name and danger signs, go to Google Cloud Text-to-Speech to make the voice, cached in memory only. The live demo's register is kept in our own Cloud Storage bucket and cleared after 6 hours. For a pilot: an Indian speech engine so audio stays in India, consent, and a nurse login under the DPDP Act 2023.</p></div>
-        <div class="rk-row"><b>Phones</b><p>It needs an Android phone with Chrome and data. Most states don't give ASHAs phones; Maharashtra ran a partial phone programme from 2019. The pilot records who has one, and a shared PHC phone or tablet is the fallback.</p></div>
-        <div class="rk-row"><b>Entering it twice</b><p>Until the official app (Shaishav, planned) can take our data, she could end up entering a visit twice. Plan: export to the official schema (mapped field by field), and ask the state for a write path during the pilot.</p></div>
-        <div class="rk-row"><b>Slow government buying</b><p>State purchases go through the yearly health-mission plan (the NHM Programme Implementation Plan), which is set once a year. Plan: a philanthropy- or CSR-funded pilot first, then the state plan with the pilot's results.</p></div>
-        <div class="rk-row"><b>A missed danger sign</b><p>Plan: the record is read back before saving, odd values are asked again, a pass/fail bar is set before the pilot (every danger visit caught), and a doctor signs off the rule table.</p></div>
-        <div class="rk-row"><b>One person today</b><p>Open source from day one; a clinician and a field lead join at the pilot.</p></div>
-        <div class="rk-row"><b>Adoption</b><p>It runs in the phone's browser, with no app to install. It fills the record she already has to keep, and its fields are mapped to the official forms.</p></div>
+        <details class="dx rk"><summary><b>Clinical safety</b><span>A PHC doctor signs off the rule table before any pilot.</span></summary>
+          <p>"Not a medical device" is our design intent, not a classification; we would confirm with the regulator (CDSCO) before a pilot. The rules support the nurse's and doctor's judgement and never replace it. Each rule names its source; <span data-choice>6</span> say where a threshold or urgency is our choice.</p></details>
+        <details class="dx rk"><summary><b>Field speech</b><span>Her words under every value; read back, asked again.</span></summary>
+          <p>The main test visits were written the way ASHAs speak, not recorded from ASHAs. On 12 visits read aloud, fields read right were 70.2% through Wispr Flow and 54.4% through Chrome's mic. The Pune block pilot measures speech and reading together.</p></details>
+        <details class="dx rk"><summary><b>Speech-to-text</b><span>Any browser can type; Bhashini can swap in.</span></summary>
+          <p>Chrome and Edge listen in Hindi, Marathi and English and need a connection; other browsers can type. Bhashini or an open model (AI4Bharat IndicConformer) can be swapped in.</p></details>
+        <details class="dx rk"><summary><b>Privacy</b><span>No audio stored; pilot audio stays in India.</span></summary>
+          <p>Chrome and Edge send her audio to Google's or Microsoft's speech service to turn it into text; we store no audio. Spoken lines, including the first name and danger signs, go to Google Cloud Text-to-Speech to make the voice, cached in memory only. The live demo's register is kept in our own Cloud Storage bucket and cleared after 6 hours. For a pilot: an Indian speech engine so audio stays in India, consent, and a nurse login under the DPDP Act 2023.</p></details>
+        <details class="dx rk"><summary><b>Phones</b><span>A shared PHC phone or tablet is the fallback.</span></summary>
+          <p>It needs an Android phone with Chrome and data. Most states don't give ASHAs phones; Maharashtra ran a partial phone programme from 2019. The pilot records who has one.</p></details>
+        <details class="dx rk"><summary><b>Entering it twice</b><span>Export to the official schema, mapped field by field.</span></summary>
+          <p>Until the official app (Shaishav, planned) can take our data, she could end up entering a visit twice. Plan: export to the official schema, and ask the state for a write path during the pilot.</p></details>
+        <details class="dx rk"><summary><b>Slow government buying</b><span>A philanthropy- or CSR-funded pilot first, then the state plan.</span></summary>
+          <p>State purchases go through the yearly health-mission plan (the NHM Programme Implementation Plan), set once a year. The state plan follows, with the pilot's results.</p></details>
+        <details class="dx rk"><summary><b>A missed danger sign</b><span>Read back before saving; a doctor signs off the rules.</span></summary>
+          <p>A pass/fail bar is set before the pilot: every danger visit caught.</p></details>
+        <details class="dx rk"><summary><b>Team</b><span>Open source; a clinician and a field lead join at the pilot.</span></summary>
+          <p>Built by one person today.</p></details>
+        <details class="dx rk"><summary><b>Adoption</b><span>No app to install; fills the record she already keeps.</span></summary>
+          <p>It runs in the phone's browser. Its fields are mapped to the official forms.</p></details>
       </div>
 
-      <h3 class="j-h3 j-gap">What it depends on, and what happens if that stops</h3>
-      <div class="dep">
-        <div class="dep-row dh"><span>Part</span><span>Uses today</span><span>If it gets costly or stops</span></div>
-        <div class="dep-row"><span>Hearing her voice</span><span>The browser's speech recognition: Google's service in Chrome, Microsoft's in Edge (Hindi, Marathi, English). Needs a connection; we store no audio.</span><span>Typing always works, and so does any dictation tool that types, such as Wispr Flow. India's own speech services (Bhashini) or open models (IndicConformer) can be swapped in.</span></div>
-        <div class="dep-row"><span>Reading the visit</span><span>Our rule-based reader, in this repository</span><span>Nothing to stop: no AI API, no key, no fee per visit</span></div>
-        <div class="dep-row"><span>Danger rules</span><span>A fixed table from Health Ministry manuals and the SSBSK 2026 guidelines</span><span>Versioned in code; an update is a reviewed change, not a model retrain</span></div>
-        <div class="dep-row"><span>Speaking alerts</span><span>Optional: Google Cloud Text-to-Speech (Chirp 3 HD voices in Hindi, Marathi and English) through our server, no key on the phone. Each line is cached, and lines are stored once and reused, and daily caps per server and per visitor keep it in the free tier.</span><span>The phone's own voice takes over at once, offline or if the cloud is slow; the alert is always on screen in text too</span></div>
-        <div class="dep-row"><span>No signal</span><span>Once opened, the visit page works without signal; typing and saving keep working</span><span>Saves wait in the outbox on the phone and are sent when signal returns</span></div>
-        <div class="dep-row"><span>The register</span><span>A small server (Google Cloud Run's free tier, register in Cloud Storage)</span><span>Runs on any server or a PHC laptop with <code>docker compose up</code></span></div>
-      </div>
-
-      <h3 class="j-h3 j-gap" id="compare">How it compares</h3>
-      <p class="j-note">We plug into these, not against them: Ghar Bhet is the voice front end that fills the official record they keep.</p>
-      <div class="compare" role="table" aria-label="How Ghar Bhet compares with what exists">
-        <div class="cmp-row cmp-h" role="row"><span role="columnheader"></span><span role="columnheader">What it does</span><span role="columnheader">How the visit gets in</span><span role="columnheader">Where Ghar Bhet fits</span></div>
-        <div class="cmp-row" role="row"><span role="rowheader">Shaishav app + JANANI (planned under SSBSK 2026)</span><span role="cell" data-label="What it does">The government's own app to record home visits, with decision support and referral tracking</span><span role="cell" data-label="How the visit gets in">Typed forms</span><span role="cell" data-label="Where Ghar Bhet fits" class="yes">Our fields are mapped to its schema; we fill it by voice</span></div>
-        <div class="cmp-row" role="row"><span role="rowheader">ANMOL / RCH portal</span><span role="cell" data-label="What it does">The nurse's (ANM) tablet app; feeds the RCH database</span><span role="cell" data-label="How the visit gets in">Typed, by the nurse</span><span role="cell" data-label="Where Ghar Bhet fits" class="yes">The ASHA's spoken visit reaches the nurse's board the same hour</span></div>
-        <div class="cmp-row" role="row"><span role="rowheader">Khushi Baby (Rajasthan)</span><span role="cell" data-label="What it does">Health-worker phone app with due lists and high-risk flags; scaled with the state for about 50,000 ASHAs (project claim)</span><span role="cell" data-label="How the visit gets in">Typed</span><span role="cell" data-label="Where Ghar Bhet fits" class="yes">A voice layer a partner like this could add</span></div>
-        <div class="cmp-row" role="row"><span role="rowheader">ASHABot (Microsoft Research, Khushi Baby)</span><span role="cell" data-label="What it does">Answers ASHAs' questions on WhatsApp, with speech in and out</span><span role="cell" data-label="How the visit gets in">Fills no record</span><span role="cell" data-label="Where Ghar Bhet fits" class="yes">We fill the record and flag danger with cited rules</span></div>
-        <div class="cmp-row" role="row"><span role="rowheader">Wadhwani AI Shishu Maapan</span><span role="cell" data-label="What it does">Measures newborn weight and size from a phone video</span><span role="cell" data-label="How the visit gets in">A measuring tool; fills no visit record</span><span role="cell" data-label="Where Ghar Bhet fits" class="yes">Works alongside it: its weight can go into our record</span></div>
-        <div class="cmp-row" role="row"><span role="rowheader">The state adds speech to Shaishav itself</span><span role="cell" data-label="What it does">Speech-to-text (e.g. Bhashini) gives words</span><span role="cell" data-label="How the visit gets in">Words are not a checked record</span><span role="cell" data-label="Where Ghar Bhet fits" class="yes">We turn her words into the checked record and cited danger rules they plug in</span></div>
-        <div class="cmp-row" role="row"><span role="rowheader">ANCHAL (UNDP, Pune district)</span><span role="cell" data-label="What it does">Digital tracking of pregnancy and newborn care, planned to link with ANMOL/RCH</span><span role="cell" data-label="How the visit gets in">Typed entry</span><span role="cell" data-label="Where Ghar Bhet fits" class="yes">Reported in Pune district (not yet verified by us); a possible partner: we add the voice</span></div>
-        <div class="cmp-row" role="row"><span role="rowheader">A general AI chatbot</span><span role="cell" data-label="What it does">Free-form answers</span><span role="cell" data-label="How the visit gets in">Varies; the same words may not give the same record</span><span role="cell" data-label="Where Ghar Bhet fits" class="yes">Same words, same record; every danger flag names its source</span></div>
+      <div class="dep-wrap">
+        <h3 class="j-h3">If a part gets costly or stops</h3>
+        <div class="dep">
+          <details class="dx dp"><summary><b>Hearing her voice</b><span class="dp-now">Browser speech recognition</span><span class="dp-then">Typing, Wispr Flow, Bhashini</span></summary>
+            <p>Today: Google's service in Chrome, Microsoft's in Edge (Hindi, Marathi, English). Needs a connection; we store no audio. If it stops: typing always works, and so does any dictation tool that types, such as Wispr Flow. India's own speech services (Bhashini) or open models (IndicConformer) can be swapped in.</p></details>
+          <details class="dx dp"><summary><b>Reading the visit</b><span class="dp-now">Our rule-based reader</span><span class="dp-then">Nothing to stop</span></summary>
+            <p>In this repository. No AI API, no key, no fee per visit.</p></details>
+          <details class="dx dp"><summary><b>Danger rules</b><span class="dp-now">A fixed, cited table</span><span class="dp-then">A reviewed code change</span></summary>
+            <p>From Health Ministry manuals and the SSBSK 2026 guidelines. Versioned in code; an update is a reviewed change, not a model retrain.</p></details>
+          <details class="dx dp"><summary><b>Speaking alerts</b><span class="dp-now">Google Cloud Text-to-Speech</span><span class="dp-then">The phone's own voice</span></summary>
+            <p>Optional: Chirp 3 HD voices in Hindi, Marathi and English through our server, no key on the phone. Each line is cached, stored once and reused, and daily caps per server and per visitor keep it in the free tier. The phone's own voice takes over at once, offline or if the cloud is slow; the alert is always on screen in text too.</p></details>
+          <details class="dx dp"><summary><b>No signal</b><span class="dp-now">Works once opened</span><span class="dp-then">The outbox on the phone</span></summary>
+            <p>Typing and saving keep working; saves wait in the outbox and are sent when signal returns.</p></details>
+          <details class="dx dp"><summary><b>The register</b><span class="dp-now">Cloud Run free tier</span><span class="dp-then">Any server or a PHC laptop</span></summary>
+            <p>A small server, register in Cloud Storage. Runs anywhere with <code>docker compose up</code>.</p></details>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- 6. Criteria map -->
-  <section class="j-sec" id="criteria" aria-labelledby="crit-h">
+  <!-- Compare -->
+  <section class="j-sec" id="compare" data-nav="Compare" aria-labelledby="compare-h">
+    <div class="wrap">
+      <div class="j-head">
+        <h2 class="h2" id="compare-h">How it compares</h2>
+        <p class="j-sub-lead">We plug into these: Ghar Bhet is the voice front end that fills the official record they keep.</p>
+      </div>
+      <div class="cmp">
+        <div class="cmp-h" aria-hidden="true"><span>Today</span><span>Visit gets in by</span><span>Where Ghar Bhet fits</span></div>
+        <details class="dx cm"><summary><b>Shaishav app + JANANI <small>planned under SSBSK 2026</small></b><span class="tag">Typed forms</span><span class="fit">Mapped to its schema; we fill it by voice</span></summary>
+          <p>The government's own app to record home visits, with decision support and referral tracking.</p></details>
+        <details class="dx cm"><summary><b>ANMOL / RCH portal</b><span class="tag">Typed, by the nurse</span><span class="fit">Her spoken visit reaches the nurse the same hour</span></summary>
+          <p>The nurse's (ANM) tablet app; feeds the RCH database.</p></details>
+        <details class="dx cm"><summary><b>Khushi Baby <small>Rajasthan</small></b><span class="tag">Typed</span><span class="fit">A voice layer a partner like this could add</span></summary>
+          <p>Health-worker phone app with due lists and high-risk flags; scaled with the state for about 50,000 ASHAs (project claim).</p></details>
+        <details class="dx cm"><summary><b>ASHABot <small>Microsoft Research, Khushi Baby</small></b><span class="tag">Fills no record</span><span class="fit">We fill the record and flag danger with cited rules</span></summary>
+          <p>Answers ASHAs' questions on WhatsApp, with speech in and out.</p></details>
+        <details class="dx cm"><summary><b>Wadhwani AI Shishu Maapan</b><span class="tag">A measuring tool</span><span class="fit">Works alongside: its weight can go into our record</span></summary>
+          <p>Measures newborn weight and size from a phone video; fills no visit record.</p></details>
+        <details class="dx cm"><summary><b>The state adds speech to Shaishav</b><span class="tag">Words, not a checked record</span><span class="fit">Words become the checked record and cited rules</span></summary>
+          <p>Speech-to-text (e.g. Bhashini) gives words. We turn her words into the checked record and cited danger rules they plug in.</p></details>
+        <details class="dx cm"><summary><b>ANCHAL <small>UNDP, Pune district</small></b><span class="tag">Typed entry</span><span class="fit">Reported in Pune district (not yet verified by us); a possible partner: we add the voice</span></summary>
+          <p>Digital tracking of pregnancy and newborn care, planned to link with ANMOL/RCH.</p></details>
+        <details class="dx cm"><summary><b>A general AI chatbot</b><span class="tag">Varies</span><span class="fit">Same words, same record; every flag names its source</span></summary>
+          <p>Free-form answers; the same words may not give the same record.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- Criteria -->
+  <section class="j-sec" id="criteria" data-nav="Criteria" aria-labelledby="crit-h">
     <div class="wrap">
       <div class="j-head">
         <h2 class="h2" id="crit-h">Criteria map</h2>
-        <p class="j-sub-lead">Each criterion, in the organisers' words, and where to see it.</p>
+        <p class="j-sub-lead">Each criterion, and where to see it.</p>
       </div>
       <div class="crit" id="crit"></div>
-    </div>
-  </section>
 
-  <!-- 6. Links -->
-  <section class="j-end" aria-label="Links">
-    <div class="wrap j-end-in">
-      <p>Everything else</p>
-      <ul>
-        <li><a href="https://github.com/RohanGlitched/ghar-bhet">Source code on GitHub<svg width="14" height="14" aria-hidden="true"><use href="#j-ext"/></svg></a></li>
-        <li><a href="/evidence">Test results</a></li>
-        <li><a href="/how">Rules and method</a></li>
-        <li><a href="/anm">Nurse's board</a></li>
-        <li><a href="/demo">Live demo</a></li>
-      </ul>
+      <nav class="j-end" aria-label="Everything else">
+        <a href="https://github.com/RohanGlitched/ghar-bhet">Source on GitHub<svg width="14" height="14" aria-hidden="true"><use href="#j-ext"/></svg></a>
+        <a href="/evidence">Test results</a>
+        <a href="/how">Rules and method</a>
+        <a href="/anm">Nurse's board</a>
+        <a href="/demo">Live demo</a>
+        <a href="#start" class="j-top"><svg width="14" height="14" aria-hidden="true"><use href="#j-up"/></svg>Back to top</a>
+      </nav>
     </div>
   </section>
 </main>
 <footer id="foot"></footer>
 <script type="module" src="/js/judges.js"></script>
-<script>
-/* keep the active in-page link in view when the subnav scrolls sideways on phones */
-(() => {
-  const bar = document.querySelector(".j-sub-in");
-  if (!bar) return;
-  new MutationObserver(() => {
-    const a = bar.querySelector('a[aria-current="true"]');
-    if (!a || bar.scrollWidth <= bar.clientWidth) return;
-    const left = a.offsetLeft - bar.offsetLeft - (bar.clientWidth - a.offsetWidth) / 2;
-    bar.scrollTo({ left: Math.max(0, left), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-  }).observe(bar, { subtree: true, attributes: true, attributeFilter: ["aria-current"] });
-})();
-</script>
 </body>
 </html>

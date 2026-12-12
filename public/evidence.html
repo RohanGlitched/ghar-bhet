@@ -97,6 +97,10 @@
   <h2 class="s">Checked against the guidelines</h2>
   <div class="runs" id="vig"></div>
 
+  <h2 class="s" id="llm-h">Compared with a large AI model</h2>
+  <p class="muted" style="max-width:72ch">We gave the second sealed set to Gemini 3.5 Flash (temperature 0, the same record format, no examples from any test set) and scored it with the same checker and the same rules. It read more fields right and flagged the same danger visits. Our reader runs on the phone with no signal, answers instantly, costs nothing per visit and gives the same answer every time, so it stays the one that decides. A model like this fits as a second reader on the nurse's board, suggesting fields to check, never deciding.</p>
+  <div class="tblwrap" id="llm"></div>
+
   <h2 class="s">How the test works</h2>
   <ol class="muted" style="max-width:72ch">
     <li><b>The contract first.</b> We wrote the record format and the danger rules (<a href="/how">see them</a>) before any test sentence existed.</li>
@@ -199,6 +203,22 @@ document.getElementById("misses").innerHTML = r1.typed.misses.map((m) => {
   const missed = m.flags_want.filter((c) => !m.flags_got.includes(c)), extra = m.flags_got.filter((c) => !m.flags_want.includes(c));
   return `<div class="miss ${danger ? "danger" : ""}"><p class="said">${esc(romanize(m.said))}</p>${m.wrong.map((w) => `<p>${plain(w)}</p>`).join("")}${missed.length ? `<p><b>Missed danger sign:</b> ${missed.map(flagName).join(", ")}</p>` : ""}${extra.length ? `<p><b>False alarm:</b> ${extra.map(flagName).join(", ")}</p>` : ""}<p class="faint">${esc(m.id)}</p></div>`;
 }).join("");
+
+const llm = await get("eval-llm.json");
+if (llm?.sets?.heldout2) {
+  const h = llm.sets.heldout2, L = h.llm, D = h.deterministic_typed, v = (x) => x?.mean ?? x, C = llm.harness_v1_alphabetical_keys?.sets?.heldout2?.consistency;
+  const row = (k, a, b) => `<tr><td>${k}</td><td class="n">${a}</td><td class="n">${b}</td></tr>`;
+  document.getElementById("llm").innerHTML = `<table class="t"><thead><tr><th>Second sealed set, ${h.items} visits</th><th>Ghar Bhet reader</th><th>Gemini 3.5 Flash</th></tr></thead><tbody>`
+    + row("Fields read right", `${D.fields_recall}%`, `${v(L.fields_recall)}%`)
+    + row("Filled fields correct", `${D.fields_precision}%`, `${v(L.fields_precision)}%`)
+    + row("Danger visits flagged", `${D.danger_caught} of 37`, `${v(L.danger_caught)} of 37`)
+    + row("Normal visits wrongly flagged", `${D.false_alarms} of 23`, `${v(L.false_alarms)} of 23`)
+    + row("Danger signs caught", `${D.flags_recall}%`, `${v(L.flags_recall)}%`)
+    + row("Whole visit exactly right", `${D.exact_visits}%`, `${v(L.exact_visits)}%`)
+    + row("Time per visit", "instant, offline", `${(h.latency_ms.median_per_visit / 1000).toFixed(1)} s, online`)
+    + row("Same refer decision on every run", `${h.items} of ${h.items}`, C ? `${h.items - C.refer_decision_changed} of ${h.items}` : "not measured")
+    + `</tbody></table><p class="faint">Time is the median; the slowest tenth of model calls took ${Math.round(h.latency_ms.p90 / 1000)} s or more. One run of the model on ${esc(llm.date)} under rule set ${esc(llm.ruleset)}; our reader's column is today's reader, which was tuned after the first sealed run (that run: 36 of 37). The same-decision figure comes from 3 earlier runs at temperature 0 with a schema-order bug that lowered the model's field scores; the bug does not change how much a run varies. Prompt, raw runs and cost are in <a href="https://github.com/RohanGlitched/ghar-bhet/tree/main/eval">eval/</a> (llm.js, llm-results.json).</p>`;
+}
 </script>
 </body>
 </html>

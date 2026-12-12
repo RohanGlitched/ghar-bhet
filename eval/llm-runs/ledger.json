@@ -1,0 +1,90 @@
+{
+ "spent_usd": 0.7091512500000001,
+ "calls": 506,
+ "input_tokens": 643175,
+ "output_tokens": 23752,
+ "thought_tokens": 0,
+ "entries": [
+  {
+   "set": "adversarial2",
+   "run": 1,
+   "items": 2,
+   "cost_usd": 0.0025410000000000003,
+   "errors": 0,
+   "prompt_hash": "033367c8b5059b5bbe97cba6ad63fe4df79f5696ea8a1b63d2fa10b7675dc08c",
+   "at": "2026-12-12T17:09:05.302Z"
+  },
+  {
+   "set": "adversarial2",
+   "run": 1,
+   "items": 60,
+   "cost_usd": 0.08967824999999999,
+   "errors": 1,
+   "prompt_hash": "033367c8b5059b5bbe97cba6ad63fe4df79f5696ea8a1b63d2fa10b7675dc08c",
+   "at": "2026-12-12T17:10:54.369Z"
+  },
+  {
+   "set": "heldout2",
+   "run": 1,
+   "items": 60,
+   "cost_usd": 0.08306625,
+   "errors": 0,
+   "prompt_hash": "033367c8b5059b5bbe97cba6ad63fe4df79f5696ea8a1b63d2fa10b7675dc08c",
+   "at": "2026-12-12T17:14:15.189Z"
+  },
+  {
+   "set": "heldout2",
+   "run": 2,
+   "items": 60,
+   "cost_usd": 0.08315624999999999,
+   "errors": 0,
+   "prompt_hash": "033367c8b5059b5bbe97cba6ad63fe4df79f5696ea8a1b63d2fa10b7675dc08c",
+   "at": "2026-12-12T17:16:10.035Z"
+  },
+  {
+   "set": "heldout2",
+   "run": 3,
+   "items": 60,
+   "cost_usd": 0.08292375,
+   "errors": 0,
+   "prompt_hash": "033367c8b5059b5bbe97cba6ad63fe4df79f5696ea8a1b63d2fa10b7675dc08c",
+   "at": "2026-12-12T17:19:13.307Z"
+  },
+  {
+   "set": "adversarial",
+   "run": 1,
+   "items": 100,
+   "cost_usd": 0.1376745,
+   "errors": 0,
+   "prompt_hash": "033367c8b5059b5bbe97cba6ad63fe4df79f5696ea8a1b63d2fa10b7675dc08c",
+   "at": "2026-12-12T17:21:29.334Z"
+  },
+  {
+   "set": "adversarial",
+   "run": "killed",
+   "items": null,
+   "cost_usd": 0.1377,
+   "errors": null,
+   "note": "stopped mid-run after the key-order flaw was found; calls not logged, cost entered as upper bound (one full adversarial pass)",
+   "at": "2026-12-12"
+  },
+  {
+   "set": "adversarial",
+   "run": 2,
+   "items": 4,
+   "cost_usd": 0.00745875,
+   "errors": 0,
+   "prompt_hash": "1a56be2d61eef628b7f3da4dbb0aa9658d2ed6d82ded0e561c067f878f07d256",
+   "at": "2026-12-12T17:23:12.242Z"
+  },
+  {
+   "set": "heldout2",
+   "run": 4,
+   "items": 60,
+   "cost_usd": 0.08495250000000001,
+   "errors": 0,
+   "prompt_hash": "1a56be2d61eef628b7f3da4dbb0aa9658d2ed6d82ded0e561c067f878f07d256",
+   "at": "2026-12-12T17:25:06.507Z"
+  }
+ ]
+}

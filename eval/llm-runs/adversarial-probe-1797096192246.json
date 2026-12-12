@@ -1,0 +1,155 @@
+{
+ "set": "adversarial",
+ "run": 2,
+ "model": "gemini-3.5-flash",
+ "prompt_hash": "1a56be2d61eef628b7f3da4dbb0aa9658d2ed6d82ded0e561c067f878f07d256",
+ "limit": 4,
+ "at": "2026-12-12T17:23:12.246Z",
+ "cost_usd": 0.00745875,
+ "rows": [
+  {
+   "id": "adv-042",
+   "type": "anc",
+   "record": {
+    "type": "anc",
+    "name": "Kamla",
+    "month": 7,
+    "bp_sys": 155,
+    "bp_dia": 110,
+    "symptoms": {
+     "severe_headache": true
+    }
+   },
+   "raw": {
+    "name": "Kamla",
+    "month": 7,
+    "bp_sys": 155,
+    "bp_dia": 110,
+    "symptoms": {
+     "severe_headache": true
+    }
+   },
+   "error": null,
+   "ms": 16561,
+   "usage": {
+    "in": 2062,
+    "out": 63,
+    "thought": 0
+   },
+   "cost": 0.00178275,
+   "retried": false
+  },
+  {
+   "id": "adv-043",
+   "type": "anc",
+   "record": {
+    "type": "anc",
+    "name": "Lata",
+    "weeks": 34,
+    "bp_sys": 170,
+    "bp_dia": 114,
+    "albumin": "3",
+    "symptoms": {
+     "blurred_vision": true
+    }
+   },
+   "raw": {
+    "name": "Lata",
+    "weeks": 34,
+    "bp_sys": 170,
+    "bp_dia": 114,
+    "albumin": "3",
+    "symptoms": {
+     "blurred_vision": true
+    }
+   },
+   "error": null,
+   "ms": 13906,
+   "usage": {
+    "in": 2085,
+    "out": 71,
+    "thought": 0
+   },
+   "cost": 0.00183,
+   "retried": false
+  },
+  {
+   "id": "adv-047",
+   "type": "anc",
+   "record": {
+    "type": "anc",
+    "name": "Priti",
+    "weeks": 28,
+    "bp_sys": 118,
+    "bp_dia": 76,
+    "weight_kg": 58,
+    "fetal_movement": "normal",
+    "symptoms": {
+     "bleeding": false,
+     "leaking_fluid": false,
+     "severe_headache": false,
+     "blurred_vision": false
+    }
+   },
+   "raw": {
+    "name": "Priti",
+    "weeks": 28,
+    "bp_sys": 118,
+    "bp_dia": 76,
+    "weight_kg": 58,
+    "fetal_movement": "normal",
+    "symptoms": {
+     "bleeding": false,
+     "leaking_fluid": false,
+     "severe_headache": false,
+     "blurred_vision": false
+    }
+   },
+   "error": null,
+   "ms": 2191,
+   "usage": {
+    "in": 2079,
+    "out": 112,
+    "thought": 0
+   },
+   "cost": 0.00197925,
+   "retried": false
+  },
+  {
+   "id": "adv-064",
+   "type": "anc",
+   "record": {
+    "type": "anc",
+    "name": "Divya",
+    "weeks": 26,
+    "bp_sys": 112,
+    "bp_dia": 72,
+    "hb": 10.5,
+    "ifa_tablets": 60,
+    "symptoms": {
+     "dizziness": true
+    }
+   },
+   "raw": {
+    "name": "Divya",
+    "weeks": 26,
+    "bp_sys": 112,
+    "bp_dia": 72,
+    "hb": 10.5,
+    "ifa_tablets": 60,
+    "symptoms": {
+     "dizziness": true
+    }
+   },
+   "error": null,
+   "ms": 15689,
+   "usage": {
+    "in": 2069,
+    "out": 84,
+    "thought": 0
+   },
+   "cost": 0.00186675,
+   "retried": false
+  }
+ ]
+}

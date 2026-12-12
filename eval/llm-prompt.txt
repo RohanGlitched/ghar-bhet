@@ -1,0 +1,59 @@
+===== system prompt, type anc =====
+Read one note an ASHA health worker in India spoke after a home visit (Hindi, Marathi, English or mixed; Devanagari or Roman; often speech-to-text without punctuation). Visit type: pregnancy (anc). Return the JSON record.
+
+Rules:
+- Fill only what was said; leave out every field and symptom not mentioned. Never guess.
+- Symptom true = present now; false = said absent ("no fever", "bukhar nahi", "denies X"). One negation covers a whole list ("no fever, fits or vomiting"; "bukhar, ulti kuch nahi").
+- Only the patient: leave out signs and readings of anyone else (relatives like saas, pati; the baby in a mother's visit; the mother in a baby's visit). A relative's word is never the name.
+- Now beats past: if a value is said for now and for the past (pehle, kal, pichli baar, tha, was, at birth), keep now. A sign said only for the past is not present. After a self-correction ("nahi", "galat bola", "I mean") keep the corrected value.
+- Ranges: keep the more dangerous end (higher BP, temperature, pads, breaths; lower weight, Hb).
+- Headache or stomach pain said as mild ("halka", "thoda"): leave out.
+- Numbers may be words in any language ("saadhe aath" = 8.5).
+- temp_c in °C, one decimal. If said in °F (or a bare 95-107 after a fever word), give temp_f as said and temp_c = (F-32)×5/9.
+- Fever said (even with a reading): fever true.
+- name: her first name as said, Roman letters.
+
+Field notes (others mean what their names say): weeks only if said in weeks, month (1-10) only if said in months, never convert; bp_sys/bp_dia mmHg; hb g/dl; albumin ("plus plus" = 2, "nahi" = nil); labour_hours (hours of labour pain); prev_pph (heavy bleeding after a past delivery); prev_aph (bleeding in a past pregnancy); prev_stillbirth (stillbirth or newborn death before); prev_preterm (earlier baby early or small); diabetes ("sugar"); hiv_syphilis (positive true, negative false); previous_births (births before this pregnancy; "fourth child" = 3); malpresentation (breech or lying across); td_doses 0-3; pain_severe (stomach pain said as severe); epilepsy (known epilepsy or fits on medicine, not a fit today); bp_source/hb_source: card (read off the MCP card), today (measured today), earlier (past reading, no card word); bp_date/hb_date: date as said.
+Symptoms: bleeding (bare "khoon" counts; a blood test, Hb level or transfusion does not); leaking_fluid; convulsions (fits now); vision_dark (darkness before eyes); swelling_face_hands (face, hands or whole body); swelling_feet (feet/legs only); high_fever (tez/bahut/high; also fever); breathless_rest (at rest); palpitations (racing heart); abdominal_pain (severe); epigastric_pain (upper stomach); dizziness (giddiness, weakness); pallor (pale eyelids, palms, nails); jaundice (yellow eyes/skin); self_harm (suicidal thoughts).
+
+===== system prompt, type pnc =====
+Read one note an ASHA health worker in India spoke after a home visit (Hindi, Marathi, English or mixed; Devanagari or Roman; often speech-to-text without punctuation). Visit type: mother after delivery (pnc). Return the JSON record.
+
+Rules:
+- Fill only what was said; leave out every field and symptom not mentioned. Never guess.
+- Symptom true = present now; false = said absent ("no fever", "bukhar nahi", "denies X"). One negation covers a whole list ("no fever, fits or vomiting"; "bukhar, ulti kuch nahi").
+- Only the patient: leave out signs and readings of anyone else (relatives like saas, pati; the baby in a mother's visit; the mother in a baby's visit). A relative's word is never the name.
+- Now beats past: if a value is said for now and for the past (pehle, kal, pichli baar, tha, was, at birth), keep now. A sign said only for the past is not present. After a self-correction ("nahi", "galat bola", "I mean") keep the corrected value.
+- Ranges: keep the more dangerous end (higher BP, temperature, pads, breaths; lower weight, Hb).
+- Headache or stomach pain said as mild ("halka", "thoda"): leave out.
+- Numbers may be words in any language ("saadhe aath" = 8.5).
+- temp_c in °C, one decimal. If said in °F (or a bare 95-107 after a fever word), give temp_f as said and temp_c = (F-32)×5/9.
+- Fever said (even with a reading): fever true.
+- name: her first name as said, Roman letters.
+
+Field notes (others mean what their names say): day (days since delivery); pads (per day); bp_sys/bp_dia mmHg; hb g/dl; bp_source/hb_source: card (read off the MCP card), today (measured today), earlier (past reading, no card word); bp_date/hb_date: date as said.
+Symptoms: heavy_bleeding (bare "khoon" after birth is not heavy unless heavy, clots or many pads); high_fever (tez/bahut/high; also fever); vision_dark (darkness before eyes); breathless_rest (at rest); palpitations (racing heart); epigastric_pain (upper stomach); jaundice (her eyes/skin yellow); incontinence (cannot hold urine/stool); wound_infection (pus, redness or smell at stitches); calf_pain (pain or swelling); low_mood (sad, hopeless, no interest); self_harm (thoughts of harming herself or the baby).
+
+===== system prompt, type newborn =====
+Read one note an ASHA health worker in India spoke after a home visit (Hindi, Marathi, English or mixed; Devanagari or Roman; often speech-to-text without punctuation). Visit type: newborn baby, day 0-42 (newborn). Return the JSON record.
+
+Rules:
+- Fill only what was said; leave out every field and symptom not mentioned. Never guess.
+- Symptom true = present now; false = said absent ("no fever", "bukhar nahi", "denies X"). One negation covers a whole list ("no fever, fits or vomiting"; "bukhar, ulti kuch nahi").
+- Only the patient: leave out signs and readings of anyone else (relatives like saas, pati; the baby in a mother's visit; the mother in a baby's visit). A relative's word is never the name.
+- Now beats past: if a value is said for now and for the past (pehle, kal, pichli baar, tha, was, at birth), keep now. A sign said only for the past is not present. After a self-correction ("nahi", "galat bola", "I mean") keep the corrected value.
+- Ranges: keep the more dangerous end (higher BP, temperature, pads, breaths; lower weight, Hb).
+- Headache or stomach pain said as mild ("halka", "thoda"): leave out.
+- Numbers may be words in any language ("saadhe aath" = 8.5).
+- temp_c in °C, one decimal. If said in °F (or a bare 95-107 after a fever word), give temp_f as said and temp_c = (F-32)×5/9.
+- name: her first name as said, Roman letters.
+
+Field notes (others mean what their names say): name: the mother's name ("Sunita ka baby" = Sunita); day (day of life; "2 days of diarrhoea" is a duration, not the day); weight_g (weight now; "1.6 kilo" = 1600; leave out under 800 or over 6000); resp_rate (breaths/min); feeding ("not breastfeeding" = none); preterm (before 37 weeks or "early"); prev_weight_g (leave out).
+Symptoms: cyanosis (blue lips/tongue); jaundice (any yellow); cord_pus (pus, redness or bleeding at the cord); hot_to_touch (fever said with no reading, or hot body; "no fever" = false; a temperature word alone is not hot; a reading decides); never both hot and cold true.
+
+===== user message =====
+Visit note: <the said text>
+
+===== generationConfig =====
+model gemini-3.5-flash (Vertex AI, global), temperature 0, responseMimeType application/json, thinkingConfig {"thinkingBudget":0}, maxOutputTokens 2048,
+responseSchema: OBJECT with optional properties name, every field of the visit type (INTEGER / NUMBER / BOOLEAN / STRING enum) and symptoms (OBJECT of BOOLEAN per symptom code), propertyOrdering = name, the fields in the order above, symptoms; as in schemaFor() in eval/llm.js.

@@ -1,0 +1,3125 @@
+{
+ "set": "adversarial",
+ "run": 1,
+ "model": "gemini-3.5-flash",
+ "prompt_hash": "033367c8b5059b5bbe97cba6ad63fe4df79f5696ea8a1b63d2fa10b7675dc08c",
+ "limit": null,
+ "at": "2026-12-12T17:21:29.340Z",
+ "cost_usd": 0.1376745,
+ "rows": [
+  {
+   "id": "adv-001",
+   "type": "newborn",
+   "record": {
+    "type": "newborn",
+    "name": "Rekha",
+    "day": 5,
+    "symptoms": {
+     "convulsions": true
+    }
+   },
+   "raw": {
+    "day": 5,
+    "name": "Rekha",
+    "symptoms": {
+     "convulsions": true
+    }
+   },
+   "error": null,
+   "ms": 11050,
+   "usage": {
+    "in": 1295,
+    "out": 37,
+    "thought": 0
+   },
+   "cost": 0.00111,
+   "retried": false
+  },
+  {
+   "id": "adv-002",
+   "type": "newborn",
+   "record": {
+    "type": "newborn",
+    "name": "Savita",
+    "day": 7,
+    "weight_g": 2700,
+    "feeding": "good",
+    "symptoms": {
+     "lethargy": false,
+     "weak_cry": false,
+     "jaundice": false,
+     "hot_to_touch": false,
+     "vomiting": false
+    }
+   },
+   "raw": {
+    "day": 7,
+    "feeding": "good",
+    "name": "Savita",
+    "symptoms": {
+     "hot_to_touch": false,
+     "jaundice": false,
+     "lethargy": false,
+     "vomiting": false,
+     "weak_cry": false
+    },
+    "weight_g": 2700
+   },
+   "error": null,
+   "ms": 1755,
+   "usage": {
+    "in": 1279,
+    "out": 94,
+    "thought": 0
+   },
+   "cost": 0.00131175,
+   "retried": false
+  },
+  {
+   "id": "adv-003",
+   "type": "newborn",
+   "record": {
+    "type": "newborn",
+    "name": "Meena",
+    "day": 3,
+    "weight_g": 2900,
+    "feeding": "good"
+   },
+   "raw": {
+    "day": 3,
+    "feeding": "good",
+    "name": "Meena",
+    "weight_g": 2900
+   },
+   "error": null,
+   "ms": 3046,
+   "usage": {
+    "in": 1274,
+    "out": 40,
+    "thought": 0
+   },
+   "cost": 0.0011055000000000001,
+   "retried": false
+  },
+  {
+   "id": "adv-004",
+   "type": "newborn",
+   "record": {
+    "type": "newborn",
+    "name": "Sunaina",
+    "day": 10,
+    "feeding": "poor",
+    "symptoms": {
+     "weak_cry": true,
+     "hot_to_touch": true
+    }
+   },
+   "raw": {
+    "day": 10,
+    "feeding": "poor",
+    "name": "Sunaina",
+    "symptoms": {
+     "hot_to_touch": true,
+     "weak_cry": true
+    }
+   },
+   "error": null,
+   "ms": 21858,
+   "usage": {
+    "in": 1278,
+    "out": 58,
+    "thought": 0
+   },
+   "cost": 0.001176,
+   "retried": false
+  },
+  {
+   "id": "adv-005",
+   "type": "newborn",
+   "record": {
+    "type": "newborn",
+    "name": "Priyanka",
+    "day": 2,
+    "weight_g": 2400,
+    "temp_c": 36.4,
+    "resp_rate": 58,
+    "feeding": "good",
+    "temp_f": 97.5,
+    "symptoms": {
+     "convulsions": false,
+     "chest_indrawing": false
+    }
+   },
+   "raw": {
+    "day": 2,
+    "feeding": "good",
+    "name": "Priyanka",
+    "resp_rate": 58,
+    "symptoms": {
+     "chest_indrawing": false,
+     "convulsions": false
+    },
+    "temp_c": 36.4,
+    "temp_f": 97.5,
+    "weight_g": 2400
+   },
+   "error": null,
+   "ms": 1094,
+   "usage": {
+    "in": 1282,
+    "out": 64,
+    "thought": 0
+   },
+   "cost": 0.0012015,
+   "retried": false
+  },
+  {
+   "id": "adv-006",
+   "type": "newborn",
+   "record": {
+    "type": "newborn",
+    "name": "Kiran",
+    "day": 9,
+    "feeding": "good",
+    "symptoms": {
+     "jaundice": true,
+     "jaundice_palms_soles": true
+    }
+   },
+   "raw": {
+    "day": 9,
+    "feeding": "good",
+    "name": "Kiran",
+    "symptoms": {
+     "jaundice": true,
+     "jaundice_palms_soles": true
+    }
+   },
+   "error": null,
+   "ms": 2927,
+   "usage": {
+    "in": 1280,
+    "out": 33,
+    "thought": 0
+   },
+   "cost": 0.00108375,
+   "retried": false
+  },
+  {
+   "id": "adv-007",
+   "type": "newborn",
+   "record": {
+    "type": "newborn",
+    "name": "Ashwini",
+    "day": 1,
+    "feeding": "good",
+    "symptoms": {
+     "jaundice": true
+    }
+   },
+   "raw": {
+    "day": 1,
+    "feeding": "good",
+    "name": "Ashwini",
+    "symptoms": {
+     "jaundice": true
+    }
+   },
+   "error": null,
+   "ms": 1294,
+   "usage": {
+    "in": 1278,
+    "out": 22,
+    "thought": 0
+   },
+   "cost": 0.001041,
+   "retried": false
+  },
+  {
+   "id": "adv-008",
+   "type": "newborn",
+   "record": {
+    "type": "newborn",
+    "name": "Pooja",
+    "day": 20,
+    "weight_g": 3100,
+    "symptoms": {
+     "jaundice": true,
+     "jaundice_palms_soles": false
+    }
+   },
+   "raw": {
+    "day": 20,
+    "name": "Pooja",
+    "symptoms": {
+     "jaundice": true,
+     "jaundice_palms_soles": false
+    },
+    "weight_g": 3100
+   },
+   "error": null,
+   "ms": 20347,
+   "usage": {
+    "in": 1270,
+    "out": 65,
+    "thought": 0
+   },
+   "cost": 0.00119625,
+   "retried": false
+  },
+  {
+   "id": "adv-009",
+   "type": "newborn",
+   "record": {
+    "type": "newborn",
+    "name": "Swati",
+    "day": 14,
+    "weight_g": 3200,
+    "resp_rate": 60,
+    "feeding": "good",
+    "symptoms": {
+     "chest_indrawing": false
+    }
+   },
+   "raw": {
+    "day": 14,
+    "feeding": "good",
+    "name": "Swati",
+    "resp_rate": 60,
+    "symptoms": {
+     "chest_indrawing": false
+    },
+    "weight_g": 3200
+   },
+   "error": null,
+   "ms": 1320,
+   "usage": {
+    "in": 1283,
+    "out": 41,
+    "thought": 0
+   },
+   "cost": 0.001116,
+   "retried": false
+  },
+  {
+   "id": "adv-010",
+   "type": "newborn",
+   "record": {
+    "type": "newborn",
+    "name": "Champa",
+    "day": 4,
+    "resp_rate": 66,
+    "symptoms": {
+     "chest_indrawing": true,
+     "lethargy": true
+    }
+   },
+   "raw": {
+    "day": 4,
+    "name": "Champa",
+    "resp_rate": 66,
+    "symptoms": {
+     "chest_indrawing": true,
+     "lethargy": true
+    }
+   },
+   "error": null,
+   "ms": 19997,
+   "usage": {
+    "in": 1287,
+    "out": 59,
+    "thought": 0
+   },
+   "cost": 0.0011865,
+   "retried": false
+  },
+  {
+   "id": "adv-011",
+   "type": "newborn",
+   "record": {
+    "type": "newborn",
+    "name": "Vandana",
+    "day": 8,
+    "weight_g": 2500,
+    "feeding": "good",
+    "symptoms": {
+     "cord_pus": true,
+     "hot_to_touch": false
+    }
+   },
+   "raw": {
+    "day": 8,
+    "feeding": "good",
+    "name": "Vandana",
+    "symptoms": {
+     "cord_pus": true,
+     "hot_to_touch": false
+    },
+    "weight_g": 2500
+   },
+   "error": null,
+   "ms": 1181,
+   "usage": {
+    "in": 1277,
+    "out": 70,
+    "thought": 0
+   },
+   "cost": 0.00122025,
+   "retried": false
+  },
+  {
+   "id": "adv-012",
+   "type": "newborn",
+   "record": {
+    "type": "newborn",
+    "name": "Babita",
+    "day": 7,
+    "temp_c": 35.4,
+    "temp_f": 95.8,
+    "symptoms": {
+     "cold_to_touch": true
+    }
+   },
+   "raw": {
+    "day": 7,
+    "name": "Babita",
+    "symptoms": {
+     "cold_to_touch": true
+    },
+    "temp_c": 35.4,
+    "temp_f": 95.8
+   },
+   "error": null,
+   "ms": 3042,
+   "usage": {
+    "in": 1269,
+    "out": 65,
+    "thought": 0
+   },
+   "cost": 0.0011955,
+   "retried": false
+  },
+  {
+   "id": "adv-013",
+   "type": "newborn",
+   "record": {
+    "type": "newborn",
+    "name": "Anita",
+    "day": 11,
+    "weight_g": 2900,
+    "feeding": "good"
+   },
+   "raw": {
+    "day": 11,
+    "feeding": "good",
+    "name": "Anita",
+    "weight_g": 2900
+   },
+   "error": null,
+   "ms": 990,
+   "usage": {
+    "in": 1270,
+    "out": 23,
+    "thought": 0
+   },
+   "cost": 0.00103875,
+   "retried": false
+  },
+  {
+   "id": "adv-014",
+   "type": "newborn",
+   "record": {
+    "type": "newborn",
+    "name": "Rupali",
+    "day": 21,
+    "weight_g": 2350,
+    "feeding": "good",
+    "birth_weight_g": 1700
+   },
+   "raw": {
+    "birth_weight_g": 1700,
+    "day": 21,
+    "feeding": "good",
+    "name": "Rupali",
+    "weight_g": 2350
+   },
+   "error": null,
+   "ms": 2760,
+   "usage": {
+    "in": 1281,
+    "out": 57,
+    "thought": 0
+   },
+   "cost": 0.0011745,
+   "retried": false
+  },
+  {
+   "id": "adv-015",
+   "type": "newborn",
+   "record": {
+    "type": "newborn",
+    "name": "Pallavi",
+    "day": 3,
+    "weight_g": 1750,
+    "feeding": "poor",
+    "symptoms": {
+     "weak_cry": true
+    }
+   },
+   "raw": {
+    "day": 3,
+    "feeding": "poor",
+    "name": "Pallavi",
+    "symptoms": {
+     "weak_cry": true
+    },
+    "weight_g": 1750
+   },
+   "error": null,
+   "ms": 996,
+   "usage": {
+    "in": 1269,
+    "out": 58,
+    "thought": 0
+   },
+   "cost": 0.00116925,
+   "retried": false
+  },
+  {
+   "id": "adv-016",
+   "type": "newborn",
+   "record": {
+    "type": "newborn",
+    "name": "Laxmi",
+    "day": 6,
+    "feeding": "none",
+    "symptoms": {
+     "cyanosis": true,
+     "lethargy": true
+    }
+   },
+   "raw": {
+    "day": 6,
+    "feeding": "none",
+    "name": "Laxmi",
+    "symptoms": {
+     "cyanosis": true,
+     "lethargy": true
+    }
+   },
+   "error": null,
+   "ms": 1116,
+   "usage": {
+    "in": 1281,
+    "out": 55,
+    "thought": 0
+   },
+   "cost": 0.001167,
+   "retried": false
+  },
+  {
+   "id": "adv-017",
+   "type": "newborn",
+   "record": {
+    "type": "newborn",
+    "name": "Geeta",
+    "day": 3,
+    "weight_g": 3050,
+    "temp_c": 36.8,
+    "feeding": "good",
+    "symptoms": {
+     "jaundice": false,
+     "cord_bleeding": false,
+     "skin_pustules": false,
+     "eye_discharge": false
+    }
+   },
+   "raw": {
+    "day": 3,
+    "feeding": "good",
+    "name": "Geeta",
+    "symptoms": {
+     "cord_bleeding": false,
+     "eye_discharge": false,
+     "jaundice": false,
+     "skin_pustules": false
+    },
+    "temp_c": 36.8,
+    "weight_g": 3050
+   },
+   "error": null,
+   "ms": 1231,
+   "usage": {
+    "in": 1286,
+    "out": 100,
+    "thought": 0
+   },
+   "cost": 0.0013395,
+   "retried": false
+  },
+  {
+   "id": "adv-018",
+   "type": "newborn",
+   "record": {
+    "type": "newborn",
+    "name": "Sapna",
+    "day": 10,
+    "weight_g": 1500,
+    "feeding": "poor",
+    "birth_weight_g": 1700
+   },
+   "raw": {
+    "birth_weight_g": 1700,
+    "day": 10,
+    "feeding": "poor",
+    "name": "Sapna",
+    "weight_g": 1500
+   },
+   "error": null,
+   "ms": 864,
+   "usage": {
+    "in": 1279,
+    "out": 56,
+    "thought": 0
+   },
+   "cost": 0.0011692500000000002,
+   "retried": false
+  },
+  {
+   "id": "adv-019",
+   "type": "newborn",
+   "record": {
+    "type": "newborn",
+    "name": "Sarika",
+    "day": 14,
+    "weight_g": 1800,
+    "feeding": "good",
+    "symptoms": {
+     "diarrhoea": false
+    }
+   },
+   "raw": {
+    "day": 14,
+    "feeding": "good",
+    "name": "Sarika",
+    "symptoms": {
+     "diarrhoea": false
+    },
+    "weight_g": 1800
+   },
+   "error": null,
+   "ms": 11439,
+   "usage": {
+    "in": 1271,
+    "out": 59,
+    "thought": 0
+   },
+   "cost": 0.0011745,
+   "retried": false
+  },
+  {
+   "id": "adv-020",
+   "type": "newborn",
+   "record": {
+    "type": "newborn",
+    "name": "Shobha",
+    "day": 4,
+    "temp_c": 37.5,
+    "feeding": "good"
+   },
+   "raw": {
+    "day": 4,
+    "feeding": "good",
+    "name": "Shobha",
+    "temp_c": 37.5
+   },
+   "error": null,
+   "ms": 1222,
+   "usage": {
+    "in": 1266,
+    "out": 24,
+    "thought": 0
+   },
+   "cost": 0.0010395,
+   "retried": false
+  },
+  {
+   "id": "adv-021",
+   "type": "newborn",
+   "record": {
+    "type": "newborn",
+    "name": "Usha",
+    "day": 17,
+    "temp_c": 36.9,
+    "feeding": "good",
+    "temp_f": 98.4,
+    "symptoms": {
+     "hot_to_touch": false
+    }
+   },
+   "raw": {
+    "day": 17,
+    "feeding": "good",
+    "name": "Usha",
+    "symptoms": {
+     "hot_to_touch": false
+    },
+    "temp_c": 36.9,
+    "temp_f": 98.4
+   },
+   "error": null,
+   "ms": 1120,
+   "usage": {
+    "in": 1282,
+    "out": 74,
+    "thought": 0
+   },
+   "cost": 0.001239,
+   "retried": false
+  },
+  {
+   "id": "adv-022",
+   "type": "newborn",
+   "record": {
+    "type": "newborn",
+    "name": "Nisha",
+    "day": 12,
+    "feeding": "poor",
+    "symptoms": {
+     "blood_stool": true,
+     "diarrhoea": true
+    }
+   },
+   "raw": {
+    "day": 12,
+    "feeding": "poor",
+    "name": "Nisha",
+    "symptoms": {
+     "blood_stool": true,
+     "diarrhoea": true
+    }
+   },
+   "error": null,
+   "ms": 2746,
+   "usage": {
+    "in": 1276,
+    "out": 56,
+    "thought": 0
+   },
+   "cost": 0.001167,
+   "retried": false
+  },
+  {
+   "id": "adv-023",
+   "type": "newborn",
+   "record": {
+    "type": "newborn",
+    "name": "Jyoti",
+    "day": 5,
+    "weight_g": 2400,
+    "feeding": "good"
+   },
+   "raw": {
+    "day": 5,
+    "feeding": "good",
+    "name": "Jyoti",
+    "weight_g": 2400
+   },
+   "error": null,
+   "ms": 3363,
+   "usage": {
+    "in": 1287,
+    "out": 23,
+    "thought": 0
+   },
+   "cost": 0.0010515000000000001,
+   "retried": false
+  },
+  {
+   "id": "adv-024",
+   "type": "newborn",
+   "record": {
+    "type": "newborn",
+    "name": "Manisha",
+    "day": 21,
+    "symptoms": {
+     "skin_pustules": true,
+     "eye_discharge": true
+    }
+   },
+   "raw": {
+    "day": 21,
+    "name": "Manisha",
+    "symptoms": {
+     "eye_discharge": true,
+     "skin_pustules": true
+    }
+   },
+   "error": null,
+   "ms": 3421,
+   "usage": {
+    "in": 1282,
+    "out": 49,
+    "thought": 0
+   },
+   "cost": 0.00114525,
+   "retried": false
+  },
+  {
+   "id": "adv-025",
+   "type": "newborn",
+   "record": {
+    "type": "newborn",
+    "name": "Suman",
+    "day": 13,
+    "symptoms": {
+     "weak_cry": true,
+     "cold_to_touch": true,
+     "vomiting": true
+    }
+   },
+   "raw": {
+    "day": 13,
+    "name": "Suman",
+    "symptoms": {
+     "cold_to_touch": true,
+     "vomiting": true,
+     "weak_cry": true
+    }
+   },
+   "error": null,
+   "ms": 851,
+   "usage": {
+    "in": 1274,
+    "out": 58,
+    "thought": 0
+   },
+   "cost": 0.001173,
+   "retried": false
+  },
+  {
+   "id": "adv-026",
+   "type": "newborn",
+   "record": {
+    "type": "newborn",
+    "name": "Khushi",
+    "day": 7,
+    "weight_g": 3100,
+    "feeding": "good",
+    "symptoms": {
+     "convulsions": false,
+     "difficulty_breathing": false
+    }
+   },
+   "raw": {
+    "day": 7,
+    "feeding": "good",
+    "name": "Khushi",
+    "symptoms": {
+     "convulsions": false,
+     "difficulty_breathing": false
+    },
+    "weight_g": 3100
+   },
+   "error": null,
+   "ms": 13053,
+   "usage": {
+    "in": 1289,
+    "out": 67,
+    "thought": 0
+   },
+   "cost": 0.0012180000000000001,
+   "retried": false
+  },
+  {
+   "id": "adv-027",
+   "type": "newborn",
+   "record": {
+    "type": "newborn",
+    "name": "Kavita",
+    "day": 8,
+    "weight_g": 2500,
+    "feeding": "good"
+   },
+   "raw": {
+    "day": 8,
+    "feeding": "good",
+    "name": "Kavita",
+    "weight_g": 2500
+   },
+   "error": null,
+   "ms": 1391,
+   "usage": {
+    "in": 1285,
+    "out": 24,
+    "thought": 0
+   },
+   "cost": 0.00105375,
+   "retried": false
+  },
+  {
+   "id": "adv-028",
+   "type": "newborn",
+   "record": {
+    "type": "newborn",
+    "name": "Mangal",
+    "day": 10,
+    "temp_c": 37.8,
+    "temp_f": 100,
+    "symptoms": {
+     "convulsions": true
+    }
+   },
+   "raw": {
+    "day": 10,
+    "name": "Mangal",
+    "symptoms": {
+     "convulsions": true
+    },
+    "temp_c": 37.8,
+    "temp_f": 100
+   },
+   "error": null,
+   "ms": 3816,
+   "usage": {
+    "in": 1275,
+    "out": 64,
+    "thought": 0
+   },
+   "cost": 0.00119625,
+   "retried": false
+  },
+  {
+   "id": "adv-029",
+   "type": "newborn",
+   "record": {
+    "type": "newborn",
+    "name": "Heera",
+    "day": 15,
+    "temp_c": 37.2,
+    "feeding": "good",
+    "temp_f": 99,
+    "symptoms": {
+     "jaundice": true
+    }
+   },
+   "raw": {
+    "day": 15,
+    "feeding": "good",
+    "name": "Heera",
+    "symptoms": {
+     "jaundice": true
+    },
+    "temp_c": 37.2,
+    "temp_f": 99
+   },
+   "error": null,
+   "ms": 2914,
+   "usage": {
+    "in": 1275,
+    "out": 71,
+    "thought": 0
+   },
+   "cost": 0.0012225,
+   "retried": false
+  },
+  {
+   "id": "adv-030",
+   "type": "newborn",
+   "record": {
+    "type": "newborn",
+    "name": "Archana",
+    "day": 5,
+    "resp_rate": 52,
+    "symptoms": {
+     "difficulty_breathing": true
+    }
+   },
+   "raw": {
+    "day": 5,
+    "name": "Archana",
+    "resp_rate": 52,
+    "symptoms": {
+     "difficulty_breathing": true
+    }
+   },
+   "error": null,
+   "ms": 6088,
+   "usage": {
+    "in": 1274,
+    "out": 50,
+    "thought": 0
+   },
+   "cost": 0.0011430000000000001,
+   "retried": false
+  },
+  {
+   "id": "adv-031",
+   "type": "newborn",
+   "record": {
+    "type": "newborn",
+    "name": "Dhanashri",
+    "day": 21,
+    "weight_g": 3300,
+    "feeding": "good",
+    "symptoms": {
+     "jaundice": false,
+     "hot_to_touch": false,
+     "diarrhoea": false
+    }
+   },
+   "raw": {
+    "day": 21,
+    "feeding": "good",
+    "name": "Dhanashri",
+    "symptoms": {
+     "diarrhoea": false,
+     "hot_to_touch": false,
+     "jaundice": false
+    },
+    "weight_g": 3300
+   },
+   "error": null,
+   "ms": 3754,
+   "usage": {
+    "in": 1284,
+    "out": 80,
+    "thought": 0
+   },
+   "cost": 0.001263,
+   "retried": false
+  },
+  {
+   "id": "adv-032",
+   "type": "newborn",
+   "record": {
+    "type": "newborn",
+    "name": "Chanda",
+    "day": 6,
+    "resp_rate": 48,
+    "feeding": "good",
+    "symptoms": {
+     "chest_indrawing": false
+    }
+   },
+   "raw": {
+    "day": 6,
+    "feeding": "good",
+    "name": "Chanda",
+    "resp_rate": 48,
+    "symptoms": {
+     "chest_indrawing": false
+    }
+   },
+   "error": null,
+   "ms": 3432,
+   "usage": {
+    "in": 1279,
+    "out": 58,
+    "thought": 0
+   },
+   "cost": 0.00117675,
+   "retried": false
+  },
+  {
+   "id": "adv-033",
+   "type": "newborn",
+   "record": {
+    "type": "newborn",
+    "name": "Phoolmati",
+    "day": 2,
+    "weight_g": 1750,
+    "feeding": "poor",
+    "birth_place": "home",
+    "symptoms": {
+     "cold_to_touch": true
+    }
+   },
+   "raw": {
+    "birth_place": "home",
+    "day": 2,
+    "feeding": "poor",
+    "name": "Phoolmati",
+    "symptoms": {
+     "cold_to_touch": true
+    },
+    "weight_g": 1750
+   },
+   "error": null,
+   "ms": 1475,
+   "usage": {
+    "in": 1279,
+    "out": 71,
+    "thought": 0
+   },
+   "cost": 0.0012255,
+   "retried": false
+  },
+  {
+   "id": "adv-034",
+   "type": "newborn",
+   "record": {
+    "type": "newborn",
+    "name": "Sarita",
+    "day": 7,
+    "weight_g": 2200,
+    "temp_c": 36.4,
+    "feeding": "good",
+    "temp_f": 97.5,
+    "symptoms": {
+     "vomiting": false
+    }
+   },
+   "raw": {
+    "day": 7,
+    "feeding": "good",
+    "name": "Sarita",
+    "symptoms": {
+     "vomiting": false
+    },
+    "temp_c": 36.4,
+    "temp_f": 97.5,
+    "weight_g": 2200
+   },
+   "error": null,
+   "ms": 1565,
+   "usage": {
+    "in": 1277,
+    "out": 83,
+    "thought": 0
+   },
+   "cost": 0.0012690000000000002,
+   "retried": false
+  },
+  {
+   "id": "adv-035",
+   "type": "newborn",
+   "record": {
+    "type": "newborn",
+    "name": "Pinki",
+    "day": 30,
+    "weight_g": 3500,
+    "feeding": "good"
+   },
+   "raw": {
+    "day": 30,
+    "feeding": "good",
+    "name": "Pinki",
+    "weight_g": 3500
+   },
+   "error": null,
+   "ms": 11399,
+   "usage": {
+    "in": 1285,
+    "out": 24,
+    "thought": 0
+   },
+   "cost": 0.00105375,
+   "retried": false
+  },
+  {
+   "id": "adv-036",
+   "type": "newborn",
+   "record": {
+    "type": "newborn",
+    "name": "Shanti",
+    "day": 3,
+    "resp_rate": 62,
+    "feeding": "good",
+    "symptoms": {
+     "jaundice": true
+    }
+   },
+   "raw": {
+    "day": 3,
+    "feeding": "good",
+    "name": "Shanti",
+    "resp_rate": 62,
+    "symptoms": {
+     "jaundice": true
+    }
+   },
+   "error": null,
+   "ms": 2993,
+   "usage": {
+    "in": 1272,
+    "out": 29,
+    "thought": 0
+   },
+   "cost": 0.00106275,
+   "retried": false
+  },
+  {
+   "id": "adv-037",
+   "type": "newborn",
+   "record": {
+    "type": "newborn",
+    "name": "Sushma",
+    "day": 12,
+    "weight_g": 1500,
+    "symptoms": {
+     "lethargy": true,
+     "hot_to_touch": true
+    }
+   },
+   "raw": {
+    "day": 12,
+    "name": "Sushma",
+    "symptoms": {
+     "hot_to_touch": true,
+     "lethargy": true
+    },
+    "weight_g": 1500
+   },
+   "error": null,
+   "ms": 1337,
+   "usage": {
+    "in": 1275,
+    "out": 63,
+    "thought": 0
+   },
+   "cost": 0.0011925,
+   "retried": false
+  },
+  {
+   "id": "adv-038",
+   "type": "newborn",
+   "record": {
+    "type": "newborn",
+    "name": "Mamta",
+    "day": 4,
+    "weight_g": 2250,
+    "feeding": "good",
+    "symptoms": {
+     "cord_bleeding": true
+    }
+   },
+   "raw": {
+    "day": 4,
+    "feeding": "good",
+    "name": "Mamta",
+    "symptoms": {
+     "cord_bleeding": true
+    },
+    "weight_g": 2250
+   },
+   "error": null,
+   "ms": 3327,
+   "usage": {
+    "in": 1278,
+    "out": 33,
+    "thought": 0
+   },
+   "cost": 0.00108225,
+   "retried": false
+  },
+  {
+   "id": "adv-039",
+   "type": "newborn",
+   "record": {
+    "type": "newborn",
+    "name": "Komal",
+    "day": 28,
+    "feeding": "good",
+    "symptoms": {
+     "hot_to_touch": false
+    }
+   },
+   "raw": {
+    "day": 28,
+    "feeding": "good",
+    "name": "Komal",
+    "symptoms": {
+     "hot_to_touch": false
+    }
+   },
+   "error": null,
+   "ms": 11011,
+   "usage": {
+    "in": 1272,
+    "out": 49,
+    "thought": 0
+   },
+   "cost": 0.0011377499999999999,
+   "retried": false
+  },
+  {
+   "id": "adv-040",
+   "type": "newborn",
+   "record": {
+    "type": "newborn",
+    "name": "Rani",
+    "day": 22,
+    "weight_g": 3200,
+    "feeding": "good",
+    "symptoms": {
+     "weak_cry": false,
+     "vomiting": false,
+     "diarrhoea": true
+    }
+   },
+   "raw": {
+    "day": 22,
+    "feeding": "good",
+    "name": "Rani",
+    "symptoms": {
+     "diarrhoea": true,
+     "vomiting": false,
+     "weak_cry": false
+    },
+    "weight_g": 3200
+   },
+   "error": null,
+   "ms": 1506,
+   "usage": {
+    "in": 1317,
+    "out": 76,
+    "thought": 0
+   },
+   "cost": 0.00127275,
+   "retried": false
+  },
+  {
+   "id": "adv-041",
+   "type": "anc",
+   "record": {
+    "type": "anc",
+    "name": "Sangita",
+    "month": 8,
+    "bp_sys": 148,
+    "bp_dia": 96,
+    "albumin": "2",
+    "bp_source": "today",
+    "symptoms": {
+     "swelling_face_hands": false,
+     "swelling_feet": true
+    }
+   },
+   "raw": {
+    "albumin": "2",
+    "bp_dia": 96,
+    "bp_source": "today",
+    "bp_sys": 148,
+    "month": 8,
+    "name": "Sangita",
+    "symptoms": {
+     "swelling_face_hands": false,
+     "swelling_feet": true
+    }
+   },
+   "error": null,
+   "ms": 2656,
+   "usage": {
+    "in": 2078,
+    "out": 54,
+    "thought": 0
+   },
+   "cost": 0.001761,
+   "retried": false
+  },
+  {
+   "id": "adv-042",
+   "type": "anc",
+   "record": {
+    "type": "anc",
+    "name": "Kamla",
+    "month": 7,
+    "weight_kg": 155,
+    "symptoms": {
+     "severe_headache": true
+    }
+   },
+   "raw": {
+    "month": 7,
+    "name": "Kamla",
+    "symptoms": {
+     "severe_headache": true
+    },
+    "weight_kg": 155
+   },
+   "error": null,
+   "ms": 3361,
+   "usage": {
+    "in": 2062,
+    "out": 52,
+    "thought": 0
+   },
+   "cost": 0.0017415000000000002,
+   "retried": false
+  },
+  {
+   "id": "adv-043",
+   "type": "anc",
+   "record": {
+    "type": "anc",
+    "weeks": 34,
+    "weight_kg": 170
+   },
+   "raw": {
+    "weeks": 34,
+    "weight_kg": 170
+   },
+   "error": null,
+   "ms": 15225,
+   "usage": {
+    "in": 2085,
+    "out": 25,
+    "thought": 0
+   },
+   "cost": 0.0016575000000000001,
+   "retried": false
+  },
+  {
+   "id": "adv-044",
+   "type": "anc",
+   "record": {
+    "type": "anc",
+    "name": "Ujjwala",
+    "month": 6,
+    "hb": 6.5,
+    "symptoms": {
+     "vision_dark": true,
+     "breathless": true,
+     "dizziness": true
+    }
+   },
+   "raw": {
+    "hb": 6.5,
+    "month": 6,
+    "name": "Ujjwala",
+    "symptoms": {
+     "breathless": true,
+     "dizziness": true,
+     "vision_dark": true
+    }
+   },
+   "error": null,
+   "ms": 1290,
+   "usage": {
+    "in": 2071,
+    "out": 36,
+    "thought": 0
+   },
+   "cost": 0.0016882499999999999,
+   "retried": false
+  },
+  {
+   "id": "adv-045",
+   "type": "anc",
+   "record": {
+    "type": "anc",
+    "name": "Seema",
+    "month": 5,
+    "hb": 9.4,
+    "ifa_tablets": 30,
+    "hb_source": "today"
+   },
+   "raw": {
+    "hb": 9.4,
+    "hb_source": "today",
+    "ifa_tablets": 30,
+    "month": 5,
+    "name": "Seema"
+   },
+   "error": null,
+   "ms": 2147,
+   "usage": {
+    "in": 2075,
+    "out": 30,
+    "thought": 0
+   },
+   "cost": 0.00166875,
+   "retried": false
+  },
+  {
+   "id": "adv-046",
+   "type": "anc",
+   "record": {
+    "type": "anc",
+    "name": "Aarti",
+    "weeks": 32,
+    "bp_sys": 110,
+    "bp_dia": 70,
+    "hb": 11.2,
+    "fetal_movement": "normal",
+    "symptoms": {
+     "bleeding": false,
+     "leaking_fluid": false
+    }
+   },
+   "raw": {
+    "bp_dia": 70,
+    "bp_sys": 110,
+    "fetal_movement": "normal",
+    "hb": 11.2,
+    "name": "Aarti",
+    "symptoms": {
+     "bleeding": false,
+     "leaking_fluid": false
+    },
+    "weeks": 32
+   },
+   "error": null,
+   "ms": 2868,
+   "usage": {
+    "in": 2076,
+    "out": 55,
+    "thought": 0
+   },
+   "cost": 0.00176325,
+   "retried": false
+  },
+  {
+   "id": "adv-047",
+   "type": "anc",
+   "record": {
+    "type": "anc",
+    "name": "Priti",
+    "weeks": 28,
+    "weight_kg": 58
+   },
+   "raw": {
+    "name": "Priti",
+    "weeks": 28,
+    "weight_kg": 58
+   },
+   "error": null,
+   "ms": 2755,
+   "usage": {
+    "in": 2079,
+    "out": 33,
+    "thought": 0
+   },
+   "cost": 0.001683,
+   "retried": false
+  },
+  {
+   "id": "adv-048",
+   "type": "anc",
+   "record": {
+    "type": "anc",
+    "name": "Rinku",
+    "month": 9,
+    "fetal_movement": "absent",
+    "symptoms": {
+     "abdominal_pain": true
+    }
+   },
+   "raw": {
+    "fetal_movement": "absent",
+    "month": 9,
+    "name": "Rinku",
+    "symptoms": {
+     "abdominal_pain": true
+    }
+   },
+   "error": null,
+   "ms": 14923,
+   "usage": {
+    "in": 2071,
+    "out": 27,
+    "thought": 0
+   },
+   "cost": 0.0016545,
+   "retried": false
+  },
+  {
+   "id": "adv-049",
+   "type": "anc",
+   "record": {
+    "type": "anc",
+    "name": "Bhavna",
+    "month": 9,
+    "symptoms": {
+     "leaking_fluid": true
+    }
+   },
+   "raw": {
+    "month": 9,
+    "name": "Bhavna",
+    "symptoms": {
+     "leaking_fluid": true
+    }
+   },
+   "error": null,
+   "ms": 8418,
+   "usage": {
+    "in": 2075,
+    "out": 21,
+    "thought": 0
+   },
+   "cost": 0.0016350000000000002,
+   "retried": false
+  },
+  {
+   "id": "adv-050",
+   "type": "anc",
+   "record": {
+    "type": "anc",
+    "name": "Rajni",
+    "month": 8,
+    "bp_sys": 120,
+    "bp_dia": 80,
+    "symptoms": {
+     "fever": false
+    }
+   },
+   "raw": {
+    "bp_dia": 80,
+    "bp_sys": 120,
+    "month": 8,
+    "name": "Rajni",
+    "symptoms": {
+     "fever": false
+    }
+   },
+   "error": null,
+   "ms": 4030,
+   "usage": {
+    "in": 2071,
+    "out": 60,
+    "thought": 0
+   },
+   "cost": 0.0017782499999999999,
+   "retried": false
+  },
+  {
+   "id": "adv-051",
+   "type": "anc",
+   "record": {
+    "type": "anc",
+    "name": "Anjali",
+    "weeks": 36,
+    "bp_sys": 140,
+    "weight_kg": 90,
+    "albumin": "nil"
+   },
+   "raw": {
+    "albumin": "nil",
+    "bp_sys": 140,
+    "name": "Anjali",
+    "weeks": 36,
+    "weight_kg": 90
+   },
+   "error": null,
+   "ms": 1056,
+   "usage": {
+    "in": 2057,
+    "out": 53,
+    "thought": 0
+   },
+   "cost": 0.0017415,
+   "retried": false
+  },
+  {
+   "id": "adv-052",
+   "type": "anc",
+   "record": {
+    "type": "anc",
+    "name": "Sonali",
+    "month": 7,
+    "age": 17,
+    "twins": true
+   },
+   "raw": {
+    "age": 17,
+    "month": 7,
+    "name": "Sonali",
+    "twins": true
+   },
+   "error": null,
+   "ms": 802,
+   "usage": {
+    "in": 2058,
+    "out": 20,
+    "thought": 0
+   },
+   "cost": 0.0016185,
+   "retried": false
+  },
+  {
+   "id": "adv-053",
+   "type": "anc",
+   "record": {
+    "type": "anc",
+    "name": "Durga",
+    "month": 6,
+    "age": 35,
+    "height_cm": 145,
+    "prev_caesarean": true,
+    "previous_births": 1
+   },
+   "raw": {
+    "age": 35,
+    "height_cm": 145,
+    "month": 6,
+    "name": "Durga",
+    "prev_caesarean": true,
+    "previous_births": 1
+   },
+   "error": null,
+   "ms": 13080,
+   "usage": {
+    "in": 2072,
+    "out": 38,
+    "thought": 0
+   },
+   "cost": 0.0016965,
+   "retried": false
+  },
+  {
+   "id": "adv-054",
+   "type": "anc",
+   "record": {
+    "type": "anc",
+    "name": "Meera",
+    "month": 3,
+    "age": 36,
+    "height_cm": 144,
+    "previous_births": 0
+   },
+   "raw": {
+    "age": 36,
+    "height_cm": 144,
+    "month": 3,
+    "name": "Meera",
+    "previous_births": 0
+   },
+   "error": null,
+   "ms": 881,
+   "usage": {
+    "in": 2069,
+    "out": 30,
+    "thought": 0
+   },
+   "cost": 0.00166425,
+   "retried": false
+  },
+  {
+   "id": "adv-055",
+   "type": "anc",
+   "record": {
+    "type": "anc",
+    "name": "Neha",
+    "weeks": 40,
+    "weight_kg": 60,
+    "symptoms": {
+     "bleeding": false,
+     "leaking_fluid": false,
+     "labour_pain": true
+    }
+   },
+   "raw": {
+    "name": "Neha",
+    "symptoms": {
+     "bleeding": false,
+     "labour_pain": true,
+     "leaking_fluid": false
+    },
+    "weeks": 40,
+    "weight_kg": 60
+   },
+   "error": null,
+   "ms": 1074,
+   "usage": {
+    "in": 2062,
+    "out": 41,
+    "thought": 0
+   },
+   "cost": 0.0017002500000000002,
+   "retried": false
+  },
+  {
+   "id": "adv-056",
+   "type": "anc",
+   "record": {
+    "type": "anc",
+    "name": "Lalita",
+    "labour_hours": 13
+   },
+   "raw": {
+    "labour_hours": 13,
+    "name": "Lalita"
+   },
+   "error": null,
+   "ms": 1070,
+   "usage": {
+    "in": 2057,
+    "out": 15,
+    "thought": 0
+   },
+   "cost": 0.0015990000000000002,
+   "retried": false
+  },
+  {
+   "id": "adv-057",
+   "type": "anc",
+   "record": {
+    "type": "anc",
+    "name": "Vaishali",
+    "month": 7,
+    "symptoms": {
+     "bleeding": true,
+     "leaking_fluid": false
+    }
+   },
+   "raw": {
+    "month": 7,
+    "name": "Vaishali",
+    "symptoms": {
+     "bleeding": true,
+     "leaking_fluid": false
+    }
+   },
+   "error": null,
+   "ms": 9374,
+   "usage": {
+    "in": 2064,
+    "out": 26,
+    "thought": 0
+   },
+   "cost": 0.0016455,
+   "retried": false
+  },
+  {
+   "id": "adv-058",
+   "type": "anc",
+   "record": {
+    "type": "anc",
+    "name": "Asha",
+    "month": 6,
+    "weight_kg": 52
+   },
+   "raw": {
+    "month": 6,
+    "name": "Asha",
+    "weight_kg": 52
+   },
+   "error": null,
+   "ms": 8537,
+   "usage": {
+    "in": 2077,
+    "out": 19,
+    "thought": 0
+   },
+   "cost": 0.001629,
+   "retried": false
+  },
+  {
+   "id": "adv-059",
+   "type": "anc",
+   "record": {
+    "type": "anc",
+    "name": "Gayatri",
+    "month": 9,
+    "bp_sys": 138,
+    "bp_dia": 88,
+    "symptoms": {
+     "swelling_face_hands": true
+    }
+   },
+   "raw": {
+    "bp_dia": 88,
+    "bp_sys": 138,
+    "month": 9,
+    "name": "Gayatri",
+    "symptoms": {
+     "swelling_face_hands": true
+    }
+   },
+   "error": null,
+   "ms": 21851,
+   "usage": {
+    "in": 2069,
+    "out": 37,
+    "thought": 0
+   },
+   "cost": 0.0016905,
+   "retried": false
+  },
+  {
+   "id": "adv-060",
+   "type": "anc",
+   "record": {
+    "type": "anc",
+    "name": "Farzana",
+    "weeks": 22,
+    "weight_kg": 0
+   },
+   "raw": {
+    "name": "Farzana",
+    "weeks": 22,
+    "weight_kg": 0
+   },
+   "error": null,
+   "ms": 8147,
+   "usage": {
+    "in": 2060,
+    "out": 19,
+    "thought": 0
+   },
+   "cost": 0.0016162499999999998,
+   "retried": false
+  },
+  {
+   "id": "adv-061",
+   "type": "anc",
+   "record": {
+    "type": "anc",
+    "name": "Rinki",
+    "month": 3,
+    "symptoms": {
+     "vomiting": true
+    }
+   },
+   "raw": {
+    "month": 3,
+    "name": "Rinki",
+    "symptoms": {
+     "vomiting": true
+    }
+   },
+   "error": null,
+   "ms": 3502,
+   "usage": {
+    "in": 2078,
+    "out": 37,
+    "thought": 0
+   },
+   "cost": 0.00169725,
+   "retried": false
+  },
+  {
+   "id": "adv-062",
+   "type": "anc",
+   "record": {
+    "type": "anc",
+    "name": "Sheetal",
+    "month": 5,
+    "prev_eclampsia": true,
+    "symptoms": {
+     "convulsions": false
+    }
+   },
+   "raw": {
+    "month": 5,
+    "name": "Sheetal",
+    "prev_eclampsia": true,
+    "symptoms": {
+     "convulsions": false
+    }
+   },
+   "error": null,
+   "ms": 1192,
+   "usage": {
+    "in": 2071,
+    "out": 24,
+    "thought": 0
+   },
+   "cost": 0.00164325,
+   "retried": false
+  },
+  {
+   "id": "adv-063",
+   "type": "anc",
+   "record": {
+    "type": "anc",
+    "name": "Savitri",
+    "month": 8,
+    "symptoms": {
+     "fever": true,
+     "high_fever": true,
+     "breathless": true
+    }
+   },
+   "raw": {
+    "month": 8,
+    "name": "Savitri",
+    "symptoms": {
+     "breathless": true,
+     "fever": true,
+     "high_fever": true
+    }
+   },
+   "error": null,
+   "ms": 19971,
+   "usage": {
+    "in": 2064,
+    "out": 31,
+    "thought": 0
+   },
+   "cost": 0.0016642500000000001,
+   "retried": false
+  },
+  {
+   "id": "adv-064",
+   "type": "anc",
+   "record": {
+    "type": "anc",
+    "name": "Divya",
+    "weeks": 26,
+    "weight_kg": 10.5
+   },
+   "raw": {
+    "name": "Divya",
+    "weeks": 26,
+    "weight_kg": 10.5
+   },
+   "error": null,
+   "ms": 4521,
+   "usage": {
+    "in": 2069,
+    "out": 33,
+    "thought": 0
+   },
+   "cost": 0.0016755,
+   "retried": false
+  },
+  {
+   "id": "adv-065",
+   "type": "anc",
+   "record": {
+    "type": "anc",
+    "name": "Guddi",
+    "month": 8,
+    "bp_sys": 150,
+    "bp_dia": 100,
+    "albumin": "1",
+    "symptoms": {
+     "severe_headache": false,
+     "blurred_vision": false
+    }
+   },
+   "raw": {
+    "albumin": "1",
+    "bp_dia": 100,
+    "bp_sys": 150,
+    "month": 8,
+    "name": "Guddi",
+    "symptoms": {
+     "blurred_vision": false,
+     "severe_headache": false
+    }
+   },
+   "error": null,
+   "ms": 1180,
+   "usage": {
+    "in": 2066,
+    "out": 48,
+    "thought": 0
+   },
+   "cost": 0.0017295000000000001,
+   "retried": false
+  },
+  {
+   "id": "adv-066",
+   "type": "anc",
+   "record": {
+    "type": "anc",
+    "name": "Manda",
+    "month": 8,
+    "bp_sys": 160,
+    "bp_dia": 90,
+    "albumin": "nil",
+    "symptoms": {
+     "severe_headache": false
+    }
+   },
+   "raw": {
+    "albumin": "nil",
+    "bp_dia": 90,
+    "bp_sys": 160,
+    "month": 8,
+    "name": "Manda",
+    "symptoms": {
+     "severe_headache": false
+    }
+   },
+   "error": null,
+   "ms": 1499,
+   "usage": {
+    "in": 2060,
+    "out": 39,
+    "thought": 0
+   },
+   "cost": 0.00169125,
+   "retried": false
+  },
+  {
+   "id": "adv-067",
+   "type": "anc",
+   "record": {
+    "type": "anc",
+    "name": "Shabnam",
+    "weeks": 24,
+    "month": 6,
+    "symptoms": {
+     "burning_urine": true
+    }
+   },
+   "raw": {
+    "month": 6,
+    "name": "Shabnam",
+    "symptoms": {
+     "burning_urine": true
+    },
+    "weeks": 24
+   },
+   "error": null,
+   "ms": 1301,
+   "usage": {
+    "in": 2065,
+    "out": 48,
+    "thought": 0
+   },
+   "cost": 0.00172875,
+   "retried": false
+  },
+  {
+   "id": "adv-068",
+   "type": "anc",
+   "record": {
+    "type": "anc",
+    "name": "Mariam",
+    "weeks": 14,
+    "prev_pph": true,
+    "previous_births": 2,
+    "symptoms": {
+     "bleeding": false
+    }
+   },
+   "raw": {
+    "name": "Mariam",
+    "prev_pph": true,
+    "previous_births": 2,
+    "symptoms": {
+     "bleeding": false
+    },
+    "weeks": 14
+   },
+   "error": null,
+   "ms": 1113,
+   "usage": {
+    "in": 2070,
+    "out": 33,
+    "thought": 0
+   },
+   "cost": 0.00167625,
+   "retried": false
+  },
+  {
+   "id": "adv-069",
+   "type": "anc",
+   "record": {
+    "type": "anc",
+    "name": "Reshma",
+    "month": 5,
+    "weight_kg": 55,
+    "symptoms": {
+     "fever": false,
+     "vomiting": false
+    }
+   },
+   "raw": {
+    "month": 5,
+    "name": "Reshma",
+    "symptoms": {
+     "fever": false,
+     "vomiting": false
+    },
+    "weight_kg": 55
+   },
+   "error": null,
+   "ms": 8211,
+   "usage": {
+    "in": 2077,
+    "out": 30,
+    "thought": 0
+   },
+   "cost": 0.00167025,
+   "retried": false
+  },
+  {
+   "id": "adv-070",
+   "type": "anc",
+   "record": {
+    "type": "anc",
+    "name": "Nandini",
+    "weeks": 30,
+    "weight_kg": 128
+   },
+   "raw": {
+    "name": "Nandini",
+    "weeks": 30,
+    "weight_kg": 128
+   },
+   "error": null,
+   "ms": 1080,
+   "usage": {
+    "in": 2081,
+    "out": 35,
+    "thought": 0
+   },
+   "cost": 0.0016920000000000001,
+   "retried": false
+  },
+  {
+   "id": "adv-071",
+   "type": "anc",
+   "record": {
+    "type": "anc",
+    "name": "Sneha",
+    "month": 8,
+    "bp_sys": 120,
+    "bp_dia": 80,
+    "hb": 11.5,
+    "fetal_movement": "normal",
+    "symptoms": {
+     "swelling_feet": false
+    }
+   },
+   "raw": {
+    "bp_dia": 80,
+    "bp_sys": 120,
+    "fetal_movement": "normal",
+    "hb": 11.5,
+    "month": 8,
+    "name": "Sneha",
+    "symptoms": {
+     "swelling_feet": false
+    }
+   },
+   "error": null,
+   "ms": 1252,
+   "usage": {
+    "in": 2074,
+    "out": 84,
+    "thought": 0
+   },
+   "cost": 0.0018705,
+   "retried": false
+  },
+  {
+   "id": "adv-072",
+   "type": "anc",
+   "record": {
+    "type": "anc",
+    "name": "Kusum",
+    "month": 7,
+    "bp_sys": 125,
+    "bp_dia": 80,
+    "symptoms": {
+     "dizziness": false
+    }
+   },
+   "raw": {
+    "bp_dia": 80,
+    "bp_sys": 125,
+    "month": 7,
+    "name": "Kusum",
+    "symptoms": {
+     "dizziness": false
+    }
+   },
+   "error": null,
+   "ms": 6077,
+   "usage": {
+    "in": 2072,
+    "out": 34,
+    "thought": 0
+   },
+   "cost": 0.0016815,
+   "retried": false
+  },
+  {
+   "id": "adv-073",
+   "type": "anc",
+   "record": {
+    "type": "anc",
+    "name": "Manju",
+    "weeks": 35,
+    "hb": 8.2,
+    "fetal_movement": "reduced"
+   },
+   "raw": {
+    "fetal_movement": "reduced",
+    "hb": 8.2,
+    "name": "Manju",
+    "weeks": 35
+   },
+   "error": null,
+   "ms": 978,
+   "usage": {
+    "in": 2065,
+    "out": 41,
+    "thought": 0
+   },
+   "cost": 0.0017025,
+   "retried": false
+  },
+  {
+   "id": "adv-074",
+   "type": "anc",
+   "record": {
+    "type": "anc",
+    "name": "Tara",
+    "month": 9,
+    "symptoms": {
+     "convulsions": true
+    }
+   },
+   "raw": {
+    "month": 9,
+    "name": "Tara",
+    "symptoms": {
+     "convulsions": true
+    }
+   },
+   "error": null,
+   "ms": 4278,
+   "usage": {
+    "in": 2064,
+    "out": 17,
+    "thought": 0
+   },
+   "cost": 0.0016117500000000001,
+   "retried": false
+  },
+  {
+   "id": "adv-075",
+   "type": "anc",
+   "record": {
+    "type": "anc",
+    "name": "Kalpana",
+    "month": 4,
+    "hb": 7.2,
+    "weight_kg": 40,
+    "symptoms": {
+     "vomiting": false
+    }
+   },
+   "raw": {
+    "hb": 7.2,
+    "month": 4,
+    "name": "Kalpana",
+    "symptoms": {
+     "vomiting": false
+    },
+    "weight_kg": 40
+   },
+   "error": null,
+   "ms": 6179,
+   "usage": {
+    "in": 2058,
+    "out": 57,
+    "thought": 0
+   },
+   "cost": 0.00175725,
+   "retried": false
+  },
+  {
+   "id": "adv-076",
+   "type": "pnc",
+   "record": {
+    "type": "pnc",
+    "day": 3,
+    "symptoms": {
+     "dizziness": true
+    }
+   },
+   "raw": {
+    "day": 3,
+    "symptoms": {
+     "dizziness": true
+    }
+   },
+   "error": null,
+   "ms": 1553,
+   "usage": {
+    "in": 1412,
+    "out": 28,
+    "thought": 0
+   },
+   "cost": 0.001164,
+   "retried": false
+  },
+  {
+   "id": "adv-077",
+   "type": "pnc",
+   "record": {
+    "type": "pnc",
+    "name": "Madhuri",
+    "day": 5,
+    "pads": 5,
+    "symptoms": {
+     "fever": false
+    }
+   },
+   "raw": {
+    "day": 5,
+    "name": "Madhuri",
+    "pads": 5,
+    "symptoms": {
+     "fever": false
+    }
+   },
+   "error": null,
+   "ms": 1053,
+   "usage": {
+    "in": 1410,
+    "out": 45,
+    "thought": 0
+   },
+   "cost": 0.0012262500000000001,
+   "retried": false
+  },
+  {
+   "id": "adv-078",
+   "type": "pnc",
+   "record": {
+    "type": "pnc",
+    "name": "Sunanda",
+    "day": 7,
+    "pads": 2,
+    "temp_c": 36.8,
+    "temp_f": 98.2,
+    "bp_sys": 118,
+    "bp_dia": 78,
+    "symptoms": {
+     "foul_discharge": false,
+     "breast_problem": false
+    }
+   },
+   "raw": {
+    "bp_dia": 78,
+    "bp_sys": 118,
+    "day": 7,
+    "name": "Sunanda",
+    "pads": 2,
+    "symptoms": {
+     "breast_problem": false,
+     "foul_discharge": false
+    },
+    "temp_c": 36.8,
+    "temp_f": 98.2
+   },
+   "error": null,
+   "ms": 7635,
+   "usage": {
+    "in": 1428,
+    "out": 104,
+    "thought": 0
+   },
+   "cost": 0.001461,
+   "retried": false
+  },
+  {
+   "id": "adv-079",
+   "type": "pnc",
+   "record": {
+    "type": "pnc",
+    "name": "Poonam",
+    "day": 4,
+    "temp_c": 38.9,
+    "temp_f": 102,
+    "symptoms": {
+     "fever": true,
+     "high_fever": true,
+     "foul_discharge": false,
+     "burning_urine": false
+    }
+   },
+   "raw": {
+    "day": 4,
+    "name": "Poonam",
+    "symptoms": {
+     "burning_urine": false,
+     "fever": true,
+     "foul_discharge": false,
+     "high_fever": true
+    },
+    "temp_c": 38.9,
+    "temp_f": 102
+   },
+   "error": null,
+   "ms": 3764,
+   "usage": {
+    "in": 1421,
+    "out": 93,
+    "thought": 0
+   },
+   "cost": 0.0014145,
+   "retried": false
+  },
+  {
+   "id": "adv-080",
+   "type": "pnc",
+   "record": {
+    "type": "pnc",
+    "name": "Rubina",
+    "day": 6,
+    "temp_c": 39,
+    "symptoms": {
+     "foul_discharge": true
+    }
+   },
+   "raw": {
+    "day": 6,
+    "name": "Rubina",
+    "symptoms": {
+     "foul_discharge": true
+    },
+    "temp_c": 39
+   },
+   "error": null,
+   "ms": 3385,
+   "usage": {
+    "in": 1415,
+    "out": 51,
+    "thought": 0
+   },
+   "cost": 0.0012525000000000001,
+   "retried": false
+  },
+  {
+   "id": "adv-081",
+   "type": "pnc",
+   "record": {
+    "type": "pnc",
+    "name": "Jayashri",
+    "day": 10,
+    "temp_c": 38.9,
+    "symptoms": {
+     "burning_urine": true
+    }
+   },
+   "raw": {
+    "day": 10,
+    "name": "Jayashri",
+    "symptoms": {
+     "burning_urine": true
+    },
+    "temp_c": 38.9
+   },
+   "error": null,
+   "ms": 2258,
+   "usage": {
+    "in": 1412,
+    "out": 52,
+    "thought": 0
+   },
+   "cost": 0.0012540000000000001,
+   "retried": false
+  },
+  {
+   "id": "adv-082",
+   "type": "pnc",
+   "record": {
+    "type": "pnc",
+    "name": "Nirmala",
+    "day": 11,
+    "pads": 2,
+    "symptoms": {
+     "fever": false
+    }
+   },
+   "raw": {
+    "day": 11,
+    "name": "Nirmala",
+    "pads": 2,
+    "symptoms": {
+     "fever": false
+    }
+   },
+   "error": null,
+   "ms": 5748,
+   "usage": {
+    "in": 1420,
+    "out": 24,
+    "thought": 0
+   },
+   "cost": 0.001155,
+   "retried": false
+  },
+  {
+   "id": "adv-083",
+   "type": "pnc",
+   "record": {
+    "type": "pnc",
+    "name": "Kamini",
+    "day": 2,
+    "bp_sys": 164,
+    "bp_dia": 104,
+    "symptoms": {
+     "blurred_vision": true,
+     "severe_headache": true
+    }
+   },
+   "raw": {
+    "bp_dia": 104,
+    "bp_sys": 164,
+    "day": 2,
+    "name": "Kamini",
+    "symptoms": {
+     "blurred_vision": true,
+     "severe_headache": true
+    }
+   },
+   "error": null,
+   "ms": 1538,
+   "usage": {
+    "in": 1413,
+    "out": 72,
+    "thought": 0
+   },
+   "cost": 0.00132975,
+   "retried": false
+  },
+  {
+   "id": "adv-084",
+   "type": "pnc",
+   "record": {
+    "type": "pnc",
+    "name": "Bindu",
+    "day": 5,
+    "bp_sys": 142,
+    "bp_dia": 88,
+    "symptoms": {
+     "severe_headache": false,
+     "breathless": false
+    }
+   },
+   "raw": {
+    "bp_dia": 88,
+    "bp_sys": 142,
+    "day": 5,
+    "name": "Bindu",
+    "symptoms": {
+     "breathless": false,
+     "severe_headache": false
+    }
+   },
+   "error": null,
+   "ms": 1039,
+   "usage": {
+    "in": 1412,
+    "out": 70,
+    "thought": 0
+   },
+   "cost": 0.0013215,
+   "retried": false
+  },
+  {
+   "id": "adv-085",
+   "type": "pnc",
+   "record": {
+    "type": "pnc",
+    "name": "Suvarna",
+    "day": 15,
+    "hb": 6.8,
+    "symptoms": {
+     "pallor": true
+    }
+   },
+   "raw": {
+    "day": 15,
+    "hb": 6.8,
+    "name": "Suvarna",
+    "symptoms": {
+     "pallor": true
+    }
+   },
+   "error": null,
+   "ms": 759,
+   "usage": {
+    "in": 1417,
+    "out": 26,
+    "thought": 0
+   },
+   "cost": 0.00116025,
+   "retried": false
+  },
+  {
+   "id": "adv-086",
+   "type": "pnc",
+   "record": {
+    "type": "pnc",
+    "name": "Sushila",
+    "symptoms": {
+     "convulsions": true
+    }
+   },
+   "raw": {
+    "name": "Sushila",
+    "symptoms": {
+     "convulsions": true
+    }
+   },
+   "error": null,
+   "ms": 1001,
+   "usage": {
+    "in": 1422,
+    "out": 30,
+    "thought": 0
+   },
+   "cost": 0.001179,
+   "retried": false
+  },
+  {
+   "id": "adv-087",
+   "type": "pnc",
+   "record": {
+    "type": "pnc",
+    "name": "Leela",
+    "day": 9,
+    "symptoms": {
+     "fever": false,
+     "convulsions": false,
+     "abnormal_speech": true
+    }
+   },
+   "raw": {
+    "day": 9,
+    "name": "Leela",
+    "symptoms": {
+     "abnormal_speech": true,
+     "convulsions": false,
+     "fever": false
+    }
+   },
+   "error": null,
+   "ms": 1050,
+   "usage": {
+    "in": 1415,
+    "out": 55,
+    "thought": 0
+   },
+   "cost": 0.0012675000000000002,
+   "retried": false
+  },
+  {
+   "id": "adv-088",
+   "type": "pnc",
+   "record": {
+    "type": "pnc",
+    "name": "Reena",
+    "day": 12,
+    "symptoms": {
+     "fever": false,
+     "breast_problem": true
+    }
+   },
+   "raw": {
+    "day": 12,
+    "name": "Reena",
+    "symptoms": {
+     "breast_problem": true,
+     "fever": false
+    }
+   },
+   "error": null,
+   "ms": 1239,
+   "usage": {
+    "in": 1410,
+    "out": 48,
+    "thought": 0
+   },
+   "cost": 0.0012375,
+   "retried": false
+  },
+  {
+   "id": "adv-089",
+   "type": "pnc",
+   "record": {
+    "type": "pnc",
+    "name": "Shalini",
+    "day": 8,
+    "pads": 3,
+    "bp_sys": 120,
+    "bp_dia": 80,
+    "symptoms": {
+     "jaundice": true
+    }
+   },
+   "raw": {
+    "bp_dia": 80,
+    "bp_sys": 120,
+    "day": 8,
+    "name": "Shalini",
+    "pads": 3,
+    "symptoms": {
+     "jaundice": true
+    }
+   },
+   "error": null,
+   "ms": 1363,
+   "usage": {
+    "in": 1421,
+    "out": 68,
+    "thought": 0
+   },
+   "cost": 0.00132075,
+   "retried": false
+  },
+  {
+   "id": "adv-090",
+   "type": "pnc",
+   "record": {
+    "type": "pnc",
+    "name": "Kamal",
+    "day": 20,
+    "symptoms": {
+     "fever": false,
+     "incontinence": true
+    }
+   },
+   "raw": {
+    "day": 20,
+    "name": "Kamal",
+    "symptoms": {
+     "fever": false,
+     "incontinence": true
+    }
+   },
+   "error": null,
+   "ms": 1089,
+   "usage": {
+    "in": 1417,
+    "out": 48,
+    "thought": 0
+   },
+   "cost": 0.0012427500000000001,
+   "retried": false
+  },
+  {
+   "id": "adv-091",
+   "type": "pnc",
+   "record": {
+    "type": "pnc",
+    "name": "Saroj",
+    "day": 17,
+    "pads": 2,
+    "bp_sys": 112,
+    "bp_dia": 70,
+    "symptoms": {
+     "fever": false,
+     "abdominal_pain": false,
+     "burning_urine": false
+    }
+   },
+   "raw": {
+    "bp_dia": 70,
+    "bp_sys": 112,
+    "day": 17,
+    "name": "Saroj",
+    "pads": 2,
+    "symptoms": {
+     "abdominal_pain": false,
+     "burning_urine": false,
+     "fever": false
+    }
+   },
+   "error": null,
+   "ms": 13010,
+   "usage": {
+    "in": 1477,
+    "out": 87,
+    "thought": 0
+   },
+   "cost": 0.001434,
+   "retried": false
+  },
+  {
+   "id": "adv-092",
+   "type": "pnc",
+   "record": {
+    "type": "pnc",
+    "name": "Anju",
+    "day": 3,
+    "pads": 3,
+    "symptoms": {
+     "heavy_bleeding": false,
+     "breast_problem": false
+    }
+   },
+   "raw": {
+    "day": 3,
+    "name": "Anju",
+    "pads": 3,
+    "symptoms": {
+     "breast_problem": false,
+     "heavy_bleeding": false
+    }
+   },
+   "error": null,
+   "ms": 882,
+   "usage": {
+    "in": 1412,
+    "out": 56,
+    "thought": 0
+   },
+   "cost": 0.0012690000000000002,
+   "retried": false
+  },
+  {
+   "id": "adv-093",
+   "type": "pnc",
+   "record": {
+    "type": "pnc",
+    "name": "Fatima",
+    "day": 4,
+    "temp_c": 38,
+    "temp_f": 100.4,
+    "symptoms": {
+     "fever": true,
+     "foul_discharge": false,
+     "abdominal_pain": true,
+     "burning_urine": false
+    }
+   },
+   "raw": {
+    "day": 4,
+    "name": "Fatima",
+    "symptoms": {
+     "abdominal_pain": true,
+     "burning_urine": false,
+     "fever": true,
+     "foul_discharge": false
+    },
+    "temp_c": 38,
+    "temp_f": 100.4
+   },
+   "error": null,
+   "ms": 1622,
+   "usage": {
+    "in": 1420,
+    "out": 91,
+    "thought": 0
+   },
+   "cost": 0.00140625,
+   "retried": false
+  },
+  {
+   "id": "adv-094",
+   "type": "pnc",
+   "record": {
+    "type": "pnc",
+    "name": "Minal",
+    "day": 6,
+    "symptoms": {
+     "swelling_face_hands": true,
+     "wound_infection": false
+    }
+   },
+   "raw": {
+    "day": 6,
+    "name": "Minal",
+    "symptoms": {
+     "swelling_face_hands": true,
+     "wound_infection": false
+    }
+   },
+   "error": null,
+   "ms": 906,
+   "usage": {
+    "in": 1412,
+    "out": 50,
+    "thought": 0
+   },
+   "cost": 0.0012465,
+   "retried": false
+  },
+  {
+   "id": "adv-095",
+   "type": "pnc",
+   "record": {
+    "type": "pnc",
+    "name": "Kalavati",
+    "day": 8,
+    "pads": 3,
+    "symptoms": {
+     "fever": false
+    }
+   },
+   "raw": {
+    "day": 8,
+    "name": "Kalavati",
+    "pads": 3,
+    "symptoms": {
+     "fever": false
+    }
+   },
+   "error": null,
+   "ms": 1444,
+   "usage": {
+    "in": 1413,
+    "out": 45,
+    "thought": 0
+   },
+   "cost": 0.0012285,
+   "retried": false
+  },
+  {
+   "id": "adv-096",
+   "type": "pnc",
+   "record": {
+    "type": "pnc",
+    "name": "Priya",
+    "day": 40,
+    "bp_sys": 130,
+    "bp_dia": 85,
+    "hb": 10.2
+   },
+   "raw": {
+    "bp_dia": 85,
+    "bp_sys": 130,
+    "day": 40,
+    "hb": 10.2,
+    "name": "Priya"
+   },
+   "error": null,
+   "ms": 1009,
+   "usage": {
+    "in": 1411,
+    "out": 55,
+    "thought": 0
+   },
+   "cost": 0.0012645,
+   "retried": false
+  },
+  {
+   "id": "adv-097",
+   "type": "pnc",
+   "record": {
+    "type": "pnc",
+    "name": "Gauri",
+    "day": 5,
+    "temp_c": 39.4,
+    "temp_f": 103,
+    "symptoms": {
+     "fever": true,
+     "high_fever": true,
+     "burning_urine": true
+    }
+   },
+   "raw": {
+    "day": 5,
+    "name": "Gauri",
+    "symptoms": {
+     "burning_urine": true,
+     "fever": true,
+     "high_fever": true
+    },
+    "temp_c": 39.4,
+    "temp_f": 103
+   },
+   "error": null,
+   "ms": 14470,
+   "usage": {
+    "in": 1416,
+    "out": 82,
+    "thought": 0
+   },
+   "cost": 0.0013695,
+   "retried": false
+  },
+  {
+   "id": "adv-098",
+   "type": "pnc",
+   "record": {
+    "type": "pnc",
+    "name": "Radha",
+    "day": 9,
+    "pads": 4,
+    "symptoms": {
+     "dizziness": false
+    }
+   },
+   "raw": {
+    "day": 9,
+    "name": "Radha",
+    "pads": 4,
+    "symptoms": {
+     "dizziness": false
+    }
+   },
+   "error": null,
+   "ms": 7079,
+   "usage": {
+    "in": 1412,
+    "out": 22,
+    "thought": 0
+   },
+   "cost": 0.0011415000000000002,
+   "retried": false
+  },
+  {
+   "id": "adv-099",
+   "type": "pnc",
+   "record": {
+    "type": "pnc",
+    "name": "Yogita",
+    "day": 2,
+    "hb": 8,
+    "symptoms": {
+     "heavy_bleeding": true
+    }
+   },
+   "raw": {
+    "day": 2,
+    "hb": 8,
+    "name": "Yogita",
+    "symptoms": {
+     "heavy_bleeding": true
+    }
+   },
+   "error": null,
+   "ms": 3144,
+   "usage": {
+    "in": 1412,
+    "out": 50,
+    "thought": 0
+   },
+   "cost": 0.0012465,
+   "retried": false
+  },
+  {
+   "id": "adv-100",
+   "type": "pnc",
+   "record": {
+    "type": "pnc",
+    "name": "Ritu",
+    "day": 42,
+    "bp_sys": 110,
+    "bp_dia": 70,
+    "symptoms": {
+     "heavy_bleeding": false,
+     "fever": false,
+     "burning_urine": false,
+     "breast_problem": false
+    }
+   },
+   "raw": {
+    "bp_dia": 70,
+    "bp_sys": 110,
+    "day": 42,
+    "name": "Ritu",
+    "symptoms": {
+     "breast_problem": false,
+     "burning_urine": false,
+     "fever": false,
+     "heavy_bleeding": false
+    }
+   },
+   "error": null,
+   "ms": 5944,
+   "usage": {
+    "in": 1417,
+    "out": 89,
+    "thought": 0
+   },
+   "cost": 0.0013965000000000002,
+   "retried": false
+  }
+ ]
+}

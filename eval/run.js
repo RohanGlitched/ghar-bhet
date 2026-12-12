@@ -29,7 +29,7 @@
 // or this item's gold record has it. Every gold field always counts towards
 // recall. Flags are not filtered: expected flags come from the gold record.
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { understand } from "../public/js/understand.js";
 import { checkRecord, RULESET, RULE_TABLE } from "../public/js/rules.js";
 
@@ -65,14 +65,15 @@ const fieldsUsed = (items) => new Set(items.flatMap((it) => Object.keys(flat(it.
  * Score a list of gold items. textOf(it) gives the sentence to read.
  * `used` is the field set from the whole set (see FIELD COUNTING RULE).
  */
-function score(mode, items, used, textOf = (it) => it.said) {
+// `read` is the reader (understand.js by default; eval/llm.js passes an LLM reader).
+function score(mode, items, used, textOf = (it) => it.said, read = understand) {
   let goldN = 0, predN = 0, hit = 0, typeOk = 0;
   let dangerVisits = 0, dangerCaught = 0, normalVisits = 0, falseAlarms = 0;
   let flagGold = 0, flagPred = 0, flagHit = 0, referGold = 0, referHit = 0;
   const byField = {}, byTag = {}, byLang = {}, misses = [], rows = [];
   for (const it of items) {
     const hint = mode === "auto" ? undefined : it.record.type;
-    const res = understand(textOf(it), hint);
+    const res = read(textOf(it), hint, it);
     if (res.record.type === it.record.type) typeOk++;
     const g = flat(it.record), p = flat(res.record);
     const wrong = [];
@@ -183,6 +184,10 @@ function sets() {
   if (publish) out(`eval-${which}`, { set: which, run_at: new Date().toISOString(), ruleset: RULESET.id, typed: strip(typed), auto: strip(auto) });
 }
 
-if (which === "vignettes" || which === "vignettes2") vignettes(which);
+export { score, fieldsUsed, flat, summary, readJsonl, isRefer };
+// Run only as a script, not when eval/llm.js imports the scoring code.
+const isMain = !!process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+if (!isMain) { /* imported */ }
+else if (which === "vignettes" || which === "vignettes2") vignettes(which);
 else if (which === "realspeech") realspeech(args.filter((a) => !a.startsWith("--"))[1]);
 else sets();

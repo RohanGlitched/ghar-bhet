@@ -1,0 +1,83 @@
+{
+ "set": "adversarial2",
+ "run": 1,
+ "model": "gemini-3.5-flash",
+ "prompt_hash": "033367c8b5059b5bbe97cba6ad63fe4df79f5696ea8a1b63d2fa10b7675dc08c",
+ "limit": 2,
+ "at": "2026-12-12T17:09:05.306Z",
+ "cost_usd": 0.0025410000000000003,
+ "rows": [
+  {
+   "id": "adv2-001",
+   "type": "newborn",
+   "record": {
+    "type": "newborn",
+    "name": "Kavita",
+    "day": 3,
+    "weight_g": 2100,
+    "temp_c": 36.9,
+    "feeding": "poor",
+    "birth_weight_g": 2400,
+    "symptoms": {
+     "chest_indrawing": false
+    }
+   },
+   "raw": {
+    "birth_weight_g": 2400,
+    "day": 3,
+    "feeding": "poor",
+    "name": "Kavita",
+    "symptoms": {
+     "chest_indrawing": false
+    },
+    "temp_c": 36.9,
+    "weight_g": 2100
+   },
+   "error": null,
+   "ms": 9156,
+   "usage": {
+    "in": 1282,
+    "out": 88,
+    "thought": 0
+   },
+   "cost": 0.0012915000000000001,
+   "retried": false
+  },
+  {
+   "id": "adv2-002",
+   "type": "newborn",
+   "record": {
+    "type": "newborn",
+    "name": "Meena",
+    "day": 5,
+    "temp_c": 35.7,
+    "resp_rate": 64,
+    "feeding": "none",
+    "symptoms": {
+     "lethargy": true,
+     "weak_cry": true
+    }
+   },
+   "raw": {
+    "day": 5,
+    "feeding": "none",
+    "name": "Meena",
+    "resp_rate": 64,
+    "symptoms": {
+     "lethargy": true,
+     "weak_cry": true
+    },
+    "temp_c": 35.7
+   },
+   "error": null,
+   "ms": 4049,
+   "usage": {
+    "in": 1276,
+    "out": 78,
+    "thought": 0
+   },
+   "cost": 0.0012495000000000002,
+   "retried": false
+  }
+ ]
+}

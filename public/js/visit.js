@@ -195,6 +195,13 @@ function command(text) {
   for (const [l, re] of LANG_CMD) if (re.test(k)) return "lang:" + l;
   return null;
 }
+const SWITCH_SAVE = {
+  newborn: { hi: "बच्चे की विज़िट पहले सेव करूँ? फिर अगली विज़िट।", mr: "बाळाची भेट आधी जतन करू? मग पुढची भेट.", en: "Save the baby's visit first, then start the next one?" },
+  pnc: { hi: "माँ की विज़िट पहले सेव करूँ? फिर अगली विज़िट।", mr: "आईची भेट आधी जतन करू? मग पुढची भेट.", en: "Save the mother's visit first, then start the next one?" },
+  anc: { hi: "यह विज़िट पहले सेव करूँ? फिर अगली विज़िट।", mr: "ही भेट आधी जतन करू? मग पुढची भेट.", en: "Save this visit first, then start the next one?" },
+};
+// talk to the family during a visit, never an answer: ignored quietly instead of "didn't catch that"
+const CHATTER = /(टीव्ही|टीवी|\btv\b|t v|बंद कर|band kar|बसा|बैठो|बैठिए|baitho|basa|चहा|चाय|chai|chaha|पाणी द्या|पानी (दो|लाओ|ला)|इकडे ये|इधर आ|idhar aa|ikade ye|फोन आला|फोन आया|phone aaya|बाहेर गेले|बाहर गए|दार लाव|दरवाज़ा|darwaza|आवाज कमी|आवाज़ कम|awaaz kam|मुलांना|बच्चों को (बाहर|चुप)|शांत बसा|चुप रहो|chup raho)/;
 const NEG_WORD = /^(nahi|nahin|nai|नहीं|नही|नाही|no|not|nope|ajibat|अजिबात|never|kabhi|कभी)$/;
 const NEG_FILL = /^(bilkul|बिल्कुल|बिलकुल|bhi|भी|ekdum|एकदम|at|all|absolutely|ji|जी|kuch|कुछ|kahi|काही|re|ho|हो|अजून|ajun|abhi|अभी|toh|तो)$/;
 /** True when the reader finds a value or a sign in the words (a sign said absent counts: it names which sign). */
@@ -1003,7 +1010,16 @@ function take(text, via = "voice") {
     return;
   }
   if (cmd === "wait") return holdOn();
-  if (cmd?.startsWith("type:")) { const t = cmd.slice(5); banner = null; switchType(t, { announce: false }); say(L(TYPE_SET[t]), { now: true }); return; }
+  if (cmd?.startsWith("type:")) {
+    const t = cmd.slice(5); banner = null;
+    // a baby's visit (or a mother's) with values already said is not thrown away: save it first, then switch
+    if (t !== TYPE && utter.length && !saved && countFields(record) >= 2) {
+      pending = { kind: "switchSave", to: t };
+      say(L(SWITCH_SAVE[TYPE] || SWITCH_SAVE.anc), { now: true }).then(() => { if (pending?.kind === "switchSave") openAnswerMic(null); });
+      render(); return;
+    }
+    switchType(t, { announce: false }); say(L(TYPE_SET[t]), { now: true }); return;
+  }
   if (cmd?.startsWith("lang:")) { const l = cmd.slice(5); setLang(l); say(LANG_SET[l], { now: true, lang: l }).then(() => { if (session) restartSession(); }); return; }
 
   const q = asking || (followUp ? nextQuestion() : null);
@@ -1047,6 +1063,10 @@ function take(text, via = "voice") {
     const hit = changed.includes("followup") || changed.includes("unchecked") || changed.includes("severity") || changed.includes("doubt-ok") || (q.field === "danger" ? changed.some((c) => c.startsWith("symptoms.")) : q.fields.some((f) => changed.includes(f) || (f === "bp_sys" && changed.includes("bp_dia")))) && !changed.includes("doubt:" + q.field);
     if (hit && count && count.key === q.key) stopCount();
     if (hit && hold) stopHold();
+    if (!hit && !changed.filter((c) => c !== "unread").length && !spokeDanger && CHATTER.test(norm(text)) && !/\d/.test(text) && !unread.some((x) => x.text === text)) {
+      // she is talking to the family ("TV band karo", "chaha ghya"): no telling-off, the mic stays open for her answer
+      logHeard("chatter", text, "ignored quietly"); asking = q; render(); afterTurn(true); return;
+    }
     if (!hit && !changed.filter((c) => c !== "unread").length && !spokeDanger) {
       retries++;
       if (retries <= 2) { logHeard("reprompt", text, `not an answer to: ${q.q?.en || q.key}`); say(L(LINES.reprompt)); asking = q; render(); afterTurn(true); return; }
@@ -1192,6 +1212,8 @@ function questionLine(q) {
 function pendingLine() {
   const p = pending;
   if (p.kind === "confirmBack") return LANG === "en" ? [`${p.labelEn}: is that right? Say "yes", or "no" to say it again.`, null] : [LANG === "hi" ? 'Theek hai? Boliye: "haan", ya dobara batane ke liye "nahi".' : 'Barobar? Mhana: "ho", kiva punha sangayla "nahi".', `${p.labelEn}: is that right? Say "yes" or "no".`];
+  if (p.kind === "switchSave") return LANG === "en" ? ['Save this visit first, then start the next one? Say "yes" or "no".', null] : [LANG === "hi" ? 'Yeh visit pehle save karun, phir agli? Boliye: "haan" ya "nahi".' : 'Hi bhet aadhi jatan karu, mag pudhchi? Mhana: "ho" kiva "nahi".', 'Save this visit first, then start the next one?'];
+  if (p.kind === "save" && p.urgentOffer) return LANG === "en" ? ['Save and send to the nurse now? Say "yes", or carry on with the visit.', null] : [LANG === "hi" ? 'Abhi save karke nurse ko bhejun? "Haan" boliye, ya visit jaari rakhiye.' : 'Aatta jatan karun nursela pathavu? "Ho" mhana, kiva bhet chalu theva.', 'Save and send to the nurse now?'];
   if (p.kind === "save" && p.missing) return LANG === "en" ? [`Still missing: ${p.missingEn}. Save anyway? Say "yes" or "no".`, null] : [LANG === "hi" ? `Baaki: ${p.missingEn}. Phir bhi save karun? Boliye: "haan" ya "nahi".` : `Baki: ${p.missingEn}. Tarihi jatan karu? Mhana: "ho" kiva "nahi".`, `Still missing: ${p.missingEn}. Save anyway?`];
   const en = p.kind === "save" ? (p.needName ? 'Say her name, or "yes" to save without it.' : 'Save? Say "yes" or "no".') : p.kind === "correct" ? `${FIELD[p.field]?.[0] || p.field} ${p.value}? Say "yes" or "no".` : 'Clear this visit? Say "yes" or "no".';
   if (LANG === "en") return [en, null];
@@ -1438,6 +1460,10 @@ function confirmPending(yes) {
       asked.set(q.key, 1); asking = q; render();
       say(L(q.q), { now: true }).then(() => openAnswerMic(q));
     }
+  }
+  else if (p.kind === "switchSave") {
+    if (yes) { save().then(() => { if (saved) { switchType(p.to, { announce: false }); say(L(TYPE_SET[p.to])); } }); }
+    else { switchType(p.to, { announce: false }); say(L(TYPE_SET[p.to]), { now: true }); }
   }
   else if (p.kind === "clear") { if (yes) { clearVisit(); say(L(LINES.cleared), { now: true }); } else { say(L(LINES.kept), { now: true }); render(); } }
   else if (p.kind === "correct") {

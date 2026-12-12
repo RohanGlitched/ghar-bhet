@@ -169,7 +169,7 @@ await run("real Chrome Hindi forms (se karo, aisa kuch nahi)", async () => {
   await until(page, () => window.__sr.current?.running && !window.speechSynthesis.speaking);
   await say(page, "से करो");
   const asked = await until(page, () => window.__gb().pending === "save");
-  ok("'se karo' (Chrome's spelling of save karo) asks to save", !!asked, `pending=${(await gb(page)).pending}`);
+  ok("'se karo' (Chrome's spelling of save karo) asks to save", !!asked, `pending=${(await gb(page)).pending} ` + JSON.stringify({ heard: (await gb(page)).heard, sp: (await spoken(page)).slice(-3) }));
   await ctx.close();
 });
 
@@ -305,6 +305,33 @@ await run("ASHA r2: 4th month, movement not felt yet is no alert", async () => {
   await sleep(1500);
   const g = await gb(page);
   ok("4th month: 'अजून हालचाल नाही जाणवत' raises no go-now", !g.flags.includes("anc_fetal_movement"), JSON.stringify({ flags: g.flags, rec: g.record }));
+  await ctx.close();
+});
+
+await run("ASHA r2: switching type mid-visit saves the baby's visit first", async () => {
+  const { ctx, page } = await open("/visit?type=newborn&lang=mr");
+  await tapMic(page);
+  await say(page, "रेखाचं बाळ पाचवा दिवस वजन 2 किलो 700 ताप नाही 36.7");
+  await until(page, () => window.__gb().record.weight_g === 2700, null, 6000);
+  await say(page, "प्रसूतीनंतर भेट");
+  const asked = await until(page, () => window.__gb().pending === "switchSave", null, 6000);
+  await until(page, () => window.__sr.current?.running && !window.speechSynthesis.speaking, null, 8000);
+  await say(page, "हो");
+  const switched = await until(page, () => window.__gb().TYPE === "pnc", null, 8000);
+  const g = await gb(page);
+  ok("'प्रसूतीनंतर भेट' with baby data asks to save it first; 'हो' saves it and starts the mother's visit", asked && switched, JSON.stringify({ asked, switched, type: g.TYPE, sp: (await spoken(page)).slice(-3) }));
+  await ctx.close();
+});
+await run("ASHA r2: family chatter during a question is ignored quietly", async () => {
+  const { ctx, page } = await open("/visit?type=newborn&lang=mr");
+  await tapMic(page);
+  await say(page, "सुनीता यांचं बाळ सातवा दिवस");
+  await until(page, () => window.__gb().asking && window.__gb().mode === "answer" && window.__sr.current?.running && !window.speechSynthesis.speaking, null, 10000);
+  const before = (await spoken(page)).length;
+  await say(page, "टीव्ही जरा बंद करा");
+  await sleep(1200);
+  const after = await spoken(page);
+  ok("'टीव्ही जरा बंद करा' gets no 'समजलं नाही'", !after.slice(before).some((t) => /समजलं नाही/.test(t)), JSON.stringify(after.slice(before)));
   await ctx.close();
 });
 

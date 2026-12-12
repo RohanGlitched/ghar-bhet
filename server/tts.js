@@ -37,13 +37,16 @@ const cache = new Map(); // key -> Buffer; Map order = least recently used first
 const MAX_CACHE = 800;
 let day = "", used = 0;
 export const tts = { on: ON, voice: VOICE };
+const keyOf = (text, lang) => createHash("sha1").update(`${VOICE}|${lang}|${String(text || "").replace(/\s+/g, " ").trim()}`).digest("hex");
+/** True when this line is already made: serving it costs nothing, so it isn't rate-limited. */
+export const isCached = (text, lang) => ON && cache.has(keyOf(text, lang));
 
 /** MP3 bytes for one line, or throws { status }. */
 export async function synth(text, lang) {
   if (!ON) throw Object.assign(new Error("The cloud voice is off."), { status: 404 });
   text = String(text || "").replace(/\s+/g, " ").trim();
   if (!text || text.length > MAX_TEXT || !LANG[lang]) throw Object.assign(new Error("Send text (at most 600 characters) and lang hi, mr or en."), { status: 400 });
-  const key = createHash("sha1").update(`${VOICE}|${lang}|${text}`).digest("hex");
+  const key = keyOf(text, lang);
   if (cache.has(key)) { const b = cache.get(key); cache.delete(key); cache.set(key, b); return b; }
   const today = new Date().toISOString().slice(0, 10);
   if (today !== day) { day = today; used = 0; }

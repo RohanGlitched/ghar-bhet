@@ -61,7 +61,10 @@ async function cloudClip(text, lang, ms = 2500) {
   return url;
 }
 /** Fetch lines ahead of time so they play at once (best effort). */
-export function warmVoice(lines, lang) { if (!cloud.on) return; for (const t of lines) if (t) cloudClip(String(t), lang, 15000).catch(() => {}); }
+export async function warmVoice(lines, lang) {
+  if (!cloud.on) return;
+  for (const t of lines) { if (!t) continue; try { await cloudClip(String(t), lang, 15000); } catch { return; } } // one at a time; stop at the first refusal
+}
 
 /** Say a line. Resolves when it has been spoken (or the call ended). */
 export function speak(text, lang = "en", { rate = 0.9 } = {}) {

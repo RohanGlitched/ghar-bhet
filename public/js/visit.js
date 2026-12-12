@@ -1516,7 +1516,7 @@ paintType();
 render(); loadVillage(); flushOutbox();
 if (!support().stt) { setStatus("This browser can't listen for speech. Type the visit below, or open this page in Chrome or Edge."); $("#type-box").open = true; }
 // the cloud voice: fetch this visit's questions and the usual lines ahead, so they play at once
-function warmLines() { try { warmVoice([...ASK[TYPE].map((r) => L(r[2])), ...Object.values(LINES).map(L), L(GUIDE[TYPE])], LANG); } catch {} }
+function warmLines() { try { warmVoice([L(GUIDE[TYPE]), ...ASK[TYPE].map((r) => L(r[2])), L(LINES.reprompt), L(LINES.confirmSave), L(LINES.saved), L(LINES.savedRefer), L(LINES.allDone)], LANG); } catch {} }
 (function waitCloud(n = 0) { if (cloud.checked) { if (cloud.on) warmLines(); } else if (n < 40) setTimeout(() => waitCloud(n + 1), 250); })();
 document.querySelectorAll("[data-lang], [data-type]").forEach((b) => b.addEventListener("click", () => setTimeout(warmLines, 50)));
 // ?debug=1: a small panel listing what the recogniser heard and what happened to it

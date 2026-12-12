@@ -22,13 +22,13 @@
 <main class="wrap b-wrap" id="board">
   <div class="b-head">
     <h1 id="vname">The nurse's board</h1>
-    <div class="b-intro"><p class="muted">For the nurse (ANM, auxiliary nurse-midwife) who looks after the village's mothers and babies. Referrals from the village health workers' spoken visits arrive here live.</p>
-      <p class="faint" id="vmeta">Loading the village register…</p><p class="faint" id="demo-note" hidden></p></div>
+    <div class="b-intro"><p class="muted">Danger signs from health workers' home visits, live.</p>
+      <p class="faint" id="vmeta">Loading…</p><p class="faint" id="demo-note" hidden></p></div>
   </div>
   <div class="b-hero">
     <section class="vmap" id="vmap" aria-labelledby="vmap-h">
       <div class="vmap-head">
-        <div><h2 id="vmap-h">The village map</h2><p>A sketch of the sample village, not to scale. Each house is one mother or baby. Tap a house to see her last visit.</p></div>
+        <div><h2 id="vmap-h">Village map</h2><p>Tap a house for her last visit.</p></div>
         <span class="pill" id="live-pill" role="status">Connecting…</span>
       </div>
       <div class="vmap-body"><div class="vmap-stage" id="vmap-stage"></div></div>
@@ -39,7 +39,7 @@
         <div class="ask-row">
           <button class="mic" id="ask-mic" aria-label="Ask the board a question out loud" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/></svg></button>
           <div class="ask-orb"><canvas id="ask-orb" aria-hidden="true"></canvas></div>
-          <div class="ask-top"><b>Ask the board out loud</b><p class="ask-heard" id="ask-heard" aria-live="polite"></p></div>
+          <div class="ask-top"><b>Ask the board</b><p class="ask-heard" id="ask-heard" aria-live="polite"></p></div>
         </div>
         <div class="seg ask-lang" role="group" aria-label="Language you ask in"><button data-alang="hi" aria-pressed="true">Hindi</button><button data-alang="mr" aria-pressed="false">Marathi</button><button data-alang="en" aria-pressed="false">English</button></div>
         <div class="ask-chips" id="ask-chips"></div>
@@ -51,19 +51,20 @@
   </div>
   <div class="b-grid">
     <section class="col" aria-label="Referrals">
-      <h2 id="open-h">Open referrals</h2><div class="col" id="refs"></div>
-      <div class="fu-wrap" id="fu-wrap" hidden><h2 id="fu-h">Referrals stuck: visit again today</h2><p class="faint" style="margin:-6px 0 0">A referral shows here when the family refused, could not be reached, or no outcome was recorded 24 hours after it. Ask the health worker to visit again today.</p><div class="col" id="followups"></div></div>
-      <h2 class="later" id="seen-h">Seen recently</h2><div class="col" id="seen"></div>
+      <div class="sec-h"><h2 id="open-h">Open referrals</h2><p class="sec-sub">Tap a step on her path to care when you hear what happened.</p></div>
+      <div class="col refs" id="refs"></div>
+      <div class="fu-wrap" id="fu-wrap" hidden><div class="h-row"><h2 id="fu-h">Visit again today</h2><details class="b-why"><summary aria-label="Why a referral is listed here"><i aria-hidden="true">?</i></summary><p>The family refused, could not be reached, or no outcome was recorded 24 hours after the referral.</p></details></div><div class="lane" id="followups"></div></div>
+      <h2 class="later" id="seen-h">Seen recently</h2><div class="seen-tl" id="seen"></div>
     </section>
-    <section class="col" aria-label="Due today"><h2>Visits due today</h2>
-      <p class="faint" style="margin:-6px 0 0">Newborn visits follow the 2026 newborn guidelines (SSBSK): days 3, 7, 14 and 42, or nine visits for a baby with low weight or a danger sign.</p>
+    <section class="col" aria-label="Due today"><div class="h-row"><h2>Visits due today</h2><details class="b-why"><summary aria-label="The newborn visit schedule"><i aria-hidden="true">?</i></summary><p>Newborn visits follow the 2026 newborn guidelines (SSBSK): days 3, 7, 14 and 42, or nine visits for a baby with low weight or a danger sign.</p></details></div>
       <p class="legend" aria-hidden="true"><i class="done">done</i><i class="due">today</i><i class="over">missed</i><i>later</i></p>
-      <div class="col" id="due"></div></section>
+      <div class="due-list" id="due"></div></section>
   </div>
   <section class="reg-wrap" aria-label="Village register">
-    <div class="reg-top"><h2>Village register</h2><a class="btn small ghost" id="csv" href="/api/export.csv" download="ghar-bhet-register.csv">Export for the register (CSV)</a></div>
-    <div class="register"><div class="reg-head"><span id="reg-title">Register</span><span>Last visit and result</span></div>
-      <table><thead><tr><th style="width:auto">Name</th><th style="width:auto">Who</th><th style="width:auto">Last visit</th><th style="width:auto">Result</th><th style="width:auto">Visits</th></tr></thead><tbody id="reg"></tbody></table>
+    <div class="reg-top"><div><h2>Village register <span class="reg-n" id="reg-title"></span></h2><p class="sec-sub">Everyone in the village, by stage. The bar shows how far along she or the baby is.</p></div><a class="btn small ghost" id="csv" href="/api/export.csv" download="ghar-bhet-register.csv"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 19.5h14"/></svg>Export for the register (CSV)</a></div>
+    <ul class="reg-key" aria-label="Result key"><li class="k-go"><i aria-hidden="true"></i>Go now</li><li class="k-refer"><i aria-hidden="true"></i>Refer today</li><li class="k-watch"><i aria-hidden="true"></i>Watch</li><li class="k-fine"><i aria-hidden="true"></i>Fine</li><li class="k-none"><i aria-hidden="true"></i>No visit yet</li></ul>
+    <div class="register">
+      <table id="reg"></table>
       <ul class="reg-cards" id="reg-cards"></ul></div>
   </section>
   <section class="card gloss-card" id="glossary" aria-label="Words used here"></section>
@@ -82,7 +83,6 @@ const $ = (s) => document.querySelector(s);
 const village = mountVillage($("#vmap"));
 mountOrb($("#ask-orb"), $("#ask-mic"), $("#ask"));
 let S = null, seenIds = new Set(), firstPaint = true, interacted = false, announce = [], lastSeen = null;
-const KIND = { baby: "Newborn", pregnant: "Pregnant", mother: "After birth" };
 const who = (p) => p.kind === "baby" ? `${esc(p.name)}'s baby` : esc(p.name);
 const refName = (r) => r.forWho === "mother" ? `${r.name} (mother, seen at her baby's visit)` : r.forWho === "baby" ? `${r.name}'s baby (seen at the mother's visit)` : r.type === "newborn" ? `${r.name}'s baby` : r.name;
 const visitType = (p) => p.kind === "baby" ? "newborn" : p.kind === "pregnant" ? "anc" : "pnc";
@@ -93,55 +93,108 @@ addEventListener("keydown", () => (interacted = true), { once: true, capture: tr
 $("#glossary").innerHTML = glossaryHTML({ open: false });
 $("#csv").href = `/api/export.csv?sid=${encodeURIComponent(sessionId())}`;
 
-// the 24-hour rule is said once, in the section intro; each card says only what happened
-const stuckWhy = (f) => f.outcome === "refused" ? "The family refused to go." : f.outcome === "not_reachable" ? "The family could not be reached." : "No outcome recorded yet.";
-const OUTCOMES = [["reached", "Reached hospital"], ["admitted", "Admitted"], ["refused", "Family refused"], ["not_reachable", "Could not reach family"]];
+// the 24-hour rule sits behind the section's "?"; each card says only what happened
+const stuckWhy = (f) => f.outcome === "refused" ? "Family refused" : f.outcome === "not_reachable" ? "Could not reach family" : "No outcome yet";
+// short label on the button, the full words as its tooltip
+const OUTCOMES = [["reached", "Reached", "Reached hospital"], ["admitted", "Admitted", "Admitted"], ["refused", "Refused", "Family refused"], ["not_reachable", "No contact", "Could not reach family"]];
 const typeName = (t) => (t === "newborn" ? "Newborn visit" : t === "anc" ? "Pregnancy visit" : "Mother after birth");
 const quietRef = (r) => !!r && isQuiet((r.flags || []).map((f) => f.code));
+const svg = (d, w = 16) => `<svg width="${w}" height="${w}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const IC = {
+  slip: svg('<path d="M7 3.5h7l4 4v13H7z"/><path d="M14 3.5v4h4M10 12h5M10 15.5h5"/>'),
+  seen: svg('<path d="m5 12.5 4.5 4.5L19 7.5"/>'),
+  undo: svg('<path d="M9 7.5 5 11.5l4 4"/><path d="M5 11.5h9a5 5 0 0 1 0 10h-2"/>'),
+  go: svg('<path d="M5 12h13m-5-5.5L18.5 12 13 17.5"/>', 18),
+  clock: svg('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),
+  up: svg('<path d="M12 18.5v-13m-5 5 5-5 5 5"/>', 14),
+};
+const outOf = (r) => r.outcome ? (typeof r.outcome === "string" ? r.outcome : r.outcome.outcome) : null;
+// the follow-up check comes 24 hours after a referral (the server's rule); the ring fills towards it
+const FOLLOW_H = 24;
+function sinceRing(r, out) {
+  const h = Math.max(0, (Date.now() - r.at) / 36e5), f = Math.min(1, h / FOLLOW_H), C = 2 * Math.PI * 16;
+  const label = h < 1 ? "&lt;1h" : h < 48 ? `${Math.round(h)}h` : `${Math.round(h / 24)}d`;
+  const words = h < 1 ? "Less than an hour" : h < 48 ? `${Math.round(h)} hour${Math.round(h) === 1 ? "" : "s"}` : `${Math.round(h / 24)} days`;
+  const tone = out === "reached" || out === "admitted" ? "ok" : h >= FOLLOW_H ? "late" : "";
+  const said = `${words} since the referral${tone === "ok" ? "" : h >= FOLLOW_H ? ", past the 24-hour check" : `; the follow-up check is at ${FOLLOW_H} hours`}`;
+  return `<span class="since ${tone}" role="img" aria-label="${said}" title="${said}"><svg viewBox="0 0 40 40" aria-hidden="true"><circle class="trk" cx="20" cy="20" r="16"/><circle class="arc" cx="20" cy="20" r="16" stroke-dasharray="${(f * C).toFixed(1)} ${C.toFixed(1)}"/></svg><b>${label}</b></span>`;
+}
+// the referral's path to care: Referred → Reached → Admitted, with two off-ramps; a step is the outcome button
+let justSet = null;
+function track(r, out) {
+  const step = out === "admitted" ? 2 : out === "reached" ? 1 : 0, off = out === "refused" || out === "not_reachable";
+  const b = ([k, l, full], cls) => `<button type="button" class="${cls}${out === k ? " on" : ""}" title="${full}" aria-pressed="${out === k}" data-outcome="${k}" data-id="${esc(r.id)}"><i aria-hidden="true"></i><span>${l}</span></button>`;
+  return `<div class="outcome track ${off ? `is-off off-${out}` : `at-${step}`}${justSet === r.id ? " just" : ""}" role="group" aria-label="What happened after the referral">
+    <span class="faint tr-lab">Path to care</span>
+    <ol class="tr-main"><li><span class="tr-step tr-start"><i aria-hidden="true"></i><span>Referred</span></span></li><li>${b(OUTCOMES[0], "tr-step")}</li><li>${b(OUTCOMES[1], "tr-step")}</li></ol>
+    <div class="tr-off"><span class="tr-or" aria-hidden="true">or</span>${b(OUTCOMES[2], "tr-ramp ramp-refused")}${b(OUTCOMES[3], "tr-ramp ramp-nc")}</div>
+  </div>`;
+}
 function refCard(r) {
   const open = r.status === "open", urgent = isUrgentRef(r);
   const flags = (r.flags || []).map((f) => ({ severity: "refer_now", ...f }));
   const groups = groupAlerts(flags, r.type, R.groupFlags);
   const heard = flags.filter((f) => f.from === "transcript" || f.conflict);
-  const out = r.outcome ? (typeof r.outcome === "string" ? r.outcome : r.outcome.outcome) : null;
-  return `<article class="ref ${open ? "" : "seen"} ${urgent ? "urgent" : ""} ${!firstPaint && !seenIds.has(r.id) ? "arrive" : ""}" data-ref="${esc(r.id)}">
-    <div class="ref-head"><h3>${esc(refName(r))}</h3>${open ? (isQuiet(groups[0]) ? `<span class="stamp urgent">STAY WITH HER</span>` : urgent ? `<span class="stamp urgent">GO NOW · 108</span>` : `<span class="stamp">REFER TODAY</span>`) : ""}</div>
-    <p class="faint" style="margin:0">${typeName(r.type)} · ${ago(r.at)}${r.sample ? " · sample" : ""}</p>
-    <p class="ref-do">${esc(groups[0]?.where || "")}</p>
-    ${out === "refused" ? `<p class="ref-refused"><b>Family refused</b>${r.outcomeBy ? ` (${esc(r.outcomeBy)})` : ""}. Visit today and talk to the family.</p>` : ""}
-    <p class="ref-signs">${esc(flags.map((f) => f.title).join(" · "))}</p>
-    ${heard.length ? `<p class="faint" style="margin:0 0 8px">Heard in what the health worker said${heard.some((f) => f.conflict) ? ", and the record disagrees" : ""}: ${esc(heard.map((f) => f.title).join(", "))}. Check with her.</p>` : ""}
-    <div class="ref-body">${referHTML(groups, { doLine: false, actions: false, title: "Show all signs" })}</div>
-    <div class="row"><a class="btn small" href="/slip/${esc(r.id)}">Referral slip</a>${open ? `<button class="btn small ghost" data-seen="${esc(r.id)}">Mark as seen</button>` : `<span class="pill ok">Seen ${r.seenAt ? ago(r.seenAt) : ""}${byWhom(r.seenBy)}</span><button class="btn small ghost" data-open="${esc(r.id)}">Undo</button>`}</div>
-    <div class="outcome" role="group" aria-label="What happened after the referral"><span class="faint">After the referral:</span>${OUTCOMES.map(([k, l]) => `<button class="${out === k ? "on" : ""}" aria-pressed="${out === k}" data-outcome="${k}" data-id="${esc(r.id)}">${l}</button>`).join("")}</div>
+  const out = outOf(r), quiet = isQuiet(groups[0]);
+  return `<article class="ref ${open ? "" : "seen"} ${urgent ? "urgent" : "today"}${quiet ? " quiet" : ""} ${!firstPaint && !seenIds.has(r.id) ? "arrive" : ""}" data-ref="${esc(r.id)}">
+    <div class="ref-head">${sinceRing(r, out)}<div class="ref-id"><h3>${esc(refName(r))}</h3><p class="ref-meta">${typeName(r.type)} · referred ${ago(r.at)}</p></div>${open ? (quiet ? `<span class="stamp urgent">STAY WITH HER</span>` : urgent ? `<span class="stamp urgent">GO NOW · 108</span>` : `<span class="stamp">REFER TODAY</span>`) : ""}</div>
+    <div class="ref-main">
+      <p class="ref-do">${IC.go}<span>${esc(groups[0]?.where || "")}</span></p>
+      ${out === "refused" ? `<p class="ref-refused"><b>Family refused</b>${r.outcomeBy ? ` (${esc(r.outcomeBy)})` : ""}. Visit today.</p>` : ""}
+      <p class="ref-signs">${flags.map((f) => `<span>${esc(f.title)}</span>`).join(`<span class="sep" aria-hidden="true"> · </span>`)}</p>
+      ${heard.length ? `<p class="ref-heard">Heard in her words${heard.some((f) => f.conflict) ? "; the record disagrees" : ""}: ${esc(heard.map((f) => f.title).join(", "))}. Check with her.</p>` : ""}
+      <div class="ref-body">${referHTML(groups, { doLine: false, actions: false, title: "Show all signs" })}</div>
+    </div>
+    <div class="ref-foot">${track(r, out)}
+      <div class="row ref-acts"><a class="act" href="/slip/${esc(r.id)}">${IC.slip}<span>Referral slip</span></a>${open ? `<button type="button" class="act" data-seen="${esc(r.id)}">${IC.seen}<span>Mark as seen</span></button>` : `<span class="pill ok">Seen${byWhom(r.seenBy)}</span><button type="button" class="act" data-open="${esc(r.id)}">${IC.undo}<span>Undo</span></button>`}</div>
+    </div>
   </article>`;
 }
-/** Seen referrals: one line per person (newest first), the cards behind it. */
+/** Seen referrals: one line per person (newest first) on a small timeline, the cards behind it. */
+const OUT_TONE = { reached: "ok", admitted: "ok", refused: "refused", not_reachable: "nc" };
 function seenLines(seen) {
   const by = new Map();
   for (const r of seen) { const k = r.personId || `${r.type}:${r.name}`; if (!by.has(k)) by.set(k, []); by.get(k).push(r); }
   return [...by.values()].slice(0, 3).map((rs) => {
-    const r = rs[0], out = r.outcome ? (typeof r.outcome === "string" ? r.outcome : r.outcome.outcome) : null;
-    return `<details class="seen-line"${out ? "" : " open"} data-person="${esc(r.personId || r.name)}"><summary><b>${esc(refName(r))}</b><span>seen ${r.seenAt ? ago(r.seenAt) : ""}${out ? ` · ${esc(OUTCOME_LABEL[out] || out)}` : ""}${rs.length > 1 ? ` · ${rs.length} referrals` : ""}</span></summary><div class="col">${rs.map(refCard).join("")}</div></details>`;
+    const r = rs[0], out = outOf(r);
+    return `<details class="seen-line tone-${OUT_TONE[out] || "none"}${justSet === r.id ? " just" : ""}" data-person="${esc(r.personId || r.name)}"><summary><i class="sl-dot" aria-hidden="true"></i><span class="sl-who"><b>${esc(refName(r))}</b><span class="sl-out">${out ? esc(OUTCOME_LABEL[out] || out) : `<em>no outcome yet</em>`}${rs.length > 1 ? ` · ${rs.length} referrals` : ""}</span></span><span class="sl-when">seen ${r.seenAt ? ago(r.seenAt) : ""}</span></summary><div class="col">${rs.map(refCard).join("")}</div></details>`;
   }).join("");
 }
+const levelOf = (p) => p.last?.level || (p.last ? (p.last.refer ? "refer_today" : p.last.watch ? "watch" : "fine") : null);
 const levelPill = (p) => {
-  const lv = p.last?.level || (p.last ? (p.last.refer ? "refer_today" : p.last.watch ? "watch" : "fine") : null);
+  const lv = levelOf(p);
   return !lv ? `<span class="pill">No visit yet</span>` : lv === "go_now" ? `<span class="pill urgent">${isQuiet(p.last?.flags) ? "Stay with her" : "Go now"}</span>` : lv === "refer_today" ? `<span class="pill refer">Refer today</span>` : lv === "watch" ? `<span class="pill watch">Watch</span>` : `<span class="pill ok">Fine</span>`;
 };
+// a visit schedule as a line of days: done, today, missed, later
+const planState = (d) => d.done ? "done" : d.due ? "due" : d.overdue ? "over" : "later";
+const PLAN_WORD = { done: "done", due: "due today", over: "missed", later: "later" };
+const planLine = (plan) => `<ol class="plan" aria-label="Visit plan">${plan.map((d) => { const s = planState(d); return `<li class="${s === "later" ? "" : s}" title="day ${d.day}: ${PLAN_WORD[s]}"><i aria-hidden="true"></i><span aria-hidden="true">${s === "due" ? `Day ${d.day}` : d.day}</span><span class="sr">Day ${d.day}: ${PLAN_WORD[s]}</span></li>`; }).join("")}</ol>`;
+// the register's stage bar: weeks of pregnancy out of 40, or days after birth out of 42 (the newborn's visit days marked on it)
+function stageBar(p) {
+  const cap = p.kind === "pregnant" ? 40 : 42, at = p.kind === "pregnant" ? p.weeks : p.kind === "baby" ? p.dayOfLife : p.dayAfter;
+  if (at == null) return "";
+  const pc = (x) => `${Math.max(0, Math.min(100, (x / cap) * 100)).toFixed(1)}%`;
+  const ticks = p.kind === "pregnant" ? [13, 27].map((w) => `<i class="tri" style="left:${pc(w)}"></i>`).join("")
+    : p.kind === "baby" && p.plan ? p.plan.map((d) => `<i class="vd v-${planState(d)}" style="left:${pc(d.day)}"></i>`).join("") : "";
+  return `<span class="stage-bar ${p.kind}" aria-hidden="true"><span class="sb-fill" style="width:${pc(at)}"></span>${ticks}<span class="sb-now" style="left:${pc(at)}"></span></span>`;
+}
+const LEVEL_RANK = { go_now: 0, refer_today: 1, watch: 2, fine: 3 };
+const markOf = (p) => { const lv = levelOf(p); return lv === "go_now" ? "go" : lv === "refer_today" ? "refer" : lv || "none"; };
+const visitDots = (n) => `<span class="vdots" aria-label="${n} visit${n === 1 ? "" : "s"}">${Array.from({ length: Math.min(n, 5) }, () => "<i></i>").join("")}${n > 5 ? `<em>+${n - 5}</em>` : ""}${n ? "" : `<em>none</em>`}</span>`;
+const STAGES = [["pregnant", "Pregnant", "weeks of 40"], ["mother", "After birth", "days of 42"], ["baby", "Newborn", "days of 42"]];
 function paint() {
   const t = S.totals, watch = toWatch(S.people);
   $("#vname").textContent = `${S.village.name}: the nurse's board`;
-  $("#vmeta").textContent = `${S.village.block}${S.village.sample ? ". The people here are made-up samples; visits you speak on the visit page are added live." : ""}`;
+  $("#vmeta").textContent = `${S.village.block}${S.village.sample ? " · all people are made-up samples" : ""}`;
   const open = S.referrals.filter((r) => r.status === "open").sort((a, b) => (isUrgentRef(b) ? 1 : 0) - (isUrgentRef(a) ? 1 : 0));
   const seen = S.referrals.filter((r) => r.status !== "open");
   const nUrgent = open.filter(isUrgentRef).length;
   const watchNames = watch.map((p) => (p.kind === "baby" ? `${p.name}'s baby` : p.name));
   const nRef = watch.filter((p) => p.last.refer).length;
-  $("#stats").innerHTML = [[open.length, `new referral${open.length === 1 ? "" : "s"} not yet read${nUrgent ? `, ${nUrgent} go now` : ""}`, open.length ? "hot" : "", ""], [watch.length, `to keep an eye on (${nRef} referred, ${watch.length - nRef} to watch)`, watch.length ? "warm" : "", watchNames.join(", ")], [t.dueToday, "visits due today", "", ""], [t.visitsThisWeek, "visits this week", "", ""]]
+  $("#stats").innerHTML = [[open.length, `new referral${open.length === 1 ? "" : "s"} not yet read${nUrgent ? `, ${nUrgent} go now` : ""}`, open.length ? "hot" : "", ""], [watch.length, `to keep an eye on${nRef ? ` · ${nRef} referred` : ""}`, watch.length ? "warm" : "", watchNames.join(", ")], [t.dueToday, "visits due today", "", ""], [t.visitsThisWeek, "visits this week", "", ""]]
     .map(([n, l, c, names]) => `<div class="stat ${c}"><b>${n}</b><span>${l}</span>${names ? `<small>${esc(names)}</small>` : ""}</div>`).join("");
   $("#open-h").textContent = `Open referrals (${open.length})`;
-  $("#refs").innerHTML = open.length ? open.map(refCard).join("") : `<p class="empty">No open referrals. When a health worker's visit finds a danger sign, it appears here at once.</p>`;
+  $("#refs").innerHTML = open.length ? open.map(refCard).join("") : `<p class="empty">No open referrals. New ones appear here live.</p>`;
   $("#seen-h").hidden = !seen.length;
   $("#seen").innerHTML = seenLines(seen);
   const dn = $("#demo-note"); dn.hidden = !S.demoNote; dn.textContent = S.demoNote || "";
@@ -150,14 +203,15 @@ function paint() {
   const inOpen = new Set(open.flatMap((r) => [r.id, r.personId || `${r.type}:${r.name}`]));
   const fu = (S.followups || []).filter((f) => f.isDue !== false && (!f.due || f.due <= Date.now()) && (f.outcome === "refused" || (!inOpen.has(f.referralId) && !inOpen.has(f.personId || `${f.type}:${f.name}`))));
   $("#fu-wrap").hidden = !fu.length;
-  $("#fu-h").textContent = `Referrals stuck: visit again today (${fu.length})`;
+  $("#fu-h").textContent = `Visit again today (${fu.length})`;
   // a refused referral that is still open is already a full card above: here it gets one line that points back to it
   const openOf = (f) => open.find((r) => r.id === f.referralId) || open.find((r) => (r.personId || `${r.type}:${r.name}`) === (f.personId || `${f.type}:${f.name}`));
   const fuName = (f) => esc(f.type === "newborn" ? `${f.name}'s baby` : f.name || "");
-  const fuStamp = (f) => quietRef(S.referrals.find((r) => r.id === f.referralId)) ? `<span class="stamp urgent">STAY WITH HER</span>` : f.urgent ? `<span class="stamp urgent">GO NOW · 108</span>` : `<span class="stamp">REFER TODAY</span>`;
+  const fuStamp = (f) => quietRef(S.referrals.find((r) => r.id === f.referralId)) ? `<span class="stamp urgent small-stamp">STAY WITH HER</span>` : f.urgent ? `<span class="stamp urgent small-stamp">GO NOW · 108</span>` : `<span class="stamp small-stamp">REFER TODAY</span>`;
+  const fuTone = (f) => f.outcome === "refused" ? "refused" : f.outcome === "not_reachable" ? "nc" : "none";
   $("#followups").innerHTML = fu.map((f) => { const o = openOf(f); return o
-    ? `<button type="button" class="fu-also" data-jump="${esc(o.id)}"><b>${fuName(f)}</b><span>Family refused</span><em>Also in open referrals <i aria-hidden="true">↑</i></em></button>`
-    : `<div class="due fu"><div class="due-top"><b>${fuName(f)}</b>${fuStamp(f)}</div><p class="faint" style="margin:0">${esc(stuckWhy(f))}</p>${f.referralId ? `<a class="btn small ghost" href="/slip/${esc(f.referralId)}" style="justify-self:start">Referral slip</a>` : ""}</div>`; }).join("");
+    ? `<button type="button" class="fu-row fu-also tone-${fuTone(f)}" data-jump="${esc(o.id)}"><span class="fu-ic" aria-hidden="true">${IC.clock}</span><span class="fu-who"><b>${fuName(f)}</b><span>Family refused</span></span><em>In open referrals ${IC.up}</em></button>`
+    : `<div class="fu-row fu ${f.urgent ? "go" : ""} tone-${fuTone(f)}"><span class="fu-ic" aria-hidden="true">${IC.clock}</span><span class="fu-who"><b>${fuName(f)}</b><span>${esc(stuckWhy(f))}</span></span>${fuStamp(f)}${f.referralId ? `<a class="act" href="/slip/${esc(f.referralId)}">${IC.slip}<span>Referral slip</span></a>` : ""}</div>`; }).join("");
   document.querySelectorAll("[data-jump]").forEach((b) => b.addEventListener("click", () => {
     const card = document.querySelector(`#refs [data-ref="${CSS.escape(b.dataset.jump)}"]`); if (!card) return;
     card.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
@@ -169,21 +223,23 @@ function paint() {
   document.querySelectorAll("[data-outcome]").forEach((b) => b.addEventListener("click", () => setOutcome(b, b.dataset.id, b.dataset.outcome)));
   // due today
   const due = S.people.filter((p) => p.dueToday).sort((a, b) => (b.atRisk ? 1 : 0) - (a.atRisk ? 1 : 0));
-  $("#due").innerHTML = due.length ? due.map((p) => `<div class="due"><div class="due-top"><b>${who(p)}</b><span class="faint">${esc(statusEn(p))}</span></div>
-      ${p.plan ? `<div class="plan" aria-label="Visit plan">${p.plan.map((d) => `<span class="${d.done ? "done" : d.due ? "due" : d.overdue ? "over" : ""}" title="day ${d.day}: ${d.done ? "done" : d.due ? "due today" : d.overdue ? "missed" : "later"}">day ${d.day}</span>`).join("")}</div>` : `<p class="faint" style="margin:0">Monthly pregnancy visit${p.last ? `; last ${ago(p.last.at)}` : ""}.</p>`}
-      ${p.last && (p.last.refer || p.last.watch || p.last.level) && p.last.level !== "fine" ? `<span style="justify-self:start">${levelPill(p)} <span class="faint">after the last visit</span></span>` : ""}
-      <a class="btn small ghost" href="/visit?type=${visitType(p)}&person=${encodeURIComponent(p.id)}" style="justify-self:start">Start this visit</a></div>`).join("") : `<p class="empty">No visits due today.</p>`;
-  // register: a table on wide screens, two-line cards on phones
-  const rows = [...S.people].sort((a, b) => (b.last?.at || 0) - (a.last?.at || 0));
+  $("#due").innerHTML = due.length ? due.map((p) => `<div class="due${p.atRisk ? " risk" : ""}"><div class="due-top"><div class="due-who"><b>${who(p)}</b><span class="due-st">${esc(statusEn(p))}</span></div>
+      ${p.last && (p.last.refer || p.last.watch || p.last.level) && p.last.level !== "fine" ? `<span class="due-lv" title="After the last visit">${levelPill(p)}</span>` : ""}
+      <a class="btn small due-go" href="/visit?type=${visitType(p)}&person=${encodeURIComponent(p.id)}">Start visit</a></div>
+      ${p.plan ? planLine(p.plan) : `<div class="due-month"><span class="due-mlab">Monthly visit${p.last ? ` · last ${ago(p.last.at)}` : ""}</span>${stageBar(p)}<span class="due-cap" aria-hidden="true">week ${esc(p.weeks ?? "?")} of 40</span></div>`}</div>`).join("") : `<p class="empty">No visits due today.</p>`;
+  // register: grouped by stage; a table on wide screens, two-line rows on phones
+  const rank = (p) => LEVEL_RANK[levelOf(p)] ?? 4;
+  const groupsReg = STAGES.map(([k, label, scale]) => [label, scale, S.people.filter((p) => p.kind === k).sort((a, b) => rank(a) - rank(b) || (b.last?.at || 0) - (a.last?.at || 0))]).filter(([, , ps]) => ps.length);
   const result = levelPill;
-  $("#reg-title").textContent = `Register: ${S.people.length} people`;
-  $("#reg").innerHTML = rows.map((p) => `<tr>
-      <td class="name">${who(p)}<small>${p.sample ? "sample" : "added by a visit"}</small></td>
-      <td>${KIND[p.kind]}<small>${esc(statusEn(p))}</small></td>
-      <td>${p.last ? ago(p.last.at) : "no visit yet"}</td>
+  $("#reg-title").textContent = String(S.people.length);
+  $("#reg").innerHTML = `<caption class="sr">Village register, grouped by stage</caption><colgroup><col class="c-name"><col class="c-stage"><col class="c-last"><col class="c-res"><col class="c-vis"></colgroup><thead><tr><th scope="col">Name</th><th scope="col">Stage</th><th scope="col">Last visit</th><th scope="col">Result</th><th scope="col">Visits</th></tr></thead>`
+    + groupsReg.map(([label, scale, ps]) => `<tbody><tr class="grp"><th scope="rowgroup" colspan="5"><span>${label}</span><b>${ps.length}</b><small>bar: ${scale}</small></th></tr>${ps.map((p) => `<tr class="m-${markOf(p)}">
+      <th scope="row" class="name"><i class="mk" aria-hidden="true"></i><span>${who(p)}${p.sample ? "" : "<small>added by a visit</small>"}</span></th>
+      <td class="stage"><span class="st-txt">${esc(statusEn(p))}</span>${stageBar(p)}</td>
+      <td class="last">${p.last ? ago(p.last.at) : `<span class="dash" aria-label="no visit yet">–</span>`}</td>
       <td>${result(p)}</td>
-      <td>${p.visits}</td></tr>`).join("");
-  $("#reg-cards").innerHTML = rows.map((p) => `<li><div class="l1"><b>${who(p)}</b>${result(p)}</div><div class="l2">${p.kind === "baby" ? "Newborn, " : ""}${esc(statusEn(p))} · ${p.last ? `last visit ${ago(p.last.at)}` : "no visit yet"} · ${p.visits} visit${p.visits === 1 ? "" : "s"}</div></li>`).join("");
+      <td>${visitDots(p.visits)}</td></tr>`).join("")}</tbody>`).join("");
+  $("#reg-cards").innerHTML = groupsReg.map(([label, , ps]) => `<li class="grp"><span>${label}</span><b>${ps.length}</b></li>${ps.map((p) => `<li class="m-${markOf(p)}"><div class="l1"><i class="mk" aria-hidden="true"></i><b>${who(p)}</b>${result(p)}</div><div class="l2">${esc(statusEn(p))}${p.last ? ` · last visit ${ago(p.last.at)} · ${p.visits} visit${p.visits === 1 ? "" : "s"}` : ""}</div>${stageBar(p)}</li>`).join("")}`).join("");
   firstPaint = false;
   village.render(S);
   drawChips();
@@ -197,14 +253,17 @@ function paint() {
     speak(line[ALANG], ALANG);
   }
 }
+// the card the nurse just changed moves once (CSS), then settles
+let justTimer = null;
+function markJust(id) { justSet = id; clearTimeout(justTimer); justTimer = setTimeout(() => (justSet = null), 1500); }
 async function mark(btn, id, to) {
   btn.disabled = true; btn.textContent = "Saving…";
-  try { await api(`/api/referrals/${encodeURIComponent(id)}/${to}`, { by: "Nurse", sid: sessionId() }); await refresh(); }
+  try { await api(`/api/referrals/${encodeURIComponent(id)}/${to}`, { by: "Nurse", sid: sessionId() }); markJust(id); await refresh(); }
   catch (e) { btn.disabled = false; btn.textContent = e.status === 404 && to === "open" ? "Can't undo here" : e.message; }
 }
 async function setOutcome(btn, id, outcome) {
   const row = btn.closest(".outcome"); row.querySelectorAll("button").forEach((b) => (b.disabled = true));
-  try { await api(`/api/referrals/${encodeURIComponent(id)}/outcome`, { outcome, by: "Nurse", sid: sessionId() }); await refresh(); }
+  try { await api(`/api/referrals/${encodeURIComponent(id)}/outcome`, { outcome, by: "Nurse", sid: sessionId() }); markJust(id); await refresh(); }
   catch (e) { row.querySelectorAll("button").forEach((b) => (b.disabled = false)); row.querySelector(".faint").textContent = e.status === 404 ? "This server can't record outcomes yet." : e.message; }
 }
 async function refresh() { try { S = await api(`/api/state?sid=${encodeURIComponent(sessionId())}`); paint(); } catch (e) { $("#vmeta").textContent = e.message; } }
@@ -250,7 +309,7 @@ function chipsFor(l) {
     en: [["Who was referred today?", "Who has an open referral?"], ["Whose visits are due today?"], ["Who is at risk?"], ["What was Meena's BP?"], [`${n} seen`, `Mark ${n}'s referral seen`], [out[2]]],
   }[l];
 }
-const HINT = { hi: 'Tap the mic and ask, for example "Aaj kaun kaun refer hua?" (Who has an open referral?)', mr: 'Tap the mic and ask, for example "Aaj konala refer kela?" (Who has an open referral?)', en: 'Tap the mic and ask, for example "Who was referred today?"' };
+const HINT = "Tap the mic and speak, or tap a question.";
 let chipKey = "";
 function drawChips() {
   const chips = chipsFor(ALANG), k = ALANG + JSON.stringify(chips);
@@ -261,7 +320,7 @@ function drawChips() {
 function setALang(l) {
   ALANG = l; document.querySelectorAll("[data-alang]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.alang === l)));
   drawChips();
-  if (!session) { $("#ask-heard").textContent = HINT[l]; $("#ask-heard").className = "ask-heard"; }
+  if (!session) { $("#ask-heard").textContent = HINT; $("#ask-heard").className = "ask-heard"; }
 }
 document.querySelectorAll("[data-alang]").forEach((b) => b.addEventListener("click", () => setALang(b.dataset.alang)));
 async function respond(q) {
@@ -314,7 +373,7 @@ $("#ask-mic").addEventListener("click", async () => {
   const text = await session.done; session = null; if (stopMeter) { stopMeter(); stopMeter = null; }
   btn.classList.remove("on"); btn.setAttribute("aria-label", "Ask the board a question out loud"); btn.setAttribute("aria-pressed", "false");
   if (text) respond(text);
-  else if (!err) heard.textContent = "Didn't hear a question. Mic off. Tap the mic and try again, or tap a question below.";
+  else if (!err) heard.textContent = "Didn't catch that. Tap the mic to try again.";
 });
 setALang("hi");
 start();

@@ -69,14 +69,17 @@
         <p class="sub">A danger sign seen at a home visit has to reach a nurse the same hour.</p>
         <p class="src-tag">SRS 2021</p>
       </div>
-      <div class="dots" id="dots" role="img" aria-label="A field of 1,000 dots with 19 marked: 19 in every 1,000 newborns"></div>
+      <figure class="dots-fig">
+        <div class="dots" id="dots" role="img" aria-label="A field of 1,000 dots with 19 marked: 19 in every 1,000 newborns"></div>
+        <figcaption class="dots-key"><span><i class="k-dot" aria-hidden="true"></i>1,000 newborns</span><span><i class="k-dot red" aria-hidden="true"></i>19 who die in the first month</span><span class="k-src">Neonatal mortality, SRS 2021</span></figcaption>
+      </figure>
     </div>
     <div class="wrap">
       <ul class="figs" aria-label="The work, in numbers">
         <li><b>10.29 lakh</b><span>ASHAs serve India's villages</span><small>PIB, January 2025</small></li>
-        <li><b>6 crore+</b><span>newborn home visits a year</span><small>1.5 crore babies, at least 4 visits each · SSBSK newborn guidelines 2026</small></li>
-        <li><b>33%</b><span>of 45 watched newborn visits checked for lethargy</span><small>Das et al., Indian Pediatrics, 2014</small></li>
-        <li><b>Paper + app</b><span>side by side, often finished late at night</span><small>New Lines Magazine; Kawade et al., 2021</small></li>
+        <li><b>6 crore+</b><span>newborn home visits a year</span><i class="fig-vis fv-visits" aria-hidden="true"><i></i><i></i><i></i><i></i></i><small>1.5 crore babies, at least 4 visits each · SSBSK newborn guidelines 2026</small></li>
+        <li><b>33%</b><span>of 45 watched newborn visits checked for lethargy</span><i class="fig-vis fv-meter" aria-hidden="true"><i></i></i><small>Das et al., Indian Pediatrics, 2014</small></li>
+        <li><b>Paper + app</b><span>side by side, often finished late at night</span><i class="fig-vis fv-two" aria-hidden="true"><i></i><i></i></i><small>New Lines Magazine; Kawade et al., 2021</small></li>
       </ul>
     </div>
   </section>
@@ -110,6 +113,10 @@
         </div>
       </div>
     </div>
+    <div class="wrap lines-wrap">
+      <p class="lines-cap">8 of the 12 visits read aloud for our speech test. The chips are this page's reader and rules, running in your browser. <a href="/evidence">All 12, misses included</a>.</p>
+    </div>
+    <div class="lines" id="lines" role="region" aria-label="Test visits and what the reader takes from them"><div class="lines-track" id="lines-track"></div></div>
   </section>
 
   <section class="sec" id="anm" data-nav="Nurse's board" aria-labelledby="h-anm">
@@ -121,12 +128,13 @@
           <li><span class="node mono">ANM</span><b>Sees it live</b></li>
           <li><span class="node mono">PHC</span><b>Gets the slip</b></li>
         </ol>
-        <p class="ask">Ask the board out loud: <q lang="hi-Latn">Aaj kaun kaun refer hua?</q> <span>Who was referred today?</span></p>
+        <p class="ask"><span class="ask-mic" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/></svg></span><span class="ask-t"><span class="ask-k">Ask the board out loud</span><q lang="hi-Latn">Aaj kaun kaun refer hua?</q><span class="ask-en">Who was referred today?</span></span></p>
         <div class="cta"><a class="btn" href="/anm">Open the nurse's board</a><a class="btn ghost" href="/demo">Watch a visit arrive</a></div>
       </div>
-      <div class="board-peek" aria-label="A referral on the nurse's board">
+      <div class="board-peek" id="board-peek" aria-label="A referral on the nurse's board">
         <div class="bp-head"><b>Open referrals</b><span class="pill live">Live</span></div>
-        <div class="bp-ref">
+        <div class="bp-toast" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>New from the ASHA's visit, just saved</div>
+        <div class="bp-ref bp-new">
           <div class="bp-top"><b>Sunita's baby</b><span class="stamp urgent">GO NOW · 108</span></div>
           <p class="bp-meta">Newborn visit, day 7, just now</p>
           <p class="bp-do">Newborn unit (SNCU) now, call 108</p>
@@ -147,14 +155,19 @@
       <div class="res">
         <div class="res-main">
           <div class="seg" role="group" aria-label="How the visit reached the reader">
-            <button type="button" aria-pressed="true" data-n="96.6%" data-c="of record fields read right from written visit transcripts, first sealed run">Written</button>
-            <button type="button" aria-pressed="false" data-n="70%" data-c="of record fields read right through real speech with Wispr Flow, on 12 visits">Wispr Flow</button>
-            <button type="button" aria-pressed="false" data-n="54%" data-c="of record fields read right through real speech with Chrome's mic, on 12 visits">Chrome mic</button>
+            <button type="button" aria-pressed="true" data-n="96.6%" data-c="of record fields read right from written visit transcripts, first sealed run" data-caught="37" data-of="38" data-dc="danger visits flagged, first run on the sealed set of 60">Written</button>
+            <button type="button" aria-pressed="false" data-n="70%" data-c="of record fields read right through real speech with Wispr Flow, on 12 visits" data-caught="8" data-of="8" data-dc="danger visits flagged through Wispr Flow, 12 visits read aloud">Wispr Flow</button>
+            <button type="button" aria-pressed="false" data-n="54%" data-c="of record fields read right through real speech with Chrome's mic, on 12 visits" data-caught="7" data-of="8" data-dc="danger visits flagged through Chrome's mic, 12 visits read aloud">Chrome mic</button>
           </div>
           <div class="res-out" aria-live="polite"><b class="res-n" id="res-n">96.6%</b><p id="res-c">of record fields read right from written visit transcripts, first sealed run</p></div>
+          <div class="res-bars" id="res-bars" aria-hidden="true">
+            <div class="rb on"><span>Written</span><i style="--w:96.6%"></i><b>96.6%</b></div>
+            <div class="rb"><span>Wispr Flow</span><i style="--w:70.2%"></i><b>70%</b></div>
+            <div class="rb"><span>Chrome mic</span><i style="--w:54.4%"></i><b>54%</b></div>
+          </div>
         </div>
         <ul class="res-side">
-          <li><b>37 of 38</b><span>danger visits flagged, first run on the sealed set</span></li>
+          <li class="res-danger"><b id="res-dn">37 of 38</b><span id="res-dc">danger visits flagged, first run on the sealed set of 60</span><span class="sq" id="res-sq" aria-hidden="true"></span></li>
           <li><b>No model decides danger</b><span><span data-rules>100</span> fixed rules, each naming its source; <span data-choice>20</span> say where a threshold is our choice, pending a doctor’s review</span></li>
         </ul>
       </div>
@@ -167,14 +180,24 @@
       <h2 class="h2" id="h-biz">States already pay for this record.</h2>
       <p class="sub">The 2026 newborn guidelines move it into a government app. Ghar Bhet fills it by voice.</p>
       <div class="money">
-        <div class="m-lead"><b>Rs 375 crore</b><span>a year in newborn-visit incentives; the visit record is the voucher</span><small>1.5 crore babies at Rs 250 each, 2014 rate · HBNC operational guidelines, 2014</small></div>
-        <div><b>Rs 10 crore</b><span>for every Rs 100 per ASHA per year, across India; no price set yet</span></div>
-        <div><b>About Rs 0.5</b><span>a visit to run the spoken read-back; no model fee</span><small>Estimate at Google Cloud's listed voice price</small></div>
+        <div class="m-lead">
+          <div class="eq" aria-hidden="true">
+            <div><b>1.5 crore</b><span>babies a year</span></div>
+            <i>×</i>
+            <div><b>Rs 250</b><span>each, for the home visits</span></div>
+          </div>
+          <b>Rs 375 crore</b><span>a year in newborn-visit incentives; the visit record is the voucher</span><small>1.5 crore babies at Rs 250 each, 2014 rate · HBNC operational guidelines, 2014</small>
+        </div>
+        <div class="m-side">
+          <div><b>Rs 10 crore</b><span>for every Rs 100 per ASHA per year, across India; no price set yet</span></div>
+          <div><b>About Rs 0.5</b><span>a visit to run the spoken read-back; no model fee</span><small>Estimate at Google Cloud's listed voice price</small></div>
+        </div>
       </div>
+      <h3 class="buy-h">From a pilot to a state budget</h3>
       <ol class="buy" aria-label="How it is bought">
-        <li><small>Pilot</small><b>A foundation or CSR</b></li>
-        <li><small>Buyer</small><b>The state health mission (NHM)</b></li>
-        <li><small>Budget</small><b>A line in the state's yearly health plan</b></li>
+        <li><span class="buy-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 4.5 7v5c0 4.3 3.2 7.6 7.5 8.5 4.3-.9 7.5-4.2 7.5-8.5V7z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg></span><small>Pilot</small><b>A foundation or CSR</b></li>
+        <li><span class="buy-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20.5h17M5 20.5V10M19 20.5V10M9.5 20.5V10M14.5 20.5V10M3 10 12 4l9 6z"/></svg></span><small>Buyer</small><b>The state health mission (NHM)</b></li>
+        <li><span class="buy-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4"/></svg></span><small>Budget</small><b>A line in the state's yearly health plan</b></li>
       </ol>
       <details class="how">
         <summary>How we worked these out</summary>
@@ -192,8 +215,10 @@
 
   <section class="sec" id="next" data-nav="Road" aria-labelledby="h-road">
     <div class="wrap">
-      <h2 class="h2" id="h-road">No danger sign waits for paper.</h2>
-      <p class="sub">The goal: every danger sign on a nurse's board within the hour, and every referred baby's arrival confirmed.</p>
+      <div class="road-head">
+        <h2 class="h2" id="h-road">No danger sign waits for paper.</h2>
+        <p class="sub">The goal: every danger sign on a nurse's board within the hour, and every referred baby's arrival confirmed.</p>
+      </div>
       <div class="road">
         <div class="lane built">
           <h3>Built</h3>
@@ -228,9 +253,32 @@
   </section>
 
   <section class="end-cta" data-nav="Try it" aria-labelledby="h-end">
-    <div class="wrap">
-      <h2 id="h-end">Speak a visit, and watch the record fill.</h2>
-      <div class="cta"><a class="btn voice" href="/visit"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/></svg>Speak a visit</a><a class="btn ghost" href="/demo">Open the live demo</a><a class="btn ghost" href="/judges">For judges</a></div>
+    <div class="wrap end-grid">
+      <div class="end-copy">
+        <h2 id="h-end">Speak a visit, and watch the record fill.</h2>
+        <p class="end-sub">Hindi, Marathi or English. The reading and the rules run in the phone's browser.</p>
+        <div class="cta"><a class="btn voice" href="/visit"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/></svg>Speak a visit</a><a class="btn ghost" href="/demo">Open the live demo</a><a class="btn ghost" href="/judges">For judges</a></div>
+        <ul class="end-proof">
+          <li><b data-rules>100</b> rules, each naming its source</li>
+          <li><b>37 of 38</b> danger visits flagged, first run</li>
+          <li><b>No model</b> decides danger</li>
+        </ul>
+      </div>
+      <figure class="phone" aria-label="The visit screen on a phone: Sunita's baby, the record filled and a go-now referral">
+        <div class="ph-body">
+          <div class="ph-notch" aria-hidden="true"></div>
+          <div class="ph-head"><b>Newborn home visit</b><span class="ph-tag">Go now</span></div>
+          <div class="ph-alert"><span class="stamp urgent">GO NOW · 108</span><p lang="hi-Latn">Bachche ki pasli chal rahi hai. Abhi aspataal le jaiye.</p><small>Newborn unit (SNCU) now. Call 108, the free ambulance.</small></div>
+          <dl class="ph-rows">
+            <div><dt>Mother's name</dt><dd>Sunita</dd></div>
+            <div><dt>Baby's age</dt><dd>7 <small>days</small></dd></div>
+            <div class="d"><dt>Weight <em>Under 1800 g</em></dt><dd>1700 <small>g</small></dd></div>
+            <div class="w"><dt>Feeding <em>Watch</em></dt><dd>Less</dd></div>
+            <div class="d"><dt>Chest indrawing <em>Danger sign</em></dt><dd>Yes</dd></div>
+          </dl>
+          <div class="ph-cap" aria-hidden="true"><span class="ph-ok"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span>Saved<em>On the nurse's board</em></span></div>
+        </div>
+      </figure>
     </div>
   </section>
 </main>

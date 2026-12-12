@@ -300,12 +300,74 @@ const seen = (el, fn, opts = { threshold: 0.35 }) => {
   setInterval(() => { if (on && !user && !hover && !document.hidden && !box.contains(document.activeElement)) show((at + 1) % chips.length); }, 2600);
 })();
 
-/* results: written text, then real speech through two mics */
+/* results: written text, then real speech through two mics; the danger visits as squares */
 (function results() {
   const btns = [...document.querySelectorAll(".seg button")], n = $("res-n"), c = $("res-c");
-  btns.forEach((b) => b.addEventListener("click", () => {
+  const bars = [...document.querySelectorAll("#res-bars .rb")], dn = $("res-dn"), dc = $("res-dc"), sq = $("res-sq");
+  const squares = (b) => {
+    const caught = +b.dataset.caught, of = +b.dataset.of;
+    sq.innerHTML = Array.from({ length: of }, (_, i) => `<i class="${i < caught ? "" : "miss"}" style="animation-delay:${reduce ? 0 : i * 14}ms"></i>`).join("");
+  };
+  const pick = (b, anim) => {
+    const i = btns.indexOf(b);
     btns.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    bars.forEach((x, j) => x.classList.toggle("on", j === i));
     n.textContent = b.dataset.n; c.textContent = b.dataset.c;
-    if (!reduce) { n.classList.remove("swap"); void n.offsetWidth; n.classList.add("swap"); }
-  }));
+    dn.textContent = `${b.dataset.caught} of ${b.dataset.of}`; dc.textContent = b.dataset.dc;
+    squares(b);
+    if (anim && !reduce) for (const el of [n, dn]) { el.classList.remove("swap"); void el.offsetWidth; el.classList.add("swap"); }
+  };
+  btns.forEach((b) => b.addEventListener("click", () => pick(b, true)));
+  if (btns[0]) pick(btns[0], false);
+})();
+
+/* the nurse's board: when it scrolls in, the new referral arrives at the top */
+(function board() {
+  const peek = $("board-peek"); if (!peek || reduce) return;
+  const fresh = peek.querySelector(".bp-new");
+  peek.classList.add("wait");
+  let done = false;
+  seen(peek, (v) => {
+    if (!v || done) return; done = true;
+    setTimeout(() => { peek.classList.remove("wait"); peek.classList.add("arrived"); setTimeout(() => fresh.classList.add("settle"), 1400); }, 350);
+  });
+})();
+
+/* her words: visits from the unseen test set, each read live by the same reader and rules */
+(function lines() {
+  const host = $("lines"), track = $("lines-track"); if (!host || !track) return;
+  const PICK = ["h-nb-001", "h-anc-012", "h-nb-015", "h-anc-001", "h-nb-023", "h-pnc-001", "h-nb-003", "h-anc-004"];
+  const LANG = { hi: "Hindi", mr: "Marathi", en: "English" };
+  const TYPE = { newborn: "newborn visit", anc: "pregnancy visit", pnc: "after-birth visit" };
+  const FEEDS = { good: "Feeding well", poor: "Feeding less", none: "Not feeding" };
+  const SYM = { cold_to_touch: "Cold to touch", bleeding: "Bleeding", abdominal_pain: "Belly pain", fever: "Fever", vomiting: "Vomiting", chest_indrawing: "Chest indrawing" };
+  const chipsOf = (r) => {
+    const out = [];
+    if (r.day != null) out.push(`Day ${r.day}`);
+    if (r.month != null) out.push(`Month ${r.month}`);
+    if (r.weeks != null) out.push(`${r.weeks} weeks`);
+    if (r.weight_g != null) out.push(`${r.weight_g} g`);
+    if (r.temp_c != null) out.push(`${r.temp_c} °C`);
+    if (r.resp_rate != null) out.push(`${r.resp_rate}/min`);
+    if (r.bp_sys != null && r.bp_dia != null) out.push(`BP ${r.bp_sys}/${r.bp_dia}`);
+    if (r.feeding && FEEDS[r.feeding]) out.push(FEEDS[r.feeding]);
+    if (r.fetal_movement === "normal") out.push("Baby moving");
+    for (const [k, v] of Object.entries(r.symptoms || {})) if (v === true && SYM[k]) out.push(SYM[k]);
+    return out;
+  };
+  fetch("/data/realspeech-cards.json").then((x) => x.json()).then((d) => {
+    const byId = Object.fromEntries((d.cards || []).map((c) => [c.id, c]));
+    const items = PICK.map((id) => byId[id]).filter(Boolean).map((c) => {
+      const { record } = understand(c.read, c.type);
+      const flags = checkRecord(record);
+      const seenT = new Set();
+      const fl = flags.filter((f) => !seenT.has(f.title) && seenT.add(f.title)).slice(0, 2)
+        .map((f) => `<span class="${f.severity === "refer_now" ? "d" : "w"}">${esc(f.title)}</span>`).join("");
+      return `<div class="ln"><p lang="${c.lang === "en" ? "en" : c.lang + "-Latn"}"><span class="ln-l" lang="en">${LANG[c.lang] || ""}, ${TYPE[c.type] || "visit"}</span>${esc(c.read)}</p><div class="ln-c">${fl}${chipsOf(record).map((t) => `<span>${esc(t)}</span>`).join("")}</div></div>`;
+    }).join("");
+    if (!items) return;
+    track.innerHTML = items + (reduce ? "" : `<div class="lines-dup" aria-hidden="true" style="display:contents">${items}</div>`);
+    if (reduce) { host.tabIndex = 0; return; }
+    seen(host, (v) => host.classList.toggle("run", v), { threshold: 0 });
+  }).catch(() => {});
 })();

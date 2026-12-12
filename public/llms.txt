@@ -1,0 +1,24 @@
+# Ghar Bhet
+
+> An ASHA (India's village health worker) speaks a home visit in Hindi, Marathi or English. The official visit record fills itself, and 100 fixed rules taken from government guidelines (each citing its source) flag danger signs for newborns, pregnant women and mothers after birth. A referral reaches the nurse's (ANM's) board live, the moment she saves. No AI model reads the visit or decides danger: a deterministic reader and cited rules do, on the phone in milliseconds. Speech-to-text uses the browser's speech service, so it needs signal; saved visits queue offline and send when signal returns.
+
+Built for the Scaler × Wispr Flow "India Runs on Voice" hackathon, 2026 (finalist). Builder: Rohan Borade. Licence: MIT. Ghar bhet means "home visit".
+
+## Try it
+- [Speak a visit](https://gharbhet.in/visit): tap the mic, or use https://gharbhet.in/visit?example=1 for no microphone
+- [Nurse's board](https://gharbhet.in/anm): live referrals, village map, outcomes, ask the board by voice
+- [For judges](https://gharbhet.in/judges): a live test bench and 18 break-it cases that run the real reader and rules in the browser
+- [Live demo](https://gharbhet.in/demo): the ASHA's phone and the nurse's board side by side
+
+## Measured results
+- [Test results and every miss](https://gharbhet.in/evidence)
+- First run on 60 held-out visit transcripts it had never seen: 96.6% of record fields read right (281 of 291), 37 of 38 danger visits flagged, 1 of 22 normal visits wrongly flagged.
+- Independent set of 100 tricky visits by a separate writer, first run: 88.3% of fields, 50 of 59 danger visits flagged, 7 of 41 false alarms. Second independent set of 60 clinical-shorthand visits, first run: 80.3% of fields, 36 of 39 danger visits, 9 of 21 false alarms.
+- Final sealed test, 60 visits written on 27 Nov 2026 and run once before the Round 2 submission: 91.1% of fields, 36 of 37 danger visits, 1 of 23 false alarms.
+- Real speech, 12 visits read aloud through Wispr Flow: 70.2% of fields, 8 of 8 danger visits flagged.
+- Compared with Gemini 3.5 Flash on the same final sealed set (one run, Dec 12 2026), against today's reader (tuned since that first run): the model read more fields (97.5% vs 93.6%) and tied on danger visits (37 of 37, 1 of 23 false alarms); across runs at temperature 0 it changed the refer decision on 2 of 60 visits, while the rules give the same answer every time, offline and instantly.
+
+## How it works
+- [Rules and method](https://gharbhet.in/how): every rule with its threshold and source (SSBSK operational guidelines 2026, MoHFW and NHSRC manuals); 20 rules are marked where the threshold or urgency is the team's choice, pending a doctor's review.
+- Speech to text: the browser's speech service or any dictation tool (Wispr Flow works); spoken replies use Google Cloud Text-to-Speech.
+- Source code: https://github.com/RohanGlitched/ghar-bhet (zero npm dependencies; `docker compose up`)

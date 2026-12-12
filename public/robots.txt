@@ -2,3 +2,5 @@ User-agent: *
 Allow: /
 Disallow: /slip/
 Disallow: /api/
+
+Sitemap: https://gharbhet.in/sitemap.xml

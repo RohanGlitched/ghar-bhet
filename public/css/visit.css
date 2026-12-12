@@ -744,3 +744,18 @@ body:has(#dock) footer.foot { padding-bottom: calc(var(--cap-h, 64px) + 48px); }
   body:has(.vcap[data-mode="ask"]) .dock::before { bottom: calc(-12px - env(safe-area-inset-bottom)); }
 }
 #alert .alert.refer .alert-acts:has(> :only-child) { grid-template-columns: minmax(0, 1fr); }
+
+/* =====================================================================
+   Polish (Dec 12, pre-finale): the phone inside /demo has no tab bar,
+   so the capsule sits at the bottom edge; the "rules found" column
+   lines up with its neighbours and its empty state reads as a place.
+   ===================================================================== */
+@media (max-width: 680px) {
+  .embed .dock { bottom: calc(12px + env(safe-area-inset-bottom)); }
+  .embed .dock::before { bottom: calc(-12px - env(safe-area-inset-bottom)); }
+  .embed .vx { padding-bottom: calc(var(--cap-h, 64px) + 40px + env(safe-area-inset-bottom)); }
+}
+.note-col > h2 { min-height: 44px; display: flex; align-items: center; margin: 0; }
+#fired > p.faint:only-child { display: block; margin: 0; padding: 12px 14px; border: 1px dashed var(--line); border-radius: 10px; font-size: 13px; color: var(--ink-3); background: color-mix(in srgb, var(--surface) 50%, transparent); }
+#fired > p.faint:only-child::before { content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 10px 1px 2px; border-radius: 50%; background: var(--ink-4); box-shadow: 0 0 0 3px var(--line-2); }
+#fired > p.faint:only-child::after { content: " Danger signs the rules find will be listed here, each with its source."; }

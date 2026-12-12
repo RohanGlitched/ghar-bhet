@@ -1,20 +1,61 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Page not found · Ghar Bhet</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F4F5F6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E1012" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/app.css">
 <style>
-  .nf-wrap { padding-top: 96px; padding-bottom: 120px; max-width: 760px; }
-  .nf-code { font-family: var(--mono); font-size: 12.5px; color: var(--ink-3); margin: 0 0 18px; display: inline-flex; gap: 10px; align-items: center; }
+  body { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+  body > main { flex: 1 0 auto; }
+  .nf-wrap { padding-top: 88px; padding-bottom: 104px; max-width: 880px; text-align: center; }
+  .nf-art { width: 96px; height: 96px; margin: 0 auto 28px; border-radius: 26px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); display: grid; place-items: center; color: var(--ink-3); position: relative; }
+  .nf-art svg { width: 44px; height: 44px; }
+  .nf-art::after { content: "?"; position: absolute; right: -8px; top: -8px; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-weight: 600; font-size: 15px; line-height: 28px; text-align: center; box-shadow: 0 0 0 4px var(--bg); }
+  .nf-code { font-family: var(--mono); font-size: 12px; color: var(--ink-3); margin: 0 0 14px; display: inline-flex; gap: 10px; align-items: center; }
   .nf-code b { font-weight: 500; color: var(--ink); border: 1px solid var(--line); background: var(--surface); border-radius: 6px; padding: 2px 8px; }
-  .nf-wrap h1 { font-size: clamp(30px, 3.6vw, 44px); font-weight: 600; letter-spacing: -.03em; line-height: 1.1; margin: 0 0 14px; }
-  .nf-wrap .cta { display: flex; gap: 10px; flex-wrap: wrap; }
+  .nf-wrap h1 { font-size: clamp(28px, 3.2vw, 38px); font-weight: 600; letter-spacing: -.028em; line-height: 1.12; margin: 0 0 12px; }
+  .nf-wrap .lead { margin: 0 auto 28px; font-size: 17px; }
+  .nf-wrap .cta { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin: 0 0 56px; }
+  .nf-wrap .btn .ic { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .nf-list-h { font-size: 12.5px; font-weight: 600; color: var(--ink-3); margin: 0 0 12px; text-align: left; }
+  .nf-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; text-align: left; }
+  .nf-list a { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); color: var(--ink); text-decoration: none; transition: border-color .15s, transform .15s; min-height: 44px; }
+  .nf-list a:hover { border-color: var(--ink-4); }
+  .nf-list a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .nf-list .ico { width: 40px; height: 40px; border-radius: 10px; background: var(--sunk); border: 1px solid var(--line-2); display: grid; place-items: center; color: var(--ink-2); }
+  .nf-list .ico.go { background: var(--accent-bg); color: var(--accent); border-color: transparent; }
+  .nf-list .ico svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .nf-list b { display: block; font-weight: 600; font-size: 15px; letter-spacing: -.01em; }
+  .nf-list span.d { display: block; font-size: 13px; color: var(--ink-3); margin-top: 1px; }
+  .nf-list .arr { width: 16px; height: 16px; color: var(--ink-4); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .15s, color .15s; }
+  .nf-list a:hover .arr { transform: translateX(2px); color: var(--ink-2); }
+  @media (max-width: 680px) {
+    .nf-wrap { padding-top: 48px; padding-bottom: 56px; }
+    .nf-art { width: 80px; height: 80px; border-radius: 22px; margin-bottom: 22px; }
+    .nf-art svg { width: 36px; height: 36px; }
+    .nf-wrap .lead { font-size: 16px; }
+    .nf-wrap .cta { margin-bottom: 40px; }
+    .nf-wrap .cta .btn { flex: 1 1 auto; }
+    .nf-list { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .nf-list a, .nf-list .arr { transition: none; } }
 </style></head>
 <body><header id="top"></header>
-<main class="wrap nf-wrap">
-<p class="nf-code"><b>404</b>Not in the register</p>
-<h1>There's no page at this address.</h1>
-<p class="lead">It may have moved, or the link was mistyped. Here's where to go next.</p>
-<p class="cta"><a class="btn voice" href="/visit">Speak a visit</a><a class="btn ghost" href="/anm">Nurse's board</a><a class="btn ghost" href="/">Home</a></p>
+<main class="wrap nf-wrap" id="main">
+  <div class="nf-art" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 5l8 6.5"/><path d="M9 19v-3.5a3 3 0 0 1 6 0V19"/><path d="M6.5 10v9h11v-9"/></svg></div>
+  <p class="nf-code"><b>404</b>Not in the register</p>
+  <h1>This house isn't on the map.</h1>
+  <p class="lead">The link may have moved or been mistyped. Every page of Ghar Bhet is one tap away from here.</p>
+  <p class="cta"><a class="btn voice" href="/visit"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11.5" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/></svg>Speak a visit</a><a class="btn ghost" href="/">Back to home</a></p>
+  <p class="nf-list-h">Or go straight to</p>
+  <ul class="nf-list">
+    <li><a href="/visit?example=1"><span class="ico go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 5v14l11-7z"/></svg></span><span><b>Try an example</b><span class="d">Watch a sample visit fill itself, no mic needed</span></span><svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a></li>
+    <li><a href="/anm"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15M3.5 9.5h17"/></svg></span><span><b>Nurse's board</b><span class="d">Referrals and the visits due today</span></span><svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a></li>
+    <li><a href="/demo"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="11" height="14" rx="2"/><rect x="16" y="8" width="5" height="11" rx="1.5"/></svg></span><span><b>Live demo</b><span class="d">The phone and the board side by side</span></span><svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a></li>
+    <li><a href="/how"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3.5h7l4 4v13H7z"/><path d="M14 3.5v4h4M10 12h5M10 15.5h5"/></svg></span><span><b>Rules and method</b><span class="d">How fixed government rules flag danger signs</span></span><svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a></li>
+  </ul>
 </main><footer id="foot"></footer>
 <script type="module">import { mountChrome } from "/js/ui.js"; mountChrome("");</script></body></html>

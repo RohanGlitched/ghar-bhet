@@ -6,16 +6,26 @@
 <title>Real speech test · Ghar Bhet</title>
 <meta name="description" content="Read 12 visit sentences aloud through Wispr Flow or the browser's microphone, to measure the reader on real speech.">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#F4F5F6">
+<meta name="theme-color" content="#F4F5F6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E1012" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/app.css">
 <style>
-  .d-wrap { padding-top: 48px; padding-bottom: 72px; max-width: 760px; }
-  .d-wrap h1 { font-weight: 600; letter-spacing: -.03em; font-size: clamp(28px, 3vw, 36px); margin: 0 0 10px; line-height: 1.12; }
-  .d-steps { margin: 0 0 20px; padding-left: 20px; color: var(--ink-2); font-size: 15px; }
-  .d-steps li { margin: 6px 0; }
+  body { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+  body > main { flex: 1 0 auto; width: 100%; box-sizing: border-box; }
+  .d-wrap { padding-top: 56px; padding-bottom: 80px; max-width: 800px; }
+  .d-eyebrow { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 14px; font-family: var(--mono); font-size: 12px; color: var(--ink-3); }
+  .d-eyebrow i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg); }
+  .d-wrap h1 { font-weight: 600; letter-spacing: -.028em; font-size: clamp(26px, 2.6vw, 32px); margin: 0 0 10px; line-height: 1.15; }
+  .d-lead { margin: 0 0 28px; color: var(--ink-2); font-size: 16px; line-height: 1.55; max-width: 62ch; }
+  .d-steps { list-style: none; margin: 0 0 28px; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; counter-reset: st; }
+  .d-steps li { counter-increment: st; padding: 14px 16px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink-2); font-size: 14px; line-height: 1.5; }
+  .d-steps li::before { content: counter(st); display: grid; place-items: center; width: 24px; height: 24px; margin-bottom: 10px; border-radius: 50%; background: var(--accent-bg); color: var(--accent); font-family: var(--mono); font-size: 12px; font-weight: 500; }
+  .d-steps b { color: var(--ink); font-weight: 600; }
+  .d-eng { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 0 0 16px; }
+  .d-eng > span { font-size: 13px; font-weight: 600; color: var(--ink-3); }
   .d-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px; display: grid; gap: 14px; box-shadow: var(--shadow); }
   .d-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
   .d-read { font-weight: 450; letter-spacing: -.012em; font-size: clamp(20px, 2.3vw, 24px); line-height: 1.5; margin: 0; }
@@ -23,23 +33,25 @@
   .d-card textarea { width: 100%; min-height: 110px; font: inherit; font-size: 16px; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--sunk); color: var(--ink); box-sizing: border-box; }
   .d-card textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; background: var(--surface); }
   .d-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-  .d-bar { height: 4px; border-radius: 2px; background: var(--line-2); overflow: hidden; }
+  .d-bar { height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
   .d-bar i { display: block; height: 100%; background: var(--accent); width: 0; transition: width .2s; }
   .d-done { display: grid; gap: 10px; }
+  @media (max-width: 760px) { .d-wrap { padding-top: 32px; padding-bottom: 48px; } .d-steps { grid-template-columns: minmax(0, 1fr); gap: 8px; } .d-steps li { position: relative; padding: 13px 14px 14px 50px; } .d-steps li::before { position: absolute; left: 14px; top: 13px; margin: 0; } .d-lead { font-size: 15px; } }
   .d-done pre { white-space: pre-wrap; word-break: break-word; font-family: var(--mono); font-size: 12px; max-height: 220px; overflow: auto; background: var(--sunk); border: 1px solid var(--line-2); padding: 12px; border-radius: 10px; }
 </style>
 </head>
 <body>
 <header id="top"></header>
 <main class="wrap d-wrap">
+  <p class="d-eyebrow"><i aria-hidden="true"></i>For testers · real voices, real engines</p>
   <h1>Real speech test</h1>
-  <p class="muted" style="margin:0 0 12px">The accuracy on the results page comes from written transcripts. This page measures real speech: a person reads 12 visits aloud, and the words the speech engine writes down are scored against the right answers.</p>
-  <ol class="d-steps">
+  <p class="d-lead">The accuracy on the results page comes from written transcripts. This page measures real speech: a person reads 12 visits aloud, and the words the speech engine writes down are scored against the right answers.</p>
+  <ol class="d-steps" aria-label="How it works">
     <li>Pick the engine. <b>Wispr Flow</b>: click in the box and dictate with your Wispr Flow shortcut. <b>Browser mic</b>: tap the mic (Chrome or Edge).</li>
     <li>Read the sentence aloud at a normal pace, the way you'd tell a nurse. Don't fix what the engine writes.</li>
     <li>Press <b>Next</b>. At the end, download the results file.</li>
   </ol>
-  <div class="seg" role="group" aria-label="Speech engine" style="margin-bottom:14px"><button data-eng="wispr" aria-pressed="true">Wispr Flow</button><button data-eng="browser" aria-pressed="false">Browser mic</button></div>
+  <div class="d-eng"><span id="eng-l">Speech engine</span><div class="seg" role="group" aria-labelledby="eng-l"><button data-eng="wispr" aria-pressed="true">Wispr Flow</button><button data-eng="browser" aria-pressed="false">Browser mic</button></div></div>
   <div id="stage"></div>
 </main>
 <footer id="foot"></footer>

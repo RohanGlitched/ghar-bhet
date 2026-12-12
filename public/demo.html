@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Live demo: the ASHA's phone and the nurse's board · Ghar Bhet</title>
 <meta name="description" content="The ASHA's phone and the nurse's board side by side: speak a visit on the phone and watch the referral arrive on the board.">
+<link rel="canonical" href="https://gharbhet.in/demo"><meta property="og:type" content="website"><meta property="og:site_name" content="Ghar Bhet"><meta property="og:title" content="Live demo: the ASHA's phone and the nurse's board · Ghar Bhet"><meta property="og:description" content="The ASHA's phone and the nurse's board side by side: speak a visit on the phone and watch the referral arrive on the board."><meta property="og:url" content="https://gharbhet.in/demo"><meta property="og:image" content="https://gharbhet.in/og.png"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15181B" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -19,7 +20,7 @@
   .d-head p b { color: var(--ink); font-weight: 600; }
   .d-head .sp { flex: 1; }
   .d-head .btn { min-height: 38px; }
-  .d-stage { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 72px; align-items: center; padding: 20px 40px 28px; min-height: 0; }
+  .d-stage { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 72px; align-items: start; align-content: center; justify-content: center; padding: 20px 40px 28px; min-height: 0; }
   .dev { position: relative; z-index: 2; }
   .dev-label { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; color: var(--ink-2); margin: 0 0 12px 2px; }
   .dev-label i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg); }
@@ -111,7 +112,7 @@ function fit() {
   const ps = Math.max(.5, Math.min(1, (stage.clientHeight - 48 - 34 - 22) / 844));
   const phoneW = 390 * ps + 24;
   const bs = Math.max(.35, Math.min((W - phoneW - 72 - 80) / BW, (H - 40) / BH, 1));
-  if (innerWidth <= 900) { const m = Math.min(1, (W - 32 - 22) / 390, (innerHeight - 56 - 64 - 40) / 844); root.style.setProperty("--ps", Math.max(.6, m).toFixed(4)); return; }
+  if (innerWidth <= 900) { const m = Math.min(1, (W - 32 - 22) / 390, (innerHeight - 56 - 76 - 34 - 22 - 40) / 844); /* header, Phone|Board switch, label, bezel, margin: the whole phone fits on screen */ root.style.setProperty("--ps", Math.max(.6, m).toFixed(4)); return; }
   root.style.setProperty("--ps", ps.toFixed(4));
   root.style.setProperty("--bs", bs.toFixed(4)); root.style.setProperty("--bw", BW + "px"); root.style.setProperty("--bh", BH + "px");
   requestAnimationFrame(drawLink);
@@ -120,7 +121,7 @@ function drawLink() {
   const s = stage.getBoundingClientRect(), a = document.getElementById("phone").getBoundingClientRect(), b = document.getElementById("win").getBoundingClientRect();
   const x1 = a.right - s.left - 6, y1 = a.top - s.top + a.height * .42, x2 = b.left - s.left + 6, y2 = b.top - s.top + b.height * .3;
   const mx = (x1 + x2) / 2;
-  document.getElementById("link-path").setAttribute("d", `M${x1} ${y1} C${mx} ${y1 - 80} ${mx} ${y2 - 80} ${x2} ${y2}`);
+  document.getElementById("link-path").setAttribute("d", `M${x1} ${y1} C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}`);
   for (const [id, x, y] of [["link-a", x1, y1], ["link-b", x2, y2]]) { const c = document.getElementById(id); c.setAttribute("cx", x); c.setAttribute("cy", y); }
 }
 addEventListener("resize", fit); fit();

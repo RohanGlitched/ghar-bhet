@@ -180,3 +180,12 @@ test("ASHA end-user round 3: birth weight markers, temperature said as two numbe
   assert.ok(understand("रेखाचं बाळ पाचवा दिवस वजन 2 किलो 700 दूध ठीक पी रहा है नो डेंजर साइन", "newborn").cleared);
   for (const s of ["नंतर सांगते", "baad mein batati hoon", "वजन बाद में बताती हूँ"]) { r = R(s, "newborn"); assert.deepEqual(Object.keys(r), ["type"], s); }
 });
+
+test("ASHA end-user round 4: card and 'taken' words are not names, swelling said by body part, fragments joined", () => {
+  for (const s of ["बीपी कार्डवर 130 बाय 90", "बीपी कार्ड वर 130 बाय 90", "कार्डवरचा आहे बीपी 130 बाय 90", "बीपी आज घेतला 120 बाय 80"]) assert.equal(R(s, "anc").name, undefined, s);
+  for (const [s, feet, face] of [["पैरों में सूजन है दो-तीन दिन से चेहरे पे नहीं", true, false], ["पैरों में सूजन है हाथ पे नहीं", true, false], ["पायांना सूज आहे चेहऱ्यावर नाही", true, false]]) {
+    const y = S(s, "anc"); assert.deepEqual([y.swelling_feet, y.swelling_face_hands], [feet, face], s);
+  }
+  assert.equal(R("वजन तीन किलो सौ ग्राम है", "newborn").weight_g, 3100);
+  assert.equal(R("तीन किलो सौ ग्राम", "newborn").weight_g, 3100);
+});

@@ -501,7 +501,8 @@ export class Store {
       let due, reason;
       if (r.outcome === "refused" || r.outcome === "not_reachable") {
         if ((lastVisit.get(v.personId) || 0) > r.outcomeAt) continue;
-        due = istDayStart(r.outcomeAt) + DAY;
+        // refused at the visit itself: the nurse acts today, not tomorrow
+        due = r.outcomeBy === "ASHA, at the visit" ? r.outcomeAt : istDayStart(r.outcomeAt) + DAY;
         reason = r.outcome === "refused" ? "The family refused to go. Ask the ASHA to visit again today and talk to the family; if they still refuse, the nurse visits." : "The family could not be reached. Ask the ASHA to visit again today.";
       } else if (!r.outcome) {
         if ((lastVisit.get(v.personId) || 0) > r.at) continue;

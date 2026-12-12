@@ -363,6 +363,34 @@ await run("ASHA r3: birth weight answer never overwrites today's weight", async 
   await ctx.close();
 });
 
+/* ASHA judge round 4 */
+await run("ASHA r4: 'today or card?' answered in her words", async () => {
+  const { ctx, page } = await open("/visit?type=anc&lang=mr");
+  await tapMic(page);
+  await say(page, "मीना कांबळे सातवा महिना बीपी 120 बाय 80 हिमोग्लोबिन 11 बाळ नीट हलतं धोक्याचं लक्षण नाही");
+  for (let i = 0; i < 3; i++) { // answer any danger question that comes first
+    await until(page, () => window.__gb().asking && window.__sr.current?.running && !window.speechSynthesis.speaking, null, 10000);
+    if (/_source/.test(String((await gb(page)).asking))) break;
+    await say(page, "नाही");
+  }
+  const onSrc = await until(page, () => /_source/.test(String(window.__gb().asking || "")), null, 10000);
+  if (!onSrc) { const g0 = await gb(page); ok("'कार्ड वर' answers 'आज घेतला की कार्डवर?'", false, JSON.stringify({ asking: g0.asking, rec: g0.record, pending: g0.pending, sp: (await spoken(page)).slice(-3) })); await ctx.close(); return; }
+  await until(page, () => window.__sr.current?.running && !window.speechSynthesis.speaking, null, 8000);
+  await say(page, "कार्ड वर");
+  const got = await until(page, () => { const r = window.__gb().record; return r.bp_source === "card" || r.hb_source === "card"; }, null, 6000);
+  const g = await gb(page);
+  ok("'कार्ड वर' answers 'आज घेतला की कार्डवर?'", onSrc && got && !/Kard/i.test(g.record.name || ""), JSON.stringify({ onSrc, rec: g.record }));
+  await ctx.close();
+});
+await run("ASHA r4: Marathi after-birth visit switches from pregnancy by voice", async () => {
+  const { ctx, page } = await open("/visit?type=anc&lang=mr");
+  await tapMic(page);
+  await say(page, "सविता गायकवाड डिलिव्हरी होऊन दहा दिवस झाले");
+  const sw = await until(page, () => window.__gb().TYPE === "pnc", null, 6000);
+  ok("'डिलिव्हरी होऊन दहा दिवस झाले' on a pregnancy screen switches to after birth", sw, JSON.stringify({ type: (await gb(page)).TYPE, rec: (await gb(page)).record }));
+  await ctx.close();
+});
+
 await run("nahi cancels a voice save", async () => {
   const { ctx, page } = await open("/visit?type=newborn&lang=hi");
   await tapMic(page);

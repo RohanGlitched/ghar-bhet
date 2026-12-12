@@ -563,6 +563,8 @@ let PHRASE_LISTS = null;
 const OTHER_PHRASES = P(["doodh", "dudh", "दूध", "feeding", "feeds", "feed", "breastfeeding", "स्तनपान", "stanpan", "pee raha", "pee rahi", "pi raha", "pi rahi", "peeta", "peeti", "pita", "pito", "pitay", "pitoy", "पितं", "पीता", "पीती", "पी रहा", "पी रही",
   "dukhat", "dukhtay", "dukhte", "dukhta", "दुखत", "दुखतं", "दुखतंय", "दुखते", "dard", "दर्द", "pain", "halchal", "हालचाल", "हलचल", "movement", "moving", "kicking", "hil raha", "hil rahi", "हिल रहा", "हिल रही", "हलत", "halat",
   "saans", "sans", "साँस", "सांस", "श्वास", "shwas", "breathing", "breath", "naal", "नाळ", "नाल", "nabhi", "naabhi", "नाभि", "cord", "weight", "wajan", "vajan", "वजन", "temperature", "तापमान", "bp", "बीपी",
+  // "धोक्याचं लक्षण नाही", "koi khatra nahi", "no danger signs": its negation is its own, never a sign's before it
+  "danger sign", "danger signs", "danger", "धोक्याचं लक्षण", "धोक्याची लक्षणं", "धोक्याची लक्षणे", "धोक्याचे लक्षण", "धोक्याचा", "धोक्याचं", "धोक्याची", "धोका", "khatre ka lakshan", "khatre ke lakshan", "khatre ki", "koi khatra", "khatra", "khatre", "खतरे का लक्षण", "खतरे के लक्षण", "कोई खतरा", "खतरा", "खतरे", "ख़तरा", "lakshan", "लक्षण", "लक्षणं",
   "cry", "cries", "crying", "rona", "रोना", "rota", "roti", "रोता", "रोती", "radat", "रडत", "khana", "khaana", "खाना", "food", "jevan", "जेवण", "sujan", "soojan", "सूजन", "सूज", "swelling", "thambat", "थांबत", "rukta", "rukti", "रुकता", "रुकती", "ruk raha", "ruk rahi", "रुक रहा", "रुक रही"]);
 const phraseCache = new WeakMap();
 function phraseHits(tok) {
@@ -778,7 +780,7 @@ const HONORIFIC = /^(यांच|यांना|यांनी|ताई|द�
 // the same said glued to the name: "शांताबाईंचं", "कमलआक्कांचं" (the name is what comes before)
 const HONOR_GLUED = /(बाईं|बाई|ताईं|ताई|आक्कां|आक्का|अक्कां|अक्का|मावशीं|मावशी|काकूं|काकू|दीदीं|दीदी)$/;
 // words that start like these are never names (dates, verbs, honorifics, places around the cord)
-const NOT_NAME_PREFIX = /^(जन्म|janm|janam|डिस्चार्ज|discharg|हॉस्पिटल|hospital|नंतर|nantar|सांगत|sangat|batati|batata|बताती|बताता|तारख|तारीख|tarikh|tareekh|tarakh|lihil|लिहिल|यांच|यांना|ताईं|ताईच|आक्क|अक्क|मावश|काकू|बाईं|बाईच|खून|रक्त|आजूबाजू|aajubaaju|ajubaju|भोवत|bhovat)/;
+const NOT_NAME_PREFIX = /^(कार्ड|card|kard|घेत|ghet|तपास|tapas|जन्म|janm|janam|डिस्चार्ज|discharg|हॉस्पिटल|hospital|नंतर|nantar|सांगत|sangat|batati|batata|बताती|बताता|तारख|तारीख|tarikh|tareekh|tarakh|lihil|लिहिल|यांच|यांना|ताईं|ताईच|आक्क|अक्क|मावश|काकू|बाईं|बाईच|खून|रक्त|आजूबाजू|aajubaaju|ajubaju|भोवत|bhovat)/;
 const NOT_NAME_RE = /^(basa|बसा|बस|baitho|बैठो|baitha|बैठा|chala|चला|chalo|चलो|thamba|थांबा|ruko|रुको|रुका|ya|या|aao|आओ|aaiye|आइए|ये|ye|thik|theek|thick|achha|accha|acha|haan|han|haa|doing|does|giving|taking|kmc|kangaroo|pichh?l[aeiy]|पिछल[ाीे]|pehl[aei]|पहल[ाीे]|jeen[ae]|jine|जीने|जीना|jeev|जीव|chukl|चुकल|ti|ती|तिचा|तिची|तिचे|तिला|tichi|ticha|tila|usko|usse|unko|inko|wo|woh|vo|ye|yeh|वो|ये|वह|यह|उसको|उनको|kal|कल|aaj|आज|ab|अब|mahine|महीने|baar|बार|galat|गलत|galti|गलती|dobara|दोबारा|recount|matlab|मतलब)$/;
 function okName(w) {
   const lo = K(w);
@@ -1908,9 +1910,14 @@ export function understand(text, hint) {
         const w = tok.slice(na, nb + 1).map((x) => x.lo);
         const swellHere = w.some((x) => SWELL.test(x));
         // "चेहरे पर नहीं" right after a swelling clause borrows its word
-        const prevSwell = a > 1 && tok.slice(Math.max(0, a - 8), a).some((x) => SWELL.test(x.lo));
+        // ... also with no punctuation: "पैरों में सूजन है दो-तीन दिन से चेहरे पे नहीं" (a body part then a "no" borrows the earlier swelling)
+        const isPart = (k) => FACE.test(tok[k].lo) || FEET.test(tok[k].lo);
+        const denyAfter = tok.slice(i + 1, i + 4).some((x) => NEG.has(x.lo));
+        const prevSwell = (a > 1 && tok.slice(Math.max(0, a - 8), a).some((x) => SWELL.test(x.lo))) || (denyAfter && tok.slice(Math.max(0, i - 10), i).some((x) => SWELL.test(x.lo)));
         if (!swellHere && !prevSwell) continue;
-        const neg = w.some((x) => NEG.has(x));
+        // a negation is this body part's only when no other body part sits between them
+        // ("पायांना सूज आहे चेहऱ्यावर नाही": the नाही is the face's, the feet are swollen)
+        const neg = tok.slice(na, nb + 1).some((x, q) => { const k = na + q; if (!NEG.has(x.lo) || k === i) return false; const [lo2, hi2] = k > i ? [i + 1, k] : [k + 1, i]; for (let z = lo2; z < hi2; z++) if (isPart(z)) return false; return true; });
         const hit = { i0: i, i1: i + 1 };
         if (!(("symptoms." + part) in sev)) record(part, hit, !neg);
         else if (sym[part] !== undefined) { sym[part] = !neg; sev["symptoms." + part] = span(tok, i, i + 1); }

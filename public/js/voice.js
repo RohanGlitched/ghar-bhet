@@ -121,7 +121,7 @@ const KEEP_WORDS = /(^|\s)(कम|नहीं|नही|नाही|ज़्�
  * is a near word-for-word, in-order piece of the spoken line covering most of
  * it. Answers that repeat the question's words ("doodh kam pee raha hai") pass.
  */
-export function isEcho(text, { windowMs = 800 } = {}) {
+export function isEcho(text, { windowMs = 2500 } = {}) { // the same window as a late final result (Chrome on a slow link)
   if (said.speaking) return true;
   if (!said.text || Date.now() - said.endedAt > windowMs) return false;
   const a = plainWords(text), s = plainWords(said.text);

@@ -108,6 +108,7 @@ function refCard(r) {
     <div class="ref-head"><h3>${esc(refName(r))}</h3>${open ? (isQuiet(groups[0]) ? `<span class="stamp urgent">STAY WITH HER</span>` : urgent ? `<span class="stamp urgent">GO NOW · 108</span>` : `<span class="stamp">REFER TODAY</span>`) : ""}</div>
     <p class="faint" style="margin:0">${typeName(r.type)} · ${ago(r.at)}${r.sample ? " · sample" : ""}</p>
     <p class="ref-do">${esc(groups[0]?.where || "")}</p>
+    ${out === "refused" ? `<p class="ref-refused"><b>Family refused</b>${r.outcomeBy ? ` (${esc(r.outcomeBy)})` : ""}. Visit today and talk to the family.</p>` : ""}
     <p class="ref-signs">${esc(flags.map((f) => f.title).join(" · "))}</p>
     ${heard.length ? `<p class="faint" style="margin:0 0 8px">Heard in what the health worker said${heard.some((f) => f.conflict) ? ", and the record disagrees" : ""}: ${esc(heard.map((f) => f.title).join(", "))}. Check with her.</p>` : ""}
     <div class="ref-body">${referHTML(groups, { doLine: false, actions: false, title: "Show all signs" })}</div>

@@ -331,3 +331,4 @@
 .fu:has(.pill.urgent)::before, .fu:has(.pill.refer)::before { background: var(--danger); }
 @media (max-width: 680px) { .embed .toasts { display: none; } }
 .col > .col + .fu-wrap:not([hidden]) { margin-top: 16px; }
+.ref-refused { margin: 6px 0 8px; padding: 8px 10px; border-radius: 8px; background: var(--danger-bg); color: var(--danger-ink); font-size: 13.5px; line-height: 1.45; }

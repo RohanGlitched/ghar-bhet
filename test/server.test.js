@@ -663,3 +663,10 @@ test("a value she corrected by voice is not re-raised from her earlier words", a
   const w = await (await post(BASE, "/api/visits", { type: "newborn", record: { name: "Corrkeep", day: 7, weight_g: 3000, temp_c: 37 }, said: ["Corrkeep ka baby 7 din ka wajan 3 kilo taapmaan 38"], lang: "hi" })).json();
   assert.ok((w.flags || []).some((f) => f.code === "nb_fever"), "without a correction the words still win: " + JSON.stringify(w.flags));
 });
+test("a family refusal at the visit is on the nurse's stuck list at once", async () => {
+  const v = await (await post(BASE, "/api/visits", { type: "newborn", record: { name: "Refusal", day: 3, feeding: "none" }, refused: true, said: ["Refusal ka baby 3 din ka doodh nahi pee raha", "hum hospital nahi jayenge"], lang: "hi" })).json();
+  assert.equal(v.referral?.outcome, "refused");
+  const board = await (await fetch(BASE + "/api/state")).json().catch(() => ({}));
+  const stuck = (board.followups || []).find((f) => f.referralId === v.id);
+  assert.ok(stuck && stuck.isDue, JSON.stringify(stuck || Object.keys(board)));
+});

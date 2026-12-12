@@ -187,6 +187,8 @@ function command(text) {
   }
   // "I did not check the danger signs" / "lakshan check nahi kiye": not checked, never "no"
   if (k0.split(" ").length <= 8 && /(did ?n.?t|did not|not|nahi|nahin|नहीं|नही|नाही)\s+(check|checked|dekh|dekha|dekhe|jaanch|jaancha|tapas|देख|जांच|जाँच|तपास|चेक)|(check|checked|dekha|dekhe|jaancha|tapasle|tapasli|देखा|देखे|जांचा|जाँचा|तपासल|चेक)\w*\s*(nahi|nahin|नहीं|नही|नाही|kiye nahi|kiya nahi|not)/i.test(k0)) return "unchecked";
+  // "त्या नाही म्हणतात तरी नर्सला कळवा": "tell the nurse" anywhere in a short sentence is save and send
+  if (k0.split(" ").length <= 10 && /(नर्सला कळवा|नर्सला सांगा|नर्स को बता|narsala kalva|nursela kalva|nurse ko bata|tell the nurse)/.test(k0)) return "save";
   // "वजन नहीं किया मशीन खराब है": not done, anywhere in a short sentence
   if (k0.split(" ").length <= 9 && /(नहीं किया|नही किया|नहीं लिया|नही लिया|nahi kiya|nahi liya|मशीन (खराब|ख़राब)|machine kharab|केलं नाही|घेतलं नाही|kela nahi|ghetla nahi|नंतर सांगते|बाद में बताती|baad mein batati|nantar sangte)/.test(k0) && !numbersIn(k0).length) return /नंतर सांगते|बाद में बताती|baad mein batati|nantar sangte/.test(k0) ? "skip" : "unchecked";
   // a reply the reader can read ("बच्चा हिल नहीं रहा", "khoon nahi", "baby not feeding") is content, never a bare yes or no
@@ -206,7 +208,7 @@ const SWITCH_SAVE = {
   anc: { hi: "यह विज़िट पहले सेव करूँ? फिर अगली विज़िट।", mr: "ही भेट आधी जतन करू? मग पुढची भेट.", en: "Save this visit first, then start the next one?" },
 };
 // the family says they will not go to the hospital
-const REFUSE = /(नाही जाणार|जाणार नाही|नहीं जाएंगे|नहीं जायेंगे|नहीं जाएँगे|नही जाएंगे|नहीं ले जाएंगे|nahi jayenge|nahi jaenge|nahi janar|janar nahi|नको दवाखाना|दवाखान्यात नको|अस्पताल नहीं|hospital nahi|won't go|will not go|not going to (the )?hospital|refuse|मना कर|नकार)/;
+const REFUSE = /(नाही म्हणतात|नहीं मान रहे|मानत नाहीत|nahi maan rahe|nahi mhantat|मना करत|ऐकत नाहीत|नहीं सुन रहे|नाही जाणार|जाणार नाही|नहीं जाएंगे|नहीं जायेंगे|नहीं जाएँगे|नही जाएंगे|नहीं ले जाएंगे|nahi jayenge|nahi jaenge|nahi janar|janar nahi|नको दवाखाना|दवाखान्यात नको|अस्पताल नहीं|hospital nahi|won't go|will not go|not going to (the )?hospital|refuse|मना कर|नकार)/;
 // talk to the family during a visit, never an answer: ignored quietly instead of "didn't catch that"
 const CHATTER = /(टीव्ही|टीवी|\btv\b|t v|बंद कर|band kar|बसा|बैठो|बैठिए|baitho|basa|चहा|चाय|chai|chaha|पाणी द्या|पानी (दो|लाओ|ला)|इकडे ये|इधर आ|idhar aa|ikade ye|फोन आला|फोन आया|phone aaya|बाहेर गेले|बाहर गए|दार लाव|दरवाज़ा|darwaza|आवाज कमी|आवाज़ कम|awaaz kam|मुलांना|बच्चों को (बाहर|चुप)|शांत बसा|चुप रहो|chup raho)/;
 const NEG_WORD = /^(nahi|nahin|nai|नहीं|नही|नाही|no|not|nope|ajibat|अजिबात|never|kabhi|कभी)$/;
@@ -815,6 +817,8 @@ function betterType(text) {
   if (typeof U.detectType !== "function") return null;
   let guess = null;
   try { guess = U.detectType(text); } catch { return null; }
+  // a pregnancy screen and "डिलिव्हरी होऊन दहा दिवस झाले": the mother after birth (on a newborn screen this is the baby's age)
+  if (TYPE === "anc" && /(डिलिव्हरी होऊन|डिलिव्हरी झाली|डिलीवरी हो(ए|गई)|डिलिवरी हो|प्रसूती होऊन|प्रसूती झाली|बाळंतीण|delivery (hue|ho gayi|hokar|houn|jhali|zali)|after delivery|delivered)/i.test(text)) return "pnc";
   if (!guess || guess === TYPE || !TILES[guess]) return null;
   return countFields(understand(text, guess).record || {}) > countFields(understand(text, TYPE).record || {}) ? guess : null;
 }
@@ -1036,11 +1040,25 @@ function take(text, via = "voice") {
       say(L(SWITCH_SAVE[TYPE] || SWITCH_SAVE.anc), { now: true }).then(() => { if (pending?.kind === "switchSave") openAnswerMic(null); });
       render(); return;
     }
-    switchType(t, { announce: false }); say(L(TYPE_SET[t]), { now: true }); return;
+    if (session) { session.byUser = true; session.noFollow = true; session.stop(); } // a fresh mic after the line, not the short end-of-phrase timer
+    switchType(t, { announce: false });
+    // the mic stays open for her next words (the normal first-words wait), and a visit in progress goes on
+    say(L(TYPE_SET[t]), { now: true }).then(() => { if (saved || session) return; if (utter.length) afterTurn(); else if (micState.granted) startListening("visit"); });
+    return;
   }
   if (cmd?.startsWith("lang:")) { const l = cmd.slice(5); setLang(l); say(LANG_SET[l], { now: true, lang: l }).then(() => { if (session) restartSession(); }); return; }
 
   const q = asking || (followUp ? nextQuestion() : null);
+  // "today or from the card?": answered in her words ("कार्ड वर", "कार्डवर लिहिलेलं", "आज घेतला", "aaj liya")
+  if (q && /_source$/.test(q.field) && !cmd) {
+    const k = norm(text);
+    const v = /(कार्ड|card|kard|लिहिल|लिखा|likha|lihil|पुराना|मागच|पिछल|pichl|magch)/.test(k) ? "card" : /(आज|aaj|\baj\b|today|अभी|abhi|आत्ता|aatta|घेतला|घेतलं|ghetla|लिया|liya|तपासल|tapasl|जाँच|जांच|jaanch|jaanch|naapa|नापा|मोजल|mojl)/.test(k) ? "today" : null;
+    if (v) {
+      record[q.field] = v; delete doubts[q.field]; utter.push({ text, via, prefix: "", set: { [q.field]: v } });
+      retries = 0; asking = null; flags = check(); logHeard("read", text, `${q.field}: ${v}`);
+      speakNewDangers(); render(); afterTurn(); return;
+    }
+  }
   let changed;
   if (q && (cmd === "skip" || cmd === "unchecked")) return skipQuestion(q, cmd === "unchecked");
   if (cmd === "skip" || cmd === "unchecked") return; // nothing is being asked: a command word never becomes a value
@@ -1492,7 +1510,10 @@ function confirmPending(yes) {
       if (carryText) { const c = carryText; carryText = null; take(c.text, c.via); } // what she said about the next visit is kept
       else if (micState.granted && !session) startListening("visit");
     }); };
-    if (yes) save().then(() => { if (saved) go(); }); else go();
+    // the mother's name and the days since the birth carry across baby <-> mother, so she doesn't say them twice
+    const keep = (p.to === "pnc" && TYPE === "newborn") || (p.to === "newborn" && TYPE === "pnc") ? { name: record.name, day: record.day } : { name: record.name };
+    const go2 = go; const carry = () => { if (keep.name && !record.name) record.name = keep.name; if (keep.day != null && record.day == null) record.day = keep.day; flags = check(); render(); };
+    if (yes) save().then(() => { if (saved) { go2(); carry(); } }); else { go2(); carry(); }
   }
   else if (p.kind === "clear") { if (yes) { clearVisit(); say(L(LINES.cleared), { now: true }); } else { say(L(LINES.kept), { now: true }); render(); } }
   else if (p.kind === "correct") {
@@ -1706,7 +1727,11 @@ function setLang(l) {
   paintUI();
   render();
 }
-document.querySelectorAll("[data-type]").forEach((b) => b.addEventListener("click", () => { banner = banner?.kind === "person" ? banner : null; switchType(b.dataset.type, { announce: false }); }));
+document.querySelectorAll("[data-type]").forEach((b) => b.addEventListener("click", () => {
+  banner = banner?.kind === "person" ? banner : null; const was = TYPE; switchType(b.dataset.type, { announce: false });
+  // a tap mid-visit: what she said is re-read, and the next question is asked with the mic open (never silent)
+  if (was !== TYPE && utter.length && !saved && micState.granted) { if (session) { session.byUser = true; session.noFollow = true; session.stop(); } setTimeout(() => afterTurn(), 120); }
+}));
 document.querySelectorAll("[data-lang]").forEach((b) => b.addEventListener("click", () => { setLang(b.dataset.lang); if (session) restartSession(); }));
 function drawExamples() {
   $("#examples").innerHTML = EXAMPLES[TYPE].map(([lab, , t, en], i) => `<button class="ex" data-i="${i}"><small>${esc(lab)}</small><span class="ex-t">${esc(t)}</span>${en ? `<span class="ex-en">${esc(en)}</span>` : ""}</button>`).join("");

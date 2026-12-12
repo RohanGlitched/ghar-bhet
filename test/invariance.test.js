@@ -4,7 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { understand } from "../public/js/understand.js";
 import { checkRecord } from "../public/js/rules.js";
-import { SETS, SEALED, changes } from "../eval/invariance.js";
+import { SETS, SEALED, changes, decision } from "../eval/invariance.js";
 
 // Items whose decision may change under a variant, with the reason. Keep this list short and explicit:
 // every entry is a known reader limit, not a pass. Format: "<id> <kind>" (kind: strip, name:Kamla, filler).
@@ -60,4 +60,19 @@ test("names ending in -la keep the baby's and the mother's signs and readings", 
     r = understand(`डिलीवरी को तीन दिन हुए बुखार नहीं ${n}`, "pnc").record;
     assert.ok(r.name && r.name.length >= 4, `${n}: named ${r.name}`);
   }
+});
+
+// "बाळ नीट हलतं धोक्याचं लक्षण नाही" once read the movement as absent (go now): a "no danger signs" said after a
+// positive phrase, with no punctuation, must change nothing before it
+test("'no danger signs' after a positive phrase flips nothing (no punctuation)", () => {
+  const POS = {
+    anc: ["बाळ नीट हलतं", "बाळाची हालचाल चांगली आहे", "बच्चा ठीक से हिल रहा है", "baby movement normal hai", "baby is moving well", "bachcha achhe se hil raha", "बीपी 120 बाय 80", "ठीक है", "theek hai", "normal", "सगळं ठीक आहे", "हिमोग्लोबिन 11"],
+    pnc: ["रक्तस्राव कमी आहे", "bleeding normal hai", "दूध येतंय", "ठीक है", "theek hai", "normal", "टाके ठीक आहेत", "सगळं ठीक आहे", "बीपी 110 बाय 70"],
+    newborn: ["बाळ नीट दूध पितं", "नीट पितं", "दूध पितं", "दूध ठीक पी रहा है", "doodh achha pee raha hai", "feeding well", "baby active hai", "बाळ नीट हलतं", "रडणं जोरात आहे", "ठीक है", "theek hai", "normal", "नाळ कोरडी आहे", "वजन 3 किलो", "तापमान 36.8"],
+  };
+  const TAILS = ["धोक्याचं लक्षण नाही", "धोक्याची लक्षणं नाहीत", "कोई खतरा नहीं", "koi khatra nahi", "khatre ka lakshan nahi", "कोई खतरे का लक्षण नहीं", "no danger signs", "no danger sign", "नो डेंजर साइन"];
+  const flips = [];
+  for (const [t, list] of Object.entries(POS)) for (const p of list) { const base = decision(p, t); for (const tail of TAILS) { const d = decision(`${p} ${tail}`, t); if (d !== base) flips.push(`[${t}] ${p} ${tail}: ${base} -> ${d}`); } }
+  assert.deepEqual(flips, []);
+  assert.equal(understand("बाळ नीट हलतं धोक्याचं लक्षण नाही", "anc").record.fetal_movement, "normal");
 });

@@ -1433,6 +1433,8 @@ $("#readback").addEventListener("click", readBack);
 function askSave() {
   if (saved) { say(L(LINES.alreadySaved), { now: true }); return; }
   if (!utter.length) return;
+  // nothing recorded yet: say so at once, instead of asking "save anyway?" and then refusing
+  if (countFields(record) === 0 && !cross.some((c) => c.flags.length)) { say(L(LINES.emptyVisit), { now: true }).then(() => { if (!session && micState.granted) startListening("visit"); }); return; }
   pending = { kind: "save", needName: !record.name && !notChecked.has("name") }; asking = null;
   // fields not yet asked are said out loud first; "nahi" goes back to them
   const left = missing();

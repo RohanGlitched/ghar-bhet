@@ -343,3 +343,6 @@
   .b-wrap .ref p, .b-wrap .due p, .b-wrap .faint, .b-wrap small, .b-wrap .pill { font-size: max(14px, 1em); }
   .b-wrap .ref .src { font-size: 13px; }
 }
+@media (max-width: 680px) {
+  .b-wrap .vmap-stage text, .b-wrap .vmap-key, .b-wrap .vmap-key *, .b-wrap .ask-chips button, .b-wrap .stats, .b-wrap .stats *, .b-wrap .seen-line span { font-size: max(14px, 1em) !important; }
+}

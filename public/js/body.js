@@ -652,6 +652,73 @@ const HOW = {
   albumin: "Dip the strip in urine and match the colour", pads: "How many pads she changes in a day", danger: "Ask about each sign; look at the whole body",
   jaundice_palms_soles: "Press the palm and the sole; look for yellow", convulsions: "Any stiffening or jerking since the last visit?", bleeding: "Any bleeding from the vagina today?",
 };
+// one small line icon per field and sign (24-unit grid, the site's 1.75 stroke): the marker on the body,
+// the card's badge and the list under the body all carry the same picture, so nothing hangs on a number
+const GLYPH = {
+  person: '<circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.8 3.6-6 7-6s6.2 2.2 7 6"/>',
+  calendar: '<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>',
+  weight: '<rect x="3.5" y="4" width="17" height="16" rx="3.5"/><path d="M8 10.5a4 4 0 0 1 8 0"/><path d="M12 10.5l1.8-2.3"/>',
+  thermo: '<path d="M10 14.2V5.2a2 2 0 1 1 4 0v9a4 4 0 1 1-4 0z"/><path d="M12 9.5v7.3"/>',
+  lungs: '<path d="M12 4v7.5"/><path d="M12 11.5c-1.6-.9-2.6-1.4-3.1-3.6-.4-1.6-1.5-2.2-2.5-1.3C4.6 8.1 4 12.6 4 16.3c0 2.2 1.4 3.3 3.3 2.7 2.6-.8 4.7-2.5 4.7-5z"/><path d="M12 11.5c1.6-.9 2.6-1.4 3.1-3.6.4-1.6 1.5-2.2 2.5-1.3 1.8 1.5 2.4 6 2.4 9.7 0 2.2-1.4 3.3-3.3 2.7-2.6-.8-4.7-2.5-4.7-5z"/>',
+  ribs: '<path d="M12 4v16"/><path d="M12 7.5c-3 0-5.4.8-7 2.4M12 11.5c-3 0-5.4.8-7 2.4M12 15.5c-2.6 0-4.6.6-6 1.9M12 7.5c3 0 5.4.8 7 2.4M12 11.5c3 0 5.4.8 7 2.4M12 15.5c2.6 0 4.6.6 6 1.9"/>',
+  bottle: '<path d="M9.8 3.5h4.4M10.5 3.5v2.4L8.5 9v10a2 2 0 0 0 2 2h3a2 2 0 0 0 2-2V9l-2-3.1V3.5"/><path d="M8.5 12.5h7"/>',
+  bump: '<circle cx="10.5" cy="4.6" r="2.1"/><path d="M9.6 8.3c-1.1 2.4-1.2 5-.2 7.6L8.6 21"/><path d="M11.4 8.8c3.6.6 6 3 6 5.9s-2.4 3.6-5.8 3.2L12.4 21"/>',
+  gauge: '<path d="M4 16.5a8 8 0 1 1 16 0"/><path d="M12 16.5l3.8-4.6"/><circle cx="12" cy="16.5" r="1.3"/><path d="M4 20h16"/>',
+  drop: '<path d="M12 3.5c3 3.8 6 7.2 6 10.5a6 6 0 0 1-12 0c0-3.3 3-6.7 6-10.5z"/>',
+  tube: '<path d="M9 3.5h6M10 3.5v13a2 2 0 0 0 4 0v-13"/><path d="M10 11h4"/>',
+  foot: '<path d="M9 20.5c-2 0-3.1-1.6-3.1-3.7 0-2.6 1.1-4.4 1.1-6.8C7 7.3 8.4 5.6 10.3 5.6s3 1.6 3 4c0 3-1.4 4.5-1.4 7.4 0 2.3-1 3.5-2.9 3.5z"/><circle cx="15.8" cy="6.3" r="1.2"/><circle cx="17.7" cy="9.4" r="1"/><circle cx="18.1" cy="12.6" r=".9"/>',
+  pad: '<rect x="7.5" y="3.5" width="9" height="17" rx="4.5"/><path d="M12 8.5v7"/>',
+  lips: '<path d="M3.5 12c2.4-2.9 4.9-4 6.4-3l2.1 1 2.1-1c1.5-1 4 .1 6.4 3-2.4 2.9-5.2 4.4-8.5 4.4S5.9 14.9 3.5 12z"/><path d="M3.5 12h17"/>',
+  bubble: '<path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-4 3.5V16H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/>',
+  bolt: '<path d="M13 3 5.5 13.5h5.8L10.5 21 18 10.5h-5.8z"/>',
+  zz: '<path d="M4.5 6.5h5l-5 6h5M13.5 11.5h5l-5 6h5"/>',
+  eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+  hand: '<path d="M8 13V5.8a1.5 1.5 0 0 1 3 0V11M11 10.5V4.8a1.5 1.5 0 0 1 3 0V11M14 10.8V6.3a1.5 1.5 0 0 1 3 0v7.9a6.8 6.8 0 0 1-6.8 6.8h-.4a5.8 5.8 0 0 1-4.7-2.4l-1.3-2.8a1.5 1.5 0 0 1 2.5-1.6L8 15.5"/>',
+  dots: '<circle cx="8" cy="8" r="2"/><circle cx="16" cy="9.5" r="2"/><circle cx="10" cy="16" r="2"/><circle cx="17" cy="17" r="1.2"/>',
+  navel: '<circle cx="12" cy="12" r="7.5"/><path d="M12 9.3c1.6 0 2.4 1.2 2.4 2.7s-1.1 2.7-2.4 2.7"/>',
+  belly: '<path d="M5 5.5c0 9 2.2 13.5 7 13.5s7-4.5 7-13.5"/><circle cx="12" cy="13" r="1.1"/>',
+  snow: '<path d="M12 3.5v17M4.6 7.75l14.8 8.5M4.6 16.25l14.8-8.5"/>',
+  head: '<circle cx="10.5" cy="13.5" r="6.5"/><path d="M16.4 3.6l-.9 2.4M20 6.2l-2.2 1.4M20.9 10.4h-2.5"/>',
+  heart: '<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.6 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>',
+  leg: '<path d="M9.5 3.5v8.8c0 2-1.4 3.5-1.4 6 0 1.4 1 2.4 2.7 2.4h6.4c0-1.6-1.6-2.4-3.6-2.9-.7-2-.5-3.9.3-6.1.8-2 .8-5.6.8-8.2"/>',
+  band: '<rect x="2.8" y="8.4" width="18.4" height="7.2" rx="3.6" transform="rotate(-35 12 12)"/><path d="M10.6 11.3v.1M13.4 12.7v.1"/>',
+  alert: '<path d="M12 4.2 21 19.5H3z"/><path d="M12 10v4.2M12 17v.1"/>',
+};
+const ICON = {
+  name: "person", day: "calendar", weight_g: "weight", birth_weight_g: "weight", temp_c: "thermo", resp_rate: "lungs", feeding: "bottle",
+  weeks: "bump", bp_sys: "gauge", hb: "drop", albumin: "tube", fetal_movement: "foot", pads: "pad", id: "person",
+  chest_indrawing: "ribs", difficulty_breathing: "lungs", breathless: "lungs", cyanosis: "lips", vomiting: "lips", weak_cry: "bubble", abnormal_speech: "bubble",
+  convulsions: "bolt", lethargy: "zz", jaundice: "eye", eye_discharge: "eye", blurred_vision: "eye", pallor: "eye", jaundice_palms_soles: "hand", swelling_face_hands: "hand",
+  skin_pustules: "dots", breast_problem: "dots", cord_pus: "navel", abdominal_distension: "belly", labour_pain: "belly", abdominal_pain: "belly", epigastric_pain: "belly",
+  blood_stool: "drop", diarrhoea: "drop", bleeding: "drop", heavy_bleeding: "drop", leaking_fluid: "drop", foul_discharge: "drop", burning_urine: "drop", incontinence: "drop",
+  hot_to_touch: "thermo", fever: "thermo", high_fever: "thermo", cold_to_touch: "snow", severe_headache: "head", dizziness: "head",
+  swelling_feet: "leg", calf_pain: "leg", wound_infection: "band", low_mood: "heart", self_harm: "heart", danger: "alert",
+};
+const icon = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${GLYPH[ICON[k]] || GLYPH.alert}</svg>`;
+// the marker's few words: a sign by its short name, a field by its value (the icon already says which field)
+const SHORT = {
+  chest_indrawing: "Indrawing", difficulty_breathing: "Hard breathing", jaundice: "Yellow skin", jaundice_palms_soles: "Yellow soles", lethargy: "Limp",
+  eye_discharge: "Eye pus", cord_pus: "Cord pus", abdominal_distension: "Swollen belly", blood_stool: "Blood in stool", hot_to_touch: "Hot", cold_to_touch: "Cold",
+  severe_headache: "Headache", abnormal_speech: "Speech", swelling_face_hands: "Swollen face", swelling_feet: "Swollen feet", leaking_fluid: "Water leaking",
+  foul_discharge: "Discharge", labour_pain: "Labour pains", abdominal_pain: "Stomach pain", epigastric_pain: "Upper pain", breast_problem: "Breast",
+  wound_infection: "Stitches", burning_urine: "Burning urine", incontinence: "Leaking urine", self_harm: "Support", pallor: "Pale",
+  name: "Name", day: "Age", weight_g: "Weight", temp_c: "Temperature", resp_rate: "Breaths", feeding: "Feeding", weeks: "Weeks", bp_sys: "BP", hb: "Hb",
+  albumin: "Albumin", fetal_movement: "Movement", pads: "Pads", danger: "Danger signs", birth_weight_g: "Birth weight",
+};
+const PUNIT = { temp_c: " °C", weight_g: " g", resp_rate: " /min", hb: " g/dl", pads: " a day", weeks: " wk" };
+const PTEXT = { "Feeding well": "Feeds well", "Feeding less": "Feeds less" };
+function pinText(c, arr) {
+  if (c.ghost) return c.asking ? `${SHORT[c.key] || c.label}?` : "";
+  if (c.sign) return SHORT[c.key] || c.label;
+  if (c.nums && arr) { const v = c.fmt(arr); return c.key === "day" ? `Day ${v}` : c.key === "bp_sys" ? v : v + (PUNIT[c.key] || ""); }
+  return PTEXT[c.v] || String(c.v ?? "");
+}
+// the value in full, for the hover card and the marker's name
+function fullVal(c) {
+  if (c.ghost) return "";
+  const v = c.nums ? c.fmt(c.nums) : c.v ?? "";
+  return `${v}${c.unit ? (c.unit === "°C" ? " °C" : " " + c.unit) : ""}`.trim();
+}
 const ALIAS = { bp_dia: "bp_sys", bp: "bp_sys", bp_source: "bp_sys", temp_f: "temp_c", temp: "temp_c", month: "weeks", hb_source: "hb" };
 const EVK = { bp_sys: ["bp_sys", "bp_dia"], temp_c: ["temp_c", "temp_f"], weeks: ["weeks", "month"] };
 // regions the body lights up (figure units): [cx, cy, rx, ry]
@@ -702,11 +769,12 @@ export function mountBody(host, opts = {}) {
   host.classList.add("body-view");
   host.innerHTML = "";
   const box = document.createElement("div");
-  box.className = "bv"; box.setAttribute("role", "img");
-  box.innerHTML = `<div class="bv-cap"><span class="bv-who"></span><span class="bv-key"><i class="k-d"></i><span class="k-dl">Go now</span><i class="k-w"></i>Watch<i class="k-n"></i>Said<i class="k-g"></i>Not said</span></div><div class="bv-stage"><div class="bv-cards"></div></div><div class="bv-list"></div><div class="bv-tiles"></div>`;
+  // a labelled group: its name is the whole visit in words; the markers inside are buttons with their own names
+  box.className = "bv"; box.setAttribute("role", "group");
+  box.innerHTML = `<div class="bv-cap"><span class="bv-who"></span><span class="bv-key" aria-hidden="true"><i class="k-d"></i><span class="k-dl">Go now</span><i class="k-w"></i>Watch<i class="k-n"></i>Said<i class="k-g"></i>Not said</span></div><div class="bv-stage"><div class="bv-cards" aria-hidden="true"></div><div class="bv-pins"></div></div><div class="bv-list" aria-hidden="true"></div><div class="bv-tiles"></div>`;
   host.appendChild(box);
   const keyD = box.querySelector(".k-dl");
-  const stage = box.querySelector(".bv-stage"), cardsEl = box.querySelector(".bv-cards"), tilesEl = box.querySelector(".bv-tiles"), listEl = box.querySelector(".bv-list"), whoEl = box.querySelector(".bv-who");
+  const stage = box.querySelector(".bv-stage"), cardsEl = box.querySelector(".bv-cards"), pinsEl = box.querySelector(".bv-pins"), tilesEl = box.querySelector(".bv-tiles"), listEl = box.querySelector(".bv-list"), whoEl = box.querySelector(".bv-who");
   if (!OPT.instruments) tilesEl.hidden = true;
   const plate = el("svg", { class: "bv-plate", "aria-hidden": "true", focusable: "false" });
   stage.insertBefore(plate, cardsEl);
@@ -728,8 +796,8 @@ export function mountBody(host, opts = {}) {
   const ringLayer = el("g", { class: "bv-rings" }, plate);
   const leadLayer = el("g", { class: "bv-leads" }, plate);
   const markLayer = el("g", { class: "bv-anchors" }, plate);
-  // narrow: a numbered pin on the body opens its value in the record (the one list of values)
-  markLayer.addEventListener("click", (e) => {
+  // narrow: a marker on the body (its icon and value) opens that value in the record (the one list of values)
+  pinsEl.addEventListener("click", (e) => {
     const k = e.target.closest?.(".bv-pin")?.dataset.key;
     if (!k || !S.narrow) return;
     const same = { bp_dia: "bp_sys", temp_f: "temp_c", month: "weeks" }[k] || k;
@@ -754,7 +822,7 @@ export function mountBody(host, opts = {}) {
     const kind = type === "newborn" ? "baby" : "mother";
     S.kind = kind; S.type = type; S.snapNext = true;
     host.dataset.kind = kind;
-    fig.replaceChildren(); leadLayer.replaceChildren(); markLayer.replaceChildren(); ringLayer.replaceChildren(); regionLayer.replaceChildren();
+    fig.replaceChildren(); leadLayer.replaceChildren(); markLayer.replaceChildren(); pinsEl.replaceChildren(); ringLayer.replaceChildren(); regionLayer.replaceChildren();
     cardsEl.replaceChildren(); listEl.replaceChildren(); tilesEl.replaceChildren();
     S.cards.clear(); S.tiles = {};
     const sh = layer("bv-l-shadow"); sh.setAttribute("filter", `url(#${id}s)`);
@@ -792,17 +860,23 @@ export function mountBody(host, opts = {}) {
     S.W = W; S.narrow = narrow;
     let Hfig;
     if (narrow) {
-      Hfig = Math.round(clamp(W * 1.04, 300, 520)); S.s = Math.min((Hfig - 28) / fh, (W - 40) / fw);
+      // markers stand in two gutters beside the body: icon and value when there is room, the icon alone on a phone
+      S.pinFull = W >= 400;
+      S.G = S.pinFull ? clamp(Math.round(W * 0.23), 96, 124) : 42;
+      Hfig = Math.round(clamp(W * 1.04, 300, 520)); S.s = Math.min((Hfig - 28) / fh, (W - 2 * S.G) / fw);
+      Hfig = Math.round(Math.min(Hfig, fh * S.s + 36));
     } else {
       S.cw = clamp(Math.round(W * 0.245), 172, 244);
       const avail = W - 2 * (S.cw + 34), Hmax = clamp(W * 0.8, 440, 780);
       S.s = Math.min(avail / fw, (Hmax - 40) / fh);
       Hfig = Math.round(fh * S.s + 44);
     }
-    stage.style.setProperty("--cw", `${S.cw}px`);
+    stage.style.setProperty("--cw", `${S.cw}px`); if (narrow) stage.style.setProperty("--g", `${S.G}px`);
     S.Hfig = Hfig;
     S.cx = W / 2 - S.s * (bx.x0 + bx.x1) / 2; S.cy = Hfig / 2 - S.s * (bx.y0 + bx.y1) / 2;
     box.classList.toggle("is-narrow", narrow);
+    box.classList.toggle("pins-icon", narrow && !S.pinFull);
+    for (const c of S.cards.values()) c.pwDirty = true;
     fig.setAttribute("transform", `translate(${S.cx.toFixed(2)} ${S.cy.toFixed(2)}) scale(${S.s.toFixed(4)})`);
     S.H = -1;
     placeCards(true);
@@ -853,6 +927,7 @@ export function mountBody(host, opts = {}) {
     c.el = e;
     const q = (s) => e.querySelector(s);
     c.parts = { n: q(".c-n"), k: q(".c-k"), chip: q(".c-chip"), v: q(".c-v b"), u: q(".c-u"), sub: q(".c-sub"), quote: q(".c-q"), askq: q(".c-askq"), how: q(".c-how"), whyt: q(".c-whyt"), cite: q(".c-cite") };
+    c.parts.n.innerHTML = icon(c.key); // the card's badge is the field's icon, the same picture as its marker on the body
     if (c.loupe) {
       const sv = el("svg", { class: "c-loupe", viewBox: "-32 -32 64 64", "aria-hidden": "true" });
       const cid = `${id}c${++UID}`; const cp = el("clipPath", { id: cid }, el("defs", {}, sv)); el("circle", { r: 29 }, cp);
@@ -864,22 +939,27 @@ export function mountBody(host, opts = {}) {
     c.lead = el("path", { class: "bv-lead" }, leadLayer);
     c.dot = el("g", { class: "bv-dot" }, markLayer);
     el("circle", { r: 10, class: "bv-ripple" }, c.dot); el("circle", { r: 3.8, class: "bv-dot-c" }, c.dot);
-    c.pin = el("g", { class: "bv-pin" }, markLayer);
-    el("circle", { r: 10, class: "bv-pin-c" }, c.pin); c.pinT = el("text", { class: "bv-pin-t", y: 3.7, "text-anchor": "middle" }, c.pin);
+    // the marker: a small capsule (icon, then the value or the sign) joined to its place on the body by the leader
+    c.pin = document.createElement("button");
+    c.pin.type = "button"; c.pin.className = "bv-pin";
+    c.pin.innerHTML = `<span class="pin-i">${icon(c.key)}</span><span class="pin-t"></span><span class="pin-tip" aria-hidden="true"><span class="tip-h"><b class="tip-k"></b><em class="tip-c"></em></span><span class="tip-v"></span><span class="tip-w"></span></span>`;
+    c.pinT = c.pin.querySelector(".pin-t");
+    c.tip = { k: c.pin.querySelector(".tip-k"), c: c.pin.querySelector(".tip-c"), v: c.pin.querySelector(".tip-v"), w: c.pin.querySelector(".tip-w") };
+    pinsEl.appendChild(c.pin); c.pwDirty = true;
     c.ring = el("ellipse", { class: "bv-ring", pathLength: 1 }, ringLayer);
     c.wash = el("ellipse", { class: "bv-wash" }, regionLayer);
     c.y = null; c.hDirty = true; c.sig = "";
     requestAnimationFrame(() => requestAnimationFrame(() => e.classList.add("is-in")));
   }
   function renderCard(c) {
-    const sig = JSON.stringify([c.level, c.ghost, c.label, c.v, c.unit, c.sub, c.quote, c.asking ? c.ask : null, c.why, c.cite, c.chip, c.sign, c.n, !!c.nums]);
+    const sig = JSON.stringify([c.level, c.ghost, c.label, c.v, c.unit, c.sub, c.quote, c.asking ? c.ask : null, c.why, c.cite, c.chip, c.sign, c.n, c.nums]);
     if (sig === c.sig) return;
     const was = c.sig ? JSON.parse(c.sig) : null;
     c.sig = sig; c.hDirty = true;
     const P = c.parts, e = c.el, lvl = c.ghost ? "ghost" : c.level;
     const keepIn = e.classList.contains("is-in"), keepL = e.classList.contains("is-landed"), keepA = e.classList.contains("is-alarmed");
     e.className = `bv-card lv-${lvl}${c.sign ? " is-sign" : ""}${c.asking ? " is-asking" : ""}${c.loupe ? " has-loupe" : ""}${c.text ? " is-text" : ""}${keepIn ? " is-in" : ""}${keepL ? " is-landed" : ""}${keepA ? " is-alarmed" : ""}`;
-    P.n.textContent = c.n ?? ""; P.k.textContent = c.label; P.chip.textContent = c.ghost ? (c.asking ? "Asking" : "Not said") : c.chip || "";
+    P.k.textContent = c.label; P.chip.textContent = c.ghost ? (c.asking ? "Asking" : "Not said") : c.chip || "";
     if (!c.nums) P.v.textContent = c.ghost ? "" : c.v ?? "";
     P.u.textContent = c.ghost ? "" : c.unit || "";
     P.sub.textContent = c.sub || ""; P.quote.textContent = c.quote ? `“${c.quote}”` : "";
@@ -887,7 +967,7 @@ export function mountBody(host, opts = {}) {
     P.whyt.textContent = !c.ghost && c.why ? c.why : ""; P.cite.textContent = !c.ghost && c.cite ? c.cite : "";
     const ring = c.asking ? " is-asking" : "";
     c.dot.setAttribute("class", `bv-dot lv-${lvl}${ring}`);
-    c.pin.setAttribute("class", `bv-pin lv-${lvl}${ring}`);
+    renderPin(c, lvl);
     c.ring.setAttribute("class", `bv-ring${c.level === "danger" && !c.ghost ? " is-danger" : ""}${ring}`);
     c.wash.setAttribute("class", `bv-wash${c.level === "danger" && !c.ghost ? " is-danger" : ""}${ring}`);
     // a value landing, or a rule firing, is a moment
@@ -895,22 +975,48 @@ export function mountBody(host, opts = {}) {
     if (was && was[0] !== "danger" && c.level === "danger" && !c.ghost) { e.classList.remove("is-alarmed"); void e.offsetWidth; e.classList.add("is-alarmed"); }
   }
 
+  // the marker: its state is its look (dashed = not said, plain = said, amber = watch, red = refer, teal ring = asking now)
+  function renderPin(c, lvl) {
+    const t = pinText(c, c.cur || c.nums);
+    const cls = `bv-pin lv-${lvl}${c.asking ? " is-asking" : ""}${t ? "" : " is-bare"}${c.sign ? " is-sign" : ""} side-${c.side < 0 ? "l" : "r"}${c.leaving ? " is-leaving" : ""}`;
+    if (c.pin.className !== cls) c.pin.className = cls;
+    if (c.pinT.textContent !== t) { c.pinT.textContent = t; c.pwDirty = true; }
+    c.pin.dataset.key = c.key;
+    const val = fullVal(c), lvW = c.ghost ? "" : c.level === "danger" ? "danger" : c.level === "watch" ? "watch" : "";
+    const chip = c.asking ? "Asking now" : c.ghost ? "Not said yet" : c.chip || "";
+    c.tip.k.textContent = c.label; c.tip.c.textContent = chip; c.tip.v.textContent = c.sign ? "" : val; c.tip.w.textContent = lvW && c.why ? c.why : "";
+    c.pin.dataset.tone = c.asking ? "ask" : lvW || (c.ghost ? "ghost" : "said");
+    const named = !c.sign && val ? (val.toLowerCase().startsWith(c.label.toLowerCase()) ? `: ${val.slice(c.label.length).trim()}` : ` ${val}`) : "";
+    c.pin.setAttribute("aria-label", `${c.label}${named}${c.ghost ? ", not said yet" : ""}${lvW ? `, ${lvW}${c.why ? ": " + c.why.replace(/\.$/, "") : ""}` : ""}${c.asking ? ", asking now" : ""}`);
+  }
+
   function placeCards(snap) {
     const cards = [...S.cards.values()].filter((c) => !c.leaving);
     for (const c of cards) c.a = toPlate(anchor(c.at));
     const order = [...cards].sort((a, b) => a.ord - b.ord);
-    order.forEach((c, i) => { if (c.n !== i + 1) { c.n = i + 1; c.pinT.textContent = c.n; c.el.dataset.n = c.n; c.el.dataset.key = c.key; c.pin.dataset.n = c.n; c.pin.dataset.key = c.key; renderCard(c); } });
+    order.forEach((c, i) => { if (c.n !== i + 1) { c.n = i + 1; c.el.dataset.n = c.n; c.el.dataset.key = c.key; c.pin.dataset.n = c.n; c.pin.dataset.key = c.key; renderCard(c); } });
     update.order = order.map((c) => ({ n: c.n, key: c.key, label: c.label, said: !c.ghost, level: c.ghost ? null : c.level }));
     if (S.narrow) {
-      // numbered dots on the body; the cards become a list under it
-      for (const c of order) c.p = [c.a[0] + (c.a[0] >= S.cx ? 12 : -12), c.a[1] - 12];
-      for (let k = 0; k < 30; k++) for (let i = 0; i < order.length; i++) for (let j = i + 1; j < order.length; j++) {
-        const A = order[i].p, B = order[j].p, dx = B[0] - A[0], dy = B[1] - A[1], d = Math.hypot(dx, dy) || 0.01;
-        if (d < 23) { const m = (23 - d) / 2, ux = dx / d, uy = dy / d; A[0] -= ux * m; A[1] -= uy * m; B[0] += ux * m; B[1] += uy * m; }
+      // markers in two gutters beside the body, each joined to its spot by a thin leader; the cards become a list under it
+      let H = S.Hfig;
+      const gap = S.pinFull ? 6 : 7;
+      for (const c of order) { if (c.pwDirty || c.pw == null) { c.pw = c.pin.offsetWidth || 28; c.ph = c.pin.offsetHeight || 28; c.pwDirty = false; } }
+      for (const side of [-1, 1]) {
+        // top to bottom by where they point, so no two leaders cross
+        const col = order.filter((c) => c.side === side).sort((a, b) => a.a[1] - b.a[1] || a.ord - b.ord);
+        for (const c of col) c.want = c.a[1] - c.ph / 2;
+        let y = 2;
+        for (const c of col) { c.ty = Math.max(c.want, y); y = c.ty + c.ph + gap; }
+        if (y - gap > S.Hfig - 2) for (let i = col.length - 1; i >= 0; i--) {
+          const c = col[i], lim = i === col.length - 1 ? S.Hfig - 2 - c.ph : col[i + 1].ty - gap - c.ph;
+          c.ty = Math.max(2, Math.min(c.ty, lim));
+        }
+        y = 2; for (const c of col) { c.ty = Math.max(c.ty, y); y = c.ty + c.ph + gap; }
+        H = Math.max(H, y - gap + 2);
+        for (const c of col) { c.tx = side < 0 ? 0 : S.W; if (c.y == null || snap) c.y = c.ty; c.pin.dataset.tip = c.ty + c.ph / 2 > S.Hfig * 0.55 ? "up" : "down"; }
       }
-      for (const c of order) { c.p[0] = clamp(c.p[0], 12, S.W - 12); c.p[1] = clamp(c.p[1], 12, S.Hfig - 12); setA(c.pin, "transform", `translate(${c.p[0].toFixed(1)} ${c.p[1].toFixed(1)})`); }
-      order.forEach((c, i) => { if (listEl.children[i] !== c.el) listEl.insertBefore(c.el, listEl.children[i] || null); c.el.style.transform = ""; });
-      setH(S.Hfig);
+      order.forEach((c, i) => { if (listEl.children[i] !== c.el) listEl.insertBefore(c.el, listEl.children[i] || null); c.el.style.transform = ""; c.el.__tf = ""; });
+      setH(Math.ceil(H));
     } else {
       for (const c of order) if (c.el.parentNode !== cardsEl) cardsEl.appendChild(c.el);
       for (const c of order) if (c.hDirty || c.h == null) { c.h = c.el.offsetHeight; c.hDirty = false; }
@@ -948,6 +1054,17 @@ export function mountBody(host, opts = {}) {
       c.ring.style.display = c.wash.style.display = whole && !(c.asking && rn === "whole") ? "none" : "";
       const [rx0, ry0, rrx, rry] = region(rn), [rx, ry] = toPlate([rx0, ry0]);
       for (const n of [c.ring, c.wash]) { setA(n, "cx", rx.toFixed(1)); setA(n, "cy", ry.toFixed(1)); setA(n, "rx", (rrx * S.s).toFixed(1)); setA(n, "ry", (rry * S.s).toFixed(1)); }
+      if (S.narrow && c.ty != null && !c.leaving) {
+        // the marker in its gutter, and its leader: level out of the capsule, then straight to the spot
+        if (c.pwDirty) { c.pw = c.pin.offsetWidth || c.pw || 28; c.pwDirty = false; }
+        const y = c.y ?? c.ty, ly = y + c.ph / 2, tf = `translate(0px, ${y.toFixed(1)}px)`;
+        if (c.pin.__tf !== tf) { c.pin.style.transform = tf; c.pin.__tf = tf; }
+        const ex = c.side < 0 ? 4 + c.pw : S.W - 4 - c.pw;
+        const kx = c.side < 0 ? Math.max(ex + 6, Math.min(S.G, c.a[0] - 6)) : Math.min(ex - 6, Math.max(S.W - S.G, c.a[0] + 6));
+        setA(c.lead, "d", `M${ex.toFixed(1)} ${ly.toFixed(1)}L${kx.toFixed(1)} ${ly.toFixed(1)}L${c.a[0].toFixed(1)} ${c.a[1].toFixed(1)}`);
+        setA(c.lead, "class", `bv-lead lv-${c.ghost ? "ghost" : c.level}${c.asking ? " is-asking" : ""}${c.leaving ? " is-leaving" : ""}`);
+        continue;
+      }
       if (S.narrow || c.ty == null) { setA(c.lead, "d", ""); continue; }
       const y = c.y ?? c.ty, ly = y + 20;
       const tf = `translate(${c.tx}px, ${y.toFixed(1)}px)`;
@@ -1194,6 +1311,7 @@ export function mountBody(host, opts = {}) {
       if (c.nums && c.cur && !c.ghost) {
         for (let i = 0; i < c.nums.length; i++) { const nv = snap ? c.nums[i] : lerp(c.cur[i], c.nums[i], k(7)); c.cur[i] = Math.abs(nv - c.nums[i]) < 0.04 ? c.nums[i] : nv; }
         const txt = c.fmt(c.cur); if (c.parts.v.textContent !== txt) c.parts.v.textContent = txt;
+        const pt = pinText(c, c.cur); if (c.pinT.textContent !== pt) { c.pinT.textContent = pt; c.pwDirty = true; }
       }
     }
     drawCards();
@@ -1263,7 +1381,7 @@ export function mountBody(host, opts = {}) {
   if (typeof ResizeObserver === "function") new ResizeObserver(() => { if (S.kind && Math.round(stage.clientWidth) !== S.W) layout(); }).observe(stage);
   if (typeof IntersectionObserver === "function") new IntersectionObserver((es) => { S.visible = es.some((e) => e.isIntersecting); if (S.visible) { S.last = 0; kick(); } }).observe(host);
   RM.addEventListener?.("change", () => { S.snapNext = true; if (S.kind) frame(performance.now(), true); kick(); });
-  document.fonts?.ready?.then(() => { if (S.kind) { for (const c of S.cards.values()) c.hDirty = true; placeCards(true); } });
+  document.fonts?.ready?.then(() => { if (S.kind) { for (const c of S.cards.values()) { c.hDirty = true; c.pwDirty = true; } placeCards(true); } });
   update.order = [];
   update({ type: "newborn", record: {}, flags: [] });
   return update;

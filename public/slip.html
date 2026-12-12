@@ -5,35 +5,54 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Referral slip · Ghar Bhet</title>
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#f4f1e8" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#121417" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F4F5F6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E1012" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600&family=IBM+Plex+Mono:wght@500&family=Patrick+Hand&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/app.css">
 <style>
-  .slip { max-width: 680px; margin: 26px auto 60px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 28px; }
-  .slip-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px 16px; flex-wrap: wrap; }
-  .slip h1 { font-family: var(--serif); font-size: 30px; margin: 0 0 4px; font-weight: 600; }
-  .slip .stamp { font-size: 20px; flex: none; margin: 4px 4px 0 0; }
-  .slip .do { font-size: 21px; font-weight: 700; margin: 16px 0 0; padding: 10px 14px; border-radius: 12px; background: var(--alert-bg); color: var(--alert-ink); }
-  .slip .do.urgent { background: var(--urgent-bg); color: var(--urgent-ink); }
-  .slip-alert .otw { background: var(--paper-2); }
-  .slip-alert .signs { padding-left: 18px; }
-  .slip .heard { margin: 12px 0 0; padding: 10px 14px; border-radius: 12px; background: var(--watch-soft); border: 1px solid var(--watch); }
-  .slip .gloss-box { margin-top: 10px; }
-  .kv { display: grid; grid-template-columns: 180px 1fr; gap: 0 14px; margin: 18px 0; font-size: 16px; }
-  .kv dt, .kv dd { border-bottom: 1px solid var(--reg-rule); padding: 6px 0; }
-  .kv dt { color: var(--ink-3); } .kv dd { margin: 0; font-family: var(--hand); font-size: 22px; color: var(--reg-ink); line-height: 1.2; }
-  .why { border-top: 2px solid var(--ink); padding-top: 14px; }
+  .slip { max-width: 780px; margin: 36px auto 72px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 0 0 8px; box-shadow: var(--shadow); overflow: hidden; }
+  .slip > * { margin-left: 32px; margin-right: 32px; }
+  .slip > .slip-band { margin: 0; display: flex; align-items: center; gap: 12px; padding: 12px 32px; border-bottom: 1px solid var(--line); background: var(--sunk); font-size: 12.5px; color: var(--ink-3); }
+  .slip-band .mk { width: 22px; height: 22px; border-radius: 6px; background: var(--ink); color: var(--surface); display: grid; place-items: center; flex: none; }
+  .slip-band b { color: var(--ink); font-weight: 600; }
+  .slip-band .no { margin-left: auto; font-family: var(--mono); font-size: 11.5px; }
+  .slip-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px 16px; flex-wrap: wrap; padding-top: 24px; }
+  .slip h1 { font-size: 26px; margin: 0 0 4px; font-weight: 600; letter-spacing: -.025em; }
+  .slip-head .muted { font-size: 14px; }
+  .slip .stamp { font-size: 14px; flex: none; margin-top: 4px; }
+  .slip .do { font-size: 20px; font-weight: 500; letter-spacing: -.012em; line-height: 1.35; margin-top: 20px; margin-bottom: 0; padding: 14px 18px 14px 20px; border-radius: 10px; background: var(--danger-bg); color: var(--ink); border: 1px solid var(--danger-line); position: relative; overflow: hidden; }
+  .slip .do::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--danger); }
+  .slip .do.urgent { color: var(--danger-ink); font-weight: 600; }
+  .slip-alert .otw { background: var(--sunk); border-color: var(--line); }
+  .slip .heard { margin-top: 12px; padding: 10px 14px; border-radius: 10px; background: var(--watch-bg); border: 1px solid var(--watch-line); font-size: 14px; }
+  .slip .gloss-box { margin-top: 14px; border-top: 1px solid var(--line-2); }
+  .sec-t { font-size: 12.5px; font-weight: 600; color: var(--ink-3); margin-top: 28px; margin-bottom: 8px; }
+  .kv { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; counter-reset: f; }
+  .kv > div { padding: 10px 14px 12px; border-top: 1px solid var(--line-2); counter-increment: f; min-width: 0; }
+  .kv > div:nth-child(-n+2) { border-top: 0; }
+  .kv > div:nth-child(even) { border-left: 1px solid var(--line-2); }
+  .kv dt { font-size: 12.5px; color: var(--ink-2); font-weight: 500; display: flex; gap: 8px; }
+  .kv dt::before { content: counter(f); font-family: var(--mono); font-size: 11px; color: var(--ink-4); min-width: 12px; }
+  .kv dd { margin: 4px 0 0 20px; font-weight: 500; font-size: 19px; color: var(--ink); line-height: 1.25; letter-spacing: -.015em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .why { margin-top: 28px; padding-top: 0; }
+  .why h2 { font-size: 12.5px !important; font-weight: 600; color: var(--ink-3); margin: 0 0 4px !important; }
+  .why .kyun { border-top: 0; margin-top: 0; }
+  .why .kyun > summary { display: none; }
   .why li { margin-bottom: 8px; }
   .rule-id { font-size: 13px; color: var(--ink-3); }
-  .said-q { font-family: var(--serif); font-size: 18px; color: var(--ink-2); border-left: 3px solid var(--voice); padding-left: 12px; }
-  .gloss { font-size: 14px; color: var(--ink-2); margin: 8px 0 0; }
-  .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px; }
-  .nf .stamp { color: var(--ink-3); border-color: var(--ink-3); font-size: 18px; }
-  @media print { .top, .bottom-bar, .actions, footer, .totop, .skip, .gloss-box, .why summary { display: none !important; } .why[open] p, .why p { display: block; } body { background: #fff; } .slip { border: 0; margin: 0; } }
-  @media (max-width: 560px) { .kv { grid-template-columns: 1fr; } .kv dt { border-bottom: 0; padding-bottom: 0; } .slip { padding: 20px; } }
+  .said-q { font-size: 17px; font-weight: 450; color: var(--ink); border-left: 2px solid var(--accent-line); padding-left: 12px; margin-top: 6px; margin-bottom: 6px; }
+  .said-h { margin-top: 28px !important; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 22px; padding: 16px 32px; margin-left: 0 !important; margin-right: 0 !important; border-top: 1px solid var(--line); background: var(--sunk); }
+  .sign { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-top: 36px; margin-bottom: 8px; }
+  .sign div { border-top: 1px solid var(--ink-3); padding-top: 6px; font-size: 12px; color: var(--ink-3); }
+  .note { font-size: 13px !important; color: var(--ink-3); margin-top: 18px; line-height: 1.5; }
+  .nf { padding-bottom: 0; }
+  .nf .slip-head { padding-bottom: 4px; }
+  .nf .stamp { background: var(--sunk); color: var(--ink-2); box-shadow: inset 0 0 0 1px var(--line); }
+  @media print { .top, .bottom-bar, .actions, footer, .totop, .skip, .gloss-box, .why summary { display: none !important; } .why[open] p, .why p { display: block; } body { background: #fff; } .slip { border: 0; margin: 0; box-shadow: none; } }
+  @media (max-width: 560px) { .slip { margin: 12px auto 40px; } .slip > * { margin-left: 18px; margin-right: 18px; } .slip-band, .actions { padding-left: 18px; padding-right: 18px; } .kv { grid-template-columns: 1fr; } .kv > div:nth-child(2) { border-top: 1px solid var(--line-2); } .kv > div:nth-child(even) { border-left: 0; } .sign { grid-template-columns: 1fr; gap: 28px; } .actions .btn { flex: 1 1 auto; } }
 </style>
 </head>
 <body>
@@ -61,7 +80,8 @@ const slip = document.getElementById("slip");
 function notFound(msg) {
   document.title = "Referral not found · Ghar Bhet";
   slip.className = "slip nf";
-  slip.innerHTML = `<div class="slip-head"><h1>Referral not found</h1><span class="stamp">SLIP NOT FOUND</span></div>
+  const slipNo = "";
+  slip.innerHTML = `<div class="slip-band"><span class="mk"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 5l8 6.5"/><path d="M9 19v-3.5a3 3 0 0 1 6 0V19"/><path d="M6.5 10v9h11v-9"/></svg></span><b>Ghar Bhet</b><span>Home visit referral</span>${slipNo}</div><div class="slip-head"><h1>Referral not found</h1><span class="stamp">SLIP NOT FOUND</span></div>
     <p class="muted">${esc(msg || "There is no visit with this link.")} The link may be mistyped, or the visit was removed from the sample register.</p>
     <div class="actions"><a class="btn" href="/anm">Open the nurse's board</a><a class="btn ghost" href="/visit">Speak a visit</a></div>`;
 }
@@ -78,20 +98,22 @@ else try {
   const yes = Object.entries(v.record.symptoms || {}).filter(([, x]) => x).map(([k]) => SIGN(v.type, k));
   const version = String(v.ruleset || "").replace(/^[a-z]+-/i, "");
   document.title = `Referral slip: ${v.name} · Ghar Bhet`;
-  slip.innerHTML = `
+  const slipNo = `<span class="no">No. ${esc(String(v.id).slice(0, 10).toUpperCase())}</span>`;
+  slip.innerHTML = `<div class="slip-band"><span class="mk"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 5l8 6.5"/><path d="M9 19v-3.5a3 3 0 0 1 6 0V19"/><path d="M6.5 10v9h11v-9"/></svg></span><b>Ghar Bhet</b><span>Home visit referral</span>${slipNo}</div>
     <div class="slip-head"><div><h1>Referral slip</h1>
     <p class="muted" style="margin:0">${esc(T[v.type] || "Visit")} · ${new Date(v.at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })} · ${esc(v.village?.name || "")}${v.person?.sample || v.samplePerson ? " (made-up data)" : ""}</p></div>
     ${refer.length ? (urgent ? `<span class="stamp urgent">GO NOW · 108</span>` : `<span class="stamp">REFER TODAY</span>`) : ""}</div>
     ${doLine ? `<p class="do ${urgent ? "urgent" : ""}">${esc(doLine)}</p>` : ""}
     ${heard.length ? `<p class="heard"><b>Heard in what was said, not in the record:</b> ${esc(heard.map((f) => f.title).join(", "))}. The server re-read the health worker's words and found ${heard.length > 1 ? "these signs" : "this sign"}; check with her.</p>` : ""}
-    <dl class="kv">${F(v.record).map(([k, x]) => `<dt>${esc(k)}</dt><dd>${esc(x)}</dd>`).join("")}${yes.length ? `<dt>Signs present</dt><dd>${esc(yes.join(", "))}</dd>` : ""}</dl>
-    <section class="why"><h2 style="font-size:17px;margin:0 0 6px">Why this referral</h2>
+    <p class="sec-t">The record, as the health worker said it</p><dl class="kv">${F(v.record).map(([k, x]) => `<div><dt>${esc(k)}</dt><dd>${esc(x)}</dd></div>`).join("")}${yes.length ? `<div><dt>Signs present</dt><dd>${esc(yes.join(", "))}</dd></div>` : ""}</dl>
+    <section class="why"><h2>Why this referral</h2>
       ${refer.length ? `<div class="slip-alert">${referHTML(groups, { doLine: false, actions: false, open: true, title: refer.map((f) => f.title).join(", ") })}</div>` : `<p>No danger sign found in this visit.</p>`}
       ${watch.length ? `<p class="faint" style="margin:4px 0">Also watch: ${watch.map((f) => esc(f.title)).join(", ")}.</p>` : ""}
       ${glossaryHTML({ only: text, open: false })}
     </section>
-    ${v.said?.length ? `<p class="faint" style="margin:16px 0 4px">What the village health worker (ASHA) said, in Roman letters</p>${v.said.map((s) => `<p class="said-q">${esc(romanize(s))}</p>`).join("")}` : ""}
-    <p class="faint">Flags come from fixed government rules (rule set ${esc(version || "unknown")}). They support the nurse's and doctor's judgement and never replace it. Free transport under the government's mother and child scheme (JSSK): call 108 or 102.</p>
+    ${v.said?.length ? `<p class="sec-t said-h">What the village health worker (ASHA) said, in Roman letters</p>${v.said.map((s) => `<p class="said-q">${esc(romanize(s))}</p>`).join("")}` : ""}
+    <div class="sign" aria-hidden="true"><div>Referred by (ASHA)</div><div>Received at the facility: date and time</div></div>
+    <p class="faint note">Flags come from fixed government rules (rule set ${esc(version || "unknown")}). They support the nurse's and doctor's judgement and never replace it. Free transport under the government's mother and child scheme (JSSK): call 108 or 102.</p>
     <div class="actions"><button class="btn" id="print">Print the slip</button><a class="btn ghost" href="tel:108">Call 108</a><a class="btn ghost" href="/anm">Nurse's board</a></div>`;
   document.getElementById("print").addEventListener("click", () => print());
 } catch (e) {

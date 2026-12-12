@@ -5,118 +5,155 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Speak a visit · Ghar Bhet</title>
 <meta name="description" content="Speak a home visit in Hindi, Marathi or English. The visit record fills itself and danger signs are flagged by fixed government rules.">
-<meta name="theme-color" content="#f4f1e8" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#121417" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F4F5F6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E1012" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta property="og:image" content="/og.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@500&family=Patrick+Hand&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/app.css">
+<link rel="stylesheet" href="/css/body.css">
 <link rel="stylesheet" href="/css/visit.css">
-<link rel="modulepreload" href="/js/understand.js"><link rel="modulepreload" href="/js/rules.js"><link rel="modulepreload" href="/js/voice.js"><link rel="modulepreload" href="/js/ui.js">
+<link rel="modulepreload" href="/js/understand.js"><link rel="modulepreload" href="/js/rules.js"><link rel="modulepreload" href="/js/voice.js"><link rel="modulepreload" href="/js/ui.js"><link rel="modulepreload" href="/js/body.js">
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-board" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15M3.5 9.5h17"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4.5 21 19.5H3z"/><path d="M12 10v4.5"/><path d="M12 17.2v.1"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+</svg>
 <header id="top"></header>
 <div id="refer-bar" class="refer-bar" hidden role="status" aria-live="polite"></div>
-<main class="wrap v-wrap" id="visit">
-  <div class="v-intro">
-    <h1>Speak a home visit</h1>
-    <p>You are the village health worker (ASHA). Tap the mic and say the visit.</p>
-    <details class="how-to">
-      <summary><span class="how-ic" aria-hidden="true">?</span><span data-ui="howTo" class="how-txt">How to speak</span></summary>
-      <ul>
-        <li>Pick who you visited and your language, tap the mic, and say what you found, the way you would tell the nurse: name, age, weight, temperature, breathing, feeding, any danger sign.</li>
-        <li>The phone asks for what is missing, out loud, and opens the mic for your answer. "Haan" and "nahi" work, and so do "chhodo" (skip) and "pata nahi" (not checked).</li>
-        <li>Say "save karo" to save: the phone reads the record back and saves on "haan". "Padh ke sunao" reads it back; "bas" stops the mic.</li>
-        <li>Say "ruko" or "ek minute" while you measure: the mic waits up to 2 minutes. Say "bas" to stop the mic; say it twice to stop the questions.</li>
-        <li>Works in Chrome or Edge. Anywhere else, or with no internet, type it below, or dictate into the box with Wispr Flow or your keyboard's mic, or try an example.</li>
-      </ul>
-      <label class="tip-toggle"><input type="checkbox" id="tips" checked> Read a short tip aloud the first time I tap the mic</label>
-    </details>
-  </div>
-  <div class="v-grid">
-    <section class="v-app" aria-label="The visit">
+<main id="visit" class="vx">
+  <div class="vx-bar">
+    <div class="vx-wrap vx-bar-in">
+      <div class="v-intro">
+        <h1>Speak a home visit</h1>
+        <p>Tap the mic and say the visit. The record fills itself.</p>
+      </div>
       <div class="v-pick">
         <div class="pick-group"><span class="pick-label" id="lab-type" data-ui="who">Who you visited</span>
-          <div class="seg" role="group" aria-labelledby="lab-type"><button data-type="newborn" aria-pressed="true"><svg class="pict" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="7" r="3.5"/><path d="M6 21c0-5 2.7-8 6-8s6 3 6 8z"/><path d="M9 16.5h6"/></svg><span data-ui="newborn">Newborn</span></button><button data-type="anc" aria-pressed="false"><svg class="pict" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="4.5" r="2.5"/><path d="M11 8v4c3.5 0 6 2 6 4.5S15 21 11 21"/><path d="M11 12v9M8 21h3"/></svg><span data-ui="anc">Pregnancy</span></button><button data-type="pnc" aria-pressed="false"><svg class="pict" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="5" r="2.5"/><path d="M5 21v-6c0-3 1.8-5 4-5s4 2 4 5"/><circle cx="16.5" cy="13" r="2"/><path d="M13 16.5c1 1.5 2.2 2 3.5 2s2.5-.5 3.5-2"/></svg><span data-ui="pnc">After birth</span></button></div></div>
+          <div class="seg type-seg" role="group" aria-labelledby="lab-type"><button data-type="newborn" aria-pressed="true"><svg class="pict" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="7" r="3.5"/><path d="M6 21c0-5 2.7-8 6-8s6 3 6 8z"/><path d="M9 16.5h6"/></svg><span data-ui="newborn">Newborn</span></button><button data-type="anc" aria-pressed="false"><svg class="pict" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="4.5" r="2.5"/><path d="M11 8v4c3.5 0 6 2 6 4.5S15 21 11 21"/><path d="M11 12v9M8 21h3"/></svg><span data-ui="anc">Pregnancy</span></button><button data-type="pnc" aria-pressed="false"><svg class="pict" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="5" r="2.5"/><path d="M5 21v-6c0-3 1.8-5 4-5s4 2 4 5"/><circle cx="16.5" cy="13" r="2"/><path d="M13 16.5c1 1.5 2.2 2 3.5 2s2.5-.5 3.5-2"/></svg><span data-ui="pnc">After birth</span></button></div></div>
         <div class="pick-group"><span class="pick-label" id="lab-lang" data-ui="lang">Language</span>
-          <div class="seg small-seg" role="group" aria-labelledby="lab-lang"><button data-lang="hi" aria-pressed="true"><span>Hindi</span></button><button data-lang="mr" aria-pressed="false"><span>Marathi</span></button><button data-lang="en" aria-pressed="false"><span>English</span></button></div></div>
+          <div class="seg lang-seg" role="group" aria-labelledby="lab-lang"><button data-lang="hi" aria-pressed="true"><span>Hindi</span></button><button data-lang="mr" aria-pressed="false"><span>Marathi</span></button><button data-lang="en" aria-pressed="false"><span>English</span></button></div></div>
       </div>
+      <a class="btn board-link" href="/anm"><svg class="i" aria-hidden="true"><use href="#i-board"/></svg>Nurse board</a>
+    </div>
+  </div>
 
-      <div class="v-mic">
-        <div class="mic-col">
-          <button class="mic" id="mic" aria-label="Start speaking the visit" aria-pressed="false"><svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21.5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
-          <span class="mic-label" id="mic-label" aria-hidden="true">Tap to speak</span>
-        </div>
-        <div class="v-mic-text">
-          <p class="v-status" id="status" role="status" aria-live="polite">Tap the mic and say the visit, the way you would tell the nurse.</p>
-          <div class="wave" id="wave" aria-hidden="true"></div>
-          <p class="mic-mode" id="mic-mode" aria-live="off"></p>
-          <p class="v-cmds">Say <b>"save karo"</b> to save, <b>"padh ke sunao"</b> to hear it back, <b>"bas"</b> to stop.</p>
-        </div>
-      </div>
-      <div id="banner" aria-live="polite"></div>
+  <div class="vx-wrap vx-grid v-app" id="stage">
+    <div id="alert" class="alert-zone" aria-live="assertive"></div>
 
-      <div class="card v-said">
-        <div class="v-said-head"><h2 data-ui="said">What you said</h2><span class="faint" id="said-note"></span></div>
-        <div id="said" aria-live="polite"><p class="said faint">Nothing yet. Speak, type below, or try an example.</p></div>
-      </div>
-      <div id="alert" aria-live="assertive"></div>
+    <aside class="heard-col" aria-label="What was heard">
+      <section class="v-said">
+        <div class="rh"><h2 data-ui="said">Heard</h2><span class="meta" id="said-note"></span></div>
+        <div id="said" aria-live="polite"><p class="said faint">Nothing heard yet.</p></div>
+      </section>
 
-      <div class="v-record">
-        <div class="v-said-head"><h2 id="record-title">Newborn visit</h2><span class="faint" id="filled-count"></span></div>
-        <div class="tiles" id="tiles"></div>
-        <div class="sym-row" id="syms" role="group" aria-label="Signs said"></div>
-      </div>
-
-      <div id="ask" class="v-ask" hidden aria-live="polite"></div>
-
-      <div class="v-actions">
-        <button class="btn voice" id="save" disabled><svg class="ic" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="lbl"><b data-ui="save">Save visit</b><small class="cmd" data-cmd="saveCmd"></small></span></button>
-        <button class="btn ghost" id="readback" disabled><svg class="ic" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg><span class="lbl"><b data-ui="read">Read the record aloud</b><small class="cmd" data-cmd="readCmd"></small></span></button>
-        <button class="btn ghost" id="clear"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span class="lbl"><b data-ui="fresh">New visit</b><small class="cmd" data-cmd="freshCmd"></small></span></button>
-        <span class="pill watch" id="outbox" hidden role="status"></span>
-      </div>
-      <div id="saved" aria-live="polite"></div>
-
-      <details class="card v-type" id="type-box">
-        <summary data-ui="typeBox">Type instead of speaking</summary>
+      <details class="v-type" id="type-box">
+        <summary><span data-ui="typeBox">Type instead of speaking</span><svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg></summary>
         <label class="sr" for="typed">The visit, typed</label>
         <textarea id="typed" rows="3" placeholder="For example: Sunita ka baby, 7 din ka, wajan 1 kilo 700 gram, doodh kam pee raha"></textarea>
-        <div class="v-type-row"><button class="btn small" id="typed-go">Read this</button><span class="faint">Works in any browser, with no microphone. Voice typing (for example Wispr Flow) works here too.</span></div>
+        <div class="v-type-row"><button class="btn small" id="typed-go">Read this</button><span class="faint">No microphone needed. Keyboard voice typing (or Wispr Flow) works here too.</span></div>
       </details>
 
-      <div class="card v-examples">
-        <h2>Try an example</h2>
-        <p class="faint" style="margin-top:-4px">Sample sentences written the way ASHAs speak (not recordings). Each one runs through the same reader and rules.</p>
+      <section class="v-examples">
+        <div class="rh"><h2>Try an example</h2><span class="meta">Sample visits</span></div>
         <div class="ex-row" id="examples"></div>
-      </div>
+      </section>
+
+      <section class="board-mini" aria-labelledby="board-h">
+        <div class="rh"><h2 id="board-h">This village today</h2><a class="meta-link" href="/anm">Nurse board</a></div>
+        <div id="village"><p class="faint">Loading the register…</p></div>
+      </section>
+    </aside>
+
+    <section class="body-col" aria-labelledby="body-h">
+      <div class="rh"><h2 id="body-h" class="body-title">On the baby</h2><span class="meta">Drawn live from what she says</span></div>
+      <div id="body-desk" class="body-host"></div>
     </section>
 
-    <aside class="v-side" aria-label="How this visit was read">
-      <details class="card side-d" open data-fold-phone>
-        <summary><h2>What happens to your words</h2></summary>
-        <ol class="steps">
-          <li><b>Numbers can be words.</b> "dedh sau" (150), "saadhe aath" (8.5), "ek kilo saat sau gram" (1.7 kg).</li>
-          <li><b>Every value keeps the words it came from:</b> tap a value to light them up. If nothing matches, the field stays empty and the phone asks for it.</li>
-          <li><b>Danger signs come from fixed rules</b>, the ones in the Health Ministry (MoHFW) manuals and the 2026 newborn guidelines, never from a model.</li>
-        </ol>
-      </details>
-      <div class="card">
+    <div class="sheet-col">
+      <article class="sheet" aria-labelledby="record-title">
+        <header class="sh">
+          <div class="sh-t">
+            <h2 id="record-title">Newborn visit</h2>
+            <p id="record-sub">Home-based newborn care</p>
+          </div>
+          <div class="stat">
+            <span class="prog"><span class="tk" id="ticks" aria-hidden="true"></span><span class="filled-count" id="filled-count"></span></span>
+            <span class="tag" id="sheet-tag">Draft</span>
+          </div>
+        </header>
+        <div id="banner" aria-live="polite"></div>
+        <div class="tiles" id="tiles"></div>
+        <section class="sec sec-signs" aria-label="Signs said">
+          <div class="sec-h"><b>Signs said</b><span>Yes and no answers</span></div>
+          <div class="sym-row" id="syms" role="group" aria-label="Signs said"></div>
+        </section>
+        <footer class="sf v-actions">
+          <button class="btn" id="save" disabled><svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="lbl"><b data-ui="save">Save visit</b><small class="cmd" data-cmd="saveCmd"></small></span></button>
+          <button class="btn" id="readback" disabled><svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg><span class="lbl"><b data-ui="read">Read back</b><small class="cmd" data-cmd="readCmd"></small></span></button>
+          <button class="btn" id="clear"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span class="lbl"><b data-ui="fresh">New visit</b><small class="cmd" data-cmd="freshCmd"></small></span></button>
+          <span class="sf-hint" id="sf-hint" aria-hidden="true"></span>
+          <span class="pill watch" id="outbox" hidden role="status"></span>
+        </footer>
+      </article>
+      <div id="saved" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <div class="vx-wrap v-more">
+    <section class="v-side" aria-label="About this visit">
+      <div class="note-col">
         <h2>What the rules found</h2>
         <div id="fired"><p class="faint">None yet.</p></div>
       </div>
-      <div class="card">
-        <h2>This village today</h2>
-        <div id="village"><p class="faint">Loading the register…</p></div>
-        <a class="btn ghost small" href="/anm" style="margin-top:10px">Open the nurse's board</a>
+      <div class="note-col">
+        <details class="side-d" open data-fold-phone>
+          <summary><h2>What happens to your words</h2></summary>
+          <ol class="steps">
+            <li><b>Numbers can be words.</b> "dedh sau" (150), "saadhe aath" (8.5), "ek kilo saat sau gram" (1.7 kg).</li>
+            <li><b>Every value keeps the words it came from.</b> Hover or tap a value to light its words.</li>
+            <li><b>Danger signs come from fixed rules</b>, the ones in the Health Ministry (MoHFW) manuals and the 2026 newborn guidelines, never from a model.</li>
+          </ol>
+        </details>
       </div>
-      <div class="card" id="glossary"></div>
-    </aside>
+      <div class="note-col">
+        <details class="how-to">
+          <summary><span data-ui="howTo" class="how-txt">How to speak</span></summary>
+          <ul>
+            <li>Pick who you visited and your language, tap the mic, and say what you found, the way you would tell the nurse: name, age, weight, temperature, breathing, feeding, any danger sign.</li>
+            <li>The phone asks for what is missing, out loud, and opens the mic for your answer. "Haan" and "nahi" work, and so do "chhodo" (skip) and "pata nahi" (not checked).</li>
+            <li>Say "save karo" to save: the phone reads the record back and saves on "haan". "Padh ke sunao" reads it back; "bas" stops the mic.</li>
+            <li>Say "ruko" or "ek minute" while you measure: the mic waits up to 2 minutes. Say "bas" to stop the mic; say it twice to stop the questions.</li>
+            <li>Works in Chrome or Edge. Anywhere else, or with no internet, type it, or dictate into the box with Wispr Flow or your keyboard's mic, or try an example.</li>
+          </ul>
+          <label class="tip-toggle"><input type="checkbox" id="tips" checked> Read a short tip aloud the first time I tap the mic</label>
+        </details>
+        <div id="glossary"></div>
+      </div>
+    </section>
   </div>
 </main>
+
+<div class="dock" id="dock">
+  <div class="v-mic vcap" id="mic-panel" data-mode="idle">
+    <button class="mic" id="mic" aria-label="Start speaking the visit" aria-pressed="false"><svg class="i-mic" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="3" width="6" height="11.5" rx="3" fill="currentColor" stroke="none"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/></svg><svg class="i-stop" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3" fill="currentColor"/></svg><svg class="i-speak" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></button>
+    <div class="wave" id="wave" aria-hidden="true"></div>
+    <div class="cap-main">
+      <p class="v-status" id="status" role="status" aria-live="polite">Tap the mic and say the visit, the way you would tell the nurse.</p>
+      <p class="cap-words" id="cap-words" aria-hidden="true"></p>
+      <div id="ask" class="v-ask" hidden aria-live="polite"></div>
+    </div>
+    <span class="cap-time" id="cap-time" aria-hidden="true"></span>
+    <span class="mic-label" id="mic-label" aria-hidden="true">Tap to speak</span>
+    <p class="mic-mode" id="mic-mode" aria-live="off"></p>
+  </div>
+</div>
 <footer id="foot"></footer>
+<script type="module" src="/js/stage.js"></script>
 <script type="module" src="/js/visit.js"></script>
 </body>
 </html>

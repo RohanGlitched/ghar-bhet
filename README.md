@@ -58,7 +58,7 @@ The mic pauses while the phone speaks, so it never hears itself, and tones mark 
 ### 3. Build a working prototype: "Use a coding tool and Wispr Flow for one narrow use case."
 
 - **One narrow use case, end to end:** a home visit becomes a checked record and, if needed, a referral the nurse sees at once. It works on the live link and with `docker compose up`.
-- **Coding tool:** built during the hackathon (first commit 27 Nov 2026) with a coding tool. About 11,100 lines of our own code and tests: the reader (`understand.js`, about 1,640 lines), the rules (`rules.js`, about 940), the server (about 1,080), the pages, 139 automated tests and a 97-scenario browser voice test. What was built when: [BUILD-LOG.md](BUILD-LOG.md).
+- **Coding tool:** built during the hackathon (first commit 27 Nov 2026) with a coding tool. About 11,100 lines of our own code and tests: the reader (`understand.js`, about 1,640 lines), the rules (`rules.js`, about 940), the server (about 1,080), the pages, 139 automated tests and a 99-scenario browser voice test. What was built when: [BUILD-LOG.md](BUILD-LOG.md).
 - **Wispr Flow:** the visit page's text box works with any dictation tool that types, and Wispr Flow was used for our real-speech test: on the [real speech test page](https://ghar-bhet-194851097912.us-central1.run.app/dictation.html) the builder read 12 test visits aloud through Wispr Flow (and, separately, through Chrome's mic), and the reader was scored on exactly what the engine wrote. Wispr Flow: 70.2% of fields, 8 of 8 danger visits, 0 of 4 false alarms. Chrome's mic: 54.4% of fields, 7 of 8 danger visits. Raw transcripts and scores: [eval/realspeech/](eval/realspeech/) and the [evidence page](https://ghar-bhet-194851097912.us-central1.run.app/evidence).
 
 ### 4. Test it: "A few real users should finish the task unaided."
@@ -76,7 +76,7 @@ The mic pauses while the phone speaks, so it never hears itself, and tones mark 
 | Hearing her voice | The browser's speech recognition: Google's online service in Chrome, Microsoft's in Edge (hi-IN, mr-IN, en-IN). Free, needs a connection; we store no audio. | Typing always works. Any dictation tool that types text works, such as Wispr Flow. India's own speech services (Bhashini; IIT Madras's ASR lists Hindi and Marathi) or open models such as AI4Bharat IndicConformer can be swapped in. Chrome is adding on-device recognition. |
 | Reading the visit | Our rule-based reader, `public/js/understand.js` | Nothing to stop: no AI API, no key, no fee per visit |
 | Danger rules | A fixed, cited table, `public/js/rules.js` (90 rules, rule set mohfw-2026.6) | Versioned in code; an update is a reviewed change, not a model retrain |
-| Speaking alerts | The phone's own voices | Every alert is also on screen as text |
+| Speaking alerts | Google Cloud Text-to-Speech, Chirp 3 HD voices (Hindi, Marathi, English), via our server with no key on the phone (`GB_TTS=google`); cached, with a daily character cap inside the free tier | The phone's own voice takes over offline or if the cloud is slow; every alert is also on screen as text |
 | No signal | Typing works offline | Saved visits wait on the phone and are sent when signal returns |
 | The register | A small Node server; on the live demo it is backed up to the app's own Cloud Storage bucket (free tier) | Runs on any server or a PHC laptop with `docker compose up` (a local JSON file) |
 
@@ -106,7 +106,7 @@ flowchart LR
 npm test                          # reader, every rule threshold, server, known failure cases
 node eval/run.js heldout          # the held-out set with today's rules
 node eval/run.js vignettes        # the guideline cases
-# 97 browser voice scenarios with a fake recogniser:
+# 99 browser voice scenarios with a fake recogniser:
 #   npm i --no-save playwright && npx playwright install chromium
 #   PORT=8091 ALLOW_RESET=1 node server/index.js   (in another terminal)
 npm run e2e -- http://localhost:8091

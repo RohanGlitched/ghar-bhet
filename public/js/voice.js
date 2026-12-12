@@ -13,13 +13,14 @@ let voices = [];
 function loadVoices() { voices = window.speechSynthesis ? speechSynthesis.getVoices() : []; }
 if (typeof window !== "undefined" && window.speechSynthesis) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
 
-/** The best voice for a language: Google's if there is one, then any Indian voice. */
+/** The best voice for a language: a neural "Natural" voice (Edge: Swara, Madhur, Aarohi, Neerja) if there is one,
+ *  then Google's, then any Indian voice. */
 export function pickVoice(lang) {
   if (!voices.length) loadVoices();
   const code = LANGS[lang]?.speech || "en-IN";
   const base = code.split("-")[0];
   const by = (pred) => voices.find(pred);
-  return by((v) => v.lang === code && /google/i.test(v.name)) || by((v) => v.lang === code) || by((v) => v.lang?.replace("_", "-").startsWith(base))
+  return by((v) => v.lang === code && /natural/i.test(v.name)) || by((v) => v.lang === code && /online/i.test(v.name)) || by((v) => v.lang === code && /google/i.test(v.name)) || by((v) => v.lang === code) || by((v) => v.lang?.replace("_", "-").startsWith(base))
     || (lang === "mr" ? pickVoice("hi") : null) // a Hindi voice reads Marathi well
     || (lang === "en" ? by((v) => /^en/.test(v.lang)) : null);
 }
@@ -32,6 +33,9 @@ let speakingToken = 0;
 let active = null;              // the dictation session that is open, if any
 let pauseDepth = 0;
 export const said = { text: "", endedAt: 0, speaking: false };
+/** A short log of what the recogniser heard and what happened to it (shown with ?debug=1). */
+export const heardLog = [];
+export function logHeard(kind, text, extra = "") { heardLog.push({ at: Date.now(), kind, text: String(text || ""), extra: String(extra || "") }); if (heardLog.length > 40) heardLog.shift(); window.dispatchEvent(new Event("gb:heard")); }
 function holdMic() { pauseDepth++; said.speaking = true; if (pauseDepth === 1 && active) active.pause(); }
 function freeMic() {
   pauseDepth = Math.max(0, pauseDepth - 1);
@@ -39,6 +43,26 @@ function freeMic() {
   said.speaking = false; said.endedAt = Date.now();
   if (active) active.resume();
 }
+/* The cloud voice (Google Chirp 3 HD through our own server) when the server has it on;
+   the browser's own voice otherwise, or whenever the cloud line is slow or fails. */
+export const cloud = { on: false, checked: false };
+const clips = new Map(); // lang|text -> object URL
+let clip = null;         // the <audio> playing now
+if (typeof window !== "undefined" && !window.__GB_TIMING && typeof fetch === "function") {
+  fetch("/api/health").then((r) => r.json()).then((j) => { cloud.on = !!j.tts; }).catch(() => {}).finally(() => { cloud.checked = true; });
+}
+async function cloudClip(text, lang, ms = 2500) {
+  const key = `${lang}|${text}`;
+  if (clips.has(key)) return clips.get(key);
+  const r = await fetch("/api/tts", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text, lang }), signal: AbortSignal.timeout(ms) });
+  if (!r.ok) throw new Error("cloud voice " + r.status);
+  const url = URL.createObjectURL(await r.blob());
+  clips.set(key, url);
+  return url;
+}
+/** Fetch lines ahead of time so they play at once (best effort). */
+export function warmVoice(lines, lang) { if (!cloud.on) return; for (const t of lines) if (t) cloudClip(String(t), lang, 15000).catch(() => {}); }
+
 /** Say a line. Resolves when it has been spoken (or the call ended). */
 export function speak(text, lang = "en", { rate = 0.9 } = {}) {
   const my = ++speakingToken;
@@ -47,7 +71,29 @@ export function speak(text, lang = "en", { rate = 0.9 } = {}) {
   holdMic();
   return new Promise((resolve) => {
     let done = false, t = null;
-    const fin = () => { if (done) return; done = true; clearTimeout(t); freeMic(); resolve(); };
+    const fin = () => { if (done) return; done = true; clearTimeout(t); if (clip) { clip.onended = clip.onerror = null; clip = null; } freeMic(); resolve(); };
+    const browserVoice = () => {
+      if (done || my !== speakingToken) return fin();
+      if (!window.speechSynthesis) { t = setTimeout(fin, 400 + text.length * 50); return; }
+      const u = new SpeechSynthesisUtterance(text);
+      const v = pickVoice(lang);
+      if (v) { u.voice = v; u.lang = v.lang; } else u.lang = LANGS[lang]?.speech || "en-IN";
+      u.rate = rate; u.pitch = 1.05;
+      u.onend = fin; u.onerror = fin;
+      clearTimeout(t); t = setTimeout(fin, 3000 + text.length * 120); // some browsers never fire onend
+      speechSynthesis.speak(u);
+      if (my !== speakingToken) fin();
+    };
+    if (cloud.on) {
+      t = setTimeout(fin, 20000 + text.length * 150);
+      cloudClip(String(text), lang).then((url) => {
+        if (done || my !== speakingToken) return fin();
+        const a = new Audio(url); clip = a;
+        a.onended = fin; a.onerror = () => { clip = null; browserVoice(); };
+        a.play().catch(() => { clip = null; browserVoice(); });
+      }).catch(() => browserVoice());
+      return;
+    }
     if (!window.speechSynthesis) { t = setTimeout(fin, 400 + text.length * 50); return; }
     const u = new SpeechSynthesisUtterance(text);
     const v = pickVoice(lang);
@@ -79,7 +125,7 @@ export function isEcho(text, { windowMs = 800 } = {}) {
   for (const w of a) { const k = s.indexOf(w, j); if (k >= 0) { hits++; j = k + 1; } }
   return hits / a.length >= 0.85 && hits / s.length >= 0.6;
 }
-export function hush() { speakingToken++; if (window.speechSynthesis) speechSynthesis.cancel(); }
+export function hush() { speakingToken++; if (window.speechSynthesis) speechSynthesis.cancel(); if (clip) { const a = clip; clip = null; try { a.pause(); } catch {} a.onended && a.onended(); } }
 /** Has the microphone worked at least once on this page? Then the app may open it by itself. */
 export const micState = { granted: false };
 
@@ -119,6 +165,8 @@ export function listen({ lang = "en", timeout = 9000, onInterim } = {}) {
 listen.cancel = () => {};
 
 /** A live microphone level, 0..1, for the "I'm listening" ring. */
+/** The live mic level and spectrum, read each frame by the stage's voice orb. */
+export const meter = { level: 0, freq: null, live: false };
 export async function micMeter(onLevel) {
   if (!navigator.mediaDevices?.getUserMedia) return () => {};
   let stream, ctx, raf;
@@ -126,17 +174,19 @@ export async function micMeter(onLevel) {
     stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
     ctx = new (window.AudioContext || window.webkitAudioContext)();
     const src = ctx.createMediaStreamSource(stream), an = ctx.createAnalyser();
-    an.fftSize = 512; src.connect(an);
-    const buf = new Uint8Array(an.fftSize);
+    an.fftSize = 512; an.smoothingTimeConstant = 0.72; src.connect(an);
+    const buf = new Uint8Array(an.fftSize), freq = new Uint8Array(an.frequencyBinCount);
+    meter.freq = freq; meter.live = true;
     const loop = () => {
-      an.getByteTimeDomainData(buf);
+      an.getByteTimeDomainData(buf); an.getByteFrequencyData(freq);
       let sum = 0; for (const v of buf) { const x = (v - 128) / 128; sum += x * x; }
-      onLevel(Math.min(1, Math.sqrt(sum / buf.length) * 4));
+      meter.level = Math.min(1, Math.sqrt(sum / buf.length) * 4);
+      onLevel(meter.level);
       raf = requestAnimationFrame(loop);
     };
     loop();
   } catch { return () => {}; }
-  return () => { cancelAnimationFrame(raf); stream?.getTracks().forEach((t) => t.stop()); ctx?.close(); };
+  return () => { cancelAnimationFrame(raf); meter.live = false; meter.level = 0; stream?.getTracks().forEach((t) => t.stop()); ctx?.close(); };
 }
 
 /* small sounds for the phone */
@@ -237,7 +287,8 @@ export function dictate({ lang = "hi", onInterim, onPhrase, onError, onPause, on
         const t = r[0].transcript.trim();
         if (r.isFinal) {
           if (!t) continue;
-          if (!(keep && keep(t)) && isEcho(t)) { onEcho && onEcho(t); continue; }
+          if (!(keep && keep(t)) && isEcho(t)) { logHeard("echo", t, said.speaking ? "phone was speaking" : `within ${Date.now() - said.endedAt} ms of: ${said.text.slice(0, 60)}`); onEcho && onEcho(t); continue; }
+          logHeard("heard", t, rec.lang);
           S.heard = true; S.lastHeard = Date.now();
           finalText += (finalText ? " " : "") + t;
           onPhrase && onPhrase(t, finalText);
@@ -248,6 +299,7 @@ export function dictate({ lang = "hi", onInterim, onPhrase, onError, onPause, on
       if (interim || S.heard) { if ((S.holdUntil || 0) > Date.now()) arm(S.holdUntil - Date.now()); else armAfterSpeech(); }
     };
     rec.onerror = (e) => {
+      logHeard("error", e.error);
       if (e.error === "no-speech" || e.error === "aborted") return;
       S.error = e.error;
       onError && onError(e.error);

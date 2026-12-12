@@ -5,132 +5,49 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nurse's board · Ghar Bhet</title>
 <meta name="description" content="The nurse's view: open referrals arriving live from village health workers' spoken visits, who is due a home visit today, and the village register.">
-<meta name="theme-color" content="#f4f1e8" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#121417" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15181B" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:image" content="/og.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@500&family=Patrick+Hand&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/app.css">
 <link rel="modulepreload" href="/js/ask.js"><link rel="modulepreload" href="/js/understand.js"><link rel="modulepreload" href="/js/voice.js"><link rel="modulepreload" href="/js/ui.js">
-<style>
-  .b-wrap { padding-top: 26px; padding-bottom: 48px; }
-  .b-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
-  .b-head h1 { font-family: var(--serif); font-weight: 600; font-size: clamp(30px, 3.4vw, 42px); margin: 0; line-height: 1.1; }
-  .b-head p { margin: 6px 0 0; max-width: 70ch; }
-  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 20px; }
-  @media (max-width: 700px) { .stats { grid-template-columns: repeat(2, 1fr); } }
-  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; }
-  .stat b { display: block; font-family: var(--mono); font-weight: 500; font-size: 34px; line-height: 1.05; }
-  .stat span { font-size: 14px; color: var(--ink-2); }
-  .stat small { display: block; font-size: 14px; color: var(--ink-3); margin-top: 4px; line-height: 1.35; }
-  .stat.hot b { color: var(--refer-text); }
-  .b-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 22px; align-items: start; }
-  @media (max-width: 960px) { .b-grid { grid-template-columns: 1fr; } }
-  .col { display: grid; gap: 12px; }
-  .col > h2 { font-size: 17px; margin: 0; display: flex; gap: 10px; align-items: center; }
-  .col > h2.later { margin-top: 10px; }
-  .ref { background: var(--card); border: 1px solid var(--line); border-left: 6px solid var(--refer); border-radius: 16px; padding: 14px 16px; }
-  .ref.seen { border-left-color: var(--line-2); }
-  .ref.seen h3, .ref.seen ul { opacity: .8; }
-  .ref.arrive { animation: arrive 1.2s ease-out; }
-  @keyframes arrive { 0% { transform: translateY(-8px); box-shadow: 0 0 0 4px var(--refer-soft); } 100% { transform: none; box-shadow: none; } }
-  .ref-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px 12px; flex-wrap: wrap; }
-  .ref h3 { margin: 0 0 4px; font-family: var(--serif); font-size: 21px; font-weight: 600; }
-  .ref .stamp { font-size: 13px; padding: 3px 10px; border-width: 3px; flex: none; margin-top: 2px; }
-  .ref ul { margin: 6px 0 10px; padding-left: 18px; font-size: 15px; color: var(--ink-2); }
-  .ref .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-  .due { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; display: grid; gap: 6px; }
-  .due-top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; flex-wrap: wrap; }
-  .due-top b { font-size: 17px; }
-  .plan { display: flex; gap: 4px; flex-wrap: wrap; }
-  .plan span, .legend i { font-family: var(--mono); font-size: 14px; padding: 2px 7px; border-radius: 999px; background: var(--paper-2); color: var(--ink-2); font-style: normal; }
-  .plan span.done, .legend i.done { background: var(--ok-soft); color: var(--ok); }
-  .plan span.due, .legend i.due { background: var(--voice); color: var(--voice-ink); font-weight: 600; }
-  .plan span.over, .legend i.over { background: var(--refer-soft); color: var(--refer-text); }
-  .legend { display: flex; gap: 6px 10px; flex-wrap: wrap; font-size: 13px; color: var(--ink-3); align-items: center; margin: -4px 0 0; }
-  .reg-wrap { margin-top: 28px; }
-  .reg-wrap h2 { font-size: 17px; margin: 0 0 10px; }
-  .register td.name { font-size: 22px; }
-  .register td small { font-family: var(--sans); font-size: 13px; color: var(--ink-3); display: block; }
-  .register .pill { font-size: 14px; }
-  .reg-cards { list-style: none; margin: 0; padding: 0; display: none; }
-  .reg-cards li { padding: 10px 12px; border-bottom: 1px solid var(--reg-rule); display: grid; gap: 2px; }
-  .reg-cards li:last-child { border-bottom: 0; }
-  .reg-cards .l1 { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  .reg-cards .l1 b { font-family: var(--hand); font-weight: 400; font-size: 22px; color: var(--reg-ink); line-height: 1.2; }
-  .reg-cards .l2 { font-size: 14px; color: var(--ink-2); }
-  @media (max-width: 620px) { .register table { display: none; } .reg-cards { display: block; } .reg-head span:last-child { display: none; } }
-  .empty { color: var(--ink-3); font-size: 15px; padding: 14px; border: 1px dashed var(--line-2); border-radius: 14px; margin: 0; }
-  /* the ask panel stays dark in both themes, like the visit page's mic */
-  .ask { background: var(--mic-bg); color: var(--mic-ink); border: 1px solid var(--line); border-radius: 22px; padding: 16px 18px; margin-bottom: 20px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 16px; align-items: center; }
-  .ask .mic { width: 64px; height: 64px; border-radius: 50%; border: 0; background: var(--voice); color: var(--voice-ink); cursor: pointer; display: grid; place-items: center; grid-row: span 2; }
-  .ask .mic:focus-visible { outline: 3px solid var(--mic-ink); outline-offset: 4px; box-shadow: none; }
-  .ask .mic.on { animation: askring 1.4s infinite; }
-  @keyframes askring { 0% { box-shadow: 0 0 0 0 rgba(242, 183, 5, .55); } 70% { box-shadow: 0 0 0 16px rgba(242, 183, 5, 0); } 100% { box-shadow: 0 0 0 0 rgba(242, 183, 5, 0); } }
-  @media (prefers-reduced-motion: reduce) { .ask .mic.on { animation: none; outline: 3px solid var(--voice); outline-offset: 4px; } }
-  .ask-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .ask-top b { font-size: 17px; }
-  .ask .seg { background: color-mix(in srgb, var(--mic-ink) 14%, transparent); }
-  .ask .seg button { color: color-mix(in srgb, var(--mic-ink) 85%, transparent); padding: 5px 12px; font-size: 15px; }
-  .ask .seg button[aria-pressed="true"] { background: var(--mic-ink); color: var(--mic-bg); }
-  .ask-heard { margin: 0; font-size: 15px; color: color-mix(in srgb, var(--mic-ink) 80%, transparent); min-height: 1.4em; }
-  .ask-heard.err { background: var(--alert-bg); color: #fff; padding: 6px 10px; border-radius: 10px; font-weight: 600; }
-  .ask-chips { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
-  .ask-chips button { font: inherit; font-size: 15px; border: 1px solid color-mix(in srgb, var(--mic-ink) 35%, transparent); background: none; color: var(--mic-ink); border-radius: 999px; padding: 6px 14px; cursor: pointer; min-height: 44px; }
-  .ask-chips button:hover { border-color: var(--voice); }
-  .ask-chips button small { display: block; font-size: 12px; color: color-mix(in srgb, var(--mic-ink) 65%, transparent); }
-  .ask-out { grid-column: 1 / -1; background: var(--card); color: var(--ink); border-radius: 14px; padding: 12px 14px; margin-top: 8px; }
-  .ask-out p { margin: 0; font-size: 17px; line-height: 1.45; }
-  .ask-out p.thinking { color: var(--ink-3); }
-  .ask-out ul { margin: 8px 0 0; padding-left: 18px; font-size: 15px; color: var(--ink-2); }
-  .ask-out .hear { margin-top: 8px; }
-  @media (max-width: 520px) { .ask { padding: 14px; gap: 6px 12px; } .ask .mic { width: 56px; height: 56px; } .ask-heard { grid-column: 1 / -1; } .ask-chips button { font-size: 14px; padding: 5px 10px; } }
-  .ref.urgent { border-left-color: var(--urgent-bg); box-shadow: 0 0 0 2px var(--refer-soft); }
-  .ref .stamp.urgent { font-size: 13px; }
-  .outcome { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); }
-  .outcome .faint { margin-right: 4px; }
-  .outcome button { font: inherit; font-size: 14px; font-weight: 600; min-height: 44px; padding: 6px 12px; border-radius: 12px; border: 1.5px solid var(--line-2); background: none; color: var(--ink); cursor: pointer; }
-  .outcome button.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-  .outcome button[disabled] { opacity: .5; }
-  .fu-wrap { display: grid; gap: 12px; margin-bottom: 8px; }
-  .fu-wrap > h2 { font-size: 17px; margin: 0; }
-  .fu { border-left: 6px solid var(--watch); }
-  .ref-do { margin: 8px 0 2px; font-size: 18px; font-weight: 700; line-height: 1.3; }
-  .ref.urgent .ref-do { color: var(--refer-text); }
-  .ref-signs { margin: 0 0 6px; font-size: 15px; color: var(--ink-2); }
-  .ref-body .kyun > summary { min-height: 44px; display: flex; align-items: center; gap: 8px; }
-  .show-all .alert-do { display: none; }
-  .ref-body { font-size: 15px; color: var(--ink-2); padding-bottom: 8px; }
-  .seen-line { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 0 14px; }
-  .seen-line > summary { cursor: pointer; min-height: 48px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-  .seen-line > summary span { color: var(--ink-3); font-size: 14px; }
-  .seen-line[open] { padding-bottom: 12px; }
-  @media (max-width: 620px) { .ask-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; } .ask-chips button { flex: none; } }
-  .reg-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
-  .reg-top h2 { margin: 0 !important; }
-  .gloss-card { margin-top: 24px; }
-  .ask-out .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-</style>
+<link rel="stylesheet" href="/css/body.css">
+<link rel="stylesheet" href="/css/anm.css">
+<link rel="modulepreload" href="/js/village.js"><link rel="modulepreload" href="/js/ask-orb.js">
 </head>
 <body>
 <header id="top"></header>
 <main class="wrap b-wrap" id="board">
   <div class="b-head">
-    <div><h1 id="vname">The nurse's board</h1>
-      <p class="muted">For the nurse (ANM, auxiliary nurse-midwife) who looks after the village's mothers and babies. Referrals from the village health workers' spoken visits arrive here live.</p>
+    <h1 id="vname">The nurse's board</h1>
+    <div class="b-intro"><p class="muted">For the nurse (ANM, auxiliary nurse-midwife) who looks after the village's mothers and babies. Referrals from the village health workers' spoken visits arrive here live.</p>
       <p class="faint" id="vmeta">Loading the village register…</p><p class="faint" id="demo-note" hidden></p></div>
-    <span class="pill" id="live-pill" role="status">Connecting…</span>
   </div>
-  <section class="ask" aria-label="Ask the board out loud">
-    <button class="mic" id="ask-mic" aria-label="Ask the board a question out loud" aria-pressed="false"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21.5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
-    <div class="ask-top"><b>Ask the board out loud</b>
-      <div class="seg" role="group" aria-label="Language you ask in"><button data-alang="hi" aria-pressed="true">Hindi</button><button data-alang="mr" aria-pressed="false">Marathi</button><button data-alang="en" aria-pressed="false">English</button></div></div>
-    <p class="ask-heard" id="ask-heard" aria-live="polite"></p>
-    <div class="ask-chips" id="ask-chips"></div>
-    <div class="ask-out" id="ask-out" hidden aria-live="polite"></div>
-  </section>
-  <div class="stats" id="stats"></div>
+  <div class="b-hero">
+    <section class="vmap" id="vmap" aria-labelledby="vmap-h">
+      <div class="vmap-head">
+        <div><h2 id="vmap-h">The village map</h2><p>A sketch of the sample village, not to scale. Each house is one mother or baby. Tap a house to see her last visit.</p></div>
+        <span class="pill" id="live-pill" role="status">Connecting…</span>
+      </div>
+      <div class="vmap-body"><div class="vmap-stage" id="vmap-stage"></div><div class="vmap-sheet" id="vmap-sheet" role="region" aria-labelledby="vs-h" hidden></div></div>
+      <ul class="vmap-key" id="vmap-key" aria-label="Map key"></ul>
+    </section>
+    <div class="b-side">
+      <section class="ask" id="ask" aria-label="Ask the board out loud">
+        <div class="ask-row">
+          <button class="mic" id="ask-mic" aria-label="Ask the board a question out loud" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/></svg></button>
+          <div class="ask-orb"><canvas id="ask-orb" aria-hidden="true"></canvas></div>
+          <div class="ask-top"><b>Ask the board out loud</b><p class="ask-heard" id="ask-heard" aria-live="polite"></p></div>
+        </div>
+        <div class="seg ask-lang" role="group" aria-label="Language you ask in"><button data-alang="hi" aria-pressed="true">Hindi</button><button data-alang="mr" aria-pressed="false">Marathi</button><button data-alang="en" aria-pressed="false">English</button></div>
+        <div class="ask-chips" id="ask-chips"></div>
+        <div class="ask-out" id="ask-out" hidden aria-live="polite"></div>
+      </section>
+      <div class="stats" id="stats"></div>
+    </div>
+  </div>
   <div class="b-grid">
     <section class="col" aria-label="Referrals">
       <div class="fu-wrap" id="fu-wrap" hidden><h2 id="fu-h">Referrals stuck: visit again today</h2><p class="faint" style="margin:-6px 0 0">The family did not go, nobody could be reached, or no outcome was recorded. Ask the health worker to visit again today.</p><div class="col" id="followups"></div></div>
@@ -155,10 +72,14 @@
 import { mountChrome, api, esc, ago, glossaryHTML, referHTML, sessionId } from "/js/ui.js";
 import * as R from "/js/rules.js";
 import { answer, findPerson, toWatch, statusEn, reason, isUrgentRef, OUTCOME_LABEL, groupAlerts } from "/js/ask.js";
-import { dictate, speak, hush, support } from "/js/voice.js";
+import { dictate, speak, hush, support, micMeter } from "/js/voice.js";
+import { mountVillage } from "/js/village.js";
+import { mountOrb } from "/js/ask-orb.js";
 import { romanize } from "/js/understand.js";
 mountChrome("/anm");
 const $ = (s) => document.querySelector(s);
+const village = mountVillage($("#vmap"));
+mountOrb($("#ask-orb"), $("#ask-mic"), $("#ask"));
 let S = null, seenIds = new Set(), firstPaint = true, interacted = false, announce = [], lastSeen = null;
 const KIND = { baby: "Newborn", pregnant: "Pregnant", mother: "After birth" };
 const who = (p) => p.kind === "baby" ? `${esc(p.name)}'s baby` : esc(p.name);
@@ -212,7 +133,7 @@ function paint() {
   const nUrgent = open.filter(isUrgentRef).length;
   const watchNames = watch.map((p) => (p.kind === "baby" ? `${p.name}'s baby` : p.name));
   const nRef = watch.filter((p) => p.last.refer).length;
-  $("#stats").innerHTML = [[open.length, `new referral${open.length === 1 ? "" : "s"} not yet read${nUrgent ? `, ${nUrgent} go now` : ""}`, open.length ? "hot" : "", ""], [watch.length, `to keep an eye on (${nRef} referred, ${watch.length - nRef} to watch)`, "", watchNames.join(", ")], [t.dueToday, "visits due today", "", ""], [t.visitsThisWeek, "visits this week", "", ""]]
+  $("#stats").innerHTML = [[open.length, `new referral${open.length === 1 ? "" : "s"} not yet read${nUrgent ? `, ${nUrgent} go now` : ""}`, open.length ? "hot" : "", ""], [watch.length, `to keep an eye on (${nRef} referred, ${watch.length - nRef} to watch)`, watch.length ? "warm" : "", watchNames.join(", ")], [t.dueToday, "visits due today", "", ""], [t.visitsThisWeek, "visits this week", "", ""]]
     .map(([n, l, c, names]) => `<div class="stat ${c}"><b>${n}</b><span>${l}</span>${names ? `<small>${esc(names)}</small>` : ""}</div>`).join("");
   $("#open-h").textContent = `Open referrals (${open.length})`;
   $("#refs").innerHTML = open.length ? open.map(refCard).join("") : `<p class="empty">No open referrals. When a health worker's visit finds a danger sign, it appears here at once.</p>`;
@@ -246,6 +167,7 @@ function paint() {
       <td>${p.visits}</td></tr>`).join("");
   $("#reg-cards").innerHTML = rows.map((p) => `<li><div class="l1"><b>${who(p)}</b>${result(p)}</div><div class="l2">${p.kind === "baby" ? "Newborn, " : ""}${esc(statusEn(p))} · ${p.last ? `last visit ${ago(p.last.at)}` : "no visit yet"} · ${p.visits} visit${p.visits === 1 ? "" : "s"}</div></li>`).join("");
   firstPaint = false;
+  village.render(S);
   drawChips();
   // a new referral that arrived live is said out loud (only after a tap, so the browser allows sound)
   while (announce.length) {
@@ -284,6 +206,7 @@ async function start() {
   es.addEventListener("state", (e) => { S = JSON.parse(e.data); paint(); });
   es.addEventListener("visit", (e) => {
     const v = JSON.parse(e.data);
+    village.arrive(v);
     if (!v.refer) return;
     announce.push(v.id);
     if (interacted) { try { const a = new AudioContext(); const o = a.createOscillator(), g = a.createGain(); o.frequency.value = 880; g.gain.value = .05; o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime + .18); } catch {} }
@@ -365,11 +288,12 @@ $("#ask-mic").addEventListener("click", async () => {
   if (!support().stt) { heard.textContent = "This browser can't listen. Tap a question below, or open this page in Chrome or Edge."; heard.className = "ask-heard err"; return; }
   hush(); btn.classList.add("on"); btn.setAttribute("aria-label", "Stop listening"); btn.setAttribute("aria-pressed", "true");
   heard.className = "ask-heard"; heard.textContent = "Listening…";
-  let err = null;
+  let err = null, stopMeter = null;
+  if (!/Android|iPhone|iPad/.test(navigator.userAgent)) micMeter(() => {}).then((s) => { if (session) stopMeter = s; else s && s(); });
   session = dictate({ lang: ALANG, quietMs: 1500, firstMs: 8000,
     onInterim: (i, f) => { heard.textContent = romanize((f + " " + i).trim()) || "Listening…"; },
     onError: (e) => { err = e; heard.textContent = MIC_ERR[e] || `Couldn't hear (${e}). Tap the mic to try again.`; heard.className = "ask-heard err"; } });
-  const text = await session.done; session = null;
+  const text = await session.done; session = null; if (stopMeter) { stopMeter(); stopMeter = null; }
   btn.classList.remove("on"); btn.setAttribute("aria-label", "Ask the board a question out loud"); btn.setAttribute("aria-pressed", "false");
   if (text) respond(text);
   else if (!err) heard.textContent = "Didn't hear a question. Mic off. Tap the mic and try again, or tap a question below.";

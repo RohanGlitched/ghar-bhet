@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>For judges · Ghar Bhet</title>
+<meta name="description" content="Test Ghar Bhet yourself: speak, type or dictate a home visit, watch the real reader and rules run in your browser, and try to break it.">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15181B" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta property="og:image" content="/og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/app.css">
+<link rel="stylesheet" href="/css/body.css">
+<link rel="stylesheet" href="/css/judges.css">
+<link rel="modulepreload" href="/js/understand.js"><link rel="modulepreload" href="/js/rules.js"><link rel="modulepreload" href="/js/body.js"><link rel="modulepreload" href="/js/voice.js"><link rel="modulepreload" href="/js/ui.js">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="j-mic" viewBox="0 0 24 24"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/></symbol>
+  <symbol id="j-keys" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h.01M9.5 10h.01M13 10h.01M16.5 10h.01M8 14h8"/></symbol>
+  <symbol id="j-split" viewBox="0 0 24 24"><rect x="2.5" y="5" width="7" height="14" rx="2"/><rect x="12" y="5" width="9.5" height="14" rx="2"/><path d="M12 10h9.5"/></symbol>
+  <symbol id="j-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="j-dash" viewBox="0 0 24 24"><path d="M6 12h12"/></symbol>
+  <symbol id="j-speaker" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
+  <symbol id="j-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></symbol>
+  <symbol id="j-ext" viewBox="0 0 24 24"><path d="M10 5.5H6A1.5 1.5 0 0 0 4.5 7v11A1.5 1.5 0 0 0 6 19.5h11a1.5 1.5 0 0 0 1.5-1.5v-4"/><path d="M14 4.5h5.5V10M19.5 4.5 11 13"/></symbol>
+</svg>
+<header id="top"></header>
+<main id="main" class="jx">
+
+  <!-- 1. Start here -->
+  <section class="j-hero" id="start" aria-labelledby="j-h1">
+    <div class="wrap j-hero-in">
+      <div class="j-hero-copy">
+        <p class="kicker"><span class="dot" aria-hidden="true"></span>For mentors and the jury, India Runs on Voice</p>
+        <h1 id="j-h1">Test it yourself. Then try to break it.</h1>
+        <p class="j-lead">The real reader and the real rules run in your browser. No AI model, no API key, no script to follow.</p>
+        <ol class="ways" aria-label="Three ways to test">
+          <li><a class="way main" href="/visit">
+            <span class="way-ic"><svg width="22" height="22" aria-hidden="true"><use href="#j-mic"/></svg></span>
+            <span class="way-t"><b>Speak a visit</b><small>Chrome or Edge. Allow the mic. A headset helps in the hall.</small></span>
+          </a></li>
+          <li><a class="way" href="#bench">
+            <span class="way-ic"><svg width="22" height="22" aria-hidden="true"><use href="#j-keys"/></svg></span>
+            <span class="way-t"><b>Type or dictate</b><small>Any browser. Wispr Flow or the keyboard mic can type into the box.</small></span>
+          </a></li>
+          <li><a class="way" href="/demo">
+            <span class="way-ic"><svg width="22" height="22" aria-hidden="true"><use href="#j-split"/></svg></span>
+            <span class="way-t"><b>Watch it live</b><small>The phone and the nurse's board, side by side.</small></span>
+          </a></li>
+        </ol>
+      </div>
+
+      <aside class="run60" aria-labelledby="run60-h">
+        <div class="run60-head"><h2 id="run60-h">The 60-second run</h2><span class="mono">on /visit, Hindi, newborn</span></div>
+        <p class="run60-label">Say this</p>
+        <q class="run60-say" id="script-say" lang="hi-Latn"></q>
+        <div class="run60-acts">
+          <a class="btn voice" id="script-go" href="/visit"><svg width="18" height="18" aria-hidden="true" class="ic"><use href="#j-mic"/></svg>Open the visit with it</a>
+          <button class="btn ghost" type="button" id="script-bench">Load into the bench</button>
+        </div>
+        <ol class="steps" aria-label="What you should see">
+          <li><b>The record fills</b><span id="s-fill" class="mono"></span></li>
+          <li><b>The baby gets pins</b><span>Each value is drawn where it belongs on the body.</span></li>
+          <li><b>It shows the verdict and says it out loud</b><span id="s-verdict"></span></li>
+          <li><b>It asks for the temperature</b><span>Answer by voice: <q lang="hi-Latn">37.8</q>, or <q lang="hi-Latn">pata nahi</q>.</span></li>
+          <li><b>Say <q lang="hi-Latn">save karo</q>, then <q lang="hi-Latn">haan</q></b><span>It confirms out loud before it saves.</span></li>
+          <li><b>The nurse's board has it</b><span><a href="/anm">Open the board</a>. The referral is at the top.</span></li>
+        </ol>
+      </aside>
+    </div>
+  </section>
+
+  <nav class="j-sub" aria-label="On this page">
+    <div class="wrap j-sub-in">
+      <a href="#bench">Test bench</a><a href="#break">Try to break it</a><a href="#depth">What holds it up</a><a href="#criteria">Criteria map</a>
+    </div>
+  </nav>
+
+  <!-- 2. The live test bench -->
+  <section class="j-sec" id="bench" aria-labelledby="bench-h">
+    <div class="wrap">
+      <div class="j-head">
+        <h2 class="h2" id="bench-h">The live test bench</h2>
+        <p class="j-sub-lead">Type, paste, dictate or speak a visit. It is read on every keystroke.</p>
+      </div>
+
+      <div class="bench">
+        <div class="bench-in">
+          <div class="bench-picks">
+            <div class="pick"><span class="pick-l" id="bl-type">Visit</span>
+              <div class="seg" role="group" aria-labelledby="bl-type" id="b-type">
+                <button type="button" data-type="newborn" aria-pressed="true">Newborn</button><button type="button" data-type="anc" aria-pressed="false">Pregnancy</button><button type="button" data-type="pnc" aria-pressed="false">After birth</button>
+              </div></div>
+            <div class="pick"><span class="pick-l" id="bl-lang">Language</span>
+              <div class="seg" role="group" aria-labelledby="bl-lang" id="b-lang">
+                <button type="button" data-lang="hi" aria-pressed="true">Hindi</button><button type="button" data-lang="mr" aria-pressed="false">Marathi</button><button type="button" data-lang="en" aria-pressed="false">English</button>
+              </div></div>
+          </div>
+
+          <div class="saybox">
+            <label class="sr" for="b-text">The visit, as she would say it</label>
+            <textarea id="b-text" rows="3" spellcheck="false" autocomplete="off" autocapitalize="sentences" placeholder="For example: Sunita ka baby 7 din ka hai, wajan dedh kilo, doodh kam pee raha hai"></textarea>
+            <div class="saybox-bar">
+              <button type="button" class="micb" id="b-mic" aria-pressed="false"><svg width="18" height="18" aria-hidden="true"><use href="#j-mic"/></svg><span id="b-mic-l">Speak</span></button>
+              <span class="mic-note" id="b-mic-note" aria-live="polite"></span>
+              <span class="timing mono" id="b-time" aria-live="off"></span>
+            </div>
+          </div>
+
+          <div class="bench-acts">
+            <a class="btn voice" id="b-go" href="/visit">Continue this on the visit page</a>
+            <button type="button" class="btn ghost" id="b-hear" disabled><svg width="18" height="18" aria-hidden="true" class="ic"><use href="#j-speaker"/></svg>Hear the warning</button>
+            <button type="button" class="btn ghost" id="b-clear">Clear</button>
+          </div>
+        </div>
+
+        <div class="verdict" id="b-verdict" role="status" aria-live="polite"></div>
+
+        <div class="bench-out">
+          <div class="bench-body" aria-label="The record drawn on the body"><div id="b-body"></div></div>
+          <div class="bench-read">
+            <section class="pane">
+              <h3>Heard</h3>
+              <p class="heard" id="b-heard" lang="hi-Latn"></p>
+            </section>
+            <section class="pane">
+              <h3>Record <span class="h3-note">each value with her exact words; hover to see them above</span></h3>
+              <div class="rec" id="b-rec"></div>
+            </section>
+            <section class="pane">
+              <h3>Rules that fired <span class="h3-note" id="b-fired-n"></span></h3>
+              <ol class="fired" id="b-fired"></ol>
+            </section>
+            <section class="pane" id="b-left-p">
+              <h3>Not understood, or asked back</h3>
+              <ul class="left" id="b-left"></ul>
+            </section>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Try to break it -->
+  <section class="j-sec" id="break" aria-labelledby="break-h">
+    <div class="wrap">
+      <div class="j-head j-head-row">
+        <div>
+          <h2 class="h2" id="break-h">Try to break it</h2>
+          <p class="j-sub-lead">Hard, real cases. Click one to load it into the bench, or run it through the full voice loop.</p>
+        </div>
+        <p class="tally" id="tally" aria-live="polite"></p>
+      </div>
+      <div class="cases" id="cases"></div>
+
+      <div class="lines-wrap">
+        <h3 class="j-h3">Exact lines</h3>
+        <p class="j-note">Each threshold is from the rule table. Load the value on the line, then one step across it.</p>
+        <div class="lines" id="lines" role="table" aria-label="Thresholds at the exact line"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. What holds it up -->
+  <section class="j-sec" id="depth" aria-labelledby="depth-h">
+    <div class="wrap">
+      <div class="j-head">
+        <h2 class="h2" id="depth-h">What holds it up</h2>
+        <p class="j-sub-lead">The logic, data and fallbacks under the voice.</p>
+      </div>
+
+      <ul class="stats" id="stats" aria-label="The rule table, counted live"></ul>
+
+      <div class="pillars">
+        <article class="pillar">
+          <h3>A reader, not a model</h3>
+          <p>Plain JavaScript turns her words into the record. The same words always give the same record.</p>
+          <p class="proof mono" id="p-det"></p>
+        </article>
+        <article class="pillar">
+          <h3>Her words, kept</h3>
+          <p>Every value keeps the exact span it came from, so the nurse can check it. See the right column of the bench's record.</p>
+        </article>
+        <article class="pillar">
+          <h3>Cited, fixed rules</h3>
+          <p>Each flag names its Health Ministry manual or 2026 guideline and threshold.</p>
+          <a class="more" href="/how#rules-title">Every rule, with threshold and source</a>
+        </article>
+        <article class="pillar">
+          <h3>Never silent</h3>
+          <p>Words it can't read are shown as not understood. A value that looks wrong is asked back out loud.</p>
+        </article>
+      </div>
+
+      <div class="two">
+        <div class="block">
+          <h3 class="j-h3">Say these, mid-visit</h3>
+          <p class="j-note">The answer loop on <a href="/visit">/visit</a>. Hindi shown; Marathi and English work too.</p>
+          <dl class="cmds">
+            <div><dt lang="hi-Latn">haan · nahi</dt><dd>Answers a yes or no question</dd></div>
+            <div><dt lang="hi-Latn">nahi nahi, 37.8</dt><dd>Corrects the value she just said</dd></div>
+            <div><dt lang="hi-Latn">ruko</dt><dd>Waits while she measures, up to 2 minutes</dd></div>
+            <div><dt lang="hi-Latn">chhodo</dt><dd>Skips this question</dd></div>
+            <div><dt lang="hi-Latn">pata nahi</dt><dd>Marks it as not checked</dd></div>
+            <div><dt lang="hi-Latn">save karo</dt><dd>Saves after a spoken <q lang="hi-Latn">haan</q></dd></div>
+            <div><dt lang="hi-Latn">padh ke sunao</dt><dd>Reads the record back</dd></div>
+            <div><dt lang="hi-Latn">bas · naya</dt><dd>Closes the mic · starts the next visit</dd></div>
+          </dl>
+        </div>
+        <div class="block">
+          <h3 class="j-h3">No signal? It still saves</h3>
+          <p class="j-note">The offline outbox, tested in four steps.</p>
+          <ol class="offline">
+            <li>Turn off Wi-Fi on this device.</li>
+            <li>On <a href="/visit">/visit</a>, type a visit and save it.</li>
+            <li>It says it is saved on this phone, waiting to send.</li>
+            <li>Turn Wi-Fi back on. It sends, and <a href="/anm">the board</a> shows it.</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="measured">
+        <div class="measured-head">
+          <h3 class="j-h3">Measured, first runs only</h3>
+          <p class="j-note" id="m-tests"></p>
+        </div>
+        <div class="tblwrap"><table class="mt" id="m-table"><caption class="sr">Test results from the published eval files</caption></table></div>
+        <p class="honest" id="m-honest"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Criteria map -->
+  <section class="j-sec" id="criteria" aria-labelledby="crit-h">
+    <div class="wrap">
+      <div class="j-head">
+        <h2 class="h2" id="crit-h">Criteria map</h2>
+        <p class="j-sub-lead">Each criterion, in the organisers' words, and where to see it.</p>
+      </div>
+      <div class="crit" id="crit"></div>
+    </div>
+  </section>
+
+  <!-- 6. Links -->
+  <section class="j-end" aria-label="Links">
+    <div class="wrap j-end-in">
+      <p>Everything else</p>
+      <ul>
+        <li><a href="https://github.com/RohanGlitched/ghar-bhet">Source code on GitHub<svg width="14" height="14" aria-hidden="true"><use href="#j-ext"/></svg></a></li>
+        <li><a href="/evidence">Test results</a></li>
+        <li><a href="/how">Rules and method</a></li>
+        <li><a href="/anm">Nurse's board</a></li>
+        <li><a href="/demo">Live demo</a></li>
+      </ul>
+    </div>
+  </section>
+</main>
+<footer id="foot"></footer>
+<script type="module" src="/js/judges.js"></script>
+</body>
+</html>

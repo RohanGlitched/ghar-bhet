@@ -151,6 +151,28 @@ await run("loose save regex is gone (sevan, own Marathi alert)", async () => {
   await ctx.close();
 });
 
+/* Dec 12: the owner's own session through Chrome's Hindi recogniser, phrase for phrase as it was heard */
+await run("real Chrome Hindi forms (se karo, aisa kuch nahi)", async () => {
+  const { ctx, page } = await open("/visit?type=newborn&lang=hi");
+  await tapMic(page);
+  await say(page, "सुनीता का बेबी 7 दिन का है वजन 2 किलो 700 ग्राम तापमान 36.8 साँस 48 दूध ठीक पी रहा है");
+  const onDanger = await until(page, () => window.__gb().asking === "danger", null, 15000);
+  if (process.env.GB_DEBUG) console.log(JSON.stringify(await gb(page)));
+  const before = (await spoken(page)).length;
+  await until(page, () => window.__gb().mode === "answer" && window.__sr.current?.running);
+  await say(page, "नहीं ऐसा कुछ नहीं है");
+  await sleep(600);
+  const s1 = await gb(page);
+  const reprompted = (await spoken(page)).slice(before).some((t) => /समझ नहीं आया/.test(t));
+  ok("'nahi aisa kuch nahi hai' answers the danger question as no", !reprompted && s1.record.symptoms?.chest_indrawing === false, `reprompted=${reprompted} syms=${JSON.stringify(s1.record.symptoms)}`);
+  // "save karo" as Chrome writes it
+  await until(page, () => window.__sr.current?.running && !window.speechSynthesis.speaking);
+  await say(page, "से करो");
+  const asked = await until(page, () => window.__gb().pending === "save");
+  ok("'se karo' (Chrome's spelling of save karo) asks to save", !!asked, `pending=${(await gb(page)).pending}`);
+  await ctx.close();
+});
+
 await run("nahi cancels a voice save", async () => {
   const { ctx, page } = await open("/visit?type=newborn&lang=hi");
   await tapMic(page);
@@ -567,21 +589,24 @@ await run("phone layout", async () => {
   const { ctx, page } = await open("/visit?example=1", { width: 390, height: 844, timing: { ...FAST } });
   await page.waitForFunction(() => window.__gb().utter >= 3 && window.__gb().flags.length, null, { timeout: 15000 });
   await sleep(400);
-  await page.evaluate(() => scrollTo(0, 0));
-  await sleep(300);
+  // the referral block now leads the sheet, so the bar only shows once it is scrolled out of view
+  await page.evaluate(() => document.querySelector("#village").scrollIntoView({ block: "center" }));
+  await sleep(500);
   const bar = await page.evaluate(() => { const b = document.querySelector("#refer-bar"); const r = b.getBoundingClientRect(); return { hidden: b.hidden, off: b.classList.contains("off"), text: b.innerText, top: r.top, h: r.height }; });
   const badge = await page.evaluate(() => document.querySelector('.bottom-bar a[href="/visit"] .badge')?.textContent);
   await page.click("#refer-bar a");
   await sleep(900);
   const inView = await page.evaluate(() => { const r = (document.querySelector("#alert-refer") || document.querySelector("#alert")).getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; });
   const intro = await page.evaluate(() => ({ lines: Math.round(document.querySelector(".v-intro p").getBoundingClientRect().height / 24), how: !document.querySelector(".how-to").open, side: !document.querySelector(".side-d").open, src: [...document.querySelectorAll(".src-d")].every((d) => !d.open) }));
-  ok("phone: sticky refer bar under the header jumps to the alert; red badge on the visit tab", !bar.hidden && !bar.off && /REFER TODAY|GO NOW/.test(bar.text) && bar.top >= 55 && bar.top < 80 && +badge >= 1 && inView, JSON.stringify({ bar, badge, inView }));
+  ok("phone: sticky refer bar under the header jumps to the alert; red badge on the visit tab", !bar.hidden && !bar.off && /refer today|go now/i.test(bar.text) && bar.top >= 55 && bar.top < 80 && +badge >= 1 && inView, JSON.stringify({ bar, badge, inView }));
   ok("phone: one-line intro, 'How to speak', side sections and sources folded", intro.lines <= 2 && intro.how && intro.side && intro.src, JSON.stringify(intro));
   // captions and the light danger tile
-  const tiles = await page.evaluate(() => ({ cap: document.querySelector('.tile[data-f="weight_g"] .cap')?.textContent, bg: getComputedStyle(document.querySelector(".tile.danger")).backgroundColor, icon: document.querySelector(".tile .ic").getAttribute("width") }));
+  // the record is a numbered sheet now: each field carries its number (where the icon was), and a danger field sits on a light red tint
+  const tiles = await page.evaluate(() => ({ cap: document.querySelector('.tile[data-f="weight_g"] .cap')?.textContent, bg: getComputedStyle(document.querySelector(".tile.danger")).backgroundColor, no: [...document.querySelectorAll("#tiles .tile .fno")].map((n) => n.textContent).join(",") }));
   await page.click('[data-lang="en"]');
   const capEn = await page.evaluate(() => document.querySelectorAll(".tile .cap").length);
-  ok("tiles: Romanised caption in Hindi (none in English), 24 px icons, light danger tile on refer-soft", tiles.cap === "Wajan" && capEn === 0 && tiles.icon === "24" && tiles.bg === "rgb(251, 227, 222)", JSON.stringify({ ...tiles, capEn }));
+  const lightRed = (s) => { const [r, g, b] = (s.match(/[\d.]+/g) || []).map(Number); return r >= 240 && r > g && r > b; };
+  ok("tiles: Romanised caption in Hindi (none in English), numbered fields, light danger tile on refer-soft", tiles.cap === "Wajan" && capEn === 0 && /^1,2,3/.test(tiles.no) && lightRed(tiles.bg), JSON.stringify({ ...tiles, capEn }));
   await ctx.close();
   const p2 = await open("/", { width: 390, height: 844 });
   const order = await p2.page.evaluate(() => { const t = (s) => document.querySelector(s).getBoundingClientRect().top; return t(".hero h1") < t(".hero .lead") && t(".hero .lead") < t(".hero .cta") && t(".hero .cta") < t(".hero-demo"); });
@@ -866,7 +891,7 @@ await run("status shows question", async () => {
   await ctx.close();
   const p2 = await open("/visit?type=newborn&lang=hi", { width: 360, height: 640 });
   const mic = await p2.page.evaluate(() => { const r = document.querySelector("#mic").getBoundingClientRect(); const row = document.querySelector(".v-pick").getBoundingClientRect(); return { wide: document.documentElement.scrollWidth, bottom: r.bottom, rowH: row.height, picts: document.querySelectorAll("[data-type] .pict").length, sel: getComputedStyle(document.querySelector('[data-type][aria-pressed="true"]')).backgroundColor }; });
-  ok("360x640: the mic sits fully on the first screen above the bottom bar; pictograms; selected chip filled", mic.wide <= 360 && mic.bottom < 640 - 72 && mic.picts === 3 && mic.sel === "rgb(22, 25, 29)", JSON.stringify(mic));
+  ok("360x640: the mic sits fully on the first screen above the bottom bar; pictograms; selected chip filled", mic.wide <= 360 && mic.bottom < 640 - 72 && mic.picts === 3 && !/rgba\(0, 0, 0, 0\)|transparent/.test(mic.sel), JSON.stringify(mic));
   await p2.ctx.close();
 });
 
@@ -1080,15 +1105,16 @@ await run("contrast", async () => {
       const cr = (a, b) => { const x = lum(rgb(a)), y = lum(rgb(b)); return +((Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)).toFixed(2); };
       const bg = (el) => { while (el) { const c = getComputedStyle(el).backgroundColor; if (c && !/rgba\(0, 0, 0, 0\)|transparent/.test(c)) return c; el = el.parentElement; } return "rgb(255,255,255)"; };
       const pair = (sel) => { const el = document.querySelector(sel); return el ? cr(getComputedStyle(el).color, bg(el)) : null; };
-      return { alertText: pair(".alert.refer li"), alertDo: pair(".alert-do"), alertSrc: pair(".alert.refer .why summary"), tileDangerValue: pair(".tile.danger b"), tileDangerLabel: pair(".tile.danger small span"), micStatus: pair("#status"), symYes: pair(".sym.yes"), tileValue: pair(".tile.filled:not(.danger) b"), micBg: getComputedStyle(document.querySelector(".v-mic")).backgroundColor };
+      return { alertText: pair(".alert.refer li"), alertDo: pair(".alert-do"), alertSrc: pair(".alert.refer .why summary"), tileDangerValue: pair(".tile.danger b"), tileDangerLabel: pair(".tile.danger small span"), micStatus: pair("#status"), symYes: pair(".sym.yes"), tileValue: pair(".tile.filled:not(.danger) b"), micBg: getComputedStyle(document.querySelector(".v-mic")).backgroundColor, micVsPage: cr(getComputedStyle(document.querySelector(".v-mic")).backgroundColor, getComputedStyle(document.body).backgroundColor) };
     });
     rows.push({ scheme, ...r });
     await ctx.close();
   }
   console.table(rows);
   const light = rows[0], dark = rows[1];
-  ok("contrast: dark alert >= 7:1, danger tile values >= 4.5:1 in both, mic panel dark in dark mode",
-    dark.alertText >= 7 && dark.alertDo >= 7 && light.alertText >= 4.5 && light.tileDangerValue >= 4.5 && dark.tileDangerValue >= 4.5 && light.symYes >= 4.5 && dark.symYes >= 4.5 && /rgb\(11, 13, 16\)/.test(dark.micBg),
+  // the voice capsule inverts against the page (dark on light, light on dark), so it always stands apart from it
+  ok("contrast: dark alert >= 7:1, danger tile values >= 4.5:1 in both, voice capsule stands apart from the page in both",
+    dark.alertText >= 7 && dark.alertDo >= 7 && light.alertText >= 4.5 && light.tileDangerValue >= 4.5 && dark.tileDangerValue >= 4.5 && light.symYes >= 4.5 && dark.symYes >= 4.5 && light.micVsPage >= 7 && dark.micVsPage >= 7,
     JSON.stringify(rows));
 });
 

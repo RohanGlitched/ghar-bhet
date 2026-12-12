@@ -5,33 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rules and method · Ghar Bhet</title>
 <meta name="description" content="Every danger rule Ghar Bhet uses, with its threshold and government source, and how a spoken visit becomes a record.">
-<meta name="theme-color" content="#f4f1e8">
+<meta name="theme-color" content="#F4F5F6">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:image" content="/og.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/app.css">
 <style>
-  .h-wrap { padding-top: 30px; padding-bottom: 60px; max-width: 1100px; }
-  .h-wrap h1 { font-family: var(--serif); font-weight: 600; font-size: clamp(32px, 3.6vw, 46px); line-height: 1.1; margin: 0 0 12px; }
-  h2.s { font-family: var(--serif); font-weight: 600; font-size: 28px; margin: 44px 0 10px; }
-  .pipe { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
-  @media (max-width: 900px) { .pipe { grid-template-columns: 1fr; } }
-  .pipe div { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px; position: relative; }
-  .pipe b { display: block; margin-bottom: 4px; }
-  .pipe span { font-size: 14px; color: var(--ink-2); }
-  table.t { width: 100%; border-collapse: collapse; font-size: 15px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
-  table.t th, table.t td { padding: 9px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
-  table.t th { background: var(--paper-2); font-size: 13px; color: var(--ink-2); }
-  .tblwrap { overflow-x: auto; }
+  .h-wrap { padding-top: 48px; padding-bottom: 80px; max-width: 1100px; }
+  .h-wrap h1 { font-weight: 600; letter-spacing: -.03em; font-size: clamp(30px, 3.4vw, 42px); line-height: 1.1; margin: 0 0 14px; }
+  .pipe { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  @media (max-width: 900px) { .pipe { grid-template-columns: 1fr; } .pipe div + div { border-left: 0 !important; border-top: 1px solid var(--line-2); } }
+  .pipe div { padding: 18px 18px 20px; position: relative; }
+  .pipe div + div { border-left: 1px solid var(--line-2); }
+  .pipe b { display: block; margin-bottom: 6px; font-weight: 600; font-size: 15px; }
+  .pipe span { font-size: 13.5px; color: var(--ink-2); line-height: 1.5; }
+  table.t { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  table.t th, table.t td { padding: 11px 14px; border-top: 1px solid var(--line-2); text-align: left; vertical-align: top; }
+  table.t thead th { border-top: 0; background: var(--sunk); font-size: 12.5px; color: var(--ink-3); font-weight: 500; border-bottom: 1px solid var(--line); }
+  table.t tbody tr:first-child td { border-top: 0; }
+  table.t td.n { font-weight: 500; font-variant-numeric: tabular-nums; font-family: var(--mono); font-size: 13px; color: var(--ink); white-space: nowrap; }
+  .tblwrap { overflow-x: auto; border-radius: 12px; }
+  h2.s { font-weight: 600; letter-spacing: -.022em; font-size: 24px; margin: 64px 0 12px; padding-top: 28px; border-top: 1px solid var(--line); }
+  .muted, .lead { max-width: 72ch; }
+  ol.muted, ul.muted { padding-left: 20px; display: grid; gap: 8px; font-size: 15px; }
   .tblwrap table { min-width: 760px; }
+  table.t td { font-size: 13.5px; color: var(--ink-2); }
+  table.t td:nth-child(2) { color: var(--ink); font-weight: 500; }
 </style>
 </head>
 <body>
 <header id="top"></header>
 <main class="wrap h-wrap">
   <h1>Rules and method</h1>
-  <p class="lead">How a spoken visit becomes a checked record, and every rule that can raise a flag, with its threshold and source. Nothing here uses an AI model; the only outside service is the browser's speech recognition.</p>
+  <p class="lead">How a spoken visit becomes a checked record, and every rule that can raise a flag, with its threshold and source. Nothing here uses an AI model. Outside services are optional: the browser's speech recognition, and Google Cloud's natural voice to speak back.</p>
 
   <h2 class="s">From speech to a checked record</h2>
   <div class="pipe">

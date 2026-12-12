@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live demo: the ASHA's phone and the nurse's board · Ghar Bhet</title>
+<meta name="description" content="The ASHA's phone and the nurse's board side by side: speak a visit on the phone and watch the referral arrive on the board.">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15181B" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/app.css">
+<style>
+  html, body { height: 100%; }
+  body { margin: 0; overflow: hidden; background: var(--bg); color: var(--ink); display: grid; grid-template-rows: auto minmax(0, 1fr); }
+  .d-head { display: flex; align-items: center; gap: 20px; height: 56px; padding: 0 28px; background: var(--surface); border-bottom: 1px solid var(--line); position: relative; z-index: 2; }
+  .d-head p { margin: 0; color: var(--ink-2); font-size: 14px; }
+  .d-head p b { color: var(--ink); font-weight: 600; }
+  .d-head .sp { flex: 1; }
+  .d-head .btn { min-height: 38px; }
+  .d-stage { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 72px; align-items: center; padding: 20px 40px 28px; min-height: 0; }
+  .dev { position: relative; z-index: 2; }
+  .dev-label { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; color: var(--ink-2); margin: 0 0 12px 2px; }
+  .dev-label i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg); }
+  .dev-label.nurse i { background: var(--ink-2); box-shadow: 0 0 0 3px var(--line); }
+  .dev-label span { color: var(--ink-3); font-weight: 400; }
+  /* a phone: graphite bezel, a thin highlight, the island */
+  .phone { width: calc(390px * var(--ps) + 22px); height: calc(844px * var(--ps) + 22px); padding: 11px; border-radius: calc(52px * var(--ps) + 11px); background: #1A1C20; box-shadow: inset 0 0 0 1.5px #3A3D44, inset 0 0 0 3px #0D0E10, 0 1px 2px rgba(17, 20, 26, .1), 0 40px 80px -36px rgba(17, 20, 26, .45); position: relative; }
+  .phone::before { content: ""; position: absolute; top: calc(11px + 10px * var(--ps)); left: 50%; width: calc(110px * var(--ps)); height: calc(30px * var(--ps)); transform: translateX(-50%); background: #0D0E10; border-radius: 999px; z-index: 3; }
+  .phone::after { content: ""; position: absolute; right: -3px; top: 22%; width: 3px; height: 64px; border-radius: 0 2px 2px 0; background: #2A2D33; }
+  .screen { width: 100%; height: 100%; border-radius: calc(42px * var(--ps)); overflow: hidden; position: relative; background: var(--bg); }
+  .screen iframe, .window iframe { border: 0; position: absolute; top: 0; left: 0; transform-origin: 0 0; background: var(--bg); }
+  .screen iframe { top: calc(46px * var(--ps)); width: 390px; height: 798px; transform: scale(var(--ps)); }
+  .status { position: absolute; top: 0; left: 0; right: 0; height: calc(46px * var(--ps)); display: flex; align-items: center; justify-content: space-between; padding: calc(6px * var(--ps)) calc(30px * var(--ps)) 0; font-family: var(--mono); font-size: calc(13px * var(--ps)); font-weight: 500; color: var(--ink); background: var(--surface); }
+  .status i { width: calc(22px * var(--ps)); height: calc(11px * var(--ps)); border: 1.5px solid var(--ink-3); border-radius: 3px; position: relative; }
+  .status i::after { content: ""; position: absolute; inset: 1.5px; right: 30%; background: var(--ink); border-radius: 1px; }
+  /* a browser window */
+  .window { width: calc(var(--bw) * var(--bs)); height: calc(var(--bh) * var(--bs) + 40px); border-radius: 12px; overflow: hidden; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(17, 20, 26, .06), 0 40px 80px -40px rgba(17, 20, 26, .4); display: grid; grid-template-rows: 40px auto; }
+  .bar { display: flex; align-items: center; gap: 7px; padding: 0 14px; background: var(--surface); border-bottom: 1px solid var(--line); }
+  .bar i { width: 11px; height: 11px; border-radius: 50%; background: var(--line); }
+  .bar span { margin: 0 auto; font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); background: var(--bg); border: 1px solid var(--line-2); padding: 3px 14px; border-radius: 7px; min-width: 260px; text-align: center; }
+  .wscreen { position: relative; overflow: hidden; height: calc(var(--bh) * var(--bs)); }
+  .window iframe { width: var(--bw); height: var(--bh); transform: scale(var(--bs)); }
+  .link { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; overflow: visible; }
+  .link path { fill: none; stroke: var(--ink-4); stroke-width: 1.25; stroke-dasharray: 2 6; stroke-linecap: round; }
+  .link circle.pkt { stroke: var(--surface); stroke-width: 3; }
+  .link circle.end { fill: var(--surface); stroke: var(--ink-4); stroke-width: 1.25; }
+  .toast { position: absolute; left: 50%; bottom: 22px; transform: translate(-50%, 16px); opacity: 0; z-index: 4; display: flex; align-items: center; gap: 12px; padding: 0 20px 0 16px; height: 52px; border-radius: 999px; background: var(--cap); color: var(--cap-ink); box-shadow: 0 1px 0 rgba(255, 255, 255, .08) inset, 0 18px 40px -12px rgba(10, 12, 16, .45); font-size: 14px; transition: transform .35s ease-out, opacity .3s; white-space: nowrap; }
+  .toast.show { transform: translate(-50%, 0); opacity: 1; }
+  .toast::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent-2); flex: none; }
+  .toast.refer::before { background: var(--danger); box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 30%, transparent); }
+  .toast b { font-weight: 600; }
+  .toast span { color: var(--cap-ink-2); }
+  :root[data-theme="dark"] .phone { background: #24272C; box-shadow: inset 0 0 0 1.5px #4A4E56, inset 0 0 0 3px #0D0E10, 0 40px 80px -36px rgba(0, 0, 0, .8); }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .phone { background: #24272C; box-shadow: inset 0 0 0 1.5px #4A4E56, inset 0 0 0 3px #0D0E10, 0 40px 80px -36px rgba(0, 0, 0, .8); } }
+  @media (max-width: 900px) { body { overflow: auto; display: block; } .d-head p { display: none; } .d-stage { grid-template-columns: 1fr; justify-items: center; gap: 40px; padding: 24px 16px 96px; } .link { display: none; } .toast { position: fixed; } }
+  @media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
+</style>
+</head>
+<body>
+<header class="d-head">
+  <a class="mark" href="/" aria-label="Ghar Bhet home"><span class="mk"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 5l8 6.5"/><path d="M9 19v-3.5a3 3 0 0 1 6 0V19"/><path d="M6.5 10v9h11v-9"/></svg></span><span>Ghar Bhet</span></a>
+  <p>Speak a visit on <b>the ASHA's phone</b>. Save it, and it arrives on <b>the nurse's board</b>.</p>
+  <span class="sp"></span>
+  <a class="btn ghost small" href="/">Open the full site</a>
+</header>
+<main class="d-stage" id="d-stage">
+  <svg class="link" id="link" aria-hidden="true"><path id="link-path"/><circle class="end" id="link-a" r="4"/><circle class="end" id="link-b" r="4"/></svg>
+  <section class="dev" aria-label="The ASHA's phone">
+    <p class="dev-label"><i></i>The ASHA's phone<span>in the village</span></p>
+    <div class="phone" id="phone"><div class="screen"><div class="status" aria-hidden="true"><span>9:41</span><i></i></div><iframe id="f-phone" title="The ASHA's phone: speak a visit" src="/visit?embed=1" allow="microphone; autoplay"></iframe></div></div>
+  </section>
+  <section class="dev" aria-label="The nurse's board">
+    <p class="dev-label nurse"><i></i>The nurse's board<span>at the health sub-centre</span></p>
+    <div class="window" id="win"><div class="bar" aria-hidden="true"><i></i><i></i><i></i><span>ghar-bhet / anm</span></div><div class="wscreen"><iframe id="f-board" title="The nurse's board" src="/anm?embed=1" allow="microphone; autoplay"></iframe></div></div>
+  </section>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</main>
+<script type="module">
+import { sessionId, store } from "/js/ui.js";
+const root = document.documentElement, stage = document.getElementById("d-stage");
+// one theme for the page and both screens
+const qt = new URLSearchParams(location.search).get("theme"), th = ["light", "dark"].includes(qt) ? qt : store.get("gb-theme");
+if (th) { root.setAttribute("data-theme", th); for (const f of document.querySelectorAll("iframe")) f.src += `&theme=${th}`; }
+const BW = 1280, BH = 820;
+function fit() {
+  const H = stage.clientHeight - 60, W = stage.clientWidth;
+  const ps = Math.max(.5, Math.min(1, (stage.clientHeight - 48 - 34 - 22) / 844));
+  const phoneW = 390 * ps + 24;
+  const bs = Math.max(.35, Math.min((W - phoneW - 72 - 80) / BW, (H - 40) / BH, 1));
+  if (innerWidth <= 900) { const m = Math.min(1, (W - 32 - 22) / 390), b2 = (W - 34) / BW; root.style.setProperty("--ps", m.toFixed(4)); root.style.setProperty("--bs", b2.toFixed(4)); root.style.setProperty("--bw", BW + "px"); root.style.setProperty("--bh", BH + "px"); return; }
+  root.style.setProperty("--ps", ps.toFixed(4));
+  root.style.setProperty("--bs", bs.toFixed(4)); root.style.setProperty("--bw", BW + "px"); root.style.setProperty("--bh", BH + "px");
+  requestAnimationFrame(drawLink);
+}
+function drawLink() {
+  const s = stage.getBoundingClientRect(), a = document.getElementById("phone").getBoundingClientRect(), b = document.getElementById("win").getBoundingClientRect();
+  const x1 = a.right - s.left - 6, y1 = a.top - s.top + a.height * .42, x2 = b.left - s.left + 6, y2 = b.top - s.top + b.height * .3;
+  const mx = (x1 + x2) / 2;
+  document.getElementById("link-path").setAttribute("d", `M${x1} ${y1} C${mx} ${y1 - 80} ${mx} ${y2 - 80} ${x2} ${y2}`);
+  for (const [id, x, y] of [["link-a", x1, y1], ["link-b", x2, y2]]) { const c = document.getElementById(id); c.setAttribute("cx", x); c.setAttribute("cy", y); }
+}
+addEventListener("resize", fit); fit();
+document.fonts?.ready.then(fit);
+
+// when a visit is saved on the phone, send a light across to the board
+const sid = sessionId();
+const es = new EventSource(`/api/stream?sid=${encodeURIComponent(sid)}`);
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+es.addEventListener("visit", (e) => {
+  let v = {}; try { v = JSON.parse(e.data); } catch {}
+  const cs = getComputedStyle(root), col = cs.getPropertyValue(v.refer ? "--danger" : "--accent").trim();
+  if (!reduce) {
+    const NS = "http://www.w3.org/2000/svg", svg = document.getElementById("link");
+    const c = document.createElementNS(NS, "circle");
+    c.setAttribute("r", 7); c.setAttribute("fill", col); c.setAttribute("class", "pkt"); c.style.color = col;
+    const m = document.createElementNS(NS, "animateMotion");
+    m.setAttribute("dur", "1.1s"); m.setAttribute("fill", "freeze"); m.setAttribute("calcMode", "spline"); m.setAttribute("keyPoints", "0;1"); m.setAttribute("keyTimes", "0;1"); m.setAttribute("keySplines", ".6 0 .2 1");
+    const mp = document.createElementNS(NS, "mpath"); mp.setAttribute("href", "#link-path"); m.appendChild(mp); c.appendChild(m);
+    svg.appendChild(c); try { m.beginElement(); } catch {}
+    setTimeout(() => c.remove(), 1500);
+  }
+  const t = document.getElementById("toast");
+  const who = v.name ? `${v.name}${v.type === "newborn" ? "'s baby" : ""}` : "A visit";
+  t.className = `toast ${v.refer ? "refer" : ""}`;
+  t.innerHTML = v.refer ? `<b>${v.urgent ? "Go now, call 108" : "Refer today"}</b><span>${who}: the referral is on the nurse's board</span>` : `<b>Saved</b><span>${who}: the visit is on the nurse's board</span>`;
+  t.querySelectorAll("span").forEach((s) => (s.textContent = s.textContent));
+  setTimeout(() => t.classList.add("show"), reduce ? 0 : 1000);
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 6000);
+});
+</script>
+</body>
+</html>

@@ -1,36 +1,214 @@
-// The home page replays a real visit: the same reader and rules as the app,
-// fed a sample sentence phrase by phrase, so what you see is what it does.
-import { understand, romanize } from "./understand.js";
+// The home page replays a real visit: the same reader and rules as the app, fed a
+// sample visit word by word. At each pause the reader runs on what was heard so far,
+// the record sheet types in what it found, each value keeps the words it came from,
+// and the body view draws it on the baby. Then the rules run and the referral opens.
+import { understand } from "./understand.js";
 import { checkRecord } from "./rules.js";
 import { mountChrome, esc } from "./ui.js";
+import { mountBody } from "./body.js";
 
 mountChrome("/");
-const SAMPLE = ["Sunita ka baby, saat din ka hai.", "Wajan ek kilo saat sau gram.", "Doodh kam pee raha hai, aur pasli chal rahi hai."];
-const said = document.getElementById("demo-said"), tiles = document.getElementById("demo-tiles"), alertEl = document.getElementById("demo-alert"), status = document.getElementById("demo-status");
-const TL = [["day", "Baby's age", (r) => r.day != null ? `${r.day} days` : null], ["weight_g", "Weight", (r) => r.weight_g != null ? `${r.weight_g} g` : null], ["feeding", "Feeding", (r) => r.feeding ? { good: "good", poor: "poor", none: "not feeding" }[r.feeding] : null]];
+const $ = (id) => document.getElementById(id);
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const TEXT = "Sunita ka baby, saat din ka hai. Wajan ek kilo saat sau gram. Doodh kam pee raha hai, aur pasli chal rahi hai.";
+const WORDS = [];
+TEXT.replace(/\S+/g, (w, i) => { WORDS.push({ w, s: i, e: i + w.length }); return w; });
 
-function draw(n, typed) {
-  const text = SAMPLE.slice(0, n).join(" ");
-  const { record, evidence } = understand(text, "newborn");
-  const flags = checkRecord(record);
-  // marks
-  const spans = Object.values(evidence).filter(Boolean).sort((a, b) => a.start - b.start);
-  let out = "", at = 0;
-  for (const s of spans) { if (s.start < at) continue; out += esc(text.slice(at, s.start)) + `<mark>${esc(text.slice(s.start, s.end))}</mark>`; at = s.end; }
-  out += esc(text.slice(at, typed ?? text.length));
-  said.innerHTML = out || "&nbsp;";
-  const danger = new Set(flags.filter((f) => f.severity === "refer_now").map((f) => f.code));
-  tiles.innerHTML = TL.map(([k, l, f]) => { const v = f(record); const bad = (k === "weight_g" && danger.has("nb_very_low_weight")); return `<div class="tile ${v ? "filled" : ""} ${bad ? "danger" : ""}"><small>${l}</small><b class="${v ? "" : "empty"}">${esc(v ?? "—")}</b></div>`; }).join("")
-    + (record.symptoms?.chest_indrawing ? `<div class="tile danger" style="grid-column:span 3"><small>Signs</small><b>chest indrawing</b></div>` : "");
-  const refer = flags.filter((f) => f.severity === "refer_now");
-  alertEl.innerHTML = refer.length && n === SAMPLE.length ? `<div class="alert"><div class="alert-head"><h3>${esc(refer[0].title)}${refer.length > 1 ? ` and ${refer.length - 1} more` : ""}</h3>${refer.some((f) => f.urgent) ? `<span class="stamp urgent press">GO NOW · 108</span>` : `<span class="stamp press">REFER TODAY</span>`}</div><p>${refer.map((f) => esc(f.why)).join(" ")}</p></div>` : "";
+const FIELDS = [
+  { k: "name", label: "Mother's name", get: (r) => r.name },
+  { k: "day", label: "Baby's age", get: (r) => r.day, unit: "days" },
+  { k: "weight_g", label: "Weight", get: (r) => r.weight_g, unit: "g" },
+  { k: "temp_c", label: "Temperature", get: (r) => r.temp_c, unit: "°C" },
+  { k: "resp_rate", label: "Breaths a minute", get: (r) => r.resp_rate, unit: "/min" },
+  { k: "feeding", label: "Feeding", get: (r) => ({ good: "Good", poor: "Less", none: "None" })[r.feeding] },
+  { k: "symptoms.chest_indrawing", label: "Chest indrawing", get: (r) => (r.symptoms?.chest_indrawing === true ? "Yes" : r.symptoms?.chest_indrawing === false ? "No" : null) },
+];
+FIELDS.forEach((f, i) => (f.no = i + 1));
+const BY = Object.fromEntries(FIELDS.map((f) => [f.k, f]));
+const FIELD_OF = { nb_very_low_weight: "weight_g", nb_low_weight: "weight_g", nb_chest_indrawing: "symptoms.chest_indrawing", nb_poor_feeding: "feeding", nb_fast_breathing: "resp_rate", nb_fever: "temp_c", nb_hypothermia: "temp_c" };
+const CHIP = { nb_very_low_weight: "Under 1800 g", nb_low_weight: "Under 2500 g" };
+const ic = (d, s = 18) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const I = {
+  mic: ic('<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/>'),
+  check: ic('<path d="m5 12.5 4.5 4.5L19 7.5"/>'),
+  alert: ic('<path d="M12 4.5 21 19.5H3z"/><path d="M12 10v4.5M12 17.2v.1"/>', 12),
+  phone: ic('<path d="M6.5 4h3l1.5 4-2 1.5a11 11 0 0 0 5.5 5.5l1.5-2 4 1.5v3a2 2 0 0 1-2 2A15.5 15.5 0 0 1 4.5 6a2 2 0 0 1 2-2z"/>', 16),
+  sent: ic('<path d="m5 12.5 4.5 4.5L19 7.5"/>', 15),
+};
+
+/* ---------- build the sheet once ---------- */
+const said = $("d-said"), fieldsEl = $("d-fields"), ticks = $("d-ticks"), cap = $("d-cap"), wave = $("d-wave");
+for (const f of FIELDS) {
+  const el = document.createElement("div");
+  el.className = "fld empty"; el.tabIndex = 0; el.dataset.f = f.k;
+  el.innerHTML = `<div class="fh"><span class="fl">${f.label}</span></div><div class="fv"><span class="v"></span><span class="caret"></span>${f.unit ? `<span class="u">${f.unit}</span>` : ""}</div><div class="fs"></div>`;
+  fieldsEl.appendChild(el);
+  f.el = el; f.fh = el.querySelector(".fh"); f.v = el.querySelector(".v"); f.fs = el.querySelector(".fs");
+  const t = document.createElement("i"); ticks.appendChild(t); f.tk = t;
+  el.addEventListener("pointerenter", () => hot(f.k)); el.addEventListener("pointerleave", () => hot(null));
+  el.addEventListener("focus", () => hot(f.k)); el.addEventListener("blur", () => hot(null));
 }
-let timer;
-function loop(n = 0) {
-  if (n > SAMPLE.length) { status.textContent = "Saved · sent to the nurse"; timer = setTimeout(() => { status.textContent = "Listening · Hindi"; loop(0); }, 4200); return; }
-  draw(n); timer = setTimeout(() => loop(n + 1), n === 0 ? 900 : 2300);
+said.addEventListener("pointerover", (e) => { const s = e.target.closest(".src"); if (s && s.dataset.f !== S.hot) hot(s.dataset.f); });
+said.addEventListener("pointerleave", () => hot(null));
+const BARS = [];
+for (let i = 0; i < 22; i++) { const b = document.createElement("i"); wave.appendChild(b); BARS.push(b); }
+const bodyUpdate = mountBody($("d-body"));
+bodyUpdate({ type: "newborn", record: { type: "newborn" }, flags: [] });
+
+/* ---------- state ---------- */
+let S;
+const fresh = () => ({ w: 0, rec: null, ev: {}, flags: [], shown: [], val: {}, typed: {}, caret: null, mode: "idle", done: false, banner: false, saved: false, t: "0:00", hot: null });
+S = fresh();
+const full = (k) => S.val[k] != null && S.typed[k] === String(S.val[k]).length;
+function levelOf(k) {
+  let lv = null, chip = null;
+  for (const f of S.shown) if (FIELD_OF[f.code] === k) { const l = f.severity === "refer_now" ? "danger" : "watch"; if (lv !== "danger") { lv = l; chip = CHIP[f.code] || (l === "danger" ? "Danger sign" : "Watch"); } }
+  return { lv, chip };
 }
-if (reduce) { draw(SAMPLE.length); } else loop();
-document.addEventListener("visibilitychange", () => { if (document.hidden) clearTimeout(timer); else if (!reduce) { clearTimeout(timer); loop(); } });
-void romanize;
+function hot(k) { S.hot = k; paintSaid(); FIELDS.forEach((f) => f.el.classList.toggle("hot", f.k === k)); }
+
+/* her words: underlined where a field came from (the body's pins carry the numbers) */
+function paintSaid() {
+  if (!S.w) { said.innerHTML = `<span class="ph">Her words appear here as she speaks.</span>`; return; }
+  const end = WORDS[S.w - 1].e, text = TEXT.slice(0, end);
+  const freshAt = S.mode === "listening" ? WORDS[Math.max(0, S.w - 2)].s : end;
+  const spans = Object.entries(S.ev).filter(([k, e]) => e && BY[k] && S.typed[k] != null && e.end <= end).map(([k, e]) => ({ k, ...e })).sort((a, b) => a.start - b.start);
+  const cuts = new Set([0, end, freshAt]); spans.forEach((s) => { cuts.add(s.start); cuts.add(s.end); });
+  const pts = [...cuts].filter((x) => x <= end).sort((a, b) => a - b);
+  let out = "";
+  for (let i = 0; i + 1 < pts.length; i++) {
+    const a = pts[i], b = pts[i + 1], sp = spans.find((s) => s.start <= a && b <= s.end);
+    let seg = esc(text.slice(a, b));
+    if (a >= freshAt) seg = `<span class="fresh">${seg}</span>`;
+    if (sp) {
+      const lv = full(sp.k) ? levelOf(sp.k).lv : null;
+      seg = `<span class="src${lv ? " " + lv : ""}${S.hot === sp.k ? " hl" : ""}" data-f="${sp.k}">${seg}</span>`;
+    }
+    out += seg;
+  }
+  said.innerHTML = out;
+}
+
+function render() {
+  paintSaid();
+  let filled = 0, missing = 0;
+  for (const f of FIELDS) {
+    const v = S.val[f.k], n = S.typed[f.k], has = v != null && n > 0, isFull = full(f.k);
+    f.v.textContent = has ? String(v).slice(0, n) : "";
+    f.el.classList.toggle("empty", !has);
+    f.el.classList.toggle("typing", S.caret === f.k);
+    const { lv, chip } = isFull ? levelOf(f.k) : {};
+    f.el.classList.toggle("danger", lv === "danger"); f.el.classList.toggle("watch", lv === "watch");
+    let flag = f.fh.querySelector(".flag");
+    if (lv && !flag) { flag = document.createElement("span"); flag.className = "flag"; f.fh.appendChild(flag); }
+    if (flag && !lv) flag.remove();
+    if (flag && lv) flag.innerHTML = (lv === "danger" ? I.alert : "") + esc(chip);
+    if (isFull) { const e = S.ev[f.k]; f.fs.innerHTML = e ? `“${esc(TEXT.slice(e.start, e.end).replace(/[.,]$/, ""))}”` : ""; filled++; }
+    else if (S.done && v == null) { f.fs.innerHTML = `<span class="miss">Not said</span>`; missing++; }
+    else f.fs.textContent = "";
+    f.tk.className = isFull ? (lv === "danger" ? "d" : lv === "watch" ? "wt" : "f") : "";
+  }
+  $("d-count").textContent = `${filled}/${FIELDS.length}`;
+  const tag = $("d-tag");
+  if (S.banner) { tag.textContent = "Referral"; tag.className = "d-tag red"; }
+  else { tag.textContent = S.done ? `${missing} missing` : "Draft"; tag.className = "d-tag"; }
+  $("d-ref").classList.toggle("on", S.banner);
+  $("d-board").classList.toggle("on", S.banner);
+  $("d-gloss").classList.toggle("on", S.done);
+  $("d-meta").textContent = S.w ? `Hindi  ${S.t}` : "Hindi";
+  // the voice capsule
+  cap.dataset.mode = S.mode;
+  $("d-mic").innerHTML = S.mode === "checking" ? `<span class="spin"></span>` : S.mode === "ready" || S.mode === "saved" ? I.check : I.mic;
+  $("d-tm").textContent = S.mode === "listening" ? S.t : "";
+  if (S.mode === "listening") $("d-tick").innerHTML = WORDS.slice(Math.max(0, S.w - 6), S.w).map((x, i, a) => `<span class="${i >= a.length - 2 ? "n" : ""}">${esc(x.w)}&nbsp;</span>`).join("");
+  $("d-lbl").innerHTML = { idle: "Speak the visit<em>in Hindi</em>", checking: "Checking government rules", ready: "Visit heard<em>Say “save karo”</em>", saved: "Saved<em>On the nurse's board</em>", listening: "" }[S.mode];
+}
+
+/* the referral, from the rules that fired */
+function alertHTML() {
+  const refer = S.flags.filter((f) => f.severity === "refer_now");
+  if (!refer.length) return "";
+  const urgent = refer.some((f) => f.urgent);
+  return `<div class="alert refer ${urgent ? "urgent" : ""} d-alert"><div class="alert-head"><span class="stamp ${urgent ? "urgent" : ""}">${urgent ? "GO NOW · 108" : "REFER TODAY"}</span><span class="ah-sub">${refer.length} danger sign${refer.length > 1 ? "s" : ""}</span><span class="ah-sent">${I.sent}Sent to the nurse's board</span></div>
+    <div class="d-alert-b"><p class="alert-do" lang="hi-Latn">Bachche ki pasli chal rahi hai. Abhi aspataal le jaiye.<small class="en-line" lang="en">Take the baby to the newborn unit (SNCU) now. Call 108, the free ambulance.</small></p>
+    <span class="btn call" aria-hidden="true">${I.phone}Call 108</span>
+    <ul class="d-why">${refer.map((f) => `<li>${esc(f.title)}</li>`).join("")}<li class="src">Source<b>SSBSK newborn guidelines 2026, table 3.3</b></li></ul></div></div>`;
+}
+
+/* the body: what was heard so far; the rules' colour lands all at once, at the verdict */
+function drawBody(listening) {
+  bodyUpdate({ type: "newborn", record: S.rec || { type: "newborn" }, flags: S.shown, evidence: S.ev, text: TEXT.slice(0, S.w ? WORDS[S.w - 1].e : 0), listening, asking: null });
+}
+/* run the reader on what was heard so far */
+function commit(i) {
+  const { record, evidence } = understand(TEXT.slice(0, WORDS[i].e), "newborn");
+  S.rec = record; S.ev = evidence || {}; S.flags = checkRecord(record);
+  const fresh = [];
+  for (const f of FIELDS) { const v = f.get(record); if (v != null && S.val[f.k] !== v) { S.val[f.k] = v; fresh.push(f.k); } }
+  drawBody(true);
+  return fresh;
+}
+
+let alive = 0;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+async function typeField(k, run) {
+  const v = String(S.val[k]);
+  S.typed[k] = 0; S.caret = k; render();
+  await sleep(140);
+  for (let i = 1; i <= v.length; i++) { if (run !== alive) return; S.typed[k] = i; render(); await sleep(k === "name" ? 70 : 105); }
+  await sleep(180);
+  if (S.caret === k) S.caret = null;
+  render();
+}
+async function story() {
+  const run = ++alive;
+  for (;;) {
+    S = fresh(); $("demo-alert").innerHTML = ""; bodyUpdate({ type: "newborn", record: { type: "newborn" }, flags: [] }); render();
+    await sleep(1500); if (run !== alive) return;
+    S.mode = "listening"; render();
+    const t0 = performance.now();
+    const clock = setInterval(() => { S.t = `0:0${Math.min(9, Math.floor((performance.now() - t0) / 1000))}`; $("d-meta").textContent = `Hindi  ${S.t}`; $("d-tm").textContent = S.mode === "listening" ? S.t : ""; }, 250);
+    const pend = [];
+    await sleep(400);
+    for (let i = 0; i < WORDS.length; i++) {
+      if (run !== alive) { clearInterval(clock); return; }
+      S.w = i + 1; render();
+      if (/[.,]$/.test(WORDS[i].w)) for (const k of commit(i)) pend.push(sleep(160).then(() => typeField(k, run)));
+      await sleep(/[.,]$/.test(WORDS[i].w) ? 430 : 260);
+    }
+    await Promise.all(pend);
+    clearInterval(clock);
+    await sleep(400);
+    S.done = true; S.mode = "checking"; render(); drawBody(false);
+    await sleep(1200);
+    S.shown = S.flags; $("demo-alert").innerHTML = alertHTML();
+    S.banner = true; S.mode = "ready"; render(); drawBody(false);
+    await sleep(3400);
+    S.saved = true; S.mode = "saved"; render();
+    await sleep(3800);
+  }
+}
+
+/* the capsule's waveform */
+const amp = new Array(BARS.length).fill(3);
+const seed = (i) => { const x = Math.sin(i * 12.9898 + 4.1) * 43758.5453; return x - Math.floor(x); };
+let visible = true;
+if ("IntersectionObserver" in window) new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe($("demo"));
+function waveFrame(time) {
+  requestAnimationFrame(waveFrame);
+  if (!visible || document.hidden || S.mode !== "listening") return;
+  for (let i = 0; i < BARS.length; i++) {
+    const env = 0.55 + 0.45 * Math.sin(time / 310 + i * 0.5) * Math.sin(time / 870);
+    const target = 4 + 20 * Math.abs(env) * (0.35 + 0.65 * seed(i + Math.floor(time / 90)));
+    amp[i] += (target - amp[i]) * 0.3;
+    BARS[i].style.height = `${amp[i].toFixed(1)}px`;
+  }
+}
+
+if (reduce) {
+  // one still frame: the whole visit read, the rules run, the referral open
+  S = fresh(); S.w = WORDS.length; commit(WORDS.length - 1);
+  for (const f of FIELDS) if (S.val[f.k] != null) S.typed[f.k] = String(S.val[f.k]).length;
+  S.done = true; S.banner = true; S.mode = "ready"; S.t = "0:07"; S.shown = S.flags;
+  $("demo-alert").innerHTML = alertHTML(); render(); drawBody(false);
+} else { render(); story(); requestAnimationFrame(waveFrame); }

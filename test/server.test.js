@@ -31,7 +31,7 @@ test("every page opens without any keys", async () => {
   assert.equal((await fetch(BASE + "/no-such-page")).status, 404);
   const h = (await fetch(BASE + "/")).headers;
   assert.equal(h.get("x-content-type-options"), "nosniff");
-  assert.match(h.get("content-security-policy"), /frame-ancestors 'none'/);
+  assert.match(h.get("content-security-policy"), /frame-ancestors 'self'/);
 });
 
 test("the sample village has referrals and visits due, marked as sample", async () => {

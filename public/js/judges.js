@@ -1,0 +1,455 @@
+// Ghar Bhet: the judges' page. A live bench that runs the real reader (understand.js) and the
+// real rules (rules.js) in the browser, challenge cases checked live on load, and a map from the
+// judging criteria to the app. Every number shown is computed here, from the rule table, or read
+// from the published eval files in /data.
+import { mountChrome, esc } from "/js/ui.js";
+import { understand } from "/js/understand.js";
+import { checkRecord, noted, groupFlags, RULE_TABLE, RULESET, ASK_CHECKS, symptomLabel, fieldLabel } from "/js/rules.js";
+import { mountBody } from "/js/body.js";
+import { dictate, support, speak, hush, LANGS } from "/js/voice.js";
+
+mountChrome("/judges");
+
+const $ = (s, el = document) => el.querySelector(s);
+const RM = matchMedia("(prefers-reduced-motion: reduce)");
+const has = (v) => v !== undefined && v !== null && v !== "";
+const fired = (flags, code) => flags.some((f) => f.code === code);
+const TYPE_LABEL = { newborn: "Newborn", anc: "Pregnancy", pnc: "After birth" };
+const visitURL = (text, type, lang) => `/visit?type=${type}&lang=${lang}&say=${encodeURIComponent(text)}`;
+
+/* ---------------- reading ---------------- */
+function read(text, type) {
+  const res = understand(text, type);
+  const flags = checkRecord(res.record);
+  return { res, flags, notes: noted(res.record, flags) };
+}
+/** The verdict in the app's own words, from the rule's severity and urgent fields only. */
+function verdictOf(flags, notes = [], doubts = []) {
+  const top = groupFlags(flags)[0];
+  if (!top && doubts.length) return { cls: "noted", word: "Asks again", where: doubts[0].say_en || "" };
+  if (!top) return notes.length ? { cls: "noted", word: "Noted: tell the nurse", where: notes.map((n) => n.label_en).join(", ") } : { cls: "ok", word: "No danger sign found", where: "" };
+  if (top.severity === "refer_now" && top.urgent) return { cls: "urgent", word: "Go now · 108", where: top.where };
+  if (top.severity === "refer_now") return { cls: "refer", word: "Refer today", where: top.where };
+  return { cls: "watch", word: "Watch", where: top.where };
+}
+const SEV = (f) => (f.severity === "refer_now" && f.urgent ? ["urgent", "Go now"] : f.severity === "refer_now" ? ["refer", "Refer today"] : ["watch", "Watch"]);
+
+/* values, as the record would print them */
+function fmt(k, v, rec) {
+  if (typeof v === "boolean") return v ? "Yes" : "No";
+  switch (k) {
+    case "weight_g": case "birth_weight_g": case "prev_weight_g": return `${v} g`;
+    case "weight_kg": return `${v} kg`;
+    case "temp_c": return `${v} °C`;
+    case "temp_f": return `${v} °F`;
+    case "resp_rate": return `${v} a minute`;
+    case "pulse": return `${v} a minute`;
+    case "hb": return `${v} g/dl`;
+    case "bp_sys": return `${v}/${rec.bp_dia ?? "?"}`;
+    case "pads": return `${v} a day`;
+    case "height_cm": return `${v} cm`;
+    default: return String(v);
+  }
+}
+const ORDER = {
+  newborn: ["name", "day", "weight_g", "birth_weight_g", "prev_weight_g", "temp_c", "temp_f", "resp_rate", "feeding", "weeks_at_birth", "preterm", "birth_place"],
+  anc: ["name", "weeks", "month", "bp_sys", "bp_source", "bp_date", "hb", "hb_source", "hb_date", "albumin", "fetal_movement", "weight_kg", "temp_c", "temp_f", "pulse", "ifa_tablets", "age", "height_cm", "labour_hours", "pain_severe"],
+  pnc: ["name", "day", "pads", "temp_c", "temp_f", "bp_sys", "bp_source", "bp_date", "hb", "hb_source", "hb_date"],
+};
+// The fields the visit page shows as the core record (and asks for out loud when missing)
+const CORE = { newborn: ["name", "day", "weight_g", "temp_c", "resp_rate", "feeding"], anc: ["name", "weeks", "bp_sys", "hb", "albumin", "fetal_movement"], pnc: ["name", "day", "pads", "temp_c", "bp_sys", "hb"] };
+const lc = (s) => (/^(Hb|BP)\b/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1));
+const SKIP = new Set(["type", "symptoms", "bp_dia"]);
+
+/** Record rows in print order: [{ key, label, value, words, cls, span }] */
+function rows(res) {
+  const { record: r, evidence: ev } = res;
+  const out = [];
+  const order = [...(ORDER[r.type] || []), ...Object.keys(r).filter((k) => !(ORDER[r.type] || []).includes(k))];
+  const raw = res._text;
+  const words = (k) => { const e = ev[k]; return e && e.start != null ? raw.slice(e.start, e.end) : ""; };
+  for (const k of order) {
+    if (SKIP.has(k) || !has(r[k])) continue;
+    let w = words(k), span = ev[k] && ev[k].start != null ? { start: ev[k].start, end: ev[k].end } : null;
+    if (k === "temp_c" && has(r.temp_f)) continue; // shown once, as said, on the temp_f row
+    if (k === "bp_sys" && ev.bp_dia && ev.bp_sys && ev.bp_dia.start > ev.bp_sys.start && ev.bp_dia.start - ev.bp_sys.end < 12) { w = raw.slice(ev.bp_sys.start, ev.bp_dia.end); span = { start: ev.bp_sys.start, end: ev.bp_dia.end }; }
+    const label = k === "bp_sys" ? "BP" : k === "temp_f" ? "Temperature" : fieldLabel(k);
+    const value = k === "temp_f" ? `${r.temp_f} °F = ${r.temp_c ?? Math.round(((r.temp_f - 32) * 50) / 9) / 10} °C` : fmt(k, r[k], r);
+    out.push({ key: k, label, value, words: w, span: /_source$/.test(k) ? null : span, cls: "" });
+  }
+  for (const [code, v] of Object.entries(r.symptoms || {})) {
+    const e = ev["symptoms." + code];
+    out.push({ key: "symptoms." + code, label: symptomLabel(r.type, code), value: v ? "Yes" : "No", words: e && e.start != null ? raw.slice(e.start, e.end) : "", span: e && e.start != null ? { start: e.start, end: e.end } : null, cls: v ? "yes" : "no" });
+  }
+  return out;
+}
+
+/* ---------------- the bench ---------------- */
+const ta = $("#b-text"), body = mountBody($("#b-body"));
+let TYPE = "newborn", LANG = "hi", last = null;
+const params = new URLSearchParams(location.search);
+
+function pressed(groupSel, attr, val) { for (const b of document.querySelectorAll(`${groupSel} button`)) b.setAttribute("aria-pressed", String(b.dataset[attr] === val)); }
+function setType(t) { TYPE = t; pressed("#b-type", "type", t); }
+function setLang(l) { LANG = l; pressed("#b-lang", "lang", l); $("#b-heard").lang = l === "en" ? "en" : `${l}-Latn`; }
+
+/** Time the real reader + rules on this device: as many runs as fit in ~8 ms (at least 1, at most 40). */
+function timedRead(text, type) {
+  let out, n = 0;
+  const t0 = performance.now();
+  do { out = read(text, type); n++; } while (n < 40 && performance.now() - t0 < 8);
+  const ms = (performance.now() - t0) / n;
+  return { ...out, ms, n };
+}
+
+function run() {
+  const text = ta.value;
+  const go = $("#b-go");
+  go.href = text.trim() ? visitURL(text.trim(), TYPE, LANG) : `/visit?type=${TYPE}&lang=${LANG}`;
+  if (!text.trim()) {
+    last = null;
+    body({ type: TYPE, record: { type: TYPE }, flags: [] });
+    $("#b-verdict").className = "verdict empty"; $("#b-verdict").innerHTML = `<span class="v-word">Type or speak a visit</span><span class="v-where">The verdict, the record and the rules appear here as you go.</span>`;
+    $("#b-heard").innerHTML = `<span class="ph">Nothing yet.</span>`;
+    $("#b-rec").innerHTML = ""; $("#b-fired").innerHTML = ""; $("#b-fired-n").textContent = "";
+    $("#b-left").innerHTML = `<li class="none">Nothing yet.</li>`;
+    $("#b-time").textContent = ""; $("#b-hear").disabled = true;
+    return;
+  }
+  const { res, flags, notes, ms, n } = timedRead(text, TYPE);
+  res._text = text;
+  last = { res, flags };
+  const rs = rows(res);
+
+  // timing: measured, on this device
+  const t = ms < 0.1 ? "under 0.1" : ms < 10 ? ms.toFixed(2) : ms.toFixed(1);
+  $("#b-time").textContent = `Read in ${t} ms on this device${n > 1 ? `, average of ${n} runs` : ""}. No server, no AI model.`;
+
+  // the body
+  body({ type: TYPE, record: res.record, flags, evidence: res.evidence, text });
+
+  // the verdict
+  const v = verdictOf(flags, notes, res.doubts || []);
+  const vb = $("#b-verdict");
+  vb.className = `verdict ${v.cls}`;
+  vb.innerHTML = `<span class="v-word">${esc(v.word)}</span>${v.where ? `<span class="v-where">${esc(v.where)}</span>` : ""}<span class="v-n mono">${flags.length} rule${flags.length === 1 ? "" : "s"} fired</span>`;
+  $("#b-hear").disabled = !flags.length;
+
+  // heard: her words, underlined where they became a value, numbered like the record rows
+  const spans = rs.map((r, i) => ({ ...r.span, i, cls: r.cls })).filter((s) => s.start != null).sort((a, b) => a.start - b.start || b.end - a.end);
+  let html = "", at = 0;
+  for (const s of spans) {
+    if (s.start < at) continue;
+    html += esc(text.slice(at, s.start)) + `<mark class="${s.cls}" data-k="${s.i}">${esc(text.slice(s.start, s.end))}</mark>`;
+    at = s.end;
+  }
+  $("#b-heard").innerHTML = html + esc(text.slice(at));
+
+  // the record
+  $("#b-rec").innerHTML = rs.length ? `<table><thead><tr><th scope="col">Field</th><th scope="col">Value</th><th scope="col">Her words</th></tr></thead><tbody>${rs.map((r, i) => `<tr class="${r.cls}" data-k="${i}"><th scope="row">${esc(r.label)}</th><td class="v">${esc(r.value)}</td><td class="w">${r.words ? `<q lang="${LANG === "en" ? "en" : LANG + "-Latn"}">${esc(r.words)}</q>` : `<span class="faint">from the whole sentence</span>`}</td></tr>`).join("")}</tbody></table>` : `<p class="none">No values read yet.</p>`;
+
+  // the rules
+  $("#b-fired-n").textContent = flags.length ? `${flags.length} of ${RULE_TABLE.filter((r) => r.type === TYPE).length} ${TYPE_LABEL[TYPE].toLowerCase()} rules` : "";
+  $("#b-fired").innerHTML = flags.length ? flags.map((f) => {
+    const [c, w] = SEV(f);
+    const src = String(f.source || "").split(";")[0].trim();
+    return `<li><span class="sev ${c}">${w}</span><div><b>${esc(f.title)}</b><span class="why">${esc(f.why)}</span><span class="src" title="${esc(f.source)}">${esc(src)}</span><code class="code">${esc(f.code)}</code></div></li>`;
+  }).join("") : `<li class="none">No rule fired.</li>`;
+
+  // what it couldn't read, what it would ask back, and what it still needs
+  const left = [];
+  for (const u of res.unread || []) left.push(`<li><span class="lt">Not understood</span><q lang="${LANG === "en" ? "en" : LANG + "-Latn"}">${esc(u.text)}</q><small>Kept and shown to the nurse as words not understood.</small></li>`);
+  for (const d of res.doubts || []) left.push(`<li><span class="lt ask">Asks back</span><span>${esc(d.say_en || "")}</span>${d.heard ? `<small>Heard: ${esc(d.heard)}</small>` : ""}</li>`);
+  for (const nn of notes) left.push(`<li><span class="lt">Noted</span><span>${esc(nn.label_en)}</span><small>Said, and no rule covers it: the nurse is told.</small></li>`);
+  const r = res.record;
+  const miss = (CORE[TYPE] || []).filter((k) => !has(r[k]) && !(k === "weeks" && has(r.month)));
+  if (miss.length) left.push(`<li><span class="lt ask">Will ask</span><span>${esc(miss.map((k) => (k === "name" && TYPE === "newborn" ? "mother's name" : k === "bp_sys" ? "BP" : lc(fieldLabel(k).replace(/\s*\([^)]*\)/, "")))).join(", "))}</span><small>On the visit page the phone asks these out loud.</small></li>`);
+  $("#b-left").innerHTML = left.join("") || `<li class="none">Everything was read.</li>`;
+}
+
+// hovering or focusing a record row lights up the words it came from
+const heardEl = $("#b-heard");
+const hot = (k) => { for (const m of heardEl.querySelectorAll("mark")) m.classList.toggle("hot", m.dataset.k === k); };
+$("#b-rec").addEventListener("mouseover", (e) => { const tr = e.target.closest("tr[data-k]"); hot(tr ? tr.dataset.k : null); });
+$("#b-rec").addEventListener("mouseleave", () => hot(null));
+heardEl.addEventListener("mouseover", (e) => { const m = e.target.closest("mark[data-k]"); for (const tr of $("#b-rec").querySelectorAll("tr[data-k]")) tr.classList.toggle("hot", !!m && tr.dataset.k === m.dataset.k); if (m) hot(m.dataset.k); });
+heardEl.addEventListener("mouseleave", () => { hot(null); for (const tr of $("#b-rec").querySelectorAll("tr.hot")) tr.classList.remove("hot"); });
+
+let raf = 0;
+const schedule = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(run); };
+ta.addEventListener("input", schedule);
+for (const b of document.querySelectorAll("#b-type button")) b.addEventListener("click", () => { setType(b.dataset.type); run(); });
+for (const b of document.querySelectorAll("#b-lang button")) b.addEventListener("click", () => { setLang(b.dataset.lang); if (mic) mic.stop(); run(); });
+$("#b-clear").addEventListener("click", () => { if (mic) mic.stop(); ta.value = ""; run(); ta.focus(); });
+$("#b-hear").addEventListener("click", () => {
+  if (!last || !last.flags.length) return;
+  const f = last.flags[0];
+  const line = LANG === "en" ? f.say?.en || f.title : f.sayTts?.[LANG] || f.say?.[LANG] || f.say?.en || f.title;
+  hush(); speak(line, LANG);
+});
+
+/* the mic: the browser's own speech recognition, through the app's voice module */
+let mic = null, base = "";
+const micBtn = $("#b-mic"), micNote = $("#b-mic-note");
+const MIC_ERR = {
+  "not-allowed": "The mic is blocked. Allow it in the address bar, or type instead.",
+  "service-not-allowed": "This browser won't listen here. Type, or dictate with Wispr Flow.",
+  "audio-capture": "No microphone found. Type, or dictate with Wispr Flow.",
+  network: "This browser's speech service needs internet. Type, or dictate with Wispr Flow.",
+  "language-not-supported": "This browser can't listen in that language. Try Hindi or English, or type.",
+  unsupported: "This browser has no speech recognition. Type, or dictate with Wispr Flow or the keyboard mic.",
+};
+function micState(on, note = "") {
+  micBtn.setAttribute("aria-pressed", String(on));
+  micBtn.classList.toggle("on", on);
+  $("#b-mic-l").textContent = on ? "Stop" : "Speak";
+  micNote.textContent = note;
+}
+micBtn.addEventListener("click", () => {
+  if (mic) { mic.stop(); return; }
+  if (!support().stt) { micState(false, MIC_ERR.unsupported); ta.focus(); return; }
+  base = ta.value.trim() ? ta.value.trim() + " " : "";
+  micState(true, `Listening in ${LANGS[LANG].label}. Tap Stop when done.`);
+  const s = dictate({
+    lang: LANG, firstMs: 9000, quietMs: 6000,
+    onInterim: (i, fin) => { ta.value = base + (fin ? fin + " " : "") + i; schedule(); },
+    onPhrase: (_t, fin) => { ta.value = base + fin; schedule(); },
+    onError: (e) => { if (MIC_ERR[e]) micNote.textContent = MIC_ERR[e]; },
+  });
+  mic = s;
+  s.done.then(() => { if (mic === s) mic = null; const err = s.error && MIC_ERR[s.error]; micState(false, err || ""); });
+});
+
+function load(c, { scroll = true } = {}) {
+  if (mic) mic.stop();
+  setType(c.type); setLang(c.lang);
+  ta.value = c.text;
+  run();
+  for (const b of document.querySelectorAll(".case-load")) b.removeAttribute("aria-current");
+  if (c.btn) c.btn.setAttribute("aria-current", "true");
+  micNote.textContent = "";
+  // on a phone, land on the words and the verdict; on a wide screen, the whole bench
+  if (scroll) (matchMedia("(max-width: 680px)").matches ? $(".saybox") : $("#bench")).scrollIntoView({ behavior: RM.matches ? "auto" : "smooth", block: "start" });
+}
+
+/* ---------------- the 60-second run ---------------- */
+const SCRIPT = { type: "newborn", lang: "hi", text: "Sunita ka baby 7 din ka hai, wajan dedh kilo, doodh kam pee raha hai, pasli chal rahi hai" };
+{
+  $("#script-say").textContent = SCRIPT.text;
+  $("#script-go").href = visitURL(SCRIPT.text, SCRIPT.type, SCRIPT.lang);
+  $("#script-bench").addEventListener("click", () => load(SCRIPT));
+  const { res, flags, notes } = read(SCRIPT.text, SCRIPT.type);
+  res._text = SCRIPT.text;
+  $("#s-fill").textContent = rows(res).map((r) => (r.key === "name" ? r.value : r.key.startsWith("symptoms.") ? `${r.label.toLowerCase()}: ${r.value.toLowerCase()}` : r.key === "day" ? `day ${r.value}` : r.key === "feeding" ? `feeding ${r.value}` : r.value)).join(" · ");
+  const v = verdictOf(flags, notes);
+  $("#s-verdict").innerHTML = `<q>${esc(v.word)}</q>, from ${flags.length} rules: ${esc(flags.map((f) => f.title.toLowerCase()).join(", "))}.`;
+}
+
+/* ---------------- try to break it ---------------- */
+const CASES = [
+  { cat: "Number words", type: "newborn", lang: "hi", text: "Rani ki beti 10 din ki, wajan ek kilo saat sau gram, doodh theek pee rahi hai",
+    look: "1700 g read from words. Under 1800 g, so go now.", ok: ({ r, f }) => r.weight_g === 1700 && fired(f, "nb_very_low_weight"),
+    show: ({ r }) => [`${r.weight_g} g`] },
+  { cat: "Number words", type: "anc", lang: "hi", text: "Pooja 9 mahine pregnant, aaj Hb saadhe aath",
+    look: "“Saadhe aath” is 8.5 g/dl: moderate anaemia, watch.", ok: ({ r, f }) => r.hb === 8.5 && fired(f, "anc_moderate_anaemia"),
+    show: ({ r }) => [`Hb ${r.hb}`] },
+  { cat: "Correction", type: "newborn", lang: "hi", text: "baby 5 din ka, taapmaan 38 nahi nahi 37.8",
+    look: "Keeps 37.8, drops the 38. Fever, so go now.", ok: ({ r, f }) => r.temp_c === 37.8 && fired(f, "nb_fever"),
+    show: ({ r }) => [`${r.temp_c} °C`] },
+  { cat: "Correction", type: "newborn", lang: "hi", text: "baby ka weight 2 kilo, nahi nahi, 1 kilo 700 gram, 5 din ka",
+    look: "Keeps 1700 g, not 2 kg. That one word decides go now.", ok: ({ r, f }) => r.weight_g === 1700 && fired(f, "nb_very_low_weight"),
+    show: ({ r }) => [`${r.weight_g} g`] },
+  { cat: "Negation", type: "newborn", lang: "hi", text: "bachcha 6 din ka hai, pasli nahi chal rahi, doodh achha pee raha hai, wajan 2 kilo 800 gram",
+    look: "“Pasli nahi chal rahi” records chest indrawing as no. No flag.", ok: ({ r, f }) => r.symptoms?.chest_indrawing === false && !f.length,
+    show: () => ["Chest indrawing: no"] },
+  { cat: "Someone else", type: "newborn", lang: "hi", text: "baby 8 din ka, saas ko bukhar hai, baby theek hai, doodh achha pee raha hai, wajan 3 kilo",
+    look: "The mother-in-law's fever is not the baby's. No flag.", ok: ({ r, f }) => !r.symptoms?.hot_to_touch && !has(r.temp_c) && !f.length,
+    show: () => ["Baby: no fever"] },
+  { cat: "Someone else", type: "pnc", lang: "hi", text: "Meena ki delivery 4 din pehle hui, saas ko bukhar hai, Meena theek hai, din mein 2 pad",
+    look: "Meena gets no fever. 2 pads a day is normal. No flag.", ok: ({ r, f }) => !r.symptoms?.fever && r.pads === 2 && !f.length,
+    show: ({ r }) => [`${r.pads} pads a day`] },
+  { cat: "Past vs today", type: "newborn", lang: "hi", text: "baby 20 din ka, pichli baar wajan 2 kilo tha, aaj 2 kilo 400 gram",
+    look: "Today's 2400 g goes in the record, not last visit's 2 kg.", ok: ({ r }) => r.weight_g === 2400,
+    show: ({ r }) => [`${r.weight_g} g`] },
+  { cat: "Past vs today", type: "anc", lang: "hi", text: "7 mahine pregnant, pichli baar BP 120 by 80 tha, aaj 140 by 90",
+    look: "Today's 140/90, not last time's 120/80. Refer today.", ok: ({ r, f }) => r.bp_sys === 140 && r.bp_dia === 90 && fired(f, "anc_hypertension"),
+    show: ({ r }) => [`BP ${r.bp_sys}/${r.bp_dia}`] },
+  { cat: "°F or °C", type: "newborn", lang: "hi", text: "baby 3 din ka, taapmaan 99.5 F hai",
+    look: "99.5 °F is exactly 37.5 °C, the fever line. Go now.", ok: ({ r, f }) => r.temp_f === 99.5 && fired(f, "nb_fever"),
+    show: ({ r }) => [`${r.temp_f} °F`, `${r.temp_c} °C`] },
+  { cat: "°F or °C", type: "newborn", lang: "hi", text: "baby 6 din ka, taapmaan 99 F",
+    look: "99 °F is 37.2 °C, just under the line. No flag.", ok: ({ r, f }) => r.temp_f === 99 && !fired(f, "nb_fever"),
+    show: ({ r }) => [`${r.temp_f} °F`, `${r.temp_c} °C`] },
+  { cat: "BP in words", type: "anc", lang: "hi", text: "Kavita aath mahine ki pregnant hai, aaj BP ek sau pachaas by sau hai, sir mein tez dard hai",
+    look: "“Ek sau pachaas by sau” is 150/100. With a severe headache: go now.", ok: ({ r, f }) => r.bp_sys === 150 && r.bp_dia === 100 && fired(f, "anc_headache_vision"),
+    show: ({ r }) => [`BP ${r.bp_sys}/${r.bp_dia}`] },
+  { cat: "Marathi", type: "anc", lang: "mr", text: "ti aath mahinyanchi garodar aahe, BP deedshe by shambhar aahe aaj",
+    look: "Marathi “deedshe by shambhar” is 150/100. Refer today.", ok: ({ r, f }) => r.bp_sys === 150 && r.bp_dia === 100 && fired(f, "anc_hypertension"),
+    show: ({ r }) => [`BP ${r.bp_sys}/${r.bp_dia}`] },
+  { cat: "Marathi", type: "newborn", lang: "mr", text: "bal 5 divasache aahe, taap aahe, dudh pit nahi, zopun rahte",
+    look: "Not feeding, only sleeps, fever: four rules fire. Go now.", ok: ({ r, f }) => r.feeding === "none" && r.symptoms?.lethargy === true && fired(f, "nb_sepsis_signs"),
+    show: ({ r }) => [`feeding: ${r.feeding}`] },
+  { cat: "Shorthand", type: "newborn", lang: "en", text: "NB day 3, wt 1.6kg, RR 64/min, temp 101.4F, poor suck",
+    look: "Five values from clinical shorthand. Fast breathing, fever, very low weight.", ok: ({ r, f }) => r.weight_g === 1600 && r.resp_rate === 64 && r.temp_f === 101.4 && r.day === 3 && r.feeding === "poor" && fired(f, "nb_fast_breathing"),
+    show: ({ r }) => [`${r.weight_g} g`, `RR ${r.resp_rate}`, `${r.temp_f} °F`] },
+  { cat: "Shorthand", type: "anc", lang: "en", text: "G2P1 at 34 wks, BP 150/100 today, c/o severe headache and blurred vision, no h/o fits",
+    look: "Headache and blurred vision: yes. Fits: no. Go now.", ok: ({ r, f }) => r.symptoms?.convulsions === false && r.symptoms?.blurred_vision === true && fired(f, "anc_headache_vision"),
+    show: () => ["Fits: no"] },
+  { cat: "Hinglish", type: "newborn", lang: "hi", text: "Didi baby ka weight two point one kg hai, 4 days old, baby is not feeding properly and chest is going in",
+    look: "English numbers inside Hindi. Chest indrawing, so go now.", ok: ({ r, f }) => r.weight_g === 2100 && r.day === 4 && fired(f, "nb_chest_indrawing"),
+    show: ({ r }) => [`${r.weight_g} g`, `day ${r.day}`] },
+  { cat: "Known limit", known: true, type: "anc", lang: "mr", text: "Aaj Sangitachi BP ghetli, ekshe chalis baay navvad, albumin nahi, aathva mahina",
+    look: "A miss from the sealed test set: it does not read this spelling of 140/90. It is not silent: it says it heard BP without numbers and asks again.",
+    ok: ({ r, res }) => !has(r.bp_sys) && (res.doubts || []).some((d) => d.field === "bp"),
+    show: ({ r }) => [has(r.bp_sys) ? `BP ${r.bp_sys}/${r.bp_dia}` : "BP: not read"] },
+];
+function renderCases() {
+  let pass = 0, limits = 0, repeat = 0;
+  const one = (c, i) => {
+    const { res, flags, notes } = read(c.text, c.type);
+    const again = understand(c.text, c.type);
+    if (JSON.stringify(again.record) === JSON.stringify(res.record)) repeat++;
+    const ctx = { r: res.record, f: flags, res };
+    const ok = !!c.ok(ctx);
+    if (c.known) limits++; else if (ok) pass++;
+    const v = verdictOf(flags, notes, res.doubts || []);
+    const chips = (c.show(ctx) || []).map((x) => `<span class="chip mono">${esc(x)}</span>`).join("");
+    const status = ok
+      ? `<span class="st ok" title="Checked live on this device"><svg width="16" height="16" aria-hidden="true"><use href="#j-check"/></svg>${c.known ? "Behaves as described" : "As described"}</span>`
+      : `<span class="st bad"><svg width="16" height="16" aria-hidden="true"><use href="#j-dash"/></svg>Differs on this device</span>`;
+    return `<article class="case${c.known ? " known" : ""}" aria-labelledby="case-${i}">
+      <div class="case-main">
+        <span class="tl">${LANGS[c.lang].label} · ${TYPE_LABEL[c.type].toLowerCase()}${c.known ? ' · <b>known limit</b>' : ""}</span>
+        <q class="case-say" id="case-${i}" lang="${c.lang === "en" ? "en" : c.lang + "-Latn"}">${esc(c.text)}</q>
+        <p class="case-look">${esc(c.look)}</p>
+      </div>
+      <div class="case-res">
+        <div class="res-line"><span class="vchip ${v.cls}">${esc(v.word)}</span>${chips}</div>
+        ${status}
+        <div class="case-acts"><button type="button" class="btn small ghost case-load" data-i="${i}">Load into the bench</button><a class="lnk" href="${esc(visitURL(c.text, c.type, c.lang))}">Run the voice loop</a></div>
+      </div>
+    </article>`;
+  };
+  const groups = [];
+  CASES.forEach((c, i) => { const g = groups[groups.length - 1]; if (g && g.cat === c.cat) g.items.push([c, i]); else groups.push({ cat: c.cat, known: !!c.known, items: [[c, i]] }); });
+  const html = groups.map((g) => `<section class="cgroup${g.known ? " known" : ""}" aria-label="${esc(g.cat)}"><h3 class="cg-h">${esc(g.cat)}<span class="mono">${g.items.length}</span></h3><div class="cg-list">${g.items.map(([c, i]) => one(c, i)).join("")}</div></section>`).join("");
+  $("#cases").innerHTML = html;
+  for (const b of document.querySelectorAll(".case-load")) b.addEventListener("click", () => { const c = CASES[+b.dataset.i]; c.btn = b; load(c); });
+  const normal = CASES.length - limits;
+  $("#tally").innerHTML = `<b class="mono">${pass} of ${normal}</b> behave as described, checked live on this device when the page opened.${limits ? ` Plus ${limits} known limit, shown as it is.` : ""}`;
+  return { repeat, total: CASES.length };
+}
+
+/* exact thresholds: the line, and one step across it */
+const LINES = [
+  { code: "nb_very_low_weight", type: "newborn", probes: ["baby 12 din ka, weight 1800 gram", "baby 12 din ka, weight 1799 gram"], val: (r) => `${r.weight_g} g` },
+  { code: "nb_fast_breathing", type: "newborn", probes: ["baby 10 din ka, saans 60 per minute", "baby 10 din ka, saans 59 per minute"], val: (r) => `${r.resp_rate} a minute` },
+  { code: "nb_fever", type: "newborn", probes: ["baby 10 din ka, temperature 37.5", "baby 10 din ka, temperature 37.4"], val: (r) => `${r.temp_c} °C` },
+  { code: "anc_hypertension", type: "anc", probes: ["7 mahine ki pregnant, aaj BP 140/90", "7 mahine ki pregnant, aaj BP 139/89"], val: (r) => `${r.bp_sys}/${r.bp_dia}` },
+];
+function renderLines() {
+  $("#lines").innerHTML = `<div class="ln ln-h" role="row"><span role="columnheader">Rule and threshold</span><span role="columnheader">On the line</span><span role="columnheader">One step across</span></div>` + LINES.map((L, i) => {
+    const rule = RULE_TABLE.find((r) => r.code === L.code);
+    const cells = L.probes.map((p, j) => {
+      const { res, flags, notes } = read(p, L.type);
+      const v = verdictOf(flags, notes);
+      return `<span role="cell"><button type="button" class="probe ${v.cls}" data-l="${i}" data-p="${j}" aria-label="Load: ${esc(p)}"><b class="mono">${esc(L.val(res.record))}</b><span>${esc(v.word)}</span></button></span>`;
+    }).join("");
+    return `<div class="ln" role="row"><span role="rowheader"><b>${esc(rule?.title || L.code)}</b><small>${esc(rule?.threshold || "")}</small></span>${cells}</div>`;
+  }).join("");
+  for (const b of document.querySelectorAll(".probe")) b.addEventListener("click", () => { const L = LINES[+b.dataset.l]; load({ type: L.type, lang: "hi", text: L.probes[+b.dataset.p] }); });
+}
+
+/* ---------------- what holds it up ---------------- */
+function renderStats() {
+  const n = RULE_TABLE.length;
+  const urgent = RULE_TABLE.filter((r) => r.severity === "refer_now" && r.urgent).length;
+  const refer = RULE_TABLE.filter((r) => r.severity === "refer_now" && !r.urgent).length;
+  const watch = RULE_TABLE.filter((r) => r.severity === "watch").length;
+  const checks = Object.values(ASK_CHECKS).reduce((a, l) => a + l.length, 0);
+  const per = ["newborn", "anc", "pnc"].map((t) => `${RULE_TABLE.filter((r) => r.type === t).length} ${TYPE_LABEL[t].toLowerCase()}`).join(" · ");
+  $("#stats").innerHTML = [
+    [n, "cited rules", `${per}. Rule set ${RULESET.id}.`],
+    [urgent, "say go now", "Leave at once, call 108."],
+    [refer, "refer today", "A doctor or the PHC today."],
+    [watch, "watch", "Advise, check again, tell the nurse."],
+    [checks, "danger-sign questions", "Asked out loud when she didn't mention them."],
+  ].map(([b, l, s]) => `<li><b class="mono">${b}</b><span>${esc(l)}</span><small>${esc(s)}</small></li>`).join("");
+}
+
+async function renderMeasured() {
+  const get = (f) => fetch(`/data/${f}`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const [h1, h2, a1, a2, v2, w, c] = await Promise.all(["eval-heldout-run1.json", "eval-heldout2.json", "eval-adversarial-run1.json", "eval-adversarial2-run1.json", "eval-vignettes2-run1.json", "eval-realspeech-wispr.json", "eval-realspeech-browser.json"].map(get));
+  const typed = (d, label) => d && `<tr><th scope="row">${label(d)}</th><td class="n">${d.typed.fields.recall}%<small>${d.typed.fields.correct} of ${d.typed.fields.gold}</small></td><td class="n">${d.typed.danger.caught} of ${d.typed.danger.visits}</td><td class="n">${d.typed.danger.false_alarms} of ${d.typed.danger.normal_visits}</td></tr>`;
+  const speech = (d, eng) => d && `<tr><th scope="row">${d.heard} visits read aloud, through ${eng}</th><td class="n">${d.spoken.fields.recall}%<small>written: ${d.written.fields.recall}%</small></td><td class="n">${d.spoken.danger.caught} of ${d.spoken.danger.visits}</td><td class="n">${d.spoken.danger.false_alarms} of ${d.spoken.danger.normal_visits}</td></tr>`;
+  const rowsHTML = [
+    typed(h1, (d) => `${d.typed.items} everyday visits, sealed until the reader was done`),
+    typed(h2, (d) => `${d.typed.items} new visits written after every fix, run once`),
+    typed(a1, (d) => `${d.typed.items} tricky visits by a separate agent`),
+    typed(a2, (d) => `${d.typed.items} English clinical-shorthand visits`),
+    v2 && `<tr><th scope="row">${v2.items} cases labelled from guideline text only</th><td class="n faint">n/a</td><td class="n">${v2.refer.tp} of ${v2.refer.positives}</td><td class="n">${v2.refer.fp} of ${v2.refer.negatives}</td></tr>`,
+    speech(w, "Wispr Flow"),
+    speech(c, "Chrome's mic"),
+  ].filter(Boolean).join("");
+  $("#m-table").insertAdjacentHTML("beforeend", `<thead><tr><th scope="col">Test set, first run</th><th scope="col">Fields read right</th><th scope="col">Danger visits flagged</th><th scope="col">Normal visits flagged</th></tr></thead><tbody>${rowsHTML}</tbody>`);
+  const parts = [];
+  if (h1) parts.push(`Every miss is published: <a href="/evidence#misses">${h1.typed.misses.length} on the first sealed run</a>, with the words that caused each.`);
+  if (w && c) parts.push(`Speech-to-text sets the ceiling: on the same ${w.heard} visits, fields read right were ${w.written.fields.recall}% written, ${w.spoken.fields.recall}% through Wispr Flow and ${c.spoken.fields.recall}% through Chrome's mic, while danger visits flagged stayed at ${w.spoken.danger.caught} of ${w.spoken.danger.visits} and ${c.spoken.danger.caught} of ${c.spoken.danger.visits}. In a noisy hall, a headset helps.`);
+  $("#m-honest").innerHTML = parts.join(" ");
+}
+// From the repository README (the badge and the "Coding tool" line), kept in step by the test suite run
+$("#m-tests").textContent = "Plus 139 automated tests and a 99-scenario browser voice test in the repository.";
+
+/* ---------------- criteria map ---------------- */
+const L = (href, t) => `<a href="${href}">${esc(t)}</a>`;
+const CRIT = [
+  ["Round 1 · Mentors, 100 points", [
+    ["Build depth", "50%", "The logic, data and fallbacks you built beyond the APIs", [L("#bench", "Test bench"), L("#depth", "What holds it up"), L("/how#rules-title", "Every rule and its source"), L("https://github.com/RohanGlitched/ghar-bhet", "Source code")]],
+    ["Live reliability", "20%", "Mentors use it themselves, off-script, and it holds up", [L("#break", "Try to break it"), L("/visit", "Speak a visit"), L("#offline", "Offline outbox")]],
+    ["Voice-first flow", "15%", "How much of the core task runs on voice", [L("/visit", "The answer loop"), L("#cmds", "Spoken commands"), L("/anm#ask", "Ask the board out loud")]],
+    ["User fit for voice", "15%", "A clear user, a real pain point, and why voice wins", [L("/#problem", "The ASHA and the problem"), L("/#voice", "Why voice")]],
+  ]],
+  ["Round 2 · Investor jury, top 15", [
+    ["Problem and market", "", "", [L("/#problem", "The problem, with sources")]],
+    ["Competitive edge and adoption", "", "", [L("/#edge", "The edge"), L("/#depends", "What it depends on")]],
+    ["Technical depth", "", "", [L("#depth", "What holds it up"), L("/evidence", "Test results"), L("/how", "Rules and method")]],
+    ["Risks", "", "", [L("/#limits", "Known risks and the plan"), L("/evidence#misses", "Every miss")]],
+  ]],
+  ["Special awards", [
+    ["Best UX", "", "", [L("/visit", "Speak a visit"), L("/demo", "Phone and board, live"), L("/anm", "Nurse's board")]],
+    ["Moonshot", "", "", [L("/", "The whole idea"), L("/#edge", "Cheap to run at scale")]],
+    ["Best Use of Voice", "", "", [L("/visit", "Voice in, voice out"), L("#cmds", "Spoken commands"), L("/anm#ask", "Ask the board out loud")]],
+  ]],
+];
+$("#crit").innerHTML = CRIT.map(([g, list]) => `<div class="crit-g"><h3 class="j-h3">${esc(g)}</h3><dl>${list.map(([name, w, words, links]) =>
+  `<div class="crit-r"><dt><b>${esc(name)}</b>${w ? `<span class="w mono">${w}</span>` : ""}${words ? `<q>${esc(words)}</q>` : ""}</dt><dd>${links.join("")}</dd></div>`).join("")}</dl></div>`).join("");
+// anchors the criteria map points at
+$(".cmds").id = "cmds"; $(".offline").closest(".block").id = "offline";
+
+/* ---------------- in-page nav ---------------- */
+{
+  const links = [...document.querySelectorAll(".j-sub a")];
+  const map = new Map(links.map((a) => [a.getAttribute("href").slice(1), a]));
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver((es) => {
+      for (const e of es) if (e.isIntersecting) { for (const a of links) a.removeAttribute("aria-current"); map.get(e.target.id)?.setAttribute("aria-current", "true"); }
+    }, { rootMargin: "-40% 0px -55% 0px" });
+    for (const id of map.keys()) { const s = document.getElementById(id); if (s) io.observe(s); }
+  }
+}
+
+/* ---------------- start ---------------- */
+const pType = params.get("type"), pLang = params.get("lang"), pSay = params.get("say");
+setType(["newborn", "anc", "pnc"].includes(pType) ? pType : SCRIPT.type);
+setLang(["hi", "mr", "en"].includes(pLang) ? pLang : SCRIPT.lang);
+ta.value = pSay ? pSay.slice(0, 1200) : SCRIPT.text;
+run();
+const { repeat, total } = renderCases();
+renderLines();
+renderStats();
+{
+  const a = understand(SCRIPT.text, SCRIPT.type), b = understand(SCRIPT.text, SCRIPT.type);
+  const same = JSON.stringify(a) === JSON.stringify(b);
+  $("#p-det").textContent = `Checked as this page opened: ${repeat} of ${total} challenge sentences, read twice, gave identical records${same ? "" : " (the 60-second sentence differed)"}.`;
+}
+renderMeasured();

@@ -18,14 +18,16 @@ export function ago(t) {
   const d = Math.round(h / 24); return d === 1 ? "yesterday" : `${d} days ago`;
 }
 
-const LOGO = `<svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 15 16 5l12 10v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><rect x="13" y="13" width="6" height="10" rx="3" fill="var(--voice)"/><path d="M10.5 19a5.5 5.5 0 0 0 11 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
-const MOON = `<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>`;
-const SUN = `<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg>`;
+const svgI = (d, w = 18) => `<svg width="${w}" height="${w}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const LOGO = `<span class="mk">${svgI('<path d="M4 11.5 12 5l8 6.5"/><path d="M9 19v-3.5a3 3 0 0 1 6 0V19"/><path d="M6.5 10v9h11v-9"/>')}</span>`;
+const MOON = svgI('<path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/>');
+const SUN = svgI('<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>');
+const MIC = svgI('<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><path d="M12 18v2.5"/>', 16);
 const I = {
-  visit: `<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`,
-  anm: `<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 9h8M8 13h8M8 17h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`,
-  ev: `<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V9M10 19V5M15 19v-7M20 19V8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>`,
-  home: `<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>`,
+  visit: svgI('<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><path d="M12 18v2.5"/>', 22),
+  anm: svgI('<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15M3.5 9.5h17"/>', 22),
+  ev: svgI('<path d="M5 19.5V10M10 19.5V5M15 19.5v-7M20 19.5V8"/>', 22),
+  home: svgI('<path d="M4 11.5 12 5l8 6.5"/><path d="M9 19v-3.5a3 3 0 0 1 6 0V19"/><path d="M6.5 10v9h11v-9"/>', 22),
 };
 /* One glossary for every page that shows health-system words. */
 export const GLOSSARY = [
@@ -100,9 +102,12 @@ export function glossaryHTML({ only = null, open = false } = {}) {
   return `<details class="gloss-box"${open ? " open" : ""}><summary><span>Words used here<small class="gloss-hint">ASHA, ANM, SNCU, 108… tap to open</small></span></summary><dl class="gloss">${rows.map(([w, d]) => `<dt>${esc(w)}</dt><dd>${esc(d)}</dd>`).join("")}</dl></details>`;
 }
 
+const CRUMB = { "/anm": "Nurse's board", "/evidence": "Test results", "/how": "Rules and method", "/visit": "New visit" };
 const theme = () => document.documentElement.getAttribute("data-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
 
 export function mountChrome(active) {
+  // inside the /demo page's device frames: no site chrome
+  if (new URLSearchParams(location.search).get("embed") === "1") document.documentElement.classList.add("embed");
   const forced = new URLSearchParams(location.search).get("theme");
   const saved = ["light", "dark"].includes(forced) ? forced : store.get("gb-theme");
   if (saved) document.documentElement.setAttribute("data-theme", saved);
@@ -120,7 +125,8 @@ export function mountChrome(active) {
     top.className = "top";
     top.innerHTML = `<div class="wrap">
       <a class="mark" href="/" aria-label="Ghar Bhet home">${LOGO}<span>Ghar Bhet</span></a>
-      <nav class="nav" aria-label="Main">${link("/visit", "Speak a visit", "keep")}${link("/anm", "Nurse's board")}${link("/evidence", "Test results")}${link("/how", "Rules and method", "hide-sm")}</nav>
+      ${CRUMB[active] ? `<span class="crumb" aria-hidden="true"><span class="sl">/</span><b>${CRUMB[active]}</b></span>` : ""}
+      <nav class="nav" aria-label="Main">${link("/judges", "For judges")}${link("/anm", "Nurse's board")}${link("/evidence", "Test results")}${link("/how", "Rules and method", "hide-sm")}${link("/demo", "Live demo", "hide-sm")}${link("/visit", `${MIC}Speak a visit`, "keep")}</nav>
       <button class="icon-btn" id="theme" aria-label="Switch light or dark"></button>
     </div>`;
     const btn = top.querySelector("#theme");
@@ -136,18 +142,19 @@ export function mountChrome(active) {
   const foot = document.getElementById("foot");
   if (foot) {
     foot.className = "foot";
-    foot.innerHTML = `<div class="wrap foot-grid">
-      <div><h4>Ghar Bhet</h4><p style="margin:0 0 10px;max-width:46ch">An ASHA speaks a home visit in Hindi, Marathi or English. The official visit record fills itself, and fixed government rules flag danger signs for mothers and newborns.</p>
-      <p class="faint" style="margin:0 0 8px">Ghar Bhet means "home visit" in Hindi and Marathi. An ASHA is a village health worker; the ANM (auxiliary nurse-midwife) is the nurse she reports to.</p>
-      <p class="faint" style="margin:0">Built for the Scaler × Wispr Flow "India Runs on Voice" hackathon, 2026. The village on the nurse's board is a made-up sample. Not a medical device: the rules support, and never replace, the nurse's and doctor's judgement.</p></div>
-      <div><h4>Use it</h4><ul><li><a href="/visit">Speak a visit</a></li><li><a href="/anm">Nurse's board</a></li><li><a href="/visit?example=1">Try an example</a></li></ul></div>
-      <div><h4>Test results</h4><ul><li><a href="/evidence">Test results</a></li><li><a href="/how">Rules and method</a></li><li><a href="https://github.com/RohanGlitched/ghar-bhet">Source code</a></li></ul></div>
+    foot.innerHTML = `<div class="wrap"><div class="foot-grid">
+      <div><a class="mark foot-brand" href="/" aria-label="Ghar Bhet home">${LOGO}<span>Ghar Bhet</span></a>
+      <p>An ASHA speaks a home visit in Hindi, Marathi or English. The official record fills itself, and fixed government rules flag danger signs for mothers and newborns.</p>
+      <p class="faint">Ghar Bhet means "home visit" in Hindi and Marathi. The village on the nurse's board is a made-up sample. The rules support, and never replace, the nurse's and doctor's judgement; it is not a medical device.</p></div>
+      <div><h4>Use it</h4><ul><li><a href="/visit">Speak a visit</a></li><li><a href="/visit?example=1">Try an example</a></li><li><a href="/anm">Nurse's board</a></li><li><a href="/demo">Live demo</a></li></ul></div>
+      <div><h4>Proof</h4><ul><li><a href="/evidence">Test results</a></li><li><a href="/how">Rules and method</a></li><li><a href="https://github.com/RohanGlitched/ghar-bhet">Source code</a></li></ul></div>
       <div><h4>Sources</h4><ul><li><a href="https://nurturing-care.org/files/SSBSK_Operational_Guidline_2026.pdf">SSBSK guidelines 2026</a></li><li><a href="https://nhsrcindia.org/sites/default/files/2021-12/Care%20During%20Pregnancy%20and%20Childbirth%20Training%20Manual%20for%20CHO%20at%20AB-HWC.pdf">CHO pregnancy manual</a></li><li><a href="https://pib.gov.in/PressReleasePage.aspx?PRID=2096075">10.29 lakh ASHAs (PIB)</a></li></ul></div>
-    </div>`;
+    </div>
+    <div class="foot-base"><p style="margin:0">Built for the Scaler × Wispr Flow "India Runs on Voice" hackathon, 2026.</p><span>MIT licence</span></div></div>`;
   }
   const t = document.createElement("button");
   t.className = "totop"; t.setAttribute("aria-label", "Back to top");
-  t.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>`;
+  t.innerHTML = svgI('<path d="M12 19V5M6 11l6-6 6 6"/>');
   t.addEventListener("click", () => scrollTo({ top: 0, behavior: "smooth" }));
   document.body.appendChild(t);
   addEventListener("scroll", () => t.classList.toggle("show", scrollY > 700), { passive: true });

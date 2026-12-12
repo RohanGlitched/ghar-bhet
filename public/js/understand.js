@@ -81,8 +81,8 @@ const KS = (list) => new Set(list.map(K));
 const HUNDRED = KS(["सौ", "sau", "hundred", "शंभर", "shambhar", "शेकडा", "she", "शे"]); // "teen she" = 300
 const THOUSAND = KS(["हज़ार", "हजार", "hazar", "hajar", "hazaar", "thousand"]);
 const POINT = KS(["point", "pt", "पॉइंट", "पॉईंट", "पोइंट", "दशमलव", "पाइंट", "पॉंइट", "पूर्णांक", "purnank", "poornank"]);
-const HALFWORD = { "डेढ़": 1.5, "डेढ": 1.5, "dedh": 1.5, "dhedh": 1.5, "ढाई": 2.5, "dhai": 2.5, "दीड": 1.5, "did": 1.5, "deed": 1.5, "अडीच": 2.5, "adich": 2.5 };
-const MOD = { "सवा": 0.25, "sava": 0.25, "sawa": 0.25, "सव्वा": 0.25, "savva": 0.25, "साढ़े": 0.5, "साढे": 0.5, "sadhe": 0.5, "saadhe": 0.5, "saade": 0.5, "saadey": 0.5, "sadhey": 0.5, "saadhey": 0.5, "साडे": 0.5, "sade": 0.5, "पौने": -0.25, "paune": -0.25, "पावणे": -0.25, "pavne": -0.25 };
+const HALFWORD = { "डेढ़": 1.5, "डेढ": 1.5, "dedh": 1.5, "dhedh": 1.5, "ढाई": 2.5, "dhai": 2.5, "दीड": 1.5, "did": 1.5, "deed": 1.5, "deedh": 1.5, "didh": 1.5, "deeD": 1.5, "अडीच": 2.5, "adich": 2.5, "adeech": 2.5, "aadich": 2.5 };
+const MOD = { "सवा": 0.25, "sava": 0.25, "sawa": 0.25, "सव्वा": 0.25, "savva": 0.25, "साढ़े": 0.5, "साढे": 0.5, "sadhe": 0.5, "saadhe": 0.5, "saade": 0.5, "saadey": 0.5, "sadhey": 0.5, "saadhey": 0.5, "साडे": 0.5, "sade": 0.5, "पौने": -0.25, "paune": -0.25, "पावणे": -0.25, "pavne": -0.25, "paavne": -0.25, "pavane": -0.25, "paavane": -0.25, "paone": -0.25, "pone": -0.25 };
 
 function unitWord(lo) {
   if (lo == null) return null;
@@ -93,7 +93,7 @@ function unitWord(lo) {
   return null;
 }
 // Marathi "दीडशे" (150), "एकशे" (100), "दोनशे" (200), "सव्वाशे" (125)
-const ROMAN_SHE = { ek: 100, don: 200, teen: 300, tin: 300, char: 400, chaar: 400, paach: 500, panch: 500, saha: 600, saat: 700, aath: 800, nau: 900, did: 150, deed: 150, adich: 250, savva: 125, sava: 125 };
+const ROMAN_SHE = { ek: 100, don: 200, teen: 300, tin: 300, char: 400, chaar: 400, paach: 500, panch: 500, saha: 600, saat: 700, aath: 800, nau: 900, did: 150, deed: 150, deedh: 150, didh: 150, adich: 250, savva: 125, sava: 125 };
 function sheWord(lo) {
   const rm = lo.match(/^([a-z]+)she$/);
   if (rm && ROMAN_SHE[rm[1]]) return ROMAN_SHE[rm[1]];
@@ -988,7 +988,9 @@ export function understand(text, hint) {
     const cands = [];
     for (const an of findAll(tok, ANCHOR.resp)) {
       const inSentence = nums.filter((n) => n.i0 >= an.i1 && n.i0 - an.i1 <= 14 && !tok.slice(an.i1, n.i0).some((x) => x.t === "।" || x.t === "." || x.t === "?"));
-      const claimed = (n) => [ANCHOR.temp, ANCHOR.weight, ANCHOR.hb, ANCHOR.bp].some((list) => findAll(tok, list).some((h) => n.i0 >= h.i1 && n.i0 - h.i1 <= 2)) || WEEKS.has(tok[n.i1]?.lo) || DAY.has(tok[n.i1]?.lo) || /^(aathavd|athavd|haft|week|wks?|din|divas|ghant|hour|hrs?)/.test(tok[n.i1]?.lo || "") || UNIT_KG.has(tok[n.i1]?.lo) || UNIT_G.has(tok[n.i1]?.lo) || tok[n.i1]?.t === "°" || ["degree", "डिग्री"].includes(tok[n.i1]?.lo);
+      // a number right after another field's word belongs to that field, unless that field already got its own
+      // number in between or the breathing word sits between them ("taapmaan 36.8 saans 48", no commas from speech)
+      const claimed = (n) => [ANCHOR.temp, ANCHOR.weight, ANCHOR.hb, ANCHOR.bp].some((list) => findAll(tok, list).some((h) => n.i0 >= h.i1 && n.i0 - h.i1 <= 2 && !(an.i0 >= h.i1 && an.i1 <= n.i0) && !nums.some((m) => m !== n && m.i0 >= h.i1 && m.i1 <= n.i0))) || WEEKS.has(tok[n.i1]?.lo) || DAY.has(tok[n.i1]?.lo) || /^(aathavd|athavd|haft|week|wks?|din|divas|ghant|hour|hrs?)/.test(tok[n.i1]?.lo || "") || UNIT_KG.has(tok[n.i1]?.lo) || UNIT_G.has(tok[n.i1]?.lo) || tok[n.i1]?.t === "°" || ["degree", "डिग्री"].includes(tok[n.i1]?.lo);
       const ok = inSentence.filter((n) => n.value >= 15 && n.value <= 120 && !claimed(n));
       let r = null;
       if (ok.length) { r = LAST(ok); for (const x of ok) if (x !== r) seen.push(span(tok, x.i0, x.i1)); } else { const n = numberNear(tok, nums, an, { ahead: 6, behind: 4 }); if (n && n.value >= 15 && n.value <= 120 && !claimed(n)) r = n; }
@@ -1052,7 +1054,13 @@ export function understand(text, hint) {
   if (type === "pnc") {
     // "pad 5 tha kal, aaj 2": today's count wins
     const anchors = findAll(tok, ANCHOR.pads), cands = [];
-    for (const an of anchors) { const n = numberNear(tok, nums, an, { ahead: 3, behind: 3 }); if (n && n.value >= 0 && n.value <= 30 && !cands.some((c) => c.n === n)) cands.push({ n, an, i0: n.i0 }); }
+    const padOk = (n) => n && n.value >= 0 && n.value <= 30;
+    for (const an of anchors) {
+      // "6 pad. Bukhar 38.6": a number ahead that can't be a pad count gives way to the one just before
+      let n = numberNear(tok, nums, an, { ahead: 3, behind: 3 });
+      if (n && !padOk(n)) n = numberNear(tok, nums, an, { ahead: -1, behind: 3 });
+      if (padOk(n) && !cands.some((c) => c.n === n)) cands.push({ n, an, i0: n.i0 });
+    }
     for (const n of restated(anchors, (x) => x.value >= 0 && x.value <= 30)) if (!cands.some((c) => c.n === n)) cands.push({ n, an: n, i0: n.i0 });
     cands.sort((a, b) => a.i0 - b.i0);
     const c = preferNow(cands.filter((x) => !otherAt(x.i0)));
@@ -1533,7 +1541,7 @@ export function understand(text, hint) {
     if (ev.hb && tok[i].end <= ev.hb.start && ev.hb.start - tok[i].end < 40) continue;
     const nx = nums.find((x) => x.i0 > i && x.i0 - i <= 3);
     if (nx && nx.value >= 3 && nx.value <= 18 && nx.value % 1 !== 0) continue;
-    if (tok.slice(i + 1, i + 4).some((x) => /^(सवा|sava|saade|saadhe|साढ़े|साढे|paune|पौने)$/.test(x.lo))) continue;
+    if (tok.slice(i + 1, i + 4).some((x) => /^(सवा|sava|saade|saadhe|साढ़े|साढे|paune|पौने|pavne|paavne|pavane|पावणे)$/.test(x.lo))) continue;
     const hit = { i0: i, i1: i + 1 };
     if (wrongSubject(hit) || historyAt(i)) continue;
     sym.bleeding = !negated(tok, hit); sev["symptoms.bleeding"] = span(tok, i, i + 1); break;

@@ -5,34 +5,43 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Test results · Ghar Bhet</title>
 <meta name="description" content="How accurately Ghar Bhet fills a visit record from spoken Hindi, Marathi and English, and how many danger visits it flags, measured on held-out visit transcripts written from the spec by a separate AI writing pass that never saw the code. Every miss listed.">
-<meta name="theme-color" content="#f4f1e8">
+<meta name="theme-color" content="#F4F5F6">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:image" content="/og.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/app.css">
 <style>
-  .e-wrap { padding-top: 30px; padding-bottom: 60px; max-width: 1100px; }
-  .e-wrap h1 { font-family: var(--serif); font-weight: 600; font-size: clamp(32px, 3.6vw, 46px); line-height: 1.1; margin: 0 0 12px; max-width: 26ch; }
+  .e-wrap { padding-top: 48px; padding-bottom: 80px; max-width: 1100px; }
+  .e-wrap h1 { font-weight: 600; letter-spacing: -.03em; font-size: clamp(30px, 3.4vw, 42px); line-height: 1.1; margin: 0 0 14px; max-width: 24ch; }
   .runs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 24px 0; }
   @media (max-width: 800px) { .runs { grid-template-columns: 1fr; } }
-  .run { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 18px; }
-  .run h2 { font-size: 18px; margin: 0 0 4px; }
-  .run.headline { border: 2px solid var(--ink); }
-  .nums { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 12px; }
-  .nums div b { display: block; font-family: var(--mono); font-weight: 500; font-size: 28px; }
-  .nums div span { font-size: 14px; color: var(--ink-2); }
-  table.t { width: 100%; border-collapse: collapse; font-size: 15px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
-  table.t th, table.t td { padding: 9px 12px; border-bottom: 1px solid var(--line); text-align: left; }
-  table.t th { background: var(--paper-2); font-size: 13px; color: var(--ink-2); }
-  table.t td.n { font-family: var(--mono); }
-  .tblwrap { overflow-x: auto; }
-  h2.s { font-family: var(--serif); font-weight: 600; font-size: 28px; margin: 44px 0 10px; }
-  .miss { background: var(--card); border: 1px solid var(--line); border-left: 5px solid var(--watch); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
-  .miss.danger { border-left-color: var(--refer); }
+  .run { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px; }
+  .run h2 { font-size: 16px; font-weight: 600; margin: 0 0 4px; letter-spacing: -.01em; }
+  .run.headline { box-shadow: inset 0 3px 0 var(--ink); }
+  .run .faint { font-size: 13px; line-height: 1.5; }
+  .nums { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0; margin-top: 16px; border-top: 1px solid var(--line-2); }
+  .nums div { padding: 14px 0 4px; }
+  .nums div:nth-child(even) { padding-left: 18px; border-left: 1px solid var(--line-2); }
+  .nums div:nth-child(n+3) { border-top: 1px solid var(--line-2); }
+  .nums div b { display: block; font-weight: 600; letter-spacing: -.03em; font-variant-numeric: tabular-nums; font-size: 28px; line-height: 1.1; }
+  .nums div span { font-size: 13px; color: var(--ink-2); }
+  table.t { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  table.t th, table.t td { padding: 11px 14px; border-top: 1px solid var(--line-2); text-align: left; vertical-align: top; }
+  table.t thead th { border-top: 0; background: var(--sunk); font-size: 12.5px; color: var(--ink-3); font-weight: 500; border-bottom: 1px solid var(--line); }
+  table.t tbody tr:first-child td { border-top: 0; }
+  table.t td.n { font-weight: 500; font-variant-numeric: tabular-nums; font-family: var(--mono); font-size: 13px; color: var(--ink); white-space: nowrap; }
+  .tblwrap { overflow-x: auto; border-radius: 12px; }
+  h2.s { font-weight: 600; letter-spacing: -.022em; font-size: 24px; margin: 64px 0 12px; padding-top: 28px; border-top: 1px solid var(--line); }
+  .muted, .lead { max-width: 72ch; }
+  ol.muted, ul.muted { padding-left: 20px; display: grid; gap: 8px; font-size: 15px; }
+  .miss { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px 12px 19px; margin-bottom: 10px; overflow: hidden; font-size: 14px; }
+  .miss::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--watch); }
+  .miss.danger::before { background: var(--danger); }
   .miss p { margin: 0 0 4px; }
-  .miss .said { font-size: 17px; }
-  .miss code { font-family: var(--mono); font-size: 12px; color: var(--ink-3); margin-left: 4px; }
+  .miss .said { font-size: 17px; margin-bottom: 8px; }
+  .miss code { font-size: 11px; color: var(--ink-3); margin-left: 4px; }
+  .miss .faint { font-family: var(--mono); font-size: 11.5px; margin: 6px 0 0; }
 </style>
 </head>
 <body>

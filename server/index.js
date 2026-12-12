@@ -7,6 +7,7 @@ import { join, extname, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Store, levelOf, normSid, SHARED_BOARD } from "./store.js";
 import { RULE_TABLE, RULESET } from "../public/js/rules.js";
+import { synth, tts } from "./tts.js";
 
 const ROOT = fileURLToPath(new URL("../public/", import.meta.url));
 const PORT = Number(process.env.PORT) || 8080;
@@ -18,12 +19,12 @@ const TYPES = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8",
   ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".ico": "image/x-icon", ".webmanifest": "application/manifest+json", ".txt": "text/plain; charset=utf-8", ".xml": "application/xml; charset=utf-8",
 };
-const PAGES = { "/": "index.html", "/visit": "visit.html", "/anm": "anm.html", "/evidence": "evidence.html", "/how": "how.html", "/slip": "slip.html" };
+const PAGES = { "/": "index.html", "/visit": "visit.html", "/anm": "anm.html", "/evidence": "evidence.html", "/how": "how.html", "/slip": "slip.html", "/demo": "demo.html", "/judges": "judges.html" };
 const SECURITY = {
-  "x-content-type-options": "nosniff", "referrer-policy": "strict-origin-when-cross-origin", "x-frame-options": "DENY",
+  "x-content-type-options": "nosniff", "referrer-policy": "strict-origin-when-cross-origin", "x-frame-options": "SAMEORIGIN",
   "permissions-policy": "microphone=(self), camera=()",
   // only directives that can't break the pages' own inline scripts
-  "content-security-policy": "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'",
+  "content-security-policy": "frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self'",
 };
 const MINUTE = 60_000;
 const num = (k, d) => Number(process.env[k]) || d;
@@ -70,6 +71,7 @@ function limiter(perVisitor, global) {
   };
 }
 const allowWrite = limiter(num("RATE_PER_MIN", 20), num("RATE_GLOBAL_PER_MIN", 300));
+const allowSpeak = limiter(num("TTS_RATE_PER_MIN", 40), num("TTS_RATE_GLOBAL_PER_MIN", 400));
 // reads are cheap but not free: a board polling every 5 s uses 12 a minute
 const allowRead = limiter(num("READ_RATE_PER_MIN", 300), num("READ_RATE_GLOBAL_PER_MIN", 6000));
 function limited(res, why, what) {
@@ -118,7 +120,17 @@ const personView = (p) => p && { id: p.id, kind: p.kind, name: p.name, sample: !
 
 async function api(req, res, url) {
   const p = url.pathname;
-  if (p === "/api/health") return send(res, 200, { ok: true, ruleset: RULESET.id });
+  if (p === "/api/health") return send(res, 200, { ok: true, ruleset: RULESET.id, tts: tts.on });
+  if (p === "/api/tts" && req.method === "POST") {
+    const why = allowSpeak(req);
+    if (why) return limited(res, why, "spoken lines");
+    try {
+      const b = await readBody(req, 4000);
+      const mp3 = await synth(b.text, b.lang);
+      res.writeHead(200, { "content-type": "audio/mpeg", "cache-control": "private, max-age=86400", ...SECURITY });
+      return res.end(mp3);
+    } catch (e) { return send(res, e.status || 500, { error: e.message }); }
+  }
   if (req.method === "GET" && p !== "/api/stream") {
     const why = allowRead(req);
     if (why) return limited(res, why, "requests");

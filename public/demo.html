@@ -54,7 +54,25 @@
   .toast span { color: var(--cap-ink-2); }
   :root[data-theme="dark"] .phone { background: #24272C; box-shadow: inset 0 0 0 1.5px #4A4E56, inset 0 0 0 3px #0D0E10, 0 40px 80px -36px rgba(0, 0, 0, .8); }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .phone { background: #24272C; box-shadow: inset 0 0 0 1.5px #4A4E56, inset 0 0 0 3px #0D0E10, 0 40px 80px -36px rgba(0, 0, 0, .8); } }
-  @media (max-width: 900px) { body { overflow: auto; display: block; } .d-head p { display: none; } .d-stage { grid-template-columns: 1fr; justify-items: center; gap: 40px; padding: 24px 16px 96px; } .link { display: none; } .toast { position: fixed; } }
+  .d-head .btn .ic { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .d-head .play[disabled] { opacity: .6; }
+  .pick { display: none; }
+  @media (max-width: 1180px) { .d-head p { display: none; } }
+  @media (max-width: 900px) {
+    body { overflow: auto; display: block; }
+    .d-head { padding: 0 16px; gap: 10px; }
+    .d-head .full { display: none; }
+    .d-stage { grid-template-columns: 1fr; justify-items: center; gap: 16px; padding: 12px 16px 96px; }
+    .link { display: none; }
+    .toast { position: fixed; white-space: normal; width: calc(100vw - 32px); height: auto; min-height: 52px; padding: 10px 16px; border-radius: 16px; display: grid; grid-template-columns: auto 1fr; column-gap: 10px; }
+    .toast span { grid-column: 2; font-size: 13px; }
+    /* one device at a time: a Phone | Board switch instead of a thumbnail */
+    .pick { display: flex; justify-content: center; position: sticky; top: 0; z-index: 3; padding: 10px 0; background: var(--bg); }
+    .d-stage[data-show="phone"] .dev.nurse-dev, .d-stage[data-show="board"] .dev.phone-dev { display: none; }
+    .window { width: calc(100vw - 32px); height: auto; }
+    .wscreen { height: calc(100vh - 190px); min-height: 520px; }
+    .window iframe { width: 100%; height: 100%; transform: none; }
+  }
   @media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
 </style>
 </head>
@@ -63,15 +81,17 @@
   <a class="mark" href="/" aria-label="Ghar Bhet home"><span class="mk"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 5l8 6.5"/><path d="M9 19v-3.5a3 3 0 0 1 6 0V19"/><path d="M6.5 10v9h11v-9"/></svg></span><span>Ghar Bhet</span></a>
   <p>Speak a visit on <b>the ASHA's phone</b>. Save it, and it arrives on <b>the nurse's board</b>.</p>
   <span class="sp"></span>
-  <a class="btn ghost small" href="/">Open the full site</a>
+  <button class="btn small play" id="play" type="button"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l11-7z"/></svg>Play a sample visit</button>
+  <a class="btn ghost small full" href="/">Open the full site</a>
 </header>
-<main class="d-stage" id="d-stage">
+<main class="d-stage" id="d-stage" data-show="phone">
+  <div class="pick"><div class="seg" role="group" aria-label="Show"><button type="button" data-show="phone" aria-pressed="true">Phone</button><button type="button" data-show="board" aria-pressed="false">Board</button></div></div>
   <svg class="link" id="link" aria-hidden="true"><path id="link-path"/><circle class="end" id="link-a" r="4"/><circle class="end" id="link-b" r="4"/></svg>
-  <section class="dev" aria-label="The ASHA's phone">
+  <section class="dev phone-dev" aria-label="The ASHA's phone">
     <p class="dev-label"><i></i>The ASHA's phone<span>in the village</span></p>
     <div class="phone" id="phone"><div class="screen"><div class="status" aria-hidden="true"><span>9:41</span><i></i></div><iframe id="f-phone" title="The ASHA's phone: speak a visit" src="/visit?embed=1" allow="microphone; autoplay"></iframe></div></div>
   </section>
-  <section class="dev" aria-label="The nurse's board">
+  <section class="dev nurse-dev" aria-label="The nurse's board">
     <p class="dev-label nurse"><i></i>The nurse's board<span>at the health sub-centre</span></p>
     <div class="window" id="win"><div class="bar" aria-hidden="true"><i></i><i></i><i></i><span>ghar-bhet / anm</span></div><div class="wscreen"><iframe id="f-board" title="The nurse's board" src="/anm?embed=1" allow="microphone; autoplay"></iframe></div></div>
   </section>
@@ -83,13 +103,14 @@ const root = document.documentElement, stage = document.getElementById("d-stage"
 // one theme for the page and both screens
 const qt = new URLSearchParams(location.search).get("theme"), th = ["light", "dark"].includes(qt) ? qt : store.get("gb-theme");
 if (th) { root.setAttribute("data-theme", th); for (const f of document.querySelectorAll("iframe")) f.src += `&theme=${th}`; }
-const BW = 1280, BH = 820;
+// the board is drawn at 1100 px wide, so it is shown larger than a full desktop window would be
+const BW = 1100, BH = 820;
 function fit() {
   const H = stage.clientHeight - 60, W = stage.clientWidth;
   const ps = Math.max(.5, Math.min(1, (stage.clientHeight - 48 - 34 - 22) / 844));
   const phoneW = 390 * ps + 24;
   const bs = Math.max(.35, Math.min((W - phoneW - 72 - 80) / BW, (H - 40) / BH, 1));
-  if (innerWidth <= 900) { const m = Math.min(1, (W - 32 - 22) / 390), b2 = (W - 34) / BW; root.style.setProperty("--ps", m.toFixed(4)); root.style.setProperty("--bs", b2.toFixed(4)); root.style.setProperty("--bw", BW + "px"); root.style.setProperty("--bh", BH + "px"); return; }
+  if (innerWidth <= 900) { const m = Math.min(1, (W - 32 - 22) / 390, (innerHeight - 56 - 64 - 40) / 844); root.style.setProperty("--ps", Math.max(.6, m).toFixed(4)); return; }
   root.style.setProperty("--ps", ps.toFixed(4));
   root.style.setProperty("--bs", bs.toFixed(4)); root.style.setProperty("--bw", BW + "px"); root.style.setProperty("--bh", BH + "px");
   requestAnimationFrame(drawLink);
@@ -103,6 +124,36 @@ function drawLink() {
 }
 addEventListener("resize", fit); fit();
 document.fonts?.ready.then(fit);
+
+// Phone | Board on narrow screens
+const show = (what) => { stage.dataset.show = what; scrollTo(0, 0); for (const b of document.querySelectorAll(".pick button")) b.setAttribute("aria-pressed", String(b.dataset.show === what)); };
+for (const b of document.querySelectorAll(".pick button")) b.addEventListener("click", () => show(b.dataset.show));
+const narrowNow = () => matchMedia("(max-width: 900px)").matches;
+
+// Play a sample visit: the phone runs its first example (no microphone needed) and saves it,
+// so the referral arrives on the board. Both frames are this site, so the page can drive them.
+const playBtn = document.getElementById("play"), fPhone = document.getElementById("f-phone");
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+async function until(test, ms) { const t0 = Date.now(); while (Date.now() - t0 < ms) { try { if (test()) return true; } catch {} await wait(150); } return false; }
+playBtn.addEventListener("click", async () => {
+  playBtn.disabled = true; const label = playBtn.lastChild; label.textContent = "Playing…";
+  try {
+    if (narrowNow()) show("phone");
+    fPhone.src = `/visit?embed=1&type=newborn&lang=hi&example=1${th ? `&theme=${th}` : ""}&run=${Date.now()}`;
+    await new Promise((r) => fPhone.addEventListener("load", r, { once: true }));
+    const w = () => fPhone.contentWindow;
+    // the example arrives phrase by phrase, then the rules run
+    const heard = await until(() => w().__gb && w().__gb().utter >= 3 && w().__gb().flags.length, 15000);
+    if (!heard) throw new Error("no example");
+    await wait(1800);
+    const save = w().document.querySelector("#save");
+    if (save && !save.disabled) save.click();
+    const saved = await until(() => !!w().__gb().saved, 10000);
+    label.textContent = saved ? "Saved. Play again" : "Play a sample visit";
+    if (saved && narrowNow()) setTimeout(() => show("board"), 1400);
+  } catch { label.textContent = "Play a sample visit"; }
+  playBtn.disabled = false;
+});
 
 // when a visit is saved on the phone, send a light across to the board
 const sid = sessionId();

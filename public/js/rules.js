@@ -30,7 +30,7 @@ import { romanize } from "./understand.js";
 // also keeps temp_f exactly as said, and the rules compare that, so "102 F" is exactly 102 F.
 
 export const RULESET = {
-  id: "mohfw-2026.6",
+  id: "mohfw-2026.7", // 2026.7 (Dec 12): card readings keep the destination, fetal movement now to the FRU, warm-and-recheck for a cool baby, 108 said in every urgent line, self-harm shown not spoken
   label: "MoHFW CHO manuals (2021), SBA guidelines (2010), MCP card, HBNC 2014, SSBSK Operational Guidelines 2026, Anemia Mukt Bharat 2026",
 };
 
@@ -187,8 +187,8 @@ const RULES = [
     threshold: "Baby moving less, or not at all", src: `${DOC.cho_anc}, p.17 and p.27 (decreased or absent foetal movements). Urgent: the ASHA guidance quoted in eval/vignettes2 (v2-24) says to go to the PHC/FRU immediately, day or night; that page was not re-checked by us`,
     when: (r) => r.fetal_movement === "reduced" || r.fetal_movement === "absent",
     title: "Baby moving less", why: (r) => r.fetal_movement === "absent" ? "No foetal movement felt." : "Foetal movement is reduced.",
-    action: "Take her to the PHC or FRU today to check the baby's heartbeat.",
-    say: { en: "The baby is moving less. Take her to the hospital today to check the heartbeat.", hi: "पेट में बच्चा कम हिल रहा है। धड़कन जाँचने के लिए आज ही अस्पताल ले जाइए।", mr: "पोटातील बाळाची हालचाल कमी आहे. ठोके तपासायला आजच दवाखान्यात न्या." } },
+    action: "Take her to the FRU (hospital) now to check the baby's heartbeat; call 102 or 108.",
+    say: { en: "The baby is moving less. Take her to the hospital now to check the heartbeat. Call 102 or 108.", hi: "पेट में बच्चा कम हिल रहा है। धड़कन जाँचने के लिए अभी बड़े अस्पताल ले जाइए। 102 या 108 पर फ़ोन कीजिए।", mr: "पोटातील बाळाची हालचाल कमी आहे. ठोके तपासायला आत्ताच मोठ्या दवाखान्यात न्या. 102 किंवा 108 ला फोन करा." } },
   { code: "anc_swelling", type: "anc", severity: "refer_now", urgent: false, covers: ["swelling_face_hands"],
     threshold: "Swelling of face, hands or whole body said", src: `${DOC.cho_anc}, p.27 (oedema of face, hands: refer to 24-hour PHC/FRU); ${DOC.mcp}, danger signs panel`,
     when: (r) => S(r, "swelling_face_hands"),
@@ -273,7 +273,7 @@ const RULES = [
     title: "Dizziness or weakness", why: () => "Dizziness or weakness can be a sign of anaemia.",
     action: "Get her Hb checked; tell the nurse (ANM) today.",
     say: { en: "Dizziness can be a sign of anaemia. Get her hemoglobin checked, and tell the nurse.", hi: "चक्कर खून की कमी का निशान हो सकता है। हीमोग्लोबिन जँचवाइए, और एएनएम को बताइए।", mr: "चक्कर हे रक्ताच्या कमतरतेचे लक्षण असू शकते. हिमोग्लोबिन तपासा, आणि एएनएमला कळवा." } },
-  { code: "anc_self_harm", type: "anc", severity: "refer_now", urgent: true, covers: ["self_harm"],
+  { code: "anc_self_harm", quiet: true, type: "anc", severity: "refer_now", urgent: true, covers: ["self_harm"],
     threshold: "Thoughts of harming herself or the baby said", src: `${DOC.telemanas}; ASHA guidance quoted in eval/vignettes2 (v2-26): "Ask for thoughts of suicide. If present, discuss with the Medical Officer immediately" (page not re-checked by us)`,
     when: (r) => S(r, "self_harm"),
     title: "Thoughts of self-harm", why: () => "She spoke of harming herself or the baby.",
@@ -440,7 +440,7 @@ const RULES = [
     title: "Low mood", why: () => "She seems sad or low.",
     action: "Ask her two questions: little interest or pleasure in doing things? Feeling down, depressed or hopeless (for over two weeks)? If yes to either, the CHO or medical officer should see her this week. Tell the nurse (ANM).",
     say: { en: "She seems low. Ask her the two mood questions. The doctor should see her this week.", hi: "वह उदास लग रही है। मन के दो सवाल पूछिए। इस हफ़्ते डॉक्टर को दिखाइए।", mr: "ती उदास वाटते. मनाचे दोन प्रश्न विचारा. या आठवड्यात डॉक्टरांना दाखवा." } },
-  { code: "pnc_self_harm", type: "pnc", severity: "refer_now", urgent: true, covers: ["self_harm", "low_mood"],
+  { code: "pnc_self_harm", quiet: true, type: "pnc", severity: "refer_now", urgent: true, covers: ["self_harm", "low_mood"],
     threshold: "Thoughts of harming herself or the baby said", src: `${DOC.ssbsk}, Form 4 p.115 (psychological distress: prompt referral to the CHO/MO); ${DOC.telemanas}`,
     when: (r) => S(r, "self_harm"),
     title: "Thoughts of self-harm", why: () => "She spoke of harming herself or the baby.",
@@ -518,8 +518,8 @@ const RULES = [
     threshold: "36 to 36.4 °C", src: `${DOC.cho_nb} (skin-to-skin if below 36.5 °C); ${DOC.hbnc} (below 97 F: advise warmth)`,
     when: (r) => tAtLeast(r, 36) && tBelow(r, 36.5),
     title: "A little cold", why: (r) => `${showT(r)} is below 36.5 °C.`,
-    action: "Skin-to-skin with the mother, cover the head and feet, and visit again tomorrow.",
-    say: { en: "The baby is a little cold. Keep the baby skin to skin and cover the head. I will visit again tomorrow.", hi: "बच्चा थोड़ा ठंडा है। माँ की छाती से लगाकर रखिए और सिर ढकिए। कल फिर आऊँगी।", mr: "बाळ थोडे थंड आहे. आईच्या छातीशी लावून ठेवा आणि डोके झाका. उद्या पुन्हा येईन." } },
+    action: "Skin-to-skin with the mother now, cover the head and feet, and check the temperature again in one hour. Still below 36.5 °C, or the baby is under 2500 g: call the nurse (ANM); PHC today.",
+    say: { en: "The baby is a little cold. Keep the baby skin to skin with the mother, cover the head and feet, and check the temperature again in one hour.", hi: "बच्चा थोड़ा ठंडा है। माँ की छाती से लगाकर रखिए, सिर और पैर ढकिए, और एक घंटे बाद फिर से तापमान देखिए।", mr: "बाळ थोडे थंड आहे. आईच्या छातीशी लावून ठेवा, डोके आणि पाय झाका, आणि एका तासाने पुन्हा तापमान पाहा." } },
   { code: "nb_jaundice_palms", type: "newborn", severity: "refer_now", urgent: true, covers: ["jaundice_palms_soles", "jaundice"],
     threshold: "Yellow palms or soles said", src: `${DOC.ssbsk}, Table 3.3 p.22 (yellow discolouration in palm and feet)`,
     when: (r) => S(r, "jaundice_palms_soles"),
@@ -649,7 +649,7 @@ const WHERE = {
   anc_imminent_eclampsia: D.fruNow, anc_severe_hypertension: D.fru102, anc_preeclampsia: D.phcNow, anc_hypertension: D.phcToday,
   anc_headache_vision: D.fru102, anc_severe_anaemia: D.fru102, anc_anaemia_breathless: D.fru102, anc_pallor: D.phcToday,
   anc_moderate_anaemia: D.iron, anc_mild_anaemia: D.iron, anc_bleeding: D.fruNow, anc_leaking: D.fru102, anc_convulsions: D.fruNow,
-  anc_high_fever: D.fru102, anc_low_fever: D.tomorrow, anc_fever: D.phcToday, anc_fetal_movement: D.phcToday, anc_swelling: D.phcToday,
+  anc_high_fever: D.fru102, anc_low_fever: D.tomorrow, anc_fever: D.phcToday, anc_fetal_movement: D.fru102, anc_swelling: D.phcToday,
   anc_breathless: D.phcToday, anc_abdominal_pain: D.fru102, anc_burning_urine: D.phcToday, anc_discharge: D.moToday,
   anc_labour_prolonged: D.fru102, anc_preterm_labour: D.fru102, anc_labour: D.delivery, anc_malpresentation: D.phcWeek,
   anc_multiple_pregnancy: D.phcWeek, anc_vomiting: D.tellAnm, anc_dizziness: D.tellAnm, anc_high_risk: D.anc24,
@@ -660,7 +660,7 @@ const WHERE = {
   pnc_incontinence: D.phcToday, pnc_wound_infection: D.phcToday, pnc_calf_pain: D.phcToday, pnc_low_mood: D.choWeek,
   pnc_self_harm: D.selfHarm, pnc_breast: D.nbAnm,
   nb_not_feeding: D.nbNow, nb_poor_feeding: D.tomorrow, nb_convulsions: D.nbNow, nb_fast_breathing: D.nbNow, nb_difficulty_breathing: D.nbNow,
-  nb_cyanosis: D.nbNow, nb_chest_indrawing: D.nbNow, nb_lethargy: D.nbNow, nb_fever: D.nbNow, nb_hypothermia: D.nbNow, nb_cool: D.tomorrow,
+  nb_cyanosis: D.nbNow, nb_chest_indrawing: D.nbNow, nb_lethargy: D.nbNow, nb_fever: D.nbNow, nb_hypothermia: D.nbNow, nb_cool: "Warm now; check again in 1 hour",
   nb_jaundice_palms: D.nbNow, nb_jaundice_early: D.nbNow, nb_jaundice_late: D.nbToday, nb_blood_stool: D.nbNow, nb_very_low_weight: D.nbNow,
   nb_low_weight: D.tomorrow, nb_at_risk_birth_weight: D.atRisk, nb_preterm: D.atRisk, nb_abdominal_distension: D.daily,
   nb_cord_infection: D.nbAnm, nb_skin_pustules: D.nbAnm, nb_eye_discharge: D.nbAnm, nb_sepsis_signs: D.nbNow, nb_weak_cry: D.daily,
@@ -723,7 +723,10 @@ const roman = (t) => {
   });
   return s.replace(/^([a-z])/, (c) => c.toUpperCase()).replace(/([.?!]\s+)([a-z])/g, (m, p, c) => p + c.toUpperCase());
 };
+const CALL = { en: " Call 108.", hi: " 108 पर फ़ोन कीजिए।", mr: " 108 ला फोन करा." };
 for (const r of RULES) {
+  // each language on its own: a line that already names 108/102 (in digits or words) isn't given a second one
+  if (r.urgent && !r.quiet) for (const l of ["en", "hi", "mr"]) if (r.say[l] && !/10[28]|14416|एक सौ आठ|one oh eight/.test(r.say[l])) r.say[l] = r.say[l].replace(/\s*$/, "") + CALL[l];
   if (r.type === "newborn" && r.urgent) { r.onTheWay = ON_WAY_NB; r.action += " On the way: " + ON_WAY_NB.charAt(0).toLowerCase() + ON_WAY_NB.slice(1); r.src += "; on the way: SSBSK 2026 p.22 (pre-referral stabilisation)"; }
   else if (r.code === "anc_bleeding" || r.code === "pnc_heavy_bleeding") { r.onTheWay = ON_WAY_BLEED; r.src += "; on the way: SBA 2010 p.51 (uterine massage) and p.8 (blood donors)"; }
   else if (r.urgent) r.onTheWay = r.code.endsWith("_convulsions") ? ON_WAY_FITS : ON_WAY_MOTHER;
@@ -735,8 +738,9 @@ for (const r of RULES) {
   r.sayTts = { hi: tts(r.say.hi), mr: tts(r.say.mr) };
   r.onTheWayTts = r.onTheWay ? { hi: tts(ON_WAY_TEXT[r.onTheWay].hi), mr: tts(ON_WAY_TEXT[r.onTheWay].mr) } : null;
 }
-// A BP or Hb read off the card (not taken today) does not send her to the hospital by 108: it asks
-// whether she has been seen, and tells the nurse today.
+// A BP or Hb read off the card (not taken today) does not send her to the hospital by 108, but it
+// never lowers WHERE she goes: if no doctor has seen her since, she goes to the FRU today. A severe
+// reading from the card can never get a milder instruction than a moderate one (test: monotonic).
 const CARD_AWARE = { anc_imminent_eclampsia: "bp", anc_severe_hypertension: "bp", anc_preeclampsia: "bp", pnc_severe_hypertension: "bp", anc_severe_anaemia: "hb", pnc_severe_anaemia: "hb" };
 
 /* ------------------------------------------------------------------ */
@@ -798,7 +802,7 @@ export function checkRecord(record) {
     let why = "";
     try { why = r.why(record); } catch { why = ""; }
     const f = {
-      code: r.code, severity: r.severity, urgent: !!r.urgent, title: r.title,
+      code: r.code, severity: r.severity, urgent: !!r.urgent, title: r.title, quiet: !!r.quiet,
       why, action: r.action, where: r.where, onTheWay: r.onTheWay, source: r.src, threshold: r.threshold, say: r.say,
       sayRoman: r.sayRoman, onTheWayRoman: r.onTheWayRoman, sayTts: r.sayTts, onTheWayTts: r.onTheWayTts,
     };
@@ -817,12 +821,12 @@ export function checkRecord(record) {
       const shows = src === "card" ? "The card shows" : "An earlier reading (not today's) shows";
       const hiW = kind === "bp" ? "बीपी बहुत ज़्यादा" : "हीमोग्लोबिन बहुत कम", mrW = kind === "bp" ? "बीपी खूप जास्त" : "हिमोग्लोबिन खूप कमी";
       Object.assign(f, {
-        urgent: false, onTheWay: null, onTheWayRoman: null, onTheWayTts: null, where: D.tellAnm, fromCard: true,
+        urgent: false, onTheWay: null, onTheWayRoman: null, onTheWayTts: null, where: D.fruToday, fromCard: true,
         why: `${shows} ${what}${when}. ${why}`,
-        action: `${shows} ${what}${when}: has she been seen by a doctor since? Tell the nurse (ANM) today; if she has new signs, take her today.`,
+        action: `${shows} ${what}${when}: has she been seen by a doctor since? If not, take her to the FRU (hospital) today; tell the nurse (ANM). If she has new signs, go now and call 108.`,
         say: src === "card"
-          ? { en: `The card shows ${what}${when}. Has she been seen? Tell the nurse today.`, hi: `कार्ड पर ${hiW} लिखा है। क्या डॉक्टर ने देखा है? आज एएनएम को बताइए।`, mr: `कार्डवर ${mrW} लिहिले आहे. डॉक्टरांनी पाहिले का? आज एएनएमला कळवा.` }
-          : { en: `An earlier reading shows ${what}${when}. Has she been seen? Tell the nurse today.`, hi: `पहले ${hiW} था। क्या डॉक्टर ने देखा है? आज एएनएम को बताइए।`, mr: `आधी ${mrW} होते. डॉक्टरांनी पाहिले का? आज एएनएमला कळवा.` },
+          ? { en: `The card shows ${what}${when}. If a doctor has not seen her since, take her to the hospital today.`, hi: `कार्ड पर ${hiW} लिखा है। अगर उसके बाद डॉक्टर ने नहीं देखा, तो आज ही बड़े अस्पताल ले जाइए।`, mr: `कार्डवर ${mrW} लिहिले आहे. त्यानंतर डॉक्टरांनी पाहिले नसेल, तर आजच मोठ्या दवाखान्यात न्या.` }
+          : { en: `An earlier reading shows ${what}${when}. If a doctor has not seen her since, take her to the hospital today.`, hi: `पहले ${hiW} था। अगर उसके बाद डॉक्टर ने नहीं देखा, तो आज ही बड़े अस्पताल ले जाइए।`, mr: `आधी ${mrW} होते. त्यानंतर डॉक्टरांनी पाहिले नसेल, तर आजच मोठ्या दवाखान्यात न्या.` },
       });
       f.sayRoman = { hi: roman(f.say.hi), mr: roman(f.say.mr) };
       f.sayTts = { hi: tts(f.say.hi), mr: tts(f.say.mr) };
@@ -848,6 +852,8 @@ export function noted(record, flags) {
     .map(([code]) => ({ code, label_en: symptomLabel(record.type, code) }));
 }
 
+/** Every urgent spoken line for a visit type, in a language (to fetch the natural voice ahead of time). */
+export const urgentLines = (type, lang) => RULES.filter((r) => r.type === type && r.urgent && !r.quiet).map((r) => r.say?.[lang] || r.say?.en).filter(Boolean);
 export const RULE_TABLE = RULES.map((r) => ({ code: r.code, type: r.type, severity: r.severity, urgent: !!r.urgent, title: r.title, threshold: r.threshold, action: r.action, where: r.where, onTheWay: r.onTheWay, source: r.src, sayRoman: r.sayRoman, onTheWayRoman: r.onTheWayRoman, sayTts: r.sayTts, onTheWayTts: r.onTheWayTts }));
 
 /**

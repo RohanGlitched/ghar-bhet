@@ -203,6 +203,7 @@ await run("half-duplex", async () => {
   await tapMic(page);
   await say(page, "Sunita ka baby, saat din ka, wajan ek kilo saat sau gram, pasli chal rahi hai");
   await until(page, () => window.__spoken.length > 1);
+  if (process.env.GB_DEBUG) { await sleep(3000); console.log(JSON.stringify(await page.evaluate(() => ({ gb: window.__gb(), sp: window.__spoken.map((x) => x.text), sr: !!window.__sr.current?.running, speaking: window.speechSynthesis.speaking })))); }
   await page.waitForFunction(() => !window.speechSynthesis.speaking && window.__sr.current?.running, null, { timeout: 8000 });
   const sp = await page.evaluate(() => window.__spoken);
   ok("half-duplex: mic off while the phone speaks, restarts after", sp.length > 1 && sp.every((x) => !x.recRunning) && (await page.evaluate(() => window.__sr.starts)) >= 2, `spoken=${sp.length} recRunningAtSpeak=${sp.map((x) => x.recRunning)}`);
@@ -218,11 +219,12 @@ await run("half-duplex", async () => {
   const ms = await p2.page.evaluate(() => { const q = window.__spoken[window.__spoken.length - 1].text; window.__say(q); return Date.now() - window.__ttsEnd; });
   await sleep(300);
   const mid = (await gb(p2.page)).utter;
-  const again = await until(p2.page, () => window.__spoken.some((x) => /समजलं नाही/.test(x.text)), null, 3000);
+  // Dec 12 (voice judge): the phone hearing itself is never answered with "didn't understand" to her; a soft tone only
+  const again = !(await until(p2.page, () => window.__spoken.some((x) => /समजलं नाही/.test(x.text)), null, 1500));
   const osc1 = await p2.page.evaluate(() => window.__osc);
   await say(p2.page, "temperature 37");
   const got = await until(p2.page, () => window.__gb().record.temp_c === 37);
-  ok("echo: the phone's own question coming back within 800 ms is dropped, with a tone and a spoken 'say again'; her answer then counts", ms < 800 && mid === before && again && osc1 > osc0 && got, JSON.stringify({ ms, before, mid, again, got }));
+  ok("echo: the phone's own question coming back within 800 ms is dropped with a soft tone (no 'say again' to her); her answer then counts", ms < 800 && mid === before && again && osc1 > osc0 && got, JSON.stringify({ ms, before, mid, again, got }));
   await p2.ctx.close();
 });
 
@@ -1105,16 +1107,17 @@ await run("contrast", async () => {
       const cr = (a, b) => { const x = lum(rgb(a)), y = lum(rgb(b)); return +((Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)).toFixed(2); };
       const bg = (el) => { while (el) { const c = getComputedStyle(el).backgroundColor; if (c && !/rgba\(0, 0, 0, 0\)|transparent/.test(c)) return c; el = el.parentElement; } return "rgb(255,255,255)"; };
       const pair = (sel) => { const el = document.querySelector(sel); return el ? cr(getComputedStyle(el).color, bg(el)) : null; };
-      return { alertText: pair(".alert.refer li"), alertDo: pair(".alert-do"), alertSrc: pair(".alert.refer .why summary"), tileDangerValue: pair(".tile.danger b"), tileDangerLabel: pair(".tile.danger small span"), micStatus: pair("#status"), symYes: pair(".sym.yes"), tileValue: pair(".tile.filled:not(.danger) b"), micBg: getComputedStyle(document.querySelector(".v-mic")).backgroundColor, micVsPage: cr(getComputedStyle(document.querySelector(".v-mic")).backgroundColor, getComputedStyle(document.body).backgroundColor) };
+      return { alertText: pair(".alert.refer li"), alertDo: pair(".alert-do"), alertSrc: pair(".alert.refer .why summary"), tileDangerValue: pair(".tile.danger b"), tileDangerLabel: pair(".tile.danger small span"), micStatus: pair("#status"), symYes: pair(".sym.yes"), tileValue: pair(".tile.filled:not(.danger) b"), micBg: getComputedStyle(document.querySelector(".v-mic")).backgroundColor, micVsPage: cr(getComputedStyle(document.querySelector(".v-mic")).backgroundColor, getComputedStyle(document.body).backgroundColor), micBtnVsPage: cr(getComputedStyle(document.querySelector("#mic")).backgroundColor, getComputedStyle(document.body).backgroundColor), capText: cr(getComputedStyle(document.querySelector("#status")).color, getComputedStyle(document.querySelector(".v-mic")).backgroundColor) };
     });
     rows.push({ scheme, ...r });
     await ctx.close();
   }
   console.table(rows);
   const light = rows[0], dark = rows[1];
-  // the voice capsule inverts against the page (dark on light, light on dark), so it always stands apart from it
-  ok("contrast: dark alert >= 7:1, danger tile values >= 4.5:1 in both, voice capsule stands apart from the page in both",
-    dark.alertText >= 7 && dark.alertDo >= 7 && light.alertText >= 4.5 && light.tileDangerValue >= 4.5 && dark.tileDangerValue >= 4.5 && light.symYes >= 4.5 && dark.symYes >= 4.5 && light.micVsPage >= 7 && dark.micVsPage >= 7,
+  // the voice capsule is dark on a light page; in dark mode it is a raised surface with a 1px border, so there the
+  // mic button must stand apart from the page (>= 3:1) and the capsule's text from the capsule (>= 7:1)
+  ok("contrast: dark alert >= 7:1, danger tile values >= 4.5:1 in both, voice capsule stands apart from the page (light) and its mic and text read clearly (both)",
+    dark.alertText >= 7 && dark.alertDo >= 7 && light.alertText >= 4.5 && light.tileDangerValue >= 4.5 && dark.tileDangerValue >= 4.5 && light.symYes >= 4.5 && dark.symYes >= 4.5 && light.micVsPage >= 7 && light.capText >= 7 && dark.micBtnVsPage >= 3 && dark.capText >= 7,
     JSON.stringify(rows));
 });
 

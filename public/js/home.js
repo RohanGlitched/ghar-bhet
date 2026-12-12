@@ -1,26 +1,34 @@
 // The home page replays a real visit: the same reader and rules as the app, fed a
 // sample visit word by word. At each pause the reader runs on what was heard so far,
-// the record sheet types in what it found, each value keeps the words it came from,
-// and the body view draws it on the baby. Then the rules run and the referral opens.
+// the record sheet types in what it found, and the body view draws it on the baby.
+// Then the rules run and the referral opens.
 import { understand } from "./understand.js";
-import { checkRecord } from "./rules.js";
+import { checkRecord, RULE_TABLE } from "./rules.js";
 import { mountChrome, esc } from "./ui.js";
 import { mountBody } from "./body.js";
 
 mountChrome("/");
 const $ = (id) => document.getElementById(id);
+
+// counts on the page come from the rule table itself
+const OUR_CHOICE = /not re-checked by us|gives no number|used here after delivery|used here$/i;
+document.querySelectorAll("[data-rules]").forEach((e) => (e.textContent = RULE_TABLE.length));
+document.querySelectorAll("[data-choice]").forEach((e) => (e.textContent = RULE_TABLE.filter((r) => OUR_CHOICE.test(String(r.source || "").trim())).length));
+
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const TEXT = "Sunita ka baby, saat din ka hai. Wajan ek kilo saat sau gram. Doodh kam pee raha hai, aur pasli chal rahi hai.";
 const WORDS = [];
 TEXT.replace(/\S+/g, (w, i) => { WORDS.push({ w, s: i, e: i + w.length }); return w; });
+const FIRST = WORDS.findIndex((x) => /\.$/.test(x.w)); // the end of the first sentence
 
+const FEED = { good: "Well", poor: "Less", none: "Not feeding" };
 const FIELDS = [
   { k: "name", label: "Mother's name", get: (r) => r.name },
   { k: "day", label: "Baby's age", get: (r) => r.day, unit: "days" },
   { k: "weight_g", label: "Weight", get: (r) => r.weight_g, unit: "g" },
   { k: "temp_c", label: "Temperature", get: (r) => r.temp_c, unit: "°C" },
   { k: "resp_rate", label: "Breaths a minute", get: (r) => r.resp_rate, unit: "/min" },
-  { k: "feeding", label: "Feeding", get: (r) => ({ good: "Good", poor: "Less", none: "None" })[r.feeding] },
+  { k: "feeding", label: "Feeding", get: (r) => FEED[r.feeding] },
   { k: "symptoms.chest_indrawing", label: "Chest indrawing", get: (r) => (r.symptoms?.chest_indrawing === true ? "Yes" : r.symptoms?.chest_indrawing === false ? "No" : null) },
 ];
 FIELDS.forEach((f, i) => (f.no = i + 1));
@@ -37,7 +45,7 @@ const I = {
 };
 
 /* ---------- build the sheet once ---------- */
-const said = $("d-said"), fieldsEl = $("d-fields"), ticks = $("d-ticks"), cap = $("d-cap"), wave = $("d-wave");
+const stage = $("demo"), said = $("d-said"), fieldsEl = $("d-fields"), ticks = $("d-ticks"), cap = $("d-cap"), wave = $("d-wave"), tick = $("d-tick");
 for (const f of FIELDS) {
   const el = document.createElement("div");
   el.className = "fld empty"; el.tabIndex = 0; el.dataset.f = f.k;
@@ -52,7 +60,7 @@ said.addEventListener("pointerover", (e) => { const s = e.target.closest(".src")
 said.addEventListener("pointerleave", () => hot(null));
 const BARS = [];
 for (let i = 0; i < 22; i++) { const b = document.createElement("i"); wave.appendChild(b); BARS.push(b); }
-const bodyUpdate = mountBody($("d-body"));
+const bodyUpdate = mountBody($("d-body"), { instruments: false }); // the sheet carries the values; no dials repeating them
 bodyUpdate({ type: "newborn", record: { type: "newborn" }, flags: [] });
 
 /* ---------- state ---------- */
@@ -89,6 +97,16 @@ function paintSaid() {
   said.innerHTML = out;
 }
 
+/* the capsule's running words: only whole words that fit, the newest at the right */
+function fitTick() {
+  const recent = WORDS.slice(Math.max(0, S.w - 8), S.w);
+  tick.innerHTML = recent.map((x, i, a) => `<span class="${i >= a.length - 2 ? "n" : ""}">${esc(x.w)}&nbsp;</span>`).join("");
+  const room = tick.clientWidth - 18;
+  if (room <= 0) return;
+  let used = [...tick.children].reduce((s, c) => s + c.offsetWidth, 0);
+  while (used > room && tick.children.length > 1) { used -= tick.firstElementChild.offsetWidth; tick.firstElementChild.remove(); }
+}
+
 function render() {
   paintSaid();
   let filled = 0, missing = 0;
@@ -103,7 +121,7 @@ function render() {
     if (lv && !flag) { flag = document.createElement("span"); flag.className = "flag"; f.fh.appendChild(flag); }
     if (flag && !lv) flag.remove();
     if (flag && lv) flag.innerHTML = (lv === "danger" ? I.alert : "") + esc(chip);
-    if (isFull) { const e = S.ev[f.k]; f.fs.innerHTML = e ? `“${esc(TEXT.slice(e.start, e.end).replace(/[.,]$/, ""))}”` : ""; filled++; }
+    if (isFull) { f.fs.textContent = ""; filled++; }
     else if (S.done && v == null) { f.fs.innerHTML = `<span class="miss">Not said</span>`; missing++; }
     else f.fs.textContent = "";
     f.tk.className = isFull ? (lv === "danger" ? "d" : lv === "watch" ? "wt" : "f") : "";
@@ -115,16 +133,17 @@ function render() {
   $("d-ref").classList.toggle("on", S.banner);
   $("d-board").classList.toggle("on", S.banner);
   $("d-gloss").classList.toggle("on", S.done);
+  stage.classList.toggle("fired", S.banner);
   $("d-meta").textContent = S.w ? `Hindi  ${S.t}` : "Hindi";
   // the voice capsule
   cap.dataset.mode = S.mode;
   $("d-mic").innerHTML = S.mode === "checking" ? `<span class="spin"></span>` : S.mode === "ready" || S.mode === "saved" ? I.check : I.mic;
   $("d-tm").textContent = S.mode === "listening" ? S.t : "";
-  if (S.mode === "listening") $("d-tick").innerHTML = WORDS.slice(Math.max(0, S.w - 6), S.w).map((x, i, a) => `<span class="${i >= a.length - 2 ? "n" : ""}">${esc(x.w)}&nbsp;</span>`).join("");
+  if (S.mode === "listening") fitTick();
   $("d-lbl").innerHTML = { idle: "Speak the visit<em>in Hindi</em>", checking: "Checking government rules", ready: "Visit heard<em>Say “save karo”</em>", saved: "Saved<em>On the nurse's board</em>", listening: "" }[S.mode];
 }
 
-/* the referral, from the rules that fired */
+/* the referral, from the rules that fired: the action and the source, not the values again */
 function alertHTML() {
   const refer = S.flags.filter((f) => f.severity === "refer_now");
   if (!refer.length) return "";
@@ -132,7 +151,7 @@ function alertHTML() {
   return `<div class="alert refer ${urgent ? "urgent" : ""} d-alert"><div class="alert-head"><span class="stamp ${urgent ? "urgent" : ""}">${urgent ? "GO NOW · 108" : "REFER TODAY"}</span><span class="ah-sub">${refer.length} danger sign${refer.length > 1 ? "s" : ""}</span><span class="ah-sent">${I.sent}Sent to the nurse's board</span></div>
     <div class="d-alert-b"><p class="alert-do" lang="hi-Latn">Bachche ki pasli chal rahi hai. Abhi aspataal le jaiye.<small class="en-line" lang="en">Take the baby to the newborn unit (SNCU) now. Call 108, the free ambulance.</small></p>
     <span class="btn call" aria-hidden="true">${I.phone}Call 108</span>
-    <ul class="d-why">${refer.map((f) => `<li>${esc(f.title)}</li>`).join("")}<li class="src">Source<b>SSBSK newborn guidelines 2026, table 3.3</b></li></ul></div></div>`;
+    <p class="d-src">Source<b>SSBSK newborn guidelines 2026, table 3.3</b></p></div></div>`;
 }
 
 /* the body: what was heard so far; the rules' colour lands all at once, at the verdict */
@@ -160,17 +179,39 @@ async function typeField(k, run) {
   if (S.caret === k) S.caret = null;
   render();
 }
+/* every panel back to empty in one go: the stage fades out, resets with no transitions, and fades back */
+async function blank(run) {
+  stage.classList.add("blank");
+  await sleep(320); if (run !== alive) return false;
+  stage.classList.add("snap");
+  S = fresh(); $("demo-alert").innerHTML = "";
+  bodyUpdate({ type: "newborn", record: { type: "newborn" }, flags: [] });
+  render();
+  await sleep(380); // the body's pins finish leaving while the stage is hidden
+  stage.classList.remove("snap");
+  return run === alive;
+}
 async function story() {
   const run = ++alive;
-  for (;;) {
-    S = fresh(); $("demo-alert").innerHTML = ""; bodyUpdate({ type: "newborn", record: { type: "newborn" }, flags: [] }); render();
-    await sleep(1500); if (run !== alive) return;
+  let start = 0;
+  // the first time, start one sentence in, so the first screen already shows the reader at work
+  S = fresh(); S.mode = "listening"; S.w = FIRST + 1; S.t = "0:02";
+  commit(FIRST);
+  for (const f of FIELDS) if (S.val[f.k] != null) S.typed[f.k] = String(S.val[f.k]).length;
+  render();
+  start = FIRST + 1;
+  for (let loop = 0; ; loop++) {
+    if (loop) {
+      if (!(await blank(run))) return;
+      await sleep(700); if (run !== alive) return;
+      start = 0;
+    }
     S.mode = "listening"; render();
-    const t0 = performance.now();
+    const t0 = performance.now() - (start ? 2000 : 0);
     const clock = setInterval(() => { S.t = `0:0${Math.min(9, Math.floor((performance.now() - t0) / 1000))}`; $("d-meta").textContent = `Hindi  ${S.t}`; $("d-tm").textContent = S.mode === "listening" ? S.t : ""; }, 250);
     const pend = [];
-    await sleep(400);
-    for (let i = 0; i < WORDS.length; i++) {
+    await sleep(start ? 250 : 400);
+    for (let i = start; i < WORDS.length; i++) {
       if (run !== alive) { clearInterval(clock); return; }
       S.w = i + 1; render();
       if (/[.,]$/.test(WORDS[i].w)) for (const k of commit(i)) pend.push(sleep(160).then(() => typeField(k, run)));
@@ -193,7 +234,7 @@ async function story() {
 const amp = new Array(BARS.length).fill(3);
 const seed = (i) => { const x = Math.sin(i * 12.9898 + 4.1) * 43758.5453; return x - Math.floor(x); };
 let visible = true;
-if ("IntersectionObserver" in window) new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe($("demo"));
+if ("IntersectionObserver" in window) new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(stage);
 function waveFrame(time) {
   requestAnimationFrame(waveFrame);
   if (!visible || document.hidden || S.mode !== "listening") return;
@@ -211,4 +252,4 @@ if (reduce) {
   for (const f of FIELDS) if (S.val[f.k] != null) S.typed[f.k] = String(S.val[f.k]).length;
   S.done = true; S.banner = true; S.mode = "ready"; S.t = "0:07"; S.shown = S.flags;
   $("demo-alert").innerHTML = alertHTML(); render(); drawBody(false);
-} else { render(); story(); requestAnimationFrame(waveFrame); }
+} else { story(); requestAnimationFrame(waveFrame); }

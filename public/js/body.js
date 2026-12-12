@@ -703,8 +703,9 @@ export function mountBody(host, opts = {}) {
   host.innerHTML = "";
   const box = document.createElement("div");
   box.className = "bv"; box.setAttribute("role", "img");
-  box.innerHTML = `<div class="bv-cap"><span class="bv-who"></span><span class="bv-key"><i class="k-d"></i>Refer<i class="k-w"></i>Watch<i class="k-n"></i>Said<i class="k-g"></i>Not said</span></div><div class="bv-stage"><div class="bv-cards"></div></div><div class="bv-list"></div><div class="bv-tiles"></div>`;
+  box.innerHTML = `<div class="bv-cap"><span class="bv-who"></span><span class="bv-key"><i class="k-d"></i><span class="k-dl">Go now</span><i class="k-w"></i>Watch<i class="k-n"></i>Said<i class="k-g"></i>Not said</span></div><div class="bv-stage"><div class="bv-cards"></div></div><div class="bv-list"></div><div class="bv-tiles"></div>`;
   host.appendChild(box);
+  const keyD = box.querySelector(".k-dl");
   const stage = box.querySelector(".bv-stage"), cardsEl = box.querySelector(".bv-cards"), tilesEl = box.querySelector(".bv-tiles"), listEl = box.querySelector(".bv-list"), whoEl = box.querySelector(".bv-who");
   if (!OPT.instruments) tilesEl.hidden = true;
   const plate = el("svg", { class: "bv-plate", "aria-hidden": "true", focusable: "false" });
@@ -974,7 +975,7 @@ export function mountBody(host, opts = {}) {
       }
       return null;
     };
-    const why = (k) => { const f = by[k]; return f ? { why: f.why || f.threshold || f.title || "", cite: cite(f.source), chip: f.severity === "refer_now" ? (f.urgent ? "Go now" : "Refer") : "Watch" } : {}; };
+    const why = (k) => { const f = by[k]; return f ? { why: f.why || f.threshold || f.title || "", cite: cite(f.source), chip: f.severity === "refer_now" ? (f.urgent ? "Go now" : "Refer today") : "Watch" } : {}; };
 
     // the cards: every field of this visit, then every sign said
     const want = [];
@@ -1121,6 +1122,10 @@ export function mountBody(host, opts = {}) {
     box.classList.toggle("bv-listening", !!state.listening);
 
     whoEl.textContent = baby ? `${nm ? nm + "'s baby" : "Baby"}${day != null ? `, day ${day}` : ""}` : `${nm || "Mother"}${S.type === "anc" ? (num(record.weeks) != null ? `, ${num(record.weeks)} weeks pregnant` : num(record.month) != null ? `, month ${num(record.month)} of pregnancy` : ", pregnant") : day != null ? `, day ${day} after birth` : ", after birth"}`;
+    // the legend names the red level the way the cards do: "Go now", "Refer today", or both
+    const chips = want.map((c) => c.chip);
+    const keyT = chips.includes("Go now") && chips.includes("Refer today") ? "Go now · Refer today" : chips.includes("Refer today") ? "Refer today" : "Go now";
+    if (keyD && keyD.textContent !== keyT) keyD.textContent = keyT;
     placeCards(false);
     box.setAttribute("aria-label", describe());
     if (S.snapNext || RM.matches) { S.snapNext = false; frame(performance.now(), true); }

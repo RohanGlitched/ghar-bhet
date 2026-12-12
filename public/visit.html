@@ -38,6 +38,10 @@
         <div class="pick-group"><span class="pick-label" id="lab-lang" data-ui="lang">Language</span>
           <div class="seg lang-seg" role="group" aria-labelledby="lab-lang"><button data-lang="hi" aria-pressed="true"><span>Hindi</span></button><button data-lang="mr" aria-pressed="false"><span>Marathi</span></button><button data-lang="en" aria-pressed="false"><span>English</span></button></div></div>
       </div>
+      <div class="v-quick" aria-label="Other ways to start">
+        <a class="q-chip" href="#examples" data-quick="ex">Try an example</a>
+        <a class="q-chip" href="#type-box" data-quick="type">Type it</a>
+      </div>
       <a class="btn board-link" href="/anm"><svg class="i" aria-hidden="true"><use href="#i-board"/></svg>Nurse board</a>
     </div>
   </div>
@@ -85,6 +89,7 @@
             <span class="prog"><span class="tk" id="ticks" aria-hidden="true"></span><span class="filled-count" id="filled-count"></span></span>
             <span class="tag" id="sheet-tag">Draft</span>
           </div>
+          <button class="sh-toggle" id="sheet-toggle" type="button" aria-controls="tiles" aria-expanded="true" hidden>Show full record</button>
         </header>
         <div id="banner" aria-live="polite"></div>
         <div class="tiles" id="tiles"></div>
@@ -100,8 +105,8 @@
           <span class="pill watch" id="outbox" hidden role="status"></span>
         </footer>
       </article>
-      <div id="saved" aria-live="polite"></div>
     </div>
+    <div id="saved" class="saved-zone" aria-live="polite"></div>
   </div>
 
   <div class="vx-wrap v-more">

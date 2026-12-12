@@ -1,8 +1,8 @@
 {
  "set": "realspeech",
  "engine": "browser",
- "run_at": "2026-11-27T12:43:01.565Z",
- "ruleset": "mohfw-2026.6",
+ "run_at": "2026-12-12T09:59:42.075Z",
+ "ruleset": "mohfw-2026.7",
  "heard": 12,
  "skipped": 0,
  "spoken": {
@@ -10,27 +10,27 @@
   "items": 12,
   "fields": {
    "gold": 57,
-   "predicted": 39,
-   "correct": 31,
-   "recall": 54.4,
-   "precision": 79.5
+   "predicted": 41,
+   "correct": 35,
+   "recall": 61.4,
+   "precision": 85.4
   },
   "type_detected": 100,
   "danger": {
    "visits": 8,
-   "caught": 7,
-   "caught_pct": 87.5,
+   "caught": 8,
+   "caught_pct": 100,
    "normal_visits": 4,
    "false_alarms": 0,
    "false_alarm_pct": 0
   },
   "flags": {
    "gold": 16,
-   "predicted": 14,
-   "correct": 13,
-   "recall": 81.3,
-   "precision": 92.9,
-   "refer_now_recall": 91.7
+   "predicted": 15,
+   "correct": 15,
+   "recall": 93.8,
+   "precision": 100,
+   "refer_now_recall": 100
   },
   "exact_visits": 8.3,
   "by_field": {
@@ -50,10 +50,10 @@
    },
    "weight_g": {
     "gold": 5,
-    "hit": 2,
+    "hit": 4,
     "pred": 4,
-    "recall": 40,
-    "precision": 50
+    "recall": 80,
+    "precision": 100
    },
    "resp_rate": {
     "gold": 2,
@@ -92,17 +92,17 @@
    },
    "bp_sys": {
     "gold": 3,
-    "hit": 0,
-    "pred": 0,
-    "recall": 0,
-    "precision": null
+    "hit": 1,
+    "pred": 1,
+    "recall": 33.3,
+    "precision": 100
    },
    "bp_dia": {
     "gold": 3,
-    "hit": 0,
-    "pred": 0,
-    "recall": 0,
-    "precision": null
+    "hit": 1,
+    "pred": 1,
+    "recall": 33.3,
+    "precision": 100
    },
    "albumin": {
     "gold": 1,
@@ -244,7 +244,6 @@
     "id": "h-nb-001",
     "said": "सुशीला का बच्चा छठे दिन का है वजन 1 किलो 900 सांस 65 1 मिनट में दूध पी रहा है ठीक से",
     "wrong": [
-     "weight_g: want 1900 got 1000",
      "resp_rate: want 62 got 65"
     ],
     "flags_want": [
@@ -253,7 +252,7 @@
     ],
     "flags_got": [
      "nb_fast_breathing",
-     "nb_very_low_weight"
+     "nb_low_weight"
     ]
    },
    {
@@ -303,7 +302,6 @@
     "wrong": [
      "name: want \"Divya\" got \"Device\"",
      "day: want 4 got undefined",
-     "weight_g: want 2100 got 2000",
      "symptoms.chest_indrawing: want false got undefined"
     ],
     "flags_want": [
@@ -317,14 +315,14 @@
     "id": "h-anc-001",
     "said": "बीपी 160 बात 110 एल्बुमिन एक प्लस सुगंध नौवां महीना चल रहा है",
     "wrong": [
-     "name: want \"Sugandha\" got undefined",
-     "bp_sys: want 160 got undefined",
-     "bp_dia: want 110 got undefined"
+     "name: want \"Sugandha\" got undefined"
     ],
     "flags_want": [
      "anc_severe_hypertension"
     ],
-    "flags_got": []
+    "flags_got": [
+     "anc_severe_hypertension"
+    ]
    },
    {
     "id": "h-anc-004",
@@ -689,21 +687,20 @@
    "record": {
     "type": "newborn",
     "name": "Sushila",
-    "weight_g": 1000,
+    "weight_g": 1900,
     "resp_rate": 65,
     "day": 6,
     "feeding": "good"
    },
    "flags": [
     "nb_fast_breathing",
-    "nb_very_low_weight"
+    "nb_low_weight"
    ],
    "flags_want": [
     "nb_fast_breathing",
     "nb_low_weight"
    ],
    "misses": [
-    "weight_g: want 1900 got 1000",
     "resp_rate: want 62 got 65"
    ],
    "written_misses": []
@@ -807,7 +804,7 @@
    "record": {
     "type": "newborn",
     "name": "Device",
-    "weight_g": 2000,
+    "weight_g": 2100,
     "resp_rate": 58,
     "feeding": "good"
    },
@@ -820,7 +817,6 @@
    "misses": [
     "name: want \"Divya\" got \"Device\"",
     "day: want 4 got undefined",
-    "weight_g: want 2100 got 2000",
     "symptoms.chest_indrawing: want false got undefined"
    ],
    "written_misses": []
@@ -830,17 +826,19 @@
    "heard": "बीपी 160 बात 110 एल्बुमिन एक प्लस सुगंध नौवां महीना चल रहा है",
    "record": {
     "type": "anc",
+    "bp_sys": 160,
+    "bp_dia": 110,
     "month": 9,
     "albumin": "1"
    },
-   "flags": [],
+   "flags": [
+    "anc_severe_hypertension"
+   ],
    "flags_want": [
     "anc_severe_hypertension"
    ],
    "misses": [
-    "name: want \"Sugandha\" got undefined",
-    "bp_sys: want 160 got undefined",
-    "bp_dia: want 110 got undefined"
+    "name: want \"Sugandha\" got undefined"
    ],
    "written_misses": []
   },

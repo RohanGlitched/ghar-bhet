@@ -31,7 +31,7 @@
         <div><h2 id="vmap-h">The village map</h2><p>A sketch of the sample village, not to scale. Each house is one mother or baby. Tap a house to see her last visit.</p></div>
         <span class="pill" id="live-pill" role="status">Connecting…</span>
       </div>
-      <div class="vmap-body"><div class="vmap-stage" id="vmap-stage"></div><div class="vmap-sheet" id="vmap-sheet" role="region" aria-labelledby="vs-h" hidden></div></div>
+      <div class="vmap-body"><div class="vmap-stage" id="vmap-stage"></div></div>
       <ul class="vmap-key" id="vmap-key" aria-label="Map key"></ul>
     </section>
     <div class="b-side">
@@ -47,10 +47,11 @@
       </section>
       <div class="stats" id="stats"></div>
     </div>
+    <div class="vmap-sheet" id="vmap-sheet" role="region" aria-labelledby="vs-h" hidden></div>
   </div>
   <div class="b-grid">
     <section class="col" aria-label="Referrals">
-      <div class="fu-wrap" id="fu-wrap" hidden><h2 id="fu-h">Referrals stuck: visit again today</h2><p class="faint" style="margin:-6px 0 0">The family did not go, nobody could be reached, or no outcome was recorded. Ask the health worker to visit again today.</p><div class="col" id="followups"></div></div>
+      <div class="fu-wrap" id="fu-wrap" hidden><h2 id="fu-h">Referrals stuck: visit again today</h2><p class="faint" style="margin:-6px 0 0">A referral shows here when the family refused, could not be reached, or no outcome was recorded 24 hours after it. Ask the health worker to visit again today.</p><div class="col" id="followups"></div></div>
       <h2 id="open-h">Open referrals</h2><div class="col" id="refs"></div>
       <h2 class="later" id="seen-h">Seen recently</h2><div class="col" id="seen"></div>
     </section>
@@ -92,6 +93,8 @@ addEventListener("keydown", () => (interacted = true), { once: true, capture: tr
 $("#glossary").innerHTML = glossaryHTML({ open: false });
 $("#csv").href = `/api/export.csv?sid=${encodeURIComponent(sessionId())}`;
 
+// the 24-hour rule is said once, in the section intro; each card says only what happened
+const stuckWhy = (f) => f.outcome === "refused" ? "The family refused to go." : f.outcome === "not_reachable" ? "The family could not be reached." : "No outcome recorded yet.";
 const OUTCOMES = [["reached", "Reached hospital"], ["admitted", "Admitted"], ["refused", "Family refused"], ["not_reachable", "Could not reach family"]];
 const typeName = (t) => (t === "newborn" ? "Newborn visit" : t === "anc" ? "Pregnancy visit" : "Mother after birth");
 function refCard(r) {
@@ -122,7 +125,7 @@ function seenLines(seen) {
 }
 const levelPill = (p) => {
   const lv = p.last?.level || (p.last ? (p.last.refer ? "refer_today" : p.last.watch ? "watch" : "fine") : null);
-  return !lv ? `<span class="pill">no visit yet</span>` : lv === "go_now" ? `<span class="pill urgent">Go now</span>` : lv === "refer_today" ? `<span class="pill refer">Refer today</span>` : lv === "watch" ? `<span class="pill watch">Watch</span>` : `<span class="pill ok">Fine</span>`;
+  return !lv ? `<span class="pill">No visit yet</span>` : lv === "go_now" ? `<span class="pill urgent">Go now</span>` : lv === "refer_today" ? `<span class="pill refer">Refer today</span>` : lv === "watch" ? `<span class="pill watch">Watch</span>` : `<span class="pill ok">Fine</span>`;
 };
 function paint() {
   const t = S.totals, watch = toWatch(S.people);
@@ -144,7 +147,7 @@ function paint() {
   const fu = (S.followups || []).filter((f) => f.isDue !== false && (!f.due || f.due <= Date.now()));
   $("#fu-wrap").hidden = !fu.length;
   $("#fu-h").textContent = `Referrals stuck: visit again today (${fu.length})`;
-  $("#followups").innerHTML = fu.map((f) => `<div class="due fu"><div class="due-top"><b>${esc(f.type === "newborn" ? `${f.name}'s baby` : f.name || "")}${f.urgent ? " · go now" : ""}</b></div><p class="faint" style="margin:0">${esc(f.reason || "")}</p><div></div>${f.referralId ? `<a class="btn small ghost" href="/slip/${esc(f.referralId)}" style="justify-self:start">Referral slip</a>` : ""}</div>`).join("");
+  $("#followups").innerHTML = fu.map((f) => `<div class="due fu"><div class="due-top"><b>${esc(f.type === "newborn" ? `${f.name}'s baby` : f.name || "")}</b>${f.urgent ? `<span class="pill urgent">Go now</span>` : `<span class="pill refer">Refer today</span>`}</div><p class="faint" style="margin:0">${esc(stuckWhy(f))}</p>${f.referralId ? `<a class="btn small ghost" href="/slip/${esc(f.referralId)}" style="justify-self:start">Referral slip</a>` : ""}</div>`).join("");
   S.referrals.forEach((r) => seenIds.add(r.id));
   document.querySelectorAll("[data-seen]").forEach((b) => b.addEventListener("click", () => mark(b, b.dataset.seen, "seen")));
   document.querySelectorAll("[data-open]").forEach((b) => b.addEventListener("click", () => mark(b, b.dataset.open, "open")));

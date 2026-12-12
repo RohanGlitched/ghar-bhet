@@ -37,7 +37,15 @@
       <div class="j-hero-copy">
         <p class="kicker"><span class="dot" aria-hidden="true"></span>For mentors and the jury, India Runs on Voice</p>
         <h1 id="j-h1">Test it yourself. Then try to break it.</h1>
-        <p class="j-lead">The real reader and the real rules run in your browser. No AI model, no API key, no script to follow.</p>
+        <p class="j-lead">The real reader and the real rules run in your browser. No AI model reads the visit or decides danger, and there is no script to follow.</p>
+        <ul class="inv" aria-label="In short">
+          <li>For <b>10.29 lakh</b> ASHAs</li>
+          <li><b>6 crore+</b> newborn visits a year</li>
+          <li>Voice fills the official record</li>
+          <li><b data-rules>90</b> rules, each naming its source; no model decides danger</li>
+          <li class="inv-st"><span>Status</span>Not yet used by an ASHA; next is a Pune block pilot</li>
+        </ul>
+        <p class="inv-more"><a href="/#business">Who pays</a><a href="/#next">From one village to 10 lakh ASHAs</a></p>
         <ol class="ways" aria-label="Three ways to test">
           <li><a class="way main" href="/visit">
             <span class="way-ic"><svg width="22" height="22" aria-hidden="true"><use href="#j-mic"/></svg></span>
@@ -76,7 +84,7 @@
 
   <nav class="j-sub" aria-label="On this page">
     <div class="wrap j-sub-in">
-      <a href="#bench">Test bench</a><a href="#break">Try to break it</a><a href="#depth">What holds it up</a><a href="#criteria">Criteria map</a>
+      <a href="#bench">Test bench</a><a href="#break">Try to break it</a><a href="#depth">What holds it up</a><a href="#risks">Risks</a><a href="#criteria">Criteria map</a>
     </div>
   </nav>
 
@@ -186,8 +194,8 @@
           <p>Every value keeps the exact span it came from, so the nurse can check it. See the right column of the bench's record.</p>
         </article>
         <article class="pillar">
-          <h3>Cited, fixed rules</h3>
-          <p>Each flag names its Health Ministry manual or 2026 guideline and threshold.</p>
+          <h3>Fixed rules, each with a source</h3>
+          <p>Each flag names its Health Ministry manual or 2026 guideline and threshold. <span data-choice>6</span> rules say where a threshold or urgency is our choice, pending a doctor's review.</p>
           <a class="more" href="/how#rules-title">Every rule, with threshold and source</a>
         </article>
         <article class="pillar">
@@ -234,7 +242,46 @@
     </div>
   </section>
 
-  <!-- 5. Criteria map -->
+  <!-- 5. Risks -->
+  <section class="j-sec" id="risks" aria-labelledby="risks-h">
+    <div class="wrap">
+      <div class="j-head">
+        <h2 class="h2" id="risks-h">Risks and the plan for each</h2>
+        <p class="j-sub-lead">What could go wrong, what it depends on, and how it compares.</p>
+      </div>
+      <div class="risks">
+        <div class="rk-row rk-h"><span>Risk</span><span>Plan</span></div>
+        <div class="rk-row"><b>Clinical safety</b><p>"Not a medical device" is our design intent, not a classification; we would confirm with the regulator (CDSCO) before a pilot. The rules support the nurse's and doctor's judgement and never replace it. Each rule names its source; <span data-choice>6</span> say where a threshold or urgency is our choice. A PHC doctor reviews and signs off the whole table before any pilot.</p></div>
+        <div class="rk-row"><b>Field speech</b><p>The main test visits were written the way ASHAs speak, not recorded from ASHAs. Through real speech fewer fields are read right: on 12 visits read aloud, 70.2% through Wispr Flow and 54.4% through Chrome's mic. So the phone shows her words under every value, reads the record back and asks again. The Pune block pilot measures speech and reading together.</p></div>
+        <div class="rk-row"><b>Speech-to-text</b><p>Chrome and Edge listen in Hindi, Marathi and English and need a connection; other browsers can type. Bhashini or an open model (AI4Bharat IndicConformer) can be swapped in.</p></div>
+        <div class="rk-row"><b>Privacy</b><p>Chrome and Edge send her audio to Google's or Microsoft's speech service to turn it into text; we store no audio. Spoken lines, including the first name and danger signs, go to Google Cloud Text-to-Speech to make the voice, cached in memory only. The live demo's register is kept in our own Cloud Storage bucket and cleared after 6 hours. For a pilot: an Indian speech engine so audio stays in India, consent, and a nurse login under the DPDP Act 2023.</p></div>
+        <div class="rk-row"><b>Adoption</b><p>No new hardware: it runs in the phone's browser. It fills the record she already has to keep, and its fields are mapped to the official forms.</p></div>
+      </div>
+
+      <h3 class="j-h3 j-gap">What it depends on, and what happens if that stops</h3>
+      <div class="dep">
+        <div class="dep-row dh"><span>Part</span><span>Uses today</span><span>If it gets costly or stops</span></div>
+        <div class="dep-row"><span>Hearing her voice</span><span>The browser's speech recognition: Google's service in Chrome, Microsoft's in Edge (Hindi, Marathi, English). Needs a connection; we store no audio.</span><span>Typing always works, and so does any dictation tool that types, such as Wispr Flow. India's own speech services (Bhashini) or open models (IndicConformer) can be swapped in.</span></div>
+        <div class="dep-row"><span>Reading the visit</span><span>Our rule-based reader, in this repository</span><span>Nothing to stop: no AI API, no key, no fee per visit</span></div>
+        <div class="dep-row"><span>Danger rules</span><span>A fixed table from Health Ministry manuals and the SSBSK 2026 guidelines</span><span>Versioned in code; an update is a reviewed change, not a model retrain</span></div>
+        <div class="dep-row"><span>Speaking alerts</span><span>Optional: Google Cloud Text-to-Speech (Chirp 3 HD voices in Hindi, Marathi and English) through our server, no key on the phone. Each line is cached, and a daily cap keeps it in the free tier.</span><span>The phone's own voice takes over at once, offline or if the cloud is slow; the alert is always on screen in text too</span></div>
+        <div class="dep-row"><span>No signal</span><span>Once opened, the visit page works without signal; typing and saving keep working</span><span>Saves wait in the outbox on the phone and are sent when signal returns</span></div>
+        <div class="dep-row"><span>The register</span><span>A small server (Google Cloud Run's free tier, register in Cloud Storage)</span><span>Runs on any server or a PHC laptop with <code>docker compose up</code></span></div>
+      </div>
+
+      <h3 class="j-h3 j-gap" id="compare">How it compares</h3>
+      <div class="compare" role="table" aria-label="How Ghar Bhet compares">
+        <div class="cmp-row cmp-h" role="row"><span role="columnheader"></span><span role="columnheader">Typing into an app</span><span role="columnheader">A general AI chatbot</span><span role="columnheader">Ghar Bhet</span></div>
+        <div class="cmp-row" role="row"><span role="rowheader">Hands free during the visit</span><span role="cell" class="no">No</span><span role="cell" class="yes">Yes</span><span role="cell" class="yes">Yes</span></div>
+        <div class="cmp-row" role="row"><span role="rowheader">Fills the official record fields</span><span role="cell" class="yes">Yes</span><span role="cell" class="no">Varies</span><span role="cell" class="yes">Yes</span></div>
+        <div class="cmp-row" role="row"><span role="rowheader">Same words, same record</span><span role="cell" class="yes">Yes</span><span role="cell" class="no">Not assured</span><span role="cell" class="yes">Yes</span></div>
+        <div class="cmp-row" role="row"><span role="rowheader">Danger flag names its source</span><span role="cell" class="no">Varies</span><span role="cell" class="no">Not assured</span><span role="cell" class="yes">Yes</span></div>
+        <div class="cmp-row" role="row"><span role="rowheader">Model fee to read a visit</span><span role="cell" class="yes">None</span><span role="cell" class="no">Per request</span><span role="cell" class="yes">None; voice cached</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Criteria map -->
   <section class="j-sec" id="criteria" aria-labelledby="crit-h">
     <div class="wrap">
       <div class="j-head">

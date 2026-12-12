@@ -643,7 +643,7 @@ test("r6: a BP read off the card asks whether she was seen instead of sending he
   const r = rec("BP 160/110 card par likha hai, 15 tarikh ka", "anc");
   assert.equal(r.bp_source, "card"); assert.equal(r.bp_date, "15 tarikh");
   const f = checkRecord(r)[0];
-  assert.equal(f.urgent, false); assert.equal(f.fromCard, true); assert.match(f.action, /card shows severe BP from 15 tarikh: has she been seen/);
+  assert.equal(f.urgent, false); assert.equal(f.fromCard, true); assert.match(f.action, /card shows severe BP from 15 tarikh: has she been seen/); assert.match(f.where, /FRU/);
   const t = rec("ANM ne aaj BP liya 160/110", "anc"); assert.equal(t.bp_source, "today"); assert.equal(checkRecord(t)[0].urgent, true);
   assert.equal(checkRecord(rec("BP 160/110", "anc"))[0].urgent, true, "unspecified stays as before");
   assert.match(ASK_PROMPTS.anc.bp.en, /card/);
@@ -769,4 +769,15 @@ test("r8: check questions for every SSBSK and MCP danger sign not yet said", () 
   }
   assert.ok(ASK_CHECKS.pnc.find((q) => q.id === "pnc_mood").quiet);
   assert.deepEqual(askChecks({ type: "newborn", feeding: "good", symptoms: { convulsions: false } }).map((q) => q.id), ["nb_breath", "nb_temp", "nb_belly"]);
+});
+
+/* Dec 12 judge review: a severe reading copied from the card must never get a milder destination than a moderate one */
+test("monotonic: higher BP or lower Hb never lowers where she is sent, card or not", () => {
+  const RANK = (w) => /now/i.test(w) ? 4 : /FRU|district/i.test(w) ? 3 : /PHC|doctor|MO\b/i.test(w) ? 2 : /nurse|ANM/i.test(w) ? 1 : 0;
+  const top = (r) => Math.max(0, ...checkRecord(r).filter((f) => f.severity === "refer_now").map((f) => RANK(f.where)));
+  for (const src of [undefined, "card", "earlier"]) {
+    let prev = -1;
+    for (const [s, d] of [[120, 80], [140, 90], [145, 95], [150, 100], [160, 105], [170, 115]]) { const t = top({ type: "anc", bp_sys: s, bp_dia: d, ...(src ? { bp_source: src } : {}) }); assert.ok(t >= prev, `anc BP ${s}/${d} (${src}): ${t} < ${prev}`); prev = t; }
+    for (const type of ["anc", "pnc"]) { prev = -1; for (const hb of [12, 10.5, 9, 7.5, 6.9, 6]) { const t = top({ type, hb, ...(src ? { hb_source: src } : {}) }); assert.ok(t >= prev, `${type} Hb ${hb} (${src}): ${t} < ${prev}`); prev = t; } }
+  }
 });

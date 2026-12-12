@@ -424,6 +424,8 @@ export class Store {
   changeReferral(vid, sid, change) {
     const v = this.visit(vid), now = Date.now();
     if (!v || !v.referral || !visibleVisit(v, sid, now)) return null;
+    // a change to the shared sample village without a browser session would change it for everyone: refuse it
+    if (isSampleVisit(v) && !SHARED && !ownView(sid)) return null;
     const next = change({ ...refAs(v, sid) }, now);
     if (isSampleVisit(v) && ownView(sid)) setOverlay(v, sid, next, now);
     else v.referral = next;

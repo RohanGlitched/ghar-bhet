@@ -8,7 +8,9 @@
 
 /* instant programmatic scrolling here (the script asks for smooth where it wants it) */
 html:has(body[data-page="visit"]) { scroll-behavior: auto; }
-.vx { font-size: 14px; line-height: 1.45; padding-bottom: 148px; }
+.vx { font-size: 14px; line-height: 1.45; padding-bottom: calc(var(--cap-h, 64px) + 16px + 24px); }
+/* scrolled-to things stop above the capsule */
+html:has(#mic-panel) { scroll-padding-bottom: calc(var(--cap-h, 64px) + 16px + 16px); }
 .vx :focus-visible, .dock :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
 .vx-wrap { max-width: 1440px; margin: 0 auto; padding: 0 28px; }
 .vx h2 { letter-spacing: 0; }
@@ -36,7 +38,7 @@ svg.i { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor;
 .board-link.btn:hover { background: var(--bg); color: var(--ink); filter: none; }
 
 /* ---------- the stage: her words | the body she is describing (the hero) | the record ---------- */
-.vx-grid { display: grid; grid-template-columns: 248px minmax(0, 1fr) 384px; grid-template-areas: "heard body alert" "heard body sheet"; grid-template-rows: auto 1fr; column-gap: var(--vx-gap); row-gap: 0; align-items: start; padding-top: 24px; }
+.vx-grid { display: grid; grid-template-columns: 248px minmax(0, 1fr) 384px; grid-template-areas: "heard body alert" "heard body sheet" "heard saved saved" "heard . ."; grid-template-rows: auto auto auto 1fr; column-gap: var(--vx-gap); row-gap: 0; align-items: start; padding-top: 24px; }
 .alert-zone { grid-area: alert; min-width: 0; }
 .heard-col { grid-area: heard; display: grid; gap: 28px; min-width: 0; }
 .body-col { grid-area: body; min-width: 0; }
@@ -339,7 +341,7 @@ details[open] > summary .chev { transform: rotate(180deg); }
 
 /* ---------- the voice capsule ---------- */
 .dock { position: fixed; left: 0; right: 0; bottom: 16px; z-index: 30; display: flex; justify-content: center; padding: 0 16px; pointer-events: none; }
-.vcap { pointer-events: auto; width: 680px; max-width: 100%; min-height: 64px; padding: 8px 16px 8px 8px; border-radius: 32px; background: var(--cap); color: var(--cap-ink);
+.vcap { pointer-events: auto; width: 680px; max-width: 100%; min-height: 64px; padding: 8px 16px 8px 8px; border-radius: 32px; background: var(--cap); color: var(--cap-ink); border: 1px solid var(--cap-line, transparent);
   display: grid; grid-template-columns: 48px auto minmax(0, 1fr) auto; grid-template-areas: "mic wave main time"; align-items: center; column-gap: 14px;
   box-shadow: 0 1px 0 rgba(255, 255, 255, .08) inset, 0 18px 40px -12px rgba(10, 12, 16, .45), 0 2px 6px rgba(10, 12, 16, .18); }
 .cap-main { display: contents; }
@@ -363,7 +365,7 @@ details[open] > summary .chev { transform: rotate(180deg); }
 .vcap .v-status .en-gloss { margin-top: 2px; font-size: 12.5px; font-weight: 400; color: var(--cap-ink-2); opacity: 1; }
 .vcap[data-err="true"] .v-status > span:first-child::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--danger); margin-right: 8px; vertical-align: 1px; }
 .vcap[data-err="true"] .v-status > span:first-child { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.vcap[data-err="true"] .v-status .en-gloss { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.vcap[data-err="true"] .v-status .en-gloss { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .cap-words { grid-area: main; display: none; margin: 0; min-width: 0; white-space: nowrap; overflow: hidden; justify-content: flex-end; font-size: 15px; color: var(--cap-ink-2); -webkit-mask-image: linear-gradient(90deg, transparent, #000 28px); mask-image: linear-gradient(90deg, transparent, #000 28px); }
 .cap-words span { flex: none; transition: color .3s; }
 .cap-words span + span { margin-left: .28em; }
@@ -406,14 +408,15 @@ details[open] > summary .chev { transform: rotate(180deg); }
 @media (min-width: 1500px) { .v-intro p { max-width: 360px; } }
 @media (max-width: 1365px) { .v-intro p { display: none; } }
 @media (max-width: 1279px) {
-  .vx-grid { grid-template-columns: minmax(0, 1fr) 360px; grid-template-areas: "body alert" "body sheet" "heard sheet"; grid-template-rows: auto auto 1fr; }
+  .vx-grid { grid-template-columns: minmax(0, 1fr) 360px; grid-template-areas: "body alert" "body sheet" "saved sheet" "heard sheet"; grid-template-rows: auto auto auto 1fr; }
   .heard-col { margin-top: 28px; }
   .board-link.btn { display: none; }
 }
 @media (max-width: 1023px) {
   .vx-bar-in { flex-wrap: wrap; }
   .v-pick { order: 3; width: 100%; }
-  .vx-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "alert" "body" "sheet" "heard"; row-gap: 20px; }
+  .vx-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "alert" "body" "sheet" "saved" "heard"; grid-template-rows: none; row-gap: 20px; }
+  #saved:not(:empty) { margin-top: 0; }
   .heard-col { margin-top: 12px; }
   #alert:not(:empty) { margin-bottom: 0; }
   .heard-col { grid-template-columns: minmax(0, 1fr); }
@@ -426,7 +429,8 @@ details[open] > summary .chev { transform: rotate(180deg); }
   #alert .alert.refer .alert-acts { grid-column: 2; grid-row: 2; grid-template-columns: 1fr; margin-top: 16px; }
 }
 @media (max-width: 680px) {
-  .vx { padding-bottom: 120px; }
+  .vx { padding-bottom: calc(var(--cap-h, 64px) + 84px + 24px + env(safe-area-inset-bottom)); }
+  html:has(#mic-panel) { scroll-padding-bottom: calc(var(--cap-h, 64px) + 84px + 16px + env(safe-area-inset-bottom)); }
   .vx-wrap { padding: 0 12px; }
   .vx-bar-in { gap: 8px; min-height: 0; padding-top: 4px; padding-bottom: 10px; }
   .v-intro { width: 100%; }
@@ -486,3 +490,156 @@ details[open] > summary .chev { transform: rotate(180deg); }
 }
 @media (max-width: 680px) { #ask .v-ask-q .faint { display: none; } }
 #tiles .tile small > .flag { display: inline-block; }
+
+/* =====================================================================
+   Best-UX pass (Dec 12): the capsule over the body column, three level
+   words in one badge, a compact record beside the body, a full-width
+   saved card, phone shortcuts.
+   ===================================================================== */
+
+/* ---------- the voice capsule sits over the body column on a wide screen ---------- */
+.dock { container: dock / inline-size; }
+@container dock (max-width: 660px) {
+  .vcap[data-mode="ask"] { grid-template-columns: 48px minmax(0, 1fr); grid-template-areas: "mic ask"; }
+  .vcap[data-mode="ask"][data-err="true"] { grid-template-areas: "mic main" "mic ask"; }
+  .vcap[data-mode="ask"] .wave { display: none; }
+}
+@media (min-width: 1024px) {
+  .dock { left: var(--dock-l, 0px); right: auto; width: var(--dock-w, 100%); padding: 0; }
+  .vcap { width: 100%; }
+}
+
+/* ---------- one level badge: "Go now" / "Refer today" / "Watch", sans, sentence case ---------- */
+.flag, .rules-found .lvl, #sheet-tag {
+  display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 6px; border: 0;
+  font-family: var(--sans); font-size: 12px; font-weight: 600; line-height: 1; letter-spacing: 0; text-transform: none; white-space: nowrap; }
+.flag.lv-go, .flag.lv-refer, #tiles .tile .flag.lv-go, #tiles .tile .flag.lv-refer, #syms .sym .flag.lv-go, #syms .sym .flag.lv-refer,
+.rules-found .lvl.go-now, .rules-found .lvl.refer-today, #sheet-tag.red { background: var(--vx-strip); color: #fff; box-shadow: none; }
+.flag.lv-watch, #tiles .tile .flag.lv-watch, #syms .sym .flag.lv-watch, .rules-found .lvl.watch { background: var(--watch-bg); color: var(--watch); box-shadow: inset 0 0 0 1px var(--watch-line); }
+#syms .sym .flag.lv-noted { background: var(--sunk); color: var(--ink-2); box-shadow: inset 0 0 0 1px var(--line); }
+.rules-found .lvl { margin-right: 6px; vertical-align: 1px; }
+#sheet-tag { border: 1px solid var(--line); }
+#tiles .tile small > .flag, #syms .sym .fh > .flag { display: inline-flex; line-height: 1; }
+#sheet-tag.red { border-color: transparent; }
+#sheet-tag.ok { border-color: transparent; }
+/* the reason, as plain text next to the badge */
+.freason { flex-basis: 100%; order: 5; padding-left: 22px; font-size: 12.5px; font-weight: 500; line-height: 1.35; color: var(--ink-2); }
+#tiles .tile.danger .freason { color: var(--danger-ink); }
+#tiles .tile.watch .freason { color: var(--watch); }
+/* the verdict strip says the level word only; the call button carries "108" */
+#alert .stamp, #saved .stamp { font-size: 0 !important; }
+#alert .stamp::after, #saved .stamp::after { content: "Refer today" / ""; font-size: 15px; text-transform: none; letter-spacing: -.005em; }
+#alert .stamp.urgent::after, #saved .stamp.urgent::after { content: "Go now" / ""; }
+#saved .stamp::after { font-size: 12px; }
+
+/* ---------- signs said: one full-width row each, the badge on the right ---------- */
+#syms.sym-row { grid-template-columns: minmax(0, 1fr); }
+#syms .sym { min-height: 0; padding: 12px 18px 12px 16px; border-left: 0; }
+#syms .sym:nth-child(n + 2) { border-top: 1px solid var(--line-2); }
+#syms .sym .fh { display: flex; align-items: center; gap: 8px; }
+#syms .sym .flag { margin-left: auto; }
+#syms .sv { font-size: 20px; }
+
+/* ---------- the record beside the body: a compact list on a wide screen ---------- */
+.sh-toggle { flex-basis: 100%; order: 3; display: inline-flex; align-items: center; justify-content: flex-start; min-height: 32px; margin: -4px 0 -6px; padding: 0; border: 0; background: none; color: var(--accent); font: inherit; font-size: 12.5px; font-weight: 500; cursor: pointer; }
+.sh-toggle:hover { text-decoration: underline; text-underline-offset: 3px; }
+.sh-toggle[hidden] { display: none; }
+.sheet.is-compact .sh { padding-bottom: 10px; }
+.sheet.is-compact .sec-h { padding: 12px 18px 4px; }
+.sheet.is-compact .sec-h b { font-size: 12px; color: var(--ink-3); }
+.sheet.is-compact .sec-f { grid-template-columns: minmax(0, 1fr); }
+.sheet.is-compact .sec-f > .tile, .sheet.is-compact .sec-f[data-cols] > .tile { grid-column: auto; border-left: 0; border-top: 0; }
+.sheet.is-compact .sec-f > .tile + .tile { border-top: 1px solid var(--line-2); }
+.sheet.is-compact #tiles .tile, .sheet.is-compact #syms .sym {
+  display: grid; grid-template-columns: 16px minmax(0, 1fr) auto auto; grid-template-areas: "no label value badge" ". reason reason reason";
+  align-items: center; column-gap: 8px; row-gap: 2px; min-height: 40px; padding: 7px 18px 7px 16px; }
+.sheet.is-compact #tiles .tile small.fh, .sheet.is-compact #syms .sym .fh { display: contents; }
+.sheet.is-compact .fno { grid-area: no; padding-top: 0; }
+.sheet.is-compact .fl { grid-area: label; font-size: 13px; font-weight: 500; color: var(--ink-2); }
+.sheet.is-compact .fl .cap { display: none; }
+.sheet.is-compact .flag { grid-area: badge; margin-left: 0; }
+.sheet.is-compact .freason { grid-area: reason; padding-left: 0; font-size: 12px; }
+.sheet.is-compact #tiles .tile .fv, .sheet.is-compact #syms .sv { grid-area: value; justify-self: end; min-height: 0; padding: 0; margin: 0; border: 0; font-size: 15px; font-weight: 600; letter-spacing: -.005em; line-height: 1.3; }
+.sheet.is-compact #tiles .tile .fv .v.txt { font-size: 15px; letter-spacing: 0; }
+.sheet.is-compact #tiles .tile .fv .u { font-size: 12px; }
+.sheet.is-compact #tiles .tile.empty .fv { display: none; }
+.sheet.is-compact #tiles .tile .fs { display: none; }
+.sheet.is-compact #tiles .tile.empty .fs { display: block; grid-area: value; justify-self: end; padding: 0; min-height: 0; font-size: 12.5px; color: var(--ink-4); }
+.sheet.is-compact #tiles .tile.empty .fs:empty::before { content: "–"; }
+.sheet.is-compact #tiles .tile.asking .fs { color: var(--accent); font-weight: 600; }
+.sheet.is-compact #syms .sym .fs { display: none; }
+.sheet.is-compact #syms .sym.no .sv { font-size: 14px; }
+.sheet.is-compact .sec-signs .sec-h { padding-top: 12px; }
+.sheet.is-compact .sf { padding: 10px 14px; }
+
+/* whichever of the body and the record is shorter stays in view while the page scrolls, so neither leaves
+   a tall empty hole beside the other (the record only while compact and unsaved; the body until saved) */
+@media (min-width: 1280px) and (min-height: 760px) {
+  .vx-grid:has(.sheet.is-compact):not(:has(#saved:not(:empty))) .sheet-col { position: sticky; top: 72px; }
+  .vx-grid:not(:has(#saved:not(:empty))) .body-col.fits { position: sticky; top: 72px; }
+  body:has(#refer-bar:not([hidden]):not(.off)) .vx-grid :is(.sheet-col, .body-col) { top: 112px; }
+}
+@media (min-width: 1024px) and (max-width: 1279px) and (min-height: 760px) {
+  .vx-grid:not(:has(#saved:not(:empty))) .body-col.fits { position: sticky; top: 72px; }
+}
+
+/* ---------- after saving: one card across the centre and right columns ---------- */
+/* once saved, the card moves up under the body, across both columns; the sheet steps below it */
+@media (min-width: 1280px) {
+  .vx-grid:has(#saved:not(:empty)) { grid-template-areas: "heard body alert" "heard saved saved" "heard . sheet" "heard . ."; }
+  .vx-grid:has(#saved:not(:empty)) .sheet-col { margin-top: 20px; }
+}
+.saved-zone { grid-area: saved; min-width: 0; scroll-margin-bottom: calc(var(--cap-h, 64px) + 40px); }
+#saved:not(:empty) { margin-top: 24px; }
+#saved .saved-box { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 280px); grid-template-areas: "reg links" "reg note" "warn warn"; align-content: start; gap: 0 24px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); overflow: hidden; }
+#saved .saved-box.is-refer { border-color: var(--danger-line); }
+#saved .register { grid-area: reg; border: 0; border-right: 1px solid var(--line); border-radius: 0; box-shadow: none; align-self: stretch; }
+#saved .register .reg-head { padding: 16px 20px; }
+#saved .register .reg-head > span:first-child::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); margin-right: 8px; vertical-align: 1px; }
+#saved .register .reg-head > span:first-child { display: block; }
+#saved .register .reg-head small { display: block; margin-left: 16px; }
+#saved .register table, #saved .register tbody { display: block; }
+#saved .register tbody { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#saved .register tr { display: grid; grid-template-columns: minmax(0, 42%) minmax(0, 1fr); border-bottom: 1px solid var(--line-2); }
+#saved .register tr:nth-child(odd) { border-right: 1px solid var(--line-2); }
+#saved .register tr:last-child { grid-column: 1 / -1; grid-template-columns: minmax(0, calc(21% - 1px)) minmax(0, 1fr); border-right: 0; border-bottom: 0; }
+#saved .register th, #saved .register td { border: 0; width: auto; padding: 10px 16px; }
+#saved .register th { padding-left: 20px; }
+#saved .saved-links { grid-area: links; display: grid; gap: 8px; padding: 20px 20px 0 0; }
+#saved .saved-links .btn { min-height: 48px; justify-content: center; font-size: 14.5px; }
+#saved .saved-links .btn.refer { color: #fff; }
+#saved .saved-links .btn.call { border-color: var(--danger-line); color: var(--danger-ink); }
+#saved #saved-note { grid-area: note; padding: 12px 20px 20px 0; line-height: 1.45; }
+#saved .saved-box > .alert { grid-area: warn; margin: 0 !important; border-radius: 0; border: 0; border-top: 1px solid var(--watch-line); }
+@media (max-width: 1023px) {
+  #saved .saved-box { grid-template-columns: minmax(0, 1fr); grid-template-areas: "reg" "warn" "links" "note"; }
+  #saved .register { border-right: 0; border-bottom: 1px solid var(--line); }
+  #saved .saved-links { padding: 16px 16px 0; }
+  #saved #saved-note { padding: 10px 16px 16px; }
+}
+@media (max-width: 680px) {
+  #saved .register tbody { grid-template-columns: minmax(0, 1fr); }
+  #saved .register tr:nth-child(odd) { border-right: 0; }
+  #saved .register th { padding-left: 16px; }
+  .saved-zone { scroll-margin-bottom: calc(var(--cap-h, 64px) + 84px + 24px + env(safe-area-inset-bottom)); }
+}
+
+/* ---------- one expander icon on this page: + / − ---------- */
+.v-side .gloss-box > summary::after, .v-side details.gloss-box[open] > summary::after { content: "+"; border: 0; transform: none; width: auto; height: auto; flex: none; margin-left: auto; font-size: 18px; font-weight: 400; line-height: 1; color: var(--ink-3); transition: none; }
+.v-side details.gloss-box[open] > summary::after { content: "−"; }
+
+/* ---------- phones: "Try an example" and "Type it" on the first screen; a compact idle capsule ---------- */
+.v-quick { display: none; }
+@media (max-width: 767px) {
+  .v-quick { order: 4; display: flex; gap: 8px; width: 100%; }
+  body:has(#said .said:not(.faint)) .v-quick { display: none; }
+  .q-chip { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); font-size: 13.5px; font-weight: 500; text-decoration: none; }
+  .q-chip:hover { color: var(--ink); border-color: var(--ink-4); }
+}
+@media (max-width: 680px) {
+  .vcap[data-mode="idle"]:not([data-err="true"]) { min-height: 64px; padding-top: 8px; padding-bottom: 8px; }
+  .vcap[data-mode="idle"]:not([data-err="true"]) .v-status { padding: 0; }
+  .vcap[data-mode="idle"]:not([data-err="true"]) .v-status .en-gloss { display: none; }
+  .vcap[data-mode="idle"]:not([data-err="true"]) .v-status > span:first-child { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+}

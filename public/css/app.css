@@ -7,7 +7,7 @@
   --danger:#BE2A1D; --danger-ink:#9E2015; --danger-bg:#FCF2F0; --danger-line:#F0CFC9;
   --watch:#93560A; --watch-bg:#FBF4E8; --watch-line:#EBD6B4;
   --ok:#1F7A4D; --ok-bg:#EAF5EF; --on-accent:#fff; --on-danger:#fff;
-  --cap:#141619; --cap-2:#24272C; --cap-ink:#F3F4F6; --cap-ink-2:#9BA1AB;
+  --cap:#141619; --cap-2:#24272C; --cap-ink:#F3F4F6; --cap-ink-2:#9BA1AB; --cap-line:transparent;
   --shadow:0 1px 2px rgba(17,20,26,.04),0 12px 32px -16px rgba(17,20,26,.12);
   color-scheme: light;
   /* Direction B ("the form that fills itself"): graphite on near-white, one peacock-teal
@@ -35,7 +35,7 @@
     --danger:#F0675A; --danger-ink:#F58A80; --danger-bg:#24130F; --danger-line:#4A2420;
     --watch:#E0A452; --watch-bg:#231A0D; --watch-line:#4A3618;
     --ok:#5BC48F; --ok-bg:#10241A; --on-accent:#0B1314; --on-danger:#1C0906;
-    --cap:#F3F4F6; --cap-2:#E2E4E8; --cap-ink:#15171B; --cap-ink-2:#5F6570;
+    --cap:#1C2024; --cap-2:#262A2F; --cap-ink:#ECEEF1; --cap-ink-2:#9BA1AB; --cap-line:var(--line);
     --shadow:0 1px 0 rgba(255,255,255,.03) inset,0 12px 32px -16px rgba(0,0,0,.6);
     color-scheme: dark;
   }
@@ -48,7 +48,7 @@
   --danger:#F0675A; --danger-ink:#F58A80; --danger-bg:#24130F; --danger-line:#4A2420;
   --watch:#E0A452; --watch-bg:#231A0D; --watch-line:#4A3618;
   --ok:#5BC48F; --ok-bg:#10241A; --on-accent:#0B1314; --on-danger:#1C0906;
-  --cap:#F3F4F6; --cap-2:#E2E4E8; --cap-ink:#15171B; --cap-ink-2:#5F6570;
+  --cap:#1C2024; --cap-2:#262A2F; --cap-ink:#ECEEF1; --cap-ink-2:#9BA1AB; --cap-line:var(--line);
   --shadow:0 1px 0 rgba(255,255,255,.03) inset,0 12px 32px -16px rgba(0,0,0,.6);
   color-scheme: dark;
 }

@@ -59,6 +59,24 @@ const WHY = {
   nb_jaundice_palms: ["हथेली तलवे पीले", "तळवे पिवळे"], nb_jaundice_early: ["पहले दिन पीलिया", "पहिल्या दिवशी कावीळ"], nb_blood_stool: ["मल में खून", "शौचात रक्त"],
   nb_very_low_weight: ["वज़न बहुत कम", "वजन खूप कमी"], nb_low_weight: ["वज़न कम", "वजन कमी"], nb_cord_infection: ["नाल में इन्फ़ेक्शन", "नाळेला संसर्ग"], nb_skin_pustules: ["फुंसियाँ", "पुटकुळ्या"],
   nb_difficulty_breathing: ["साँस लेने में तकलीफ़", "श्वास घ्यायला त्रास"],
+  // Dec 12: every rule has a short Hindi and Marathi reason, so a spoken alert never switches to English mid-sentence
+  anc_severe_hypertension: ["बीपी बहुत ज़्यादा", "बीपी खूप जास्त"], anc_anaemia_breathless: ["पीलापन और साँस फूलना", "फिकेपणा आणि धाप"], anc_pallor: ["पीलापन", "फिकेपणा"],
+  anc_high_fever: ["तेज़ बुखार", "जास्त ताप"], anc_low_fever: ["हल्का बुखार", "थोडा ताप"], anc_jaundice: ["पीलिया", "कावीळ"], anc_pulse: ["नब्ज़ बहुत तेज़ या धीमी", "नाडी खूप जलद किंवा मंद"],
+  anc_burning_urine: ["पेशाब में जलन", "लघवीला जळजळ"], anc_discharge: ["बदबूदार पानी", "दुर्गंधी स्राव"], anc_labour_prolonged: ["बारह घंटे से ज़्यादा दर्द", "बारा तासांपेक्षा जास्त कळा"],
+  anc_preterm_labour: ["समय से पहले दर्द", "वेळेआधी कळा"], anc_labour: ["दर्द शुरू हो गए", "कळा सुरू झाल्या"], anc_malpresentation: ["बच्चा उल्टा", "बाळ उलटे"],
+  anc_multiple_pregnancy: ["जुड़वा बच्चे", "जुळी मुले"], anc_vomiting: ["उल्टी", "उलटी"], anc_dizziness: ["चक्कर या कमज़ोरी", "चक्कर किंवा अशक्तपणा"],
+  anc_self_harm: ["मन की तकलीफ़", "मनाचा त्रास"], anc_high_risk: ["ज़्यादा जोखिम वाली गर्भावस्था", "जास्त जोखमीची गर्भावस्था"],
+  pnc_severe_hypertension: ["बीपी बहुत ज़्यादा", "बीपी खूप जास्त"], pnc_low_hb: ["खून की कमी", "रक्ताची कमतरता"], pnc_anaemia_signs: ["खून की कमी के लक्षण", "रक्ताच्या कमतरतेची लक्षणं"],
+  pnc_moderate_anaemia: ["खून की कमी", "रक्ताची कमतरता"], pnc_mild_anaemia: ["थोड़ी खून की कमी", "थोडी रक्ताची कमतरता"], pnc_uti: ["पेशाब में इन्फ़ेक्शन", "लघवीचा संसर्ग"],
+  pnc_sepsis: ["बच्चेदानी में इन्फ़ेक्शन", "गर्भाशयात संसर्ग"], pnc_low_fever: ["हल्का बुखार", "थोडा ताप"], pnc_abdominal_pain: ["पेट दर्द", "पोटदुखी"],
+  pnc_swelling: ["चेहरे या हाथ पर सूजन", "चेहऱ्यावर किंवा हातावर सूज"], pnc_jaundice: ["पीलिया", "कावीळ"], pnc_incontinence: ["पेशाब या मल रुकता नहीं", "लघवी किंवा शौच थांबत नाही"],
+  pnc_wound_infection: ["टाँकों में इन्फ़ेक्शन", "टाक्यांना संसर्ग"], pnc_calf_pain: ["पिंडली में दर्द या सूजन", "पोटरीत दुखणे किंवा सूज"], pnc_low_mood: ["मन उदास", "मन उदास"],
+  pnc_self_harm: ["मन की तकलीफ़", "मनाचा त्रास"], pnc_breast: ["स्तन में तकलीफ़", "स्तनाचा त्रास"],
+  nb_cyanosis: ["होंठ या जीभ नीली", "ओठ किंवा जीभ निळी"], nb_cool: ["बच्चा थोड़ा ठंडा", "बाळ थोडं थंड"], nb_jaundice_late: ["दो हफ़्ते बाद भी पीलिया", "दोन आठवड्यांनंतरही कावीळ"],
+  nb_very_low_weight_gaining: ["वज़न बहुत कम, पर बढ़ रहा", "वजन खूप कमी, पण वाढतंय"], nb_weight_loss: ["वज़न बहुत घटा", "वजन खूप घटलं"], nb_not_regained: ["जन्म का वज़न वापस नहीं आया", "जन्माचं वजन परत आलं नाही"],
+  nb_at_risk_birth_weight: ["जन्म का वज़न कम", "जन्माचं वजन कमी"], nb_preterm: ["समय से पहले जन्म", "वेळेआधी जन्म"], nb_abdominal_distension: ["पेट फूला हुआ", "पोट फुगलेलं"],
+  nb_eye_discharge: ["आँख से पानी या मवाद", "डोळ्यातून स्राव"], nb_sepsis_signs: ["इन्फ़ेक्शन के लक्षण", "संसर्गाची लक्षणं"], nb_weak_cry: ["कमज़ोर रोना", "क्षीण रडणे"],
+  nb_vomiting: ["उल्टी", "उलटी"], nb_diarrhoea: ["दस्त", "जुलाब"],
 };
 /** A flag's reason in a language; English falls back to the rule's own title. */
 /** The one big line a refer alert leads with, from the rule's own urgent field (never from its wording). */

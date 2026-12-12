@@ -374,10 +374,12 @@ test("on the public demo, visitors' visits are cleared after the TTL and the sam
   const sudhaRef = s.referrals.find((r) => r.name === "Sudha" && r.status === "open");
   const v = await (await post(base, "/api/visits", { type: "newborn", personId: sunita.id, record: { name: "Sunita", day: 3, weight_g: 2900 } })).json();
   await post(base, "/api/visits", { type: "anc", record: { name: "Visitorwoman", weeks: 20, hb: 12 } });
-  await post(base, `/api/referrals/${sudhaRef.id}/seen`, { by: "Stranger" });
+  // a change to the shared sample village without a browser session is refused (it would change every visitor's board)
+  const refused = await post(base, `/api/referrals/${sudhaRef.id}/seen`, { by: "Stranger" });
+  assert.ok(!refused.ok, "a sid-less change to a sample referral is refused");
   s = await state(base);
   assert.equal(s.people.find((p) => p.id === sunita.id).dayOfLife, 3);
-  assert.equal(s.referrals.find((r) => r.id === sudhaRef.id).status, "seen");
+  assert.equal(s.referrals.find((r) => r.id === sudhaRef.id).status, "open");
   assert.ok(s.people.some((p) => p.name === "Visitorwoman"));
   await wait(3500);
   s = await state(base);
@@ -631,4 +633,14 @@ test("the register survives a restart through Cloud Storage", { skip: !(GB && GT
   } finally {
     await fetch(objUrl, { method: "DELETE", headers: auth }).catch(() => {});
   }
+});
+
+test("writes from another website are refused (no form posts, no text/plain)", async () => {
+  const { base } = await start({});
+  const a = await fetch(base + "/api/visits", { method: "POST", headers: { "content-type": "text/plain" }, body: JSON.stringify({ type: "anc", record: { name: "X" } }) });
+  assert.equal(a.status, 403);
+  const b = await post(base, "/api/visits", { type: "anc", record: { name: "Y" } }, { origin: "https://evil.example" });
+  assert.equal(b.status, 403);
+  const c = await post(base, "/api/visits", { type: "anc", record: { name: "Zed", weeks: 20 } });
+  assert.equal(c.status, 200);
 });

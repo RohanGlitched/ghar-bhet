@@ -9,6 +9,12 @@ import { mountBody } from "/js/body.js";
 import { dictate, support, speak, hush, LANGS } from "/js/voice.js";
 
 mountChrome("/judges");
+// counts come from the rule table: all rules, and the ones whose threshold or urgency is our choice
+{
+  const OUR_CHOICE = /not re-checked by us|gives no number|used here after delivery|used here$/i;
+  document.querySelectorAll("[data-rules]").forEach((e) => (e.textContent = RULE_TABLE.length));
+  document.querySelectorAll("[data-choice]").forEach((e) => (e.textContent = RULE_TABLE.filter((r) => OUR_CHOICE.test(String(r.source || "").trim())).length));
+}
 
 const $ = (s, el = document) => el.querySelector(s);
 const RM = matchMedia("(prefers-reduced-motion: reduce)");
@@ -28,16 +34,18 @@ function verdictOf(flags, notes = [], doubts = []) {
   const top = groupFlags(flags)[0];
   if (!top && doubts.length) return { cls: "noted", word: "Asks again", where: doubts[0].say_en || "" };
   if (!top) return notes.length ? { cls: "noted", word: "Noted: tell the nurse", where: notes.map((n) => n.label_en).join(", ") } : { cls: "ok", word: "No danger sign found", where: "" };
-  if (top.severity === "refer_now" && top.urgent) return { cls: "urgent", word: "Go now · 108", where: top.where };
+  if (top.severity === "refer_now" && top.urgent) return { cls: "urgent", word: "Go now", where: top.where };
   if (top.severity === "refer_now") return { cls: "refer", word: "Refer today", where: top.where };
   return { cls: "watch", word: "Watch", where: top.where };
 }
 const SEV = (f) => (f.severity === "refer_now" && f.urgent ? ["urgent", "Go now"] : f.severity === "refer_now" ? ["refer", "Refer today"] : ["watch", "Watch"]);
 
-/* values, as the record would print them */
+/* values, as the record would print them (feeding reads the same as on the slip and the visit page) */
+const FEED = { good: "well", poor: "less", none: "not feeding" };
 function fmt(k, v, rec) {
   if (typeof v === "boolean") return v ? "Yes" : "No";
   switch (k) {
+    case "feeding": return FEED[v] || String(v);
     case "weight_g": case "birth_weight_g": case "prev_weight_g": return `${v} g`;
     case "weight_kg": return `${v} kg`;
     case "temp_c": return `${v} °C`;
@@ -123,7 +131,7 @@ function run() {
 
   // timing: measured, on this device
   const t = ms < 0.1 ? "under 0.1" : ms < 10 ? ms.toFixed(2) : ms.toFixed(1);
-  $("#b-time").textContent = `Read in ${t} ms on this device${n > 1 ? `, average of ${n} runs` : ""}. No server, no AI model.`;
+  $("#b-time").textContent = `Read in ${t} ms on this device${n > 1 ? `, average of ${n} runs` : ""}. No server call; no AI model reads it.`;
 
   // the body
   body({ type: TYPE, record: res.record, flags, evidence: res.evidence, text });
@@ -288,7 +296,7 @@ const CASES = [
     show: ({ r }) => [`BP ${r.bp_sys}/${r.bp_dia}`] },
   { cat: "Marathi", type: "newborn", lang: "mr", text: "bal 5 divasache aahe, taap aahe, dudh pit nahi, zopun rahte",
     look: "Not feeding, only sleeps, fever: four rules fire. Go now.", ok: ({ r, f }) => r.feeding === "none" && r.symptoms?.lethargy === true && fired(f, "nb_sepsis_signs"),
-    show: ({ r }) => [`feeding: ${r.feeding}`] },
+    show: ({ r }) => [`feeding: ${FEED[r.feeding] || r.feeding}`] },
   { cat: "Shorthand", type: "newborn", lang: "en", text: "NB day 3, wt 1.6kg, RR 64/min, temp 101.4F, poor suck",
     look: "Five values from clinical shorthand. Fast breathing, fever, very low weight.", ok: ({ r, f }) => r.weight_g === 1600 && r.resp_rate === 64 && r.temp_f === 101.4 && r.day === 3 && r.feeding === "poor" && fired(f, "nb_fast_breathing"),
     show: ({ r }) => [`${r.weight_g} g`, `RR ${r.resp_rate}`, `${r.temp_f} °F`] },
@@ -369,10 +377,10 @@ function renderStats() {
   const checks = Object.values(ASK_CHECKS).reduce((a, l) => a + l.length, 0);
   const per = ["newborn", "anc", "pnc"].map((t) => `${RULE_TABLE.filter((r) => r.type === t).length} ${TYPE_LABEL[t].toLowerCase()}`).join(" · ");
   $("#stats").innerHTML = [
-    [n, "cited rules", `${per}. Rule set ${RULESET.id}.`],
-    [urgent, "say go now", "Leave at once, call 108."],
-    [refer, "refer today", "A doctor or the PHC today."],
-    [watch, "watch", "Advise, check again, tell the nurse."],
+    [n, "rules, each with a source", `${per}. Rule set ${RULESET.id}.`],
+    [urgent, "Go now", "Leave at once, call 108."],
+    [refer, "Refer today", "A doctor or the PHC today."],
+    [watch, "Watch", "Advise, check again, tell the nurse."],
     [checks, "danger-sign questions", "Asked out loud when she didn't mention them."],
   ].map(([b, l, s]) => `<li><b class="mono">${b}</b><span>${esc(l)}</span><small>${esc(s)}</small></li>`).join("");
 }
@@ -385,7 +393,7 @@ async function renderMeasured() {
   const rowsHTML = [
     typed(h1, (d) => `${d.typed.items} everyday visits, sealed until the reader was done`),
     typed(h2, (d) => `${d.typed.items} new visits written after every fix, run once`),
-    typed(a1, (d) => `${d.typed.items} tricky visits by a separate agent`),
+    typed(a1, (d) => `${d.typed.items} tricky visits by a separate writer that never saw the code`),
     typed(a2, (d) => `${d.typed.items} English clinical-shorthand visits`),
     v2 && `<tr><th scope="row">${v2.items} cases labelled from guideline text only</th><td class="n faint">n/a</td><td class="n">${v2.refer.tp} of ${v2.refer.positives}</td><td class="n">${v2.refer.fp} of ${v2.refer.negatives}</td></tr>`,
     speech(w, "Wispr Flow"),
@@ -397,8 +405,7 @@ async function renderMeasured() {
   if (w && c) parts.push(`Speech-to-text sets the ceiling: on the same ${w.heard} visits, fields read right were ${w.written.fields.recall}% written, ${w.spoken.fields.recall}% through Wispr Flow and ${c.spoken.fields.recall}% through Chrome's mic, while danger visits flagged stayed at ${w.spoken.danger.caught} of ${w.spoken.danger.visits} and ${c.spoken.danger.caught} of ${c.spoken.danger.visits}. In a noisy hall, a headset helps.`);
   $("#m-honest").innerHTML = parts.join(" ");
 }
-// From the repository README (the badge and the "Coding tool" line), kept in step by the test suite run
-$("#m-tests").textContent = "Plus 139 automated tests and a 99-scenario browser voice test in the repository.";
+$("#m-tests").textContent = "Plus automated unit tests and a browser voice test suite in the repository.";
 
 /* ---------------- criteria map ---------------- */
 const L = (href, t) => `<a href="${href}">${esc(t)}</a>`;
@@ -410,14 +417,14 @@ const CRIT = [
     ["User fit for voice", "15%", "A clear user, a real pain point, and why voice wins", [L("/#problem", "The ASHA and the problem"), L("/#voice", "Why voice")]],
   ]],
   ["Round 2 · Investor jury, top 15", [
-    ["Problem and market", "", "", [L("/#problem", "The problem, with sources")]],
-    ["Competitive edge and adoption", "", "", [L("/#edge", "The edge"), L("/#depends", "What it depends on")]],
+    ["Problem and market", "", "", [L("/#problem", "The problem, with sources"), L("/#business", "Who pays")]],
+    ["Competitive edge and adoption", "", "", [L("#compare", "How it compares"), L("/#business", "Who pays, and the next 90 days"), L("#risks", "What it depends on")]],
     ["Technical depth", "", "", [L("#depth", "What holds it up"), L("/evidence", "Test results"), L("/how", "Rules and method")]],
-    ["Risks", "", "", [L("/#limits", "Known risks and the plan"), L("/evidence#misses", "Every miss")]],
+    ["Risks", "", "", [L("#risks", "Risks and the plan for each"), L("/evidence#misses", "Every miss")]],
   ]],
   ["Special awards", [
     ["Best UX", "", "", [L("/visit", "Speak a visit"), L("/demo", "Phone and board, live"), L("/anm", "Nurse's board")]],
-    ["Moonshot", "", "", [L("/", "The whole idea"), L("/#edge", "Cheap to run at scale")]],
+    ["Moonshot", "", "", [L("/#next", "From one village to 10 lakh ASHAs"), L("/#business", "Who pays")]],
     ["Best Use of Voice", "", "", [L("/visit", "Voice in, voice out"), L("#cmds", "Spoken commands"), L("/anm#ask", "Ask the board out loud")]],
   ]],
 ];

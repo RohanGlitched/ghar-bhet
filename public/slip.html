@@ -67,10 +67,10 @@ import * as R from "/js/rules.js";
 mountChrome("");
 const id = location.pathname.split("/")[2] || new URLSearchParams(location.search).get("id");
 const T = { newborn: "Newborn visit", anc: "Pregnancy visit", pnc: "Visit to a mother after birth" };
-const FEED = { good: "good", poor: "poor", none: "not feeding" };
+const FEED = { good: "well", poor: "less", none: "not feeding" }; // the same words as the visit page and the board
 const MOVE = { normal: "moving well", reduced: "moving less", absent: "not moving" };
 const F = (r) => [
-  ["Name", r.type === "newborn" && r.name ? `${r.name}'s baby` : r.name], ["Baby's age", r.type === "newborn" && r.day != null ? `${r.day} days` : null], ["Days since birth", r.type === "pnc" && r.day != null ? `${r.day} days` : null],
+  [r.type === "anc" ? "Name" : "Mother's name", r.name], ["Baby's age", r.type === "newborn" && r.day != null ? `${r.day} days` : null], ["Days since birth", r.type === "pnc" && r.day != null ? `${r.day} days` : null],
   ["Pregnancy", r.weeks != null ? `${r.weeks} weeks` : r.month != null ? `month ${r.month}` : null], ["Blood pressure", r.bp_sys != null ? `${r.bp_sys}/${r.bp_dia ?? "?"}` : null], ["Hb (haemoglobin)", r.hb != null ? `${r.hb} g/dl` : null],
   ["Urine albumin", r.albumin ? (/\d/.test(r.albumin) ? `${r.albumin}+` : r.albumin) : null], ["Weight", r.weight_g != null ? `${r.weight_g} g` : r.weight_kg != null ? `${r.weight_kg} kg` : null], ["Temperature", r.temp_c != null ? `${r.temp_c} °C` : null],
   ["Breaths a minute", r.resp_rate], ["Feeding", r.feeding ? FEED[r.feeding] || r.feeding : null], ["Pads a day", r.pads], ["Baby moving", r.fetal_movement ? MOVE[r.fetal_movement] || r.fetal_movement : null], ["Iron tablets", r.ifa_tablets],
@@ -101,7 +101,7 @@ else try {
   const slipNo = `<span class="no">No. ${esc(String(v.id).slice(0, 10).toUpperCase())}</span>`;
   slip.innerHTML = `<div class="slip-band"><span class="mk"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 5l8 6.5"/><path d="M9 19v-3.5a3 3 0 0 1 6 0V19"/><path d="M6.5 10v9h11v-9"/></svg></span><b>Ghar Bhet</b><span>Home visit referral</span>${slipNo}</div>
     <div class="slip-head"><div><h1>Referral slip</h1>
-    <p class="muted" style="margin:0">${esc(T[v.type] || "Visit")} · ${new Date(v.at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })} · ${esc(v.village?.name || "")}${v.person?.sample || v.samplePerson ? " (made-up data)" : ""}</p></div>
+    <p class="muted" style="margin:0">${v.type === "newborn" && v.record?.name ? `Baby of ${esc(v.record.name)} · ` : ""}${esc(T[v.type] || "Visit")} ·${new Date(v.at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })} · ${esc(v.village?.name || "")}${v.person?.sample || v.samplePerson ? " (made-up data)" : ""}</p></div>
     ${refer.length ? (urgent ? `<span class="stamp urgent">GO NOW · 108</span>` : `<span class="stamp">REFER TODAY</span>`) : ""}</div>
     ${doLine ? `<p class="do ${urgent ? "urgent" : ""}">${esc(doLine)}</p>` : ""}
     ${heard.length ? `<p class="heard"><b>Heard in what was said, not in the record:</b> ${esc(heard.map((f) => f.title).join(", "))}. The server re-read the health worker's words and found ${heard.length > 1 ? "these signs" : "this sign"}; check with her.</p>` : ""}

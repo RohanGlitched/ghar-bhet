@@ -1,8 +1,8 @@
 <p align="center"><img src="docs/cover.png" alt="Ghar Bhet: an ASHA speaks the visit, and the record fills itself" width="100%"></p>
 
 <p align="center">
-<img alt="tests" src="https://img.shields.io/badge/tests-139%20passing-1d7347">
-<img alt="voice scenarios" src="https://img.shields.io/badge/browser%20voice%20scenarios-97%20passing-1d7347">
+<img alt="tests" src="https://img.shields.io/badge/unit%20tests-passing-1d7347">
+<img alt="voice scenarios" src="https://img.shields.io/badge/browser%20voice%20scenarios-99%20passing-1d7347">
 <img alt="keys" src="https://img.shields.io/badge/API%20keys-none-16191d">
 <img alt="dependencies" src="https://img.shields.io/badge/npm%20dependencies-0-16191d">
 <img alt="languages" src="https://img.shields.io/badge/speaks-Hindi%20%C2%B7%20Marathi%20%C2%B7%20English-f2b705">
@@ -15,10 +15,10 @@
 
 - **What it does:** turns a spoken visit (newborn, pregnancy, or mother after birth) into a checked record, with the words behind every value, and raises a referral the nurse sees at once when a danger sign is present.
 - **Who it's for:** India's **10.29 lakh ASHAs** (PIB, Jan 2025) and the nurses (ANMs, auxiliary nurse-midwives) they report to.
-- **Measured accuracy, first run on 60 visit transcripts it had never seen** (written the way ASHAs speak, not recorded): **96.6%** of record fields read correctly (281 of 291), **98.6%** precision, **37 of 38** danger visits flagged (against our own rule table), **1 of 22** normal visits wrongly flagged. On a harder independent set of 100 tricky visits, written by a separate agent that never saw the code, the first run read 88.3% of fields and caught 50 of 59 danger visits (7 of 41 false alarms); on a second independent set of 60 in mostly English clinical shorthand it read 80.3% of fields and caught 36 of 39 danger visits, but raised 9 false alarms in 21 normal visits. [Every result and every miss](https://ghar-bhet-194851097912.us-central1.run.app/evidence).
+- **Measured accuracy, first run on 60 visit transcripts it had never seen** (written the way ASHAs speak, not recorded): **96.6%** of record fields read correctly (281 of 291), **98.6%** precision, **37 of 38** danger visits flagged (against our own rule table), **1 of 22** normal visits wrongly flagged. On a harder independent set of 100 tricky visits, written by a separate writer that never saw the code, the first run read 88.3% of fields and caught 50 of 59 danger visits (7 of 41 false alarms); on a second independent set of 60 in mostly English clinical shorthand it read 80.3% of fields and caught 36 of 39 danger visits, but raised 9 false alarms in 21 normal visits. [Every result and every miss](https://ghar-bhet-194851097912.us-central1.run.app/evidence).
 - **Final sealed test, run once:** 60 visits written after all the fixes and kept unopened until the end: 91.1% of fields, 36 of 37 danger visits flagged, 1 of 23 normal visits wrongly flagged.
 - **Real speech (12 visits read aloud through Wispr Flow):** 8 of 8 danger visits flagged, 70.2% of fields read right.
-- **Run it in one command:** `docker compose up`, then open http://localhost:8080. No API keys, no accounts, no AI model of our own. Every setting is optional; see [.env.example](.env.example).
+- **Run it in one command:** `docker compose up`, then open http://localhost:8080. No API keys, no accounts, and no AI model reads the visit or decides danger. Every setting is optional; see [.env.example](.env.example). The natural cloud voice is optional too: set `GB_TTS=google` (Google Cloud Text-to-Speech, Chirp 3 HD, signed in with `gcloud auth login` locally or the service's own identity on Cloud Run, no key file). Without it, the phone's own voice speaks.
 - **Demo video (2:49):** https://youtu.be/vGSeAeO3o6s
 - **Live demo:** https://ghar-bhet-194851097912.us-central1.run.app (no login). Without a microphone: https://ghar-bhet-194851097912.us-central1.run.app/visit?example=1
 
@@ -28,7 +28,7 @@
 
 1. Open the [visit page](https://ghar-bhet-194851097912.us-central1.run.app/visit) in Chrome or Edge. Pick **Newborn** and **Hindi**.
 2. Tap the mic once and say: *"Sunita ka baby, saat din ka hai. Wajan ek kilo saat sau gram. Doodh kam pee raha hai, aur pasli chal rahi hai."* (Sunita's baby is 7 days old, weighs 1.7 kg, is feeding less, and her chest pulls in.) No microphone? Tap the first example.
-3. The tiles fill: 7 days, 1700 g, feeding poorly, chest indrawing. The phone says the danger aloud in Hindi and stamps **REFER TODAY**.
+3. The tiles fill: 7 days, 1700 g, feeding less, chest indrawing. The phone says the danger aloud in Hindi and shows **Go now · 108**.
 4. It asks what's missing ("What is the baby's temperature?") and listens for your answer. Say a number, "nahi" to a yes/no question, or "chhodo" to skip.
 5. Say **"save karo"**. It reads the visit back in Hindi; say **"haan"**.
 6. Open the [nurse's board](https://ghar-bhet-194851097912.us-central1.run.app/anm): the referral is there with a printable slip. Tap its mic and ask *"Aaj kaun kaun refer hua?"* (Who was referred today?); it answers out loud.
@@ -48,7 +48,7 @@ The brief asks for "something people in India do today by typing, tapping or fil
 The whole visit is done by voice, with one tap to start:
 - she speaks the visit; the app asks out loud for anything missing (the name first) and **opens the mic for the answer by itself**; the breath count is a timed minute with a tick every 15 seconds;
 - she answers with a number, "haan" or "nahi", corrects herself, even in the next sentence ("nahi nahi, 37.8" goes to the value she just gave, and the phone says the new value back), or says "chhodo" (skip), "pata nahi" (not checked), "ruko" (wait, I'm measuring: the mic stays open 2 minutes) or "bas" (stop); odd values are asked back ("Did you say 400 grams?");
-- danger signs are spoken in her language, with the action to take; urgent ones are marked **GO NOW · 108**, and "watch" advice is spoken too;
+- danger signs are spoken in her language, with the action to take; each is marked with one of three levels, **Go now** (with 108), **Refer today** or **Watch**, and "watch" advice is spoken too;
 - "save karo" reads back the name, the danger values and the result in her language and saves on "haan"; it then says the referral has gone to the nurse and listens for "naya" (next visit);
 - voice commands also change the visit type, the language, start a new visit ("naya") or undo ("wapas");
 - the nurse asks the board out loud: who was referred (urgent first), whose visits are due, how one person is, "Sunita dekh liya" (mark as seen), or "Sunita PHC pahunchi" / "gaye nahi" (the referral's outcome; refused or unknown cases come back as a follow-up the next day).
@@ -58,14 +58,14 @@ The mic pauses while the phone speaks, so it never hears itself, and tones mark 
 ### 3. Build a working prototype: "Use a coding tool and Wispr Flow for one narrow use case."
 
 - **One narrow use case, end to end:** a home visit becomes a checked record and, if needed, a referral the nurse sees at once. It works on the live link and with `docker compose up`.
-- **Coding tool:** built during the hackathon (first commit 27 Nov 2026) with a coding tool. About 11,100 lines of our own code and tests: the reader (`understand.js`, about 1,640 lines), the rules (`rules.js`, about 940), the server (about 1,080), the pages, 139 automated tests and a 99-scenario browser voice test. What was built when: [BUILD-LOG.md](BUILD-LOG.md).
-- **Wispr Flow:** the visit page's text box works with any dictation tool that types, and Wispr Flow was used for our real-speech test: on the [real speech test page](https://ghar-bhet-194851097912.us-central1.run.app/dictation.html) the builder read 12 test visits aloud through Wispr Flow (and, separately, through Chrome's mic), and the reader was scored on exactly what the engine wrote. Wispr Flow: 70.2% of fields, 8 of 8 danger visits, 0 of 4 false alarms. Chrome's mic: 54.4% of fields, 7 of 8 danger visits. Raw transcripts and scores: [eval/realspeech/](eval/realspeech/) and the [evidence page](https://ghar-bhet-194851097912.us-central1.run.app/evidence).
+- **Coding tool:** built during the hackathon (first commit 27 Nov 2026) with a coding tool. About 16,000 lines of our own code and tests (JavaScript, HTML and CSS in `git ls-files`, counted on 12 Dec 2026): the reader (`understand.js`), the rules (`rules.js`), the server, the pages, the unit tests (`npm test`) and a 99-scenario browser voice test. What was built when: [BUILD-LOG.md](BUILD-LOG.md).
+- **Wispr Flow:** the visit page's text box works with any dictation tool that types, and Wispr Flow was used for our real-speech test: on the [real speech test page](https://ghar-bhet-194851097912.us-central1.run.app/dictation.html) the builder read 12 test visits aloud through Wispr Flow (and, separately, through Chrome's mic), and the reader was scored on exactly what the engine wrote. Wispr Flow: 70.2% of fields, 8 of 8 danger visits, 0 of 4 false alarms. Chrome's mic: 54.4% of fields, 7 of 8 danger visits (re-scored on 12 Dec with the current reader, the same transcripts give 61.4% and 8 of 8; they were looked at while fixing, so that is not an unseen test). Raw transcripts and scores: [eval/realspeech/](eval/realspeech/) and the [evidence page](https://ghar-bhet-194851097912.us-central1.run.app/evidence).
 
 ### 4. Test it: "A few real users should finish the task unaided."
 
 - **Accuracy, first run:** 60 held-out visit transcripts in Hindi and Marathi (Devanagari and Roman script), Indian English and mixed language. They and their right answers were written from the spec alone by a separate AI writing pass that never saw the code. 96.6% of fields, 37 of 38 danger visits, 1 of 22 false alarms. With today's larger rule table the same 60 give 99.3% of fields, 45 of 45 danger visits and 0 of 15 false alarms (the new rules turn 7 visits that were normal under the old rules into referrals, per SSBSK 2026 Forms 3 and 4, so the split moved from 38/22 to 45/15). That is after tuning, so the first run is the honest number. Final sealed test, run once: 60 visits written after all the fixes and kept unopened until the end: 91.1% of fields, 36 of 37 danger visits flagged, 1 of 23 normal visits wrongly flagged.
-- **A harder, independent test:** 100 deliberately tricky visits (colloquial danger phrases, other people's symptoms, denials, mild vs severe, exact thresholds), written by a separate agent given only the spec. Run once before any change: 88.3% of fields, 50 of 59 danger visits caught, 7 of 41 false alarms. A second independent set of 60 in mostly English clinical shorthand ("no h/o fits", "temp 101.4F", "wt 2.1kg"), run once against the reader as it was: 80.3% of fields, 36 of 39 danger visits, but 9 of 21 false alarms. These are the more realistic numbers; the misses were fixed afterwards and are listed in [eval/README.md](eval/README.md).
-- **Against the guidelines, not our own rules:** short cases labelled "should refer" straight from the guideline text, before the rules were run. The first run, with the first 37-rule table, caught only 11 of 24 that should refer; that gap is why the table grew. The cases are tuned on since (52 now), so the first run is the number to trust. Recorded in [eval/README.md](eval/README.md). A fresh sealed set of 40 cases labelled from the guideline text (each label quotes its page), written by a separate agent and run once on the shipped rules: 25 of 27 that should refer were caught, 10 of 13 that should not were left alone, and 19 of 23 urgent cases got an urgent flag.
+- **A harder, independent test:** 100 deliberately tricky visits (colloquial danger phrases, other people's symptoms, denials, mild vs severe, exact thresholds), written by a separate writer that never saw the code, given only the spec. Run once before any change: 88.3% of fields, 50 of 59 danger visits caught, 7 of 41 false alarms. A second independent set of 60 in mostly English clinical shorthand ("no h/o fits", "temp 101.4F", "wt 2.1kg"), run once against the reader as it was: 80.3% of fields, 36 of 39 danger visits, but 9 of 21 false alarms. These are the more realistic numbers; the misses were fixed afterwards and are listed in [eval/README.md](eval/README.md).
+- **Against the guidelines, not our own rules:** short cases labelled "should refer" straight from the guideline text, before the rules were run. The first run, with the first 37-rule table, caught only 11 of 24 that should refer; that gap is why the table grew. The cases are tuned on since (52 now), so the first run is the number to trust. Recorded in [eval/README.md](eval/README.md). A fresh sealed set of 40 cases labelled from the guideline text (each label quotes its page), written by a separate writer that never saw the code and run once on the rules as shipped then (rule set 2026.5; tuned on since): 25 of 27 that should refer were caught, 10 of 13 that should not were left alone, and 19 of 23 urgent cases got an urgent flag.
 - **Real speech:** The builder read 12 test visits aloud. Through Wispr Flow: 70.2% of fields read right (98.2% for the same visits as written text), 8 of 8 danger visits flagged, 0 of 4 false alarms. Through Chrome's built-in mic: 54.4% of fields, 7 of 8 danger visits (it wrote "bata" as "baat" and lost a BP of 160/110), 0 of 4 false alarms. Mishearings cost fields far more than danger flags.
 - **Real users unaided:** not done yet. No one outside the team has tried it unaided; the protocol is ready in [docs/USER-TEST.md](docs/USER-TEST.md), and rows are added only after a real person has tried it.
 
@@ -75,9 +75,9 @@ The mic pauses while the phone speaks, so it never hears itself, and tones mark 
 |---|---|---|
 | Hearing her voice | The browser's speech recognition: Google's online service in Chrome, Microsoft's in Edge (hi-IN, mr-IN, en-IN). Free, needs a connection; we store no audio. | Typing always works. Any dictation tool that types text works, such as Wispr Flow. India's own speech services (Bhashini; IIT Madras's ASR lists Hindi and Marathi) or open models such as AI4Bharat IndicConformer can be swapped in. Chrome is adding on-device recognition. |
 | Reading the visit | Our rule-based reader, `public/js/understand.js` | Nothing to stop: no AI API, no key, no fee per visit |
-| Danger rules | A fixed, cited table, `public/js/rules.js` (90 rules, rule set mohfw-2026.6) | Versioned in code; an update is a reviewed change, not a model retrain |
+| Danger rules | A fixed table where each rule names its source, `public/js/rules.js` (90 rules, rule set mohfw-2026.7) | Versioned in code; an update is a reviewed change, not a model retrain |
 | Speaking alerts | Google Cloud Text-to-Speech, Chirp 3 HD voices (Hindi, Marathi, English), via our server with no key on the phone (`GB_TTS=google`); cached, with a daily character cap inside the free tier | The phone's own voice takes over offline or if the cloud is slow; every alert is also on screen as text |
-| No signal | Typing works offline | Saved visits wait on the phone and are sent when signal returns |
+| No signal | Once opened, the visit page works without signal; typing and saving keep working | Saves wait in the outbox on the phone and are sent when signal returns |
 | The register | A small Node server; on the live demo it is backed up to the app's own Cloud Storage bucket (free tier) | Runs on any server or a PHC laptop with `docker compose up` (a local JSON file) |
 
 ## How it works
@@ -88,7 +88,7 @@ flowchart LR
   B --> C[Reader: numbers in 3 languages,<br/>anchors, negation, corrections,<br/>past vs present values]
   C --> D[Visit record<br/>with the words behind each value]
   D --> E[Fixed rules<br/>MoHFW manuals + SSBSK 2026]
-  E -->|danger| F[Spoken alert + REFER TODAY]
+  E -->|danger| F[Spoken alert:<br/>Go now, Refer today or Watch]
   E -->|missing or odd value| G[Asks out loud, mic opens]
   G --> A
   D --> H[Save by voice, read back]
@@ -97,7 +97,7 @@ flowchart LR
 ```
 
 - `public/js/understand.js`: the reader. Number words in Hindi, Marathi and English (dedh sau = 150, saadhe aath = 8.5, deedshe = 150, "one forty" = 140, "ek kilo saat sau gram" = 1700 g, "2,400 grams"), Fahrenheit to Celsius, BP said as "by", "bata" or "upar/neeche", negation ("sujan nahin hai", "taap naahi", "no fits", "jhatke? nahi"), self-corrections, past values ("pichli baar") losing to today's, other people's symptoms (the mother-in-law's) left out, and odd values ("400 grams") asked back. Roman letters for display.
-- `public/js/rules.js`: 90 rules (rule set mohfw-2026.6), each with its threshold, source document and page or table, and spoken lines in Hindi, Marathi and English. `noted()` lists any sign she said that no rule covers, so nothing she says is silent.
+- `public/js/rules.js`: 90 rules (rule set mohfw-2026.7), each with its threshold, source document and page or table, and spoken lines in Hindi, Marathi and English. `noted()` lists any sign she said that no rule covers, so nothing she says is silent.
 - `public/js/visit.js`, `voice.js`, `ask.js`: the voice loop on the phone and the nurse's spoken questions.
 - `server/`: a zero-dependency Node server. It keeps the village register, re-checks every saved visit with the same rules (a client can't send its own flags), rate-limits writes, and streams referrals to the nurse's board with server-sent events.
 - `eval/`: the record spec, the test sets, the checker that re-computes every right answer from the spec, and `run.js`. [eval/README.md](eval/README.md) says which command gives which published number.
@@ -114,10 +114,11 @@ npm run e2e -- http://localhost:8091
 
 ## Honest limits
 
-- **Not a medical device.** The rules support the nurse's and doctor's judgement and never replace it. No clinician has reviewed the table yet; a PHC medical officer's review is the first step of the pilot.
+- **"Not a medical device" is our design intent, not a classification.** We would confirm with the regulator (CDSCO) before a pilot. The rules support the nurse's and doctor's judgement and never replace it. Each rule names its source; 6 say where the threshold or urgency is our choice (marked on the rules page). No clinician has reviewed the table yet; a PHC medical officer's review and sign-off is the first step of the pilot.
 - **The main test sentences are written, not recorded.** They are in the style ASHAs speak. Real speech is measured on a small set (Wispr Flow and the browser mic); a pilot must measure it at scale.
 - **Speech recognition depends on the browser** and needs a connection. Chrome and Edge listen in Hindi, Marathi and English; other browsers can type.
-- **The village on the nurse's board is a made-up sample.** Visits you speak are added to it live. The demo board is open so anyone can try it; a pilot adds a nurse login.
+- **The village on the nurse's board is a made-up sample.** Each browser sees the sample village plus its own saves. A pilot adds a nurse login.
+- **Privacy.** Chrome and Edge send her audio to Google's or Microsoft's speech service to turn it into text; we store no audio. Spoken lines, including the first name and danger signs, go to Google Cloud Text-to-Speech to make the voice, cached in memory only. The live demo's register is kept in our own Cloud Storage bucket and cleared after 6 hours. For a pilot: an Indian speech engine (Bhashini or a self-hosted IndicConformer) so audio stays in India, consent, and a nurse login under the DPDP Act 2023.
 - **Not integrated with government systems** (RCH, ANMOL, the planned Shaishav app). The record follows the MCP card and SSBSK fields so it could feed them.
 
 ## Sources

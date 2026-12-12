@@ -119,13 +119,38 @@ async function readBody(req, limit = 100_000) {
 }
 const personView = (p) => p && { id: p.id, kind: p.kind, name: p.name, sample: !!p.sample };
 
+/** A write from another website (a form or a no-cors fetch) is refused: only same-site JSON can change anything. */
+function crossSite(req) {
+  if (req.method !== "POST") return false;
+  if (!/^application\/json\b/i.test(String(req.headers["content-type"] || ""))) return true;
+  const site = String(req.headers["sec-fetch-site"] || "");
+  if (site && site !== "same-origin" && site !== "same-site" && site !== "none") return true;
+  const origin = req.headers.origin;
+  if (origin && req.headers.host) { try { if (new URL(origin).host !== req.headers.host) return true; } catch { return true; } }
+  return false;
+}
+// the cloud voice: new lines per visitor per day, so one visitor can't use up the day's allowance
+const speakBudget = new Map(); let speakDay = "";
+function spendSpeech(req, chars) {
+  const day = new Date().toISOString().slice(0, 10);
+  if (day !== speakDay) { speakDay = day; speakBudget.clear(); }
+  const k = clientKey(req), used = speakBudget.get(k) || 0;
+  if (used + chars > num("TTS_CHARS_PER_VISITOR", 12_000)) return false;
+  speakBudget.set(k, used + chars); if (speakBudget.size > 5000) speakBudget.delete(speakBudget.keys().next().value);
+  return true;
+}
+
 async function api(req, res, url) {
   const p = url.pathname;
+  if (p !== "/api/reset" && crossSite(req)) { try { return send(res, 403, { error: "Send JSON from this site." }); } catch { return; } }
   if (p === "/api/health") return send(res, 200, { ok: true, ruleset: RULESET.id, tts: tts.on });
   if (p === "/api/tts" && req.method === "POST") {
     try {
       const b = await readBody(req, 4000);
-      if (!isCached(b.text, b.lang)) { const why = allowSpeak(req); if (why) return limited(res, why, "spoken lines"); }
+      if (!isCached(b.text, b.lang)) {
+        const why = allowSpeak(req); if (why) return limited(res, why, "spoken lines");
+        if (!spendSpeech(req, String(b.text || "").length)) return send(res, 429, { error: "This device has used today's natural-voice allowance; the phone's own voice speaks instead." });
+      }
       const mp3 = await synth(b.text, b.lang);
       res.writeHead(200, { "content-type": "audio/mpeg", "cache-control": "private, max-age=86400", ...SECURITY });
       return res.end(mp3);

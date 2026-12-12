@@ -15,7 +15,8 @@ const words = $("#cap-words"), clock = $("#cap-time"), alertBox = $("#alert"), s
 
 /* ---------- the body view: the hero of the screen ---------- */
 const bodies = ["#body-desk"].map((s) => $(s)).filter(Boolean).map((host) => {
-  try { return mountBody(host); } catch (e) { console.warn("body view", e); return null; }
+  // the body and its callouts carry the values; the record sheet beside it is the compact official copy
+  try { return mountBody(host, { instruments: false }); } catch (e) { console.warn("body view", e); return null; }
 }).filter(Boolean);
 // the record, the rules, her words, the question the phone is asking and whether the mic is open, straight through
 let lastDetail = null;
@@ -161,3 +162,59 @@ function frame(now) {
   }
 }
 requestAnimationFrame(frame);
+
+
+/* ---------- layout: the capsule sits over the body column, and nothing hides under it ---------- */
+const root = document.documentElement, dock = $("#dock"), bodyCol = $(".body-col");
+const wide = matchMedia("(min-width: 1024px)");
+function placeDock() {
+  if (!dock) return;
+  if (wide.matches && bodyCol) {
+    const r = bodyCol.getBoundingClientRect();
+    dock.style.setProperty("--dock-l", `${Math.round(r.left)}px`);
+    dock.style.setProperty("--dock-w", `${Math.round(r.width)}px`);
+  }
+  const ch = cap ? Math.round(cap.getBoundingClientRect().height) : 64;
+  root.style.setProperty("--cap-h", `${ch}px`);
+  // the body column only stays in view (sticky) when all of it fits between the header (and refer bar) and the idle capsule
+  if (bodyCol) bodyCol.classList.toggle("fits", bodyCol.offsetHeight + 112 + 80 <= innerHeight);
+}
+if ("ResizeObserver" in window) { const ro = new ResizeObserver(placeDock); if (cap) ro.observe(cap); if (bodyCol) ro.observe(bodyCol); }
+addEventListener("resize", placeDock);
+wide.addEventListener?.("change", placeDock);
+placeDock();
+
+/* ---------- the record sheet: a compact list beside the body on a wide screen, the full sheet on tap ---------- */
+const sheet = $(".sheet"), toggle = $("#sheet-toggle");
+const roomy = matchMedia("(min-width: 1280px)");
+let full = false;
+try { full = localStorage.getItem("gb-sheet-full") === "1"; } catch {}
+function paintSheet() {
+  if (!sheet || !toggle) return;
+  const compact = roomy.matches && !full;
+  sheet.classList.toggle("is-compact", compact);
+  toggle.hidden = !roomy.matches;
+  toggle.setAttribute("aria-expanded", String(!compact));
+  toggle.textContent = compact ? "Show full record" : "Show less";
+}
+toggle?.addEventListener("click", () => { full = !full; try { localStorage.setItem("gb-sheet-full", full ? "1" : "0"); } catch {} paintSheet(); });
+roomy.addEventListener?.("change", paintSheet);
+paintSheet();
+
+/* ---------- the first screen on a phone: "Try an example" and "Type it" next to the mic ---------- */
+for (const a of $$("[data-quick]")) {
+  a.addEventListener("click", (e) => {
+    e.preventDefault();
+    const smooth = reduce.matches ? "auto" : "smooth";
+    if (a.dataset.quick === "type") {
+      const box = $("#type-box"); if (!box) return;
+      box.open = true;
+      box.scrollIntoView({ behavior: smooth, block: "center" });
+      setTimeout(() => $("#typed")?.focus({ preventScroll: true }), 30);
+    } else {
+      const ex = $("#examples"); if (!ex) return;
+      ex.closest("section")?.scrollIntoView({ behavior: smooth, block: "start" });
+      setTimeout(() => ex.querySelector(".ex")?.focus({ preventScroll: true }), 400);
+    }
+  });
+}

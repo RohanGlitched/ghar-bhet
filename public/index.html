@@ -27,7 +27,7 @@
       <div class="hero-copy">
         <p class="kicker"><span class="dot" aria-hidden="true"></span>For India's 10.29 lakh ASHAs, the village health workers</p>
         <h1><span>She speaks the visit.</span> <span>The record fills itself.</span></h1>
-        <p class="lead">She talks through a home visit in Hindi, Marathi or English. The official record fills in, the baby is drawn from what she said, and cited government rules say when to go to hospital.</p>
+        <p class="lead">She talks through a home visit in Hindi, Marathi or English. The official record fills in, the baby is drawn from what she said, and fixed rules from government guidelines say when to go to hospital.</p>
         <div class="cta">
           <a class="btn voice" href="/visit"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/></svg>Speak a visit</a>
           <a class="btn ghost" href="/visit?example=1">Try an example, no microphone</a>
@@ -38,14 +38,14 @@
     <figure class="hero-demo wrap" aria-label="A newborn visit being read into the record and drawn on the baby, replayed">
       <div class="stage" id="demo">
         <div class="st-left">
-          <div class="rh"><h3>Heard</h3><span class="meta mono" id="d-meta">Hindi</span></div>
+          <div class="rh"><h3>Heard</h3><span class="rh-end"><span class="d-chip" id="d-chip" aria-hidden="true">Go now · 108</span><span class="meta mono" id="d-meta">Hindi</span></span></div>
           <p class="d-said" id="d-said" lang="hi-Latn"></p>
           <p class="d-gloss" id="d-gloss">Sunita's baby, 7 days old. Weight 1 kilo 700 grams. Feeding less, and the chest is pulling in.</p>
           <div class="d-cap" id="d-cap" data-mode="idle" aria-hidden="true">
             <span class="d-mic" id="d-mic"></span><span class="d-wave" id="d-wave"></span><span class="d-tick" id="d-tick"></span><span class="d-lbl" id="d-lbl"></span><span class="d-tm mono" id="d-tm"></span>
           </div>
           <div class="d-board" id="d-board">
-            <div class="rh"><h3>Nurse's board</h3><span class="meta"><span class="live" aria-hidden="true"></span>Live</span></div>
+            <div class="rh"><h3>Nurse's board</h3><span class="meta"><span class="live-dot" aria-hidden="true"></span>Live</span></div>
             <div class="brow"><span class="bar" aria-hidden="true"></span><div><b>Sunita's baby, 7 days</b><span>Go now, call 108</span></div><time class="mono">now</time></div>
           </div>
         </div>
@@ -64,32 +64,34 @@
       <figcaption>A live replay: the real reader and rules, running in your browser on one sample visit. Hover a field to see the words it came from.</figcaption>
     </figure>
 
-    <ul class="facts wrap" aria-label="Key results">
-      <li><b>96.6%</b><span>of record fields read right on 60 test visits it had never seen, first run</span></li>
-      <li><b>37 of 38</b><span>test visits with a danger sign flagged on that first run</span></li>
-      <li><b>90 rules</b><span>each cited to a Health Ministry manual or the 2026 newborn guidelines</span></li>
-      <li><b>No API keys</b><span>no AI model reads the visit or decides danger; runs with <code>docker compose up</code></span></li>
+    <ul class="facts wrap" aria-label="Key numbers">
+      <li><b>6 crore+</b><span>newborn home visits a year to record: about 1.5 crore babies, at least 4 visits each</span></li>
+      <li><b>96.6%</b><span>of record fields read right on the first sealed set; 91.1% on a second set written after all fixes</span></li>
+      <li><b>37 of 38</b><span>test visits with a danger sign flagged, first run on the sealed set</span></li>
+      <li><b>No model decides danger</b><span><span data-rules>90</span> fixed rules, each naming its source; <span data-choice>6</span> say where a threshold is our choice, pending a doctor’s review</span></li>
     </ul>
   </section>
 
   <section class="sec" id="problem">
-    <div class="wrap">
-      <div class="sec-head">
+    <div class="wrap grid2">
+      <div>
         <p class="eyebrow">The problem</p>
-        <h2 class="h2">A daily job, for lakhs of women, done on paper and then again in apps</h2>
+        <h2 class="h2">A daily job, done on paper and then again in apps</h2>
         <p class="lead">An ASHA is the health system's first contact for every pregnancy and newborn in her village. After each home visit she fills a register, a diary and, more and more, government apps.</p>
+        <div class="who">
+          <div><span class="who-n mono">ASHA</span><b>Speaks the visit</b><p>In the home, in her language, hands on the baby.</p></div>
+          <div><span class="who-n mono">ANM</span><b>Sees referrals live</b><p>The nurse she reports to gets each danger visit at once.</p></div>
+          <div><span class="who-n mono">PHC</span><b>Gets a referral slip</b><p>The doctor sees what was said and which rule fired.</p></div>
+        </div>
       </div>
-      <div class="stats4">
-        <div><b>10.29 lakh</b><span>ASHAs serve India's villages; about 70,000 in Maharashtra</span><sup class="cite">1</sup></div>
-        <div><b>6 crore+</b><span>newborn home visits a year to record: about 1.5 crore babies, at least 4 visits each</span><sup class="cite">2</sup></div>
-        <div><b>33%</b><span>of 45 watched newborn home visits checked for lethargy; 24% checked for jaundice</span><sup class="cite">3</sup></div>
-        <div><b>2×</b><span>the same visit written on paper, then again in apps, often late at night</span><sup class="cite">4</sup></div>
-      </div>
-      <div class="who">
-        <div><span class="who-n mono">ASHA</span><b>Speaks the visit</b><p>In the home, in her language, hands on the baby.</p></div>
-        <div><span class="who-n mono">ANM</span><b>Sees referrals live</b><p>The nurse she reports to gets each danger visit at once.</p></div>
-        <div><span class="who-n mono">PHC</span><b>Gets a cited slip</b><p>The doctor sees what was said, what was found and which rule fired.</p></div>
-      </div>
+      <ul class="evid" aria-label="The problem, with sources">
+        <li><b>10.29 lakh</b><span>ASHAs serve India's villages; about 70,000 of them in Maharashtra.</span><sup class="cite">1</sup></li>
+        <li><b>1.5 crore</b><span>newborns a year get ASHA home visits, at least 4 each, before pregnancy and after-birth visits.</span><sup class="cite">2</sup></li>
+        <li><b>33%</b><span>of 45 watched newborn visits checked for lethargy; 24% checked for jaundice. Asking, examining and writing at once is hard.</span><sup class="cite">3</sup></li>
+        <li><b>Twice</b><span>the same visit is written: on paper, then again in apps, often late at night.</span><sup class="cite">4</sup></li>
+      </ul>
+    </div>
+    <div class="wrap">
       <ol class="sources">
         <li>PIB, January 2025</li><li>SSBSK newborn guidelines, 2026</li><li>Das et al., Indian Pediatrics, 2014</li><li>New Lines Magazine; Kawade et al., 2021</li><li>ASHABot pilot, 2024 (arXiv 2409.10913): ASHAs found typing Hindi hard and used voice notes instead</li>
       </ol>
@@ -101,7 +103,7 @@
       <div>
         <p class="eyebrow">Why voice</p>
         <h2 class="h2">Voice is already how she reports</h2>
-        <p class="lead">Voice is not a feature on top. It is how an ASHA already tells the nurse what she saw.</p>
+        <p class="lead">An ASHA already tells the nurse what she saw by talking. In a 2024 pilot, ASHAs found typing Hindi hard and sent voice notes instead.<sup class="cite">5</sup></p>
         <ul class="reasons">
           <li><b>Her hands stay on the baby.</b> She holds a baby, a thermometer or a weighing sling while the record fills.</li>
           <li><b>She speaks, she doesn't type.</b> Hindi and Marathi numbers come as words, and Ghar Bhet reads them.</li>
@@ -121,92 +123,6 @@
     </div>
   </section>
 
-  <section class="sec" id="edge">
-    <div class="wrap">
-      <div class="sec-head">
-        <p class="eyebrow">The edge</p>
-        <h2 class="h2">Built to be trusted, and cheap to run at scale</h2>
-        <p class="lead">Five choices make it safe to hand to a health system, and nearly free per visit.</p>
-      </div>
-      <dl class="spec">
-        <div><dt>Deterministic reader</dt><dd>The same words always give the same record. No model guesses a value or a danger sign.</dd><span class="spec-tag mono">plain JavaScript</span></div>
-        <div><dt>Cited rules</dt><dd>Every flag comes from a fixed rule that names its Health Ministry manual or 2026 guideline, page and threshold.</dd><span class="spec-tag mono">90 rules</span></div>
-        <div><dt>Her words, kept</dt><dd>Each value in the record keeps the exact words it came from, so the nurse can check any of them.</dd><span class="spec-tag mono">provenance</span></div>
-        <div><dt>No API keys</dt><dd>No AI model reads the visit or decides danger, and no key to manage. Any server or a PHC laptop can run it.</dd><span class="spec-tag mono">docker compose up</span></div>
-        <div><dt>Offline outbox</dt><dd>A visit saved without signal waits on the phone and is sent when signal returns. Typing always works.</dd><span class="spec-tag mono">no signal</span></div>
-      </dl>
-      <div class="compare" role="table" aria-label="How Ghar Bhet compares">
-        <div class="cmp-row cmp-h" role="row"><span role="columnheader"></span><span role="columnheader">Typing into an app</span><span role="columnheader">A general AI chatbot</span><span role="columnheader">Ghar Bhet</span></div>
-        <div class="cmp-row" role="row"><span role="rowheader">Hands free during the visit</span><span role="cell" class="no">No</span><span role="cell" class="yes">Yes</span><span role="cell" class="yes">Yes</span></div>
-        <div class="cmp-row" role="row"><span role="rowheader">Fills the official record fields</span><span role="cell" class="yes">Yes</span><span role="cell" class="no">Varies</span><span role="cell" class="yes">Yes</span></div>
-        <div class="cmp-row" role="row"><span role="rowheader">Same words, same record</span><span role="cell" class="yes">Yes</span><span role="cell" class="no">Not assured</span><span role="cell" class="yes">Yes</span></div>
-        <div class="cmp-row" role="row"><span role="rowheader">Danger flag names its government source</span><span role="cell" class="no">Varies</span><span role="cell" class="no">Not assured</span><span role="cell" class="yes">Yes</span></div>
-        <div class="cmp-row" role="row"><span role="rowheader">Fee per visit</span><span role="cell" class="yes">None</span><span role="cell" class="no">Per request</span><span role="cell" class="yes">None</span></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="sec" id="how">
-    <div class="wrap">
-      <div class="sec-head">
-        <p class="eyebrow">How it works</p>
-        <h2 class="h2">One visit, start to finish, by speaking</h2>
-      </div>
-      <ol class="steps">
-        <li><h3>She speaks the visit</h3><p lang="hi-Latn">"Sunita ka baby, saat din ka, wajan ek kilo saat sau gram, doodh kam pee raha, pasli chal rahi hai."</p></li>
-        <li><h3>The record fills itself</h3><p>7 days old, 1700 g, feeding less, chest indrawing. Each value is tied to the words it came from.</p></li>
-        <li class="danger"><h3>Fixed rules check it</h3><p>Under 1800 g and chest indrawing are danger signs. The phone says: newborn unit now, call 108.</p></li>
-        <li><h3>It asks what's missing</h3><p>"What is the baby's temperature?" She answers by voice, or corrects herself: "nahi nahi, 37.8".</p></li>
-        <li><h3>The nurse sees it live</h3><p>She says "save karo". The referral lands on the nurse's board, with a printable slip.</p></li>
-      </ol>
-    </div>
-  </section>
-
-  <section class="sec" id="rules">
-    <div class="wrap grid2">
-      <div>
-        <p class="eyebrow">Safety</p>
-        <h2 class="h2">Danger signs come from fixed, cited rules</h2>
-        <p class="lead">A model never decides who is in danger. Each flag comes from a rule in the government guidelines and names its source, so the nurse can check every decision. Anything said that no rule covers still reaches the nurse.</p>
-        <a class="btn ghost" href="/how">See every rule and its source</a>
-      </div>
-      <div class="rule-table" role="table" aria-label="Some of the rules">
-        <div class="rt-row rt-h" role="row"><span role="columnheader">Sign</span><span role="columnheader">Level</span><span role="columnheader">Source</span></div>
-        <div class="rt-row" role="row"><span role="cell"><b>Newborn weight under 1800 g</b>first weighing</span><span role="cell"><span class="stamp urgent small-stamp">GO NOW</span></span><span role="cell">Health Ministry newborn manual, 2021</span></div>
-        <div class="rt-row" role="row"><span role="cell"><b>Breathing 60 or more a minute, or chest indrawing</b></span><span role="cell"><span class="stamp urgent small-stamp">GO NOW</span></span><span role="cell">SSBSK 2026, table 3.3</span></div>
-        <div class="rt-row" role="row"><span role="cell"><b>Temperature 37.5 °C or more, or under 36 °C</b></span><span role="cell"><span class="stamp urgent small-stamp">GO NOW</span></span><span role="cell">SSBSK 2026, table 3.3</span></div>
-        <div class="rt-row" role="row"><span role="cell"><b>BP 140/90 or more with albumin 2+</b>possible pre-eclampsia</span><span role="cell"><span class="stamp urgent small-stamp">GO NOW</span></span><span role="cell">Health Ministry pregnancy manual, 2021</span></div>
-        <div class="rt-row" role="row"><span role="cell"><b>Hb under 7 g/dl</b>severe anaemia</span><span role="cell"><span class="stamp urgent small-stamp">GO NOW</span></span><span role="cell">Health Ministry pregnancy manual, 2021</span></div>
-        <div class="rt-row" role="row"><span role="cell"><b>5 or more pads a day after delivery</b>heavy bleeding</span><span role="cell"><span class="stamp urgent small-stamp">GO NOW</span></span><span role="cell">SSBSK mother's visit form</span></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="sec" id="measured">
-    <div class="wrap">
-      <div class="sec-head">
-        <p class="eyebrow">Results</p>
-        <h2 class="h2">Measured on 60 visits it had never seen, misses included</h2>
-        <p class="lead">Rules and record format came first. A separate AI writing pass that never saw the code then wrote test visits the way ASHAs speak. We tuned on 200 and kept 60 sealed until the end.</p>
-      </div>
-      <div class="measure" id="measure">
-        <div><b>96.6%</b><span>of fields right, held-out first run (281 of 291)</span></div>
-        <div><b>98.6%</b><span>of filled fields were correct (precision)</span></div>
-        <div class="m-danger"><b>37 of 38</b><span>danger visits flagged; 1 missed on the first run</span></div>
-        <div><b>1 of 22</b><span>normal visits wrongly flagged on the first run</span></div>
-      </div>
-      <details class="more"><summary>Every result, including the misses</summary><ul>
-        <li><b>First run:</b> 1 danger visit missed (a Marathi way of saying "the baby moves only when touched") and 1 false alarm ("five pads… no, four").</li>
-        <li><b>Final sealed test:</b> 60 visits written after all the fixes and kept unopened until the end, run once: 91.1% of fields, 36 of 37 danger visits, 1 of 23 false alarms.</li>
-        <li><b>Real speech:</b> the builder read 12 test visits aloud. Through Wispr Flow, 8 of 8 danger visits were flagged and 70.2% of fields read right; through Chrome's own mic, 7 of 8 and 54.4%. Mishearings cost fields far more than danger flags.</li>
-        <li><b>Today:</b> the rule table has grown from the first 37 rules to 90. The larger table turns 7 of the 22 visits that were normal under the old rules into referrals, so the same 60 now split 45 danger and 15 normal: 45 of 45 caught, 0 false alarms.</li>
-        <li><b>A harder, independent test:</b> 100 tricky visits written by a separate agent that never saw the code (colloquial danger phrases, other people's symptoms, denials, exact thresholds). First run: 88.3% of fields and 50 of 59 danger visits caught, 7 of 41 false alarms. A second independent set of 60, mostly English clinical shorthand: 80.3% of fields and 36 of 39 danger visits, but 9 of 21 false alarms on its first run. Every miss is published.</li>
-        <li><b>Checked against the guidelines, not our own rules:</b> short cases labelled "should refer" straight from the guideline text, before the rules were run. The first run, with the 37-rule table, caught only 11 of 24. That gap is why the table grew; the cases are tuned on since, so 11 of 24 is the number to trust. <a href="/evidence">See every result and every miss</a>. A fresh sealed set of 40 cases labelled from the guideline text (each label quotes its page), written by a separate agent and run once on the shipped rules: 25 of 27 that should refer were caught, 10 of 13 that should not were left alone, and 19 of 23 urgent cases got an urgent flag.</li>
-      </ul></details>
-      <!--REALSPEECH-->
-    </div>
-  </section>
-
   <section class="sec" id="anm">
     <div class="wrap grid2">
       <div>
@@ -221,7 +137,7 @@
           <div class="bp-top"><b>Sunita's baby</b><span class="stamp urgent">GO NOW · 108</span></div>
           <p class="bp-meta">Newborn visit, day 7, just now</p>
           <p class="bp-do">Newborn unit (SNCU) now, call 108</p>
-          <p class="bp-signs"><span>Very low weight, 1700 g</span><span>Chest indrawing</span><span>Signs of sepsis</span></p>
+          <p class="bp-signs"><span>Very low weight</span><span>Chest indrawing</span><span>Signs of sepsis</span></p>
           <div class="bp-acts"><span class="btn small">Referral slip</span><span class="btn small ghost">Mark as seen</span></div>
         </div>
         <div class="bp-ref muted-ref">
@@ -232,46 +148,73 @@
     </div>
   </section>
 
-  <section class="sec" id="depends">
+  <section class="sec" id="business">
     <div class="wrap">
       <div class="sec-head">
-        <p class="eyebrow">Dependencies</p>
-        <h2 class="h2">What it depends on, and what happens if that stops</h2>
-        <p class="lead">Two outside services, both optional: the browser's speech recognition to hear her, and Google Cloud's natural voice (Chirp 3 HD) to speak back. Reading the visit and the danger rules are our own plain JavaScript, with no AI model and no npm packages.</p>
+        <p class="eyebrow">The business</p>
+        <h2 class="h2">Who pays, and how it grows</h2>
+        <p class="lead">The state health mission already pays for this record. Ghar Bhet is the voice layer that fills it.</p>
       </div>
-      <div class="dep">
-        <div class="dep-row dh"><span>Part</span><span>Uses today</span><span>If it gets costly or stops</span></div>
-        <div class="dep-row"><span>Hearing her voice</span><span>The browser's speech recognition: Google's online service in Chrome, Microsoft's in Edge (Hindi, Marathi, English). Needs a connection; we store no audio.</span><span>Typing always works. Any dictation tool that types text works too, such as Wispr Flow. India's own speech services (Bhashini) or open models (AI4Bharat IndicConformer) can be swapped in.</span></div>
-        <div class="dep-row"><span>Reading the visit</span><span>Our rule-based reader, in this repository</span><span>Nothing to stop: no AI API, no key, no fee per visit</span></div>
-        <div class="dep-row"><span>Danger rules</span><span>A fixed table from Health Ministry manuals and the SSBSK 2026 guidelines</span><span>Versioned in code; an update is a reviewed change, not a model retrain</span></div>
-        <div class="dep-row"><span>Speaking alerts</span><span>Google Cloud Text-to-Speech (Chirp 3 HD voices in Hindi, Marathi and English) through our server, no key on the phone; each line is cached and a daily cap keeps it in the free tier</span><span>The phone's own voice takes over at once, offline or if the cloud is slow; the alert is always on screen in text too</span></div>
-        <div class="dep-row"><span>No signal</span><span>Typing works offline</span><span>A visit saved without signal waits on the phone and is sent when signal returns</span></div>
-        <div class="dep-row"><span>The register</span><span>A small server (Google Cloud Run's free tier, register in Cloud Storage)</span><span>Runs on any server or a PHC laptop with <code>docker compose up</code></span></div>
+      <div class="biz">
+        <div class="biz-c">
+          <span class="biz-k">Buyer</span>
+          <b>The state health mission (NHM)</b>
+          <p>Keeping records is already a paid ASHA task: Rs 500 a month in the 2013-14 incentive list.<sup class="cite">1</sup> The 2026 newborn guidelines move home-visit recording into a government app, Shaishav, which feeds the JANANI portal.<sup class="cite">2</sup> We fill that record by voice.</p>
+        </div>
+        <div class="biz-c">
+          <span class="biz-k">Price</span>
+          <b>Per ASHA, per year</b>
+          <p>The figure is set with the state during the pilot. We don't quote one before that.</p>
+        </div>
+        <div class="biz-c">
+          <span class="biz-k">Cost to run</span>
+          <b>No model fee to read a visit; the voice is cached</b>
+          <p>Reading and the rules run in the phone's browser. The voice is a set of shared lines, made once and cached, plus a short read-back for each visit.</p>
+          <p class="biz-est"><span class="mono">Estimate</span> All fixed spoken lines in three languages come to under 24,000 characters, counted from the code. Made once, that is under 3% of the 1 million characters a month in Google's free tier; beyond it, Google lists $30 per million.<sup class="cite">3</sup></p>
+        </div>
       </div>
+      <div class="plan90">
+        <h3>The next 90 days</h3>
+        <ol>
+          <li><span class="mono">Weeks 1–2</span><b>A doctor reviews the rules</b><p>A PHC medical officer reviews the rule table, rule by rule.</p></li>
+          <li><span class="mono">Weeks 3–4</span><b>5 ASHAs try it unaided</b><p>They run the user test written in <a href="https://github.com/RohanGlitched/ghar-bhet/blob/main/docs/USER-TEST.md">docs/USER-TEST.md</a>.</p></li>
+          <li><span class="mono">Month 2</span><b>An Indian speech engine, measured</b><p>Bhashini or AI4Bharat IndicConformer, scored on the same test sets.</p></li>
+          <li><span class="mono">Month 3</span><b>A one-block pilot</b><p>With export to the official schema mapped in <a href="https://github.com/RohanGlitched/ghar-bhet/blob/main/docs/FIELD-MAP.md">docs/FIELD-MAP.md</a>.</p></li>
+        </ol>
+      </div>
+      <ol class="sources">
+        <li>NHSRC, Update on the ASHA Programme, January 2014 (amounts may have changed since)</li><li>SSBSK newborn guidelines 2026, section 3.2.7</li><li>Google Cloud Text-to-Speech pricing, Chirp 3 HD voices</li>
+      </ol>
     </div>
   </section>
 
-  <section class="sec" id="limits">
+  <section class="sec" id="next">
     <div class="wrap">
       <div class="sec-head">
-        <p class="eyebrow">Risks</p>
-        <h2 class="h2">Known risks, and the plan for each</h2>
-        <p class="lead">Written down plainly, so nobody has to guess.</p>
+        <p class="eyebrow">The road</p>
+        <h2 class="h2">From one village to 10 lakh ASHAs</h2>
+        <p class="lead">What is built today, what comes next, and what comes after.</p>
       </div>
-      <div class="risks">
-        <div class="rk-row rk-h"><span>Risk</span><span>Plan</span></div>
-        <div class="rk-row"><b>Clinical safety</b><p>Not a medical device: the rules support the nurse's and doctor's judgement and never replace it. A doctor at the primary health centre (PHC) reviews the rule table before any pilot.</p></div>
-        <div class="rk-row"><b>Field speech</b><p>The main test sentences were written in the style ASHAs speak, not recorded from ASHAs. The next step is a pilot with ASHAs in one Pune block, measuring speech and reading together.</p></div>
-        <div class="rk-row"><b>Speech-to-text</b><p>Chrome and Edge listen in Hindi, Marathi and English and need a connection; other browsers can type. Bhashini or an open model can be swapped in.</p></div>
-        <div class="rk-row"><b>Data and access</b><p>The village on the board is a made-up sample and the demo board is open so anyone can try it. A pilot adds a nurse login, consent and a data-handling note under the DPDP Act 2023.</p></div>
-      </div>
+      <ul class="road">
+        <li><span class="tag built">Built</span><b>The voice loop</b><p>She speaks, it asks for what's missing, she corrects herself and saves, all by voice.</p></li>
+        <li><span class="tag built">Built</span><b><span data-rules>90</span> rules, each with its source</b><p>Each with its threshold and source, from Health Ministry manuals and the 2026 newborn guidelines.</p></li>
+        <li><span class="tag built">Built</span><b>The nurse's board</b><p>Referrals arrive live; she can ask it questions out loud.</p></li>
+        <li><span class="tag built">Built</span><b>Offline outbox</b><p>A visit saved without signal is sent when signal returns.</p></li>
+        <li><span class="tag next">Next</span><b>One Pune block pilot</b><p>Real ASHAs, real visits, speech and reading measured together.</p></li>
+        <li><span class="tag next">Next</span><b>An Indian speech engine</b><p>Bhashini or IndicConformer, so speech stays in India.</p></li>
+        <li><span class="tag next">Next</span><b>Export to the official record</b><p>The RCH and Shaishav fields, as mapped in the field map.</p></li>
+        <li><span class="tag later">Later</span><b>District, then Maharashtra, then India</b><p>About 70,000 ASHAs in Maharashtra; 10.29 lakh across India.</p></li>
+        <li><span class="tag later">Later</span><b>More languages, as language packs</b><p>Word lists drafted offline and reviewed by a native speaker. Each pack must pass the same sealed test sets before release. No model at runtime.</p></li>
+        <li><span class="tag later">Later</span><b>The same engine for other forms</b><p>The nurse's (ANM's) and the community health officer's (CHO's) forms.</p></li>
+        <li><span class="tag later">Later</span><b>Speech on the phone itself</b><p>On-device recognition, so a visit works with no signal at all.</p></li>
+      </ul>
     </div>
   </section>
 
   <section class="end-cta">
     <div class="wrap">
       <h2>Speak a visit, and watch the record fill.</h2>
-      <div class="cta"><a class="btn voice" href="/visit"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/></svg>Speak a visit</a><a class="btn ghost" href="/demo">Open the live demo</a></div>
+      <div class="cta"><a class="btn voice" href="/visit"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/></svg>Speak a visit</a><a class="btn ghost" href="/demo">Open the live demo</a><a class="btn ghost" href="/judges">For judges</a></div>
     </div>
   </section>
 </main>

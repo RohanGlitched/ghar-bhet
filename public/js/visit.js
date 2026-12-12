@@ -5,7 +5,7 @@
 // her language.
 import * as U from "./understand.js";
 import * as R from "./rules.js";
-import { dictate, speak, hush, micMeter, support, LANGS, micState, micOpenTone, micCloseTone, tickTone, echoTone, said as spokenNow, heardLog, logHeard, warmVoice, cloud } from "./voice.js";
+import { dictate, speak, hush, micMeter, support, LANGS, micState, micOpenTone, micCloseTone, tickTone, echoTone, said as spokenNow, heardLog, logHeard, warmVoice, cloud, tone } from "./voice.js";
 import { mountChrome, store, esc, api, glossaryHTML, referHTML, sessionId } from "./ui.js";
 import { reason, bigLine, groupAlerts } from "./ask.js";
 
@@ -19,7 +19,7 @@ const params = new URLSearchParams(location.search);
 // there the mic opens for one answer at a time, after each spoken question
 const ANDROID = /Android/i.test(navigator.userAgent) && /Chrome\//.test(navigator.userAgent);
 const REC_MODE = ANDROID || new URLSearchParams(location.search).get("recmode") === "single" ? "single" : "continuous";
-const T = Object.assign({ first: 8000, pause: 4000, quiet: 30000, answerFirst: 8000, step: 650, count: 60000, tick: 15000, typed: 1500, hold: 120000, afterSave: 8000 }, window.__GB_TIMING || {});
+const T = Object.assign({ first: 8000, pause: 4000, quiet: 30000, answerFirst: 8000, step: 650, count: 60000, tick: 15000, typed: 1500, hold: 120000, afterSave: 20000 }, window.__GB_TIMING || {});
 
 let TYPE = ["newborn", "anc", "pnc"].includes(params.get("type")) ? params.get("type") : store.get("gb-type") || "newborn";
 let LANG = ["hi", "mr", "en"].includes(params.get("lang")) ? params.get("lang") : store.get("gb-lang") || "hi";
@@ -53,6 +53,10 @@ let lastEchoSay = 0, lastNotAsked = [];
 /* ---------- words the phone says, in her language ---------- */
 const L = (o) => (o && (o[LANG] || o.en)) || "";
 const LINES = {
+  skipLater: { en: "Let's leave this for now.", hi: "इसे अभी छोड़ते हैं।", mr: "हे आत्ता सोडूया." },
+  alreadySaved: { en: "This visit is already saved. Say new visit for the next one.", hi: "यह विज़िट सेव हो चुकी है। अगली के लिए 'नया' बोलिए।", mr: "ही भेट आधीच जतन झाली आहे. पुढच्या भेटीसाठी 'नवीन' म्हणा." },
+  draftBack: { en: "The last visit was not saved. Say undo to bring it back.", hi: "पिछली विज़िट सेव नहीं हुई थी। वापस लाने के लिए 'वापस' बोलिए।", mr: "मागची भेट जतन झाली नव्हती. परत आणण्यासाठी 'परत' म्हणा." },
+  readScreen: { en: "Please read the screen now.", hi: "कृपया अभी स्क्रीन देखिए।", mr: "कृपया आत्ता स्क्रीन पाहा." },
   reprompt: { en: "Didn't catch that, say it again.", hi: "समझ नहीं आया, फिर से बताइए।", mr: "समजलं नाही, पुन्हा सांगा." },
   which: { en: "Which one?", hi: "कौन सा?", mr: "कोणतं?" },
   number: { en: "Tell me the number.", hi: "कितना है, बताइए।", mr: "किती आहे, सांगा." },
@@ -144,16 +148,16 @@ const W = (s) => new RegExp(`^(?:${s})$`);
 const CORE = {
   // Chrome's Hindi recogniser writes a spoken "save karo" as "से करो", "से वर्क करो", "सेफ करो" or spells it out; "submit karo" is what people say next
   save: W("save|save it|save the visit|sev|seva|सेव|सेव्ह|जतन|jatan|visit save|विजिट सेव|सेव विजिट|सेव द विजिट|से|से वर्क|सेव्ड|सेफ|safe|सेव कर|एस ए वी ए|एस ए वी ई|s a v e|submit|सबमिट|सब्मिट|jama|जमा|visit jama|विजिट जमा|record save|रिकॉर्ड सेव|save visit|सेव विज़िट"),
-  stop: W("bas|बस|bas itna|बस इतना|bas itna hi|बस इतना ही|bas ho gaya|बस हो गया|that's all|thats all|stop|stop listening|done|ho gaya|हो गया|झालं|jhala|zala|संपलं|स्टॉप|डन"),
-  read: W("padh ke sunao|padhke sunao|padh kar sunao|padhkar sunao|पढ के सुनाओ|पढकर सुनाओ|पढ के सुनाइए|पढकर सुनाइए|पढ के सुनाइये|वाचून दाखवा|वाचून दाखव|vachun dakhva|vaachun daakhva|read back|read it back|read the record|read it out|sunao|सुनाओ|सुनाइए|फिर से सुनाओ|रीड बैक|रीड बॅक"),
-  fresh: W("new visit|naya|nayi visit|naya visit|नया|नई विजिट|नया विजिट|नवीन|नवीन भेट|naveen|navin|next visit|अगली विजिट"),
+  stop: W("bas bas|बस बस|bas|बस|bas itna|बस इतना|bas itna hi|बस इतना ही|bas ho gaya|बस हो गया|that's all|thats all|stop|stop listening|done|ho gaya|हो गया|झालं|jhala|zala|संपलं|स्टॉप|डन"),
+  read: W("padh ke suna do|padhke suna do|ek baar padh ke sunao|phir se padho|पढ के सुना दो|पढ के सुना दीजिए|एक बार पढ के सुनाओ|फिर से पढो|पढ के सुनाइए|padh ke sunao|padhke sunao|padh kar sunao|padhkar sunao|पढ के सुनाओ|पढकर सुनाओ|पढ के सुनाइए|पढकर सुनाइए|पढ के सुनाइये|वाचून दाखवा|वाचून दाखव|vachun dakhva|vaachun daakhva|read back|read it back|read the record|read it out|sunao|सुनाओ|सुनाइए|फिर से सुनाओ|रीड बैक|रीड बॅक"),
+  fresh: W("naya shuru karo|नया शुरू करो|नई शुरू करो|new visit|naya|nayi visit|naya visit|नया|नई विजिट|नया विजिट|नवीन|नवीन भेट|naveen|navin|next visit|अगली विजिट"),
   undo: W("undo|वापस|wapas|vapas|वापस लाओ|परत|parat|परत आणा|पूर्ववत"),
   repeat: W("phir se bolo|phir se boliye|phir se puchho|phir se puchhiye|phir se pucho|phir se|kya poocha|kya pucha|dobara|dobara bolo|dobara boliye|kya bola|kya kaha|punha sanga|punha bola|kay vicharla|kay mhanala|repeat|say again|again|फिर से बोलो|फिर से बोलिए|फिर से पूछो|फिर से पूछिए|फिर से|क्या पूछा|दोबारा|दोबारा बोलो|दोबारा बोलिए|क्या बोला|क्या कहा|पुन्हा सांगा|पुन्हा बोला|काय विचारलं|काय विचारले|काय म्हणाला"),
   help: W("madad|मदद|madat|मदत|kya bolun|kya bolu|क्या बोलूं|क्या बोलू|kay bolu|काय बोलू|help|help me"),
-  wait: W("ruko|ruk jao|ruko zara|zara ruko|thoda ruko|ek minute|ek min|ek second|ek sec|wait|wait a minute|one minute|just a minute|hold on|रुको|रुकिए|रुक जाओ|जरा रुको|थोडा रुको|एक मिनट|एक सेकंड|थांबा|थांब|एक मिनिट|thamba|thamb|वेट|थोडं थांबा|थोडा थांबा"),
+  wait: W("ek minute ruko|एक मिनट रुको|ek second ruko|एक सेकंड रुको|ruko|ruk jao|ruko zara|zara ruko|thoda ruko|ek minute|ek min|ek second|ek sec|wait|wait a minute|one minute|just a minute|hold on|रुको|रुकिए|रुक जाओ|जरा रुको|थोडा रुको|एक मिनट|एक सेकंड|थांबा|थांब|एक मिनिट|thamba|thamb|वेट|थोडं थांबा|थोडा थांबा"),
   skip: W("chhodo|chodo|chhod do|chod do|छोडो|छोड दो|छोडिए|छोड दीजिए|छोड|rehne do|rahne do|रहने दो|रहने दीजिए|baad mein|baad me|बाद में|aage|आगे|skip|next|agla|अगला|पुढे|pudhe|सोडा|soda|सोड|सोडून द्या|राहू दे|राहू द्या|rahu de|rahu dya|नंतर|nantar|later|skip it|स्किप|स्किप करो|नेक्स्ट"),
   unchecked: W("pata nahi|pata nahin|nahi pata|nahin pata|पता नहीं|पता नही|नहीं पता|नही पता|maloom nahi|malum nahi|मालूम नहीं|नहीं मालूम|माहीत नाही|माहित नाही|नाही माहीत|mahit nahi|mahiti nahi|not checked|didn't check|did not check|nahi dekha|नहीं देखा|देखा नहीं|नहीं जांचा|जांचा नहीं|तपासलं नाही|तपासले नाही|नाही तपासलं|tapasla nahi|don't know|dont know|i don't know"),
-  yes: W("haan|han|haa|ha|haanji|haan ji|ji haan|ji|jee|हां|हा|हां जी|जी|जी हां|हो|होय|हो ना|ho|hoy|yes|yeah|yep|yes please|ok|okay|ok ji|okay ji|ओके|ओके जी|ठीक|ठीक है|theek|theek hai|thik hai|हां हां|haan haan|बरोबर|barobar|sahi|सही|सही है|हां सही है|हो बरोबर"),
+  yes: W("bilkul|ji bilkul|haan bilkul|haan ji bilkul|बिल्कुल|बिलकुल|जी बिल्कुल|हां बिल्कुल|हां जी बिल्कुल|हां जी|haan|han|haa|ha|haanji|haan ji|ji haan|ji|jee|हां|हा|हां जी|जी|जी हां|हो|होय|हो ना|ho|hoy|yes|yeah|yep|yes please|ok|okay|ok ji|okay ji|ओके|ओके जी|ठीक|ठीक है|theek|theek hai|thik hai|हां हां|haan haan|बरोबर|barobar|sahi|सही|सही है|हां सही है|हो बरोबर"),
   no: W("nahi|nahin|nai|na|nahi ji|nahi hai|nahin hai|नहीं|नही|नहीं जी|नहीं है|ना|नाही|नाही आहे|नाय|no|nope|nothing|none|kuch nahi|kuchh nahi|कुछ नहीं|कुछ भी नहीं|koi nahi|कोई नहीं|kahi nahi|काही नाही|kahich nahi|काहीच नाही|कोणतंही नाही|nahi nahi|नहीं नहीं|नाही नाही|एकही नाही|नहीं ऐसा कुछ नहीं|नहीं ऐसा कुछ भी नहीं|ऐसा कुछ नहीं|ऐसा कुछ भी नहीं|nahi aisa kuch nahi|aisa kuch nahi|aisa kuchh nahi|nahi aisa kuchh nahi|नहीं कुछ नहीं|nahi kuch nahi|असं काही नाही|असं काहीच नाही|nothing like that|no nothing|nothing at all|cancel|कैंसल|कॅन्सल|रद्द|रद्द करो|रद्द करा|radd karo"),
 };
 const TYPE_CMD = {
@@ -310,7 +314,7 @@ const ASK = {
     ["temp_c", "तापमान", { en: "What is the baby's temperature?", hi: "बच्चे का तापमान कितना है?", mr: "बाळाचं तापमान किती आहे?" }, null, ["temp_c", "temp_f"]],
     ["resp_rate", "साँस", { en: "Count the baby's breaths for one minute. I will tell you when the minute is up.", hi: "एक मिनट बच्चे की साँसें गिनिए। मिनट पूरा होने पर मैं बताऊँगी।", mr: "एक मिनिट बाळाचे श्वास मोजा. मिनिट संपल्यावर मी सांगेन." }, null, null, false, 60],
     ["feeding", "", { en: "Is the baby feeding well?", hi: "क्या बच्चा दूध ठीक से पी रहा है?", mr: "बाळ दूध नीट पितं का?" }, null, null, true],
-    ["danger", "", { en: "Any fits, chest indrawing, or yellow palms?", hi: "कोई झटके, पसली चलना, या हथेली पीली?", mr: "झटके, छाती आत ओढणे, किंवा तळवे पिवळे?" }, ["convulsions", "chest_indrawing", "jaundice_palms_soles", "lethargy"], null, true],
+    ["danger", "", { en: "Any fits, chest indrawing, yellow palms, or does the baby move only when touched?", hi: "कोई झटके, पसली चलना, हथेली पीली, या बच्चा छूने पर ही हिलता है?", mr: "झटके, छाती आत ओढणे, तळवे पिवळे, किंवा बाळ स्पर्श केल्यावरच हलतं?" }, ["convulsions", "chest_indrawing", "jaundice_palms_soles", "lethargy"], null, true],
   ],
   anc: [
     ["name", "", NAME_Q.anc],
@@ -318,7 +322,7 @@ const ASK = {
     ["hb", "हीमोग्लोबिन", { en: "Did you check her Hb (haemoglobin)?", hi: "हीमोग्लोबिन कितना है?", mr: "हिमोग्लोबिन किती आहे?" }],
     ["weeks", "", { en: "How many weeks, or which month?", hi: "कितने हफ्ते, या कौन सा महीना?", mr: "किती आठवडे, किंवा कितवा महिना?" }, null, ["weeks", "month"]],
     ["fetal_movement", "", { en: "Is the baby moving well?", hi: "पेट में बच्चा ठीक हिल रहा है?", mr: "पोटातलं बाळ नीट हलतं का?" }, null, null, true],
-    ["danger", "", { en: "Any bleeding, severe headache, or blurred vision?", hi: "कोई खून जाना, तेज़ सिरदर्द, या धुंधला दिखना?", mr: "रक्तस्राव, खूप डोकेदुखी, किंवा धूसर दिसणे?" }, ["bleeding", "severe_headache", "blurred_vision", "convulsions"], null, true],
+    ["danger", "", { en: "Any bleeding, fits, severe headache, or blurred vision?", hi: "कोई खून जाना, झटके, तेज़ सिरदर्द, या धुंधला दिखना?", mr: "रक्तस्राव, झटके, खूप डोकेदुखी, किंवा धूसर दिसणे?" }, ["bleeding", "severe_headache", "blurred_vision", "convulsions"], null, true],
   ],
   pnc: [
     ["name", "", NAME_Q.pnc],
@@ -327,7 +331,7 @@ const ASK = {
     ["temp_c", "तापमान", { en: "What is her temperature?", hi: "तापमान कितना है?", mr: "तापमान किती आहे?" }, null, ["temp_c", "temp_f"]],
     ["bp_sys", "बीपी", { en: "What is her blood pressure?", hi: "बीपी कितना है?", mr: "बीपी किती आहे?" }],
     ["hb", "हीमोग्लोबिन", { en: "Did you check her Hb (haemoglobin)?", hi: "हीमोग्लोबिन कितना है?", mr: "हिमोग्लोबिन किती आहे?" }],
-    ["danger", "", { en: "Any fits, blurred vision, severe headache, or foul discharge?", hi: "कोई झटके, धुंधला दिखना, तेज़ सिरदर्द, या बदबूदार पानी?", mr: "झटके, धूसर दिसणे, खूप डोकेदुखी, किंवा दुर्गंधी स्राव?" }, ["convulsions", "blurred_vision", "severe_headache", "foul_discharge", "heavy_bleeding"], null, true],
+    ["danger", "", { en: "Any heavy bleeding, fits, blurred vision, severe headache, or foul discharge?", hi: "कोई बहुत खून जाना, झटके, धुंधला दिखना, तेज़ सिरदर्द, या बदबूदार पानी?", mr: "जास्त रक्तस्राव, झटके, धूसर दिसणे, खूप डोकेदुखी, किंवा दुर्गंधी स्राव?" }, ["convulsions", "blurred_vision", "severe_headache", "foul_discharge", "heavy_bleeding"], null, true],
   ],
 };
 const ANCHOR = { birth_weight_g: "janam ke samay wajan", temp: "तापमान", bp: "बीपी", weight_g: "वजन", weight_kg: "वजन", temp_c: "तापमान", temp_f: "तापमान", resp_rate: "साँस", bp_sys: "बीपी", bp_dia: "बीपी", hb: "हीमोग्लोबिन", pads: "पैड" };
@@ -350,7 +354,8 @@ function missing() {
   return rowsFor().filter((row) => {
     const [field, , , syms] = row;
     if (skipped.has(rowKey(row)) || notChecked.has(rowKey(row)) || skipped.has(field) && field !== "danger" || notChecked.has(field) && field !== "danger") return false;
-    if (field === "danger") return !(syms || []).some((s) => record.symptoms && s in record.symptoms);
+    // the danger row stays open until every sign it names has an answer; one sign said doesn't answer the others
+    if (field === "danger") return (syms || []).some((s) => !(record.symptoms && s in record.symptoms));
     return !fieldsOf(row).some((f) => record[f] != null);
   });
 }
@@ -507,7 +512,7 @@ function render() {
     const val = m ? m[1] : has ? String(v).replace(/^./, (c) => c.toUpperCase()) : "";
     const unit = m ? m[2] || UNIT[k] || "" : has ? "" : UNIT[k] || "";
     const fl = flagOf[k];
-    const flag = fl ? `<span class="flag" title="${esc(fl.title)}">${fl.severity === "refer_now" ? FLAG_IC : ""}${esc(fl.title)}</span>` : doubt ? `<span class="flag check">${esc(t("check"))}</span>` : "";
+    const flag = fl ? `<span class="flag ${fl.severity === "refer_now" ? (isUrgent(fl) ? "lv-go" : "lv-refer") : "lv-watch"}">${fl.severity === "refer_now" ? (isUrgent(fl) ? "Go now" : "Refer today") : "Watch"}</span><span class="freason">${esc(fl.title)}</span>` : doubt ? `<span class="flag check">${esc(t("check"))}</span>` : "";
     const note = has ? "" : isAsk ? "Asking now" : state ? state.replace(/^./, (c) => c.toUpperCase()) : utter.length ? "Not said" : "";
     return `<div class="tile field ${has ? "filled tap" : "empty"} ${level[k] || ""} ${fl ? "flagged" : ""} ${isNew ? "new" : ""} ${doubt ? "doubt" : ""} ${isAsk ? "asking" : ""}" data-f="${k}" ${has ? 'role="button" tabindex="0"' : ""} aria-label="${esc(label)}: ${esc(has ? v : state || "not said")}">
       <small class="fh"><span class="fno">${++no}</span><span class="fl">${esc(label)}${cap ? `<i class="cap">${esc(cap)}</i>` : ""}</span>${flag}</small><b class="fv ${has ? "" : "empty"}"><span class="v ${m ? "num" : "txt"}">${esc(val)}</span>${unit ? `<span class="u">${esc(unit)}</span>` : ""}</b><span class="fs" data-q="${k}">${esc(note)}</span></div>`;
@@ -523,7 +528,7 @@ function render() {
     const code = v ? symptomFlag(k) : null;
     const cls = v ? (code && refSyms.has(code) ? "yes" : code && watchSyms.has(code) ? "yes watch" : "yes noted") : "no";
     const name = symLabel(k).replace(/^./, (c) => c.toUpperCase());
-    const tag = !v ? "" : cls === "yes" ? `<span class="flag">${FLAG_IC}Danger sign</span>` : cls === "yes watch" ? `<span class="flag">Watch</span>` : `<span class="flag">Noted</span>`;
+    const tag = !v ? "" : cls === "yes" ? `<span class="flag ${flags.some((f) => f.code === code && isUrgent(f)) ? "lv-go" : "lv-refer"}">${flags.some((f) => f.code === code && isUrgent(f)) ? "Go now" : "Refer today"}</span>` : cls === "yes watch" ? `<span class="flag lv-watch">Watch</span>` : `<span class="flag lv-noted">Noted</span>`;
     return `<span class="sym ${cls}" data-f="symptoms.${k}" role="button" tabindex="0" aria-label="${esc(name)}: ${v ? "yes" : "no"}"><span class="fh"><span class="fno">${tiles.length + i + 1}</span><span class="fl">${esc(name)}</span>${tag}</span><b class="sv">${v ? "Yes" : "No"}</b><span class="fs" data-q="symptoms.${k}"></span></span>`;
   }).join("");
   // tap a tile to light its words
@@ -545,7 +550,7 @@ function render() {
     // a sober block at the top of the sheet: a red strip with the verdict, her-language line, Call 108, the reasons and the source
     const reasons = [...new Set(refer.map((f) => f.title))];
     const src = String((refer.find(isUrgent) || refer[0]).source || "").split(/[;(]/)[0].trim();
-    html += `<div class="alert refer ${refer.some(isUrgent) ? "urgent" : ""}" id="alert-refer" tabindex="-1" aria-label="${esc(title)}"><div class="alert-head"><h3 class="sr">${esc(title)}</h3>${FLAG_IC}${stampHTML(refer)}<span class="alert-n">${refer.length} danger sign${refer.length > 1 ? "s" : ""}</span></div>
+    html += `<div class="alert refer ${refer.some(isUrgent) ? "urgent" : ""}" id="alert-refer" tabindex="-1" aria-label="${esc(title)}"><div class="alert-head"><h3 class="sr">${esc(title)}</h3>${FLAG_IC}${stampHTML(refer)}<span class="alert-n">${refer.length} reason${refer.length > 1 ? "s" : ""}</span></div>
       ${referHTML(groups, { ...alertRoman(groups), title, hear: hearBtn("refer", t("hearAgain"), LANG === "en" ? null : tEn("hearAgain")) })}<div class="alert-why">${reasons.map((r) => `<span>${esc(r)}</span>`).join("")}${src ? `<em class="alert-src">Source <b>${esc(src)}</b></em>` : ""}</div></div>`;
   }
   if (watch.length) {
@@ -567,7 +572,7 @@ function render() {
   }
   // the side list: what the rules found, compact, with its level and source
   const lvl = (f) => (isUrgent(f) ? "go now" : f.severity === "refer_now" ? "refer today" : "watch");
-  $("#fired").innerHTML = flags.length ? `<ul class="rules-found">${flags.map((f) => `<li><span class="lvl ${lvl(f).replace(" ", "-")}">${lvl(f)}</span> <b>${esc(f.title)}</b> <span class="src-inline">${esc(String(f.source || "").split(/[;(]/)[0].trim())}</span></li>`).join("")}</ul>` : `<p class="faint">None yet.</p>`;
+  $("#fired").innerHTML = flags.length ? `<ul class="rules-found">${flags.map((f) => `<li><span class="lvl ${lvl(f).replace(" ", "-")}">${lvl(f).replace(/^./, (c) => c.toUpperCase())}</span> <b>${esc(f.title)}</b> <span class="src-inline">${esc(String(f.source || "").split(/[;(]/)[0].trim())}</span></li>`).join("")}</ul>` : `<p class="faint">None yet.</p>`;
   // the question, or the confirm box
   const ask = $("#ask");
   const q = !saved && utter.length ? nextQuestion() : null;
@@ -605,7 +610,7 @@ function render() {
   // banner: type switched, visit cleared, visit for a person
   const b = $("#banner");
   if (banner?.kind === "switch") b.innerHTML = `<div class="note"><span>This sounds like a ${esc(TITLES[TYPE].toLowerCase())}, so it switched from ${esc(TITLES[banner.from].toLowerCase())}.</span><button class="btn small ghost" id="undo-switch">Undo</button></div>`;
-  else if (banner?.kind === "cleared") b.innerHTML = `<div class="note"><span>The last visit was cleared. Say "wapas" or tap Undo to bring it back.</span><button class="btn small ghost" id="undo-clear">${ICON.undo}Undo</button></div>`;
+  else if (banner?.kind === "cleared") b.innerHTML = `<div class="note"><span>${banner.draft ? "The last visit was not saved." : "The last visit was cleared."} Say "wapas" or tap Undo to bring it back.</span><button class="btn small ghost" id="undo-clear">${ICON.undo}Undo</button></div>`;
   else if (banner?.kind === "person") b.innerHTML = `<div class="note"><span>Visit for <b>${esc(banner.label)}</b>, from the nurse's board.</span><button class="btn small ghost" id="drop-person">Not this person</button></div>`;
   else b.innerHTML = "";
   if ($("#undo-switch")) $("#undo-switch").onclick = () => { const from = banner.from; banner = null; switchType(from, { announce: false }); };
@@ -617,6 +622,8 @@ function render() {
   drawOutbox();
   // the mic panel shows what the phone is waiting for right now
   if (session && !spokenNow.speaking && !lastError) listeningStatus("listening");
+  // an unsaved visit survives a reload: it is offered back on the next load
+  if (utter.length && !saved) store.set("gb-draft", { at: Date.now(), snap: snapshot() }); else if (saved) store.set("gb-draft", null);
   // presentation layers (the body view, the stage) redraw from the same record
   const askingNow = !saved && !pending && utter.length ? nextQuestion() : null;
   document.dispatchEvent(new CustomEvent("gb:render", { detail: { type: TYPE, record, flags, evidence, utter: utter.map((u) => u.text), saved: !!saved, asking: askingNow ? { field: askingNow.field, key: askingNow.key, q: askingNow.q?.en || null } : null, listening: !!session } }));
@@ -631,7 +638,7 @@ function drawReferBar(refer) {
   if (!refer.length || saved) { bar.hidden = true; return; }
   const urgent = refer.some(isUrgent);
   bar.className = `refer-bar ${urgent ? "urgent" : ""}`;
-  bar.innerHTML = `<a href="#alert">${FLAG_IC}<b>${urgent ? "Go now, call 108" : "Refer today"}</b><span>${esc(refer[0].title)}${refer.length > 1 ? ` +${refer.length - 1}` : ""}</span><span class="see">See</span></a>`;
+  bar.innerHTML = `<a href="#alert">${FLAG_IC}<b>${urgent ? "Go now" : "Refer today"}</b><span>${esc(refer[0].title)}${refer.length > 1 ? ` +${refer.length - 1}` : ""}</span><span class="see">See</span></a>`;
   bar.querySelector("a").onclick = (e) => { e.preventDefault(); const a = $("#alert-refer") || $("#alert"); a.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" }); a.focus?.({ preventScroll: true }); };
   if (!referObserver && "IntersectionObserver" in window) {
     referObserver = new IntersectionObserver((es) => { alertInView = es.some((e) => e.isIntersecting); $("#refer-bar").classList.toggle("off", alertInView); }, { threshold: 0.2 });
@@ -641,17 +648,19 @@ function drawReferBar(refer) {
   bar.hidden = false;
 }
 /** The refer alert, said once: the most urgent sign's own line, then the other signs by name, never the same action twice. */
+// thoughts of self-harm are shown on screen only, never said aloud in front of the family
+const sayOf = (f) => (f.quiet ? L(LINES.readScreen) : L(f.say));
 function referLine(list, all = flags.filter((f) => f.severity === "refer_now")) {
   if (!list.length) return "";
   const top = [...all].sort((a, b) => (isUrgent(b) ? 1 : 0) - (isUrgent(a) ? 1 : 0))[0];
-  const lead = list.includes(top) ? (L(top.say) || top.title) : "";
+  const lead = list.includes(top) ? (sayOf(top) || top.title) : "";
   const others = list.filter((f) => f !== top);
   return [lead, others.length ? L(LINES.also) + others.map((f) => reason(f, LANG)).join(", ") + (LANG === "hi" ? "।" : ".") : ""].filter(Boolean).join(" ");
 }
 function hear(what) {
   const refer = flags.filter((f) => f.severity === "refer_now"), watch = flags.filter((f) => f.severity === "watch");
   if (what === "refer") say(referLine(refer), { now: true });
-  else if (what === "watch") say(watch.map((f) => L(f.say) || f.title).join(" "), { now: true });
+  else if (what === "watch") say(watch.map((f) => sayOf(f) || f.title).join(" "), { now: true });
   else if (what === "noted") say(notedLine(notedSigns()), { now: true });
   else if (what === "ask") { const q = nextQuestion(); if (q) say(followUp ? L(LINES.which) : L(q.q), { now: true }); }
 }
@@ -694,6 +703,11 @@ function apply(text, via, prefix = "", set = null, display = null) {
     for (const [s, v] of Object.entries(nr.symptoms)) { if (record.symptoms?.[s] !== v) changed.push("symptoms." + s); delete doubts["severity:" + s]; }
     record.symptoms = { ...(record.symptoms || {}), ...nr.symptoms };
   }
+  // "no danger signs" / "koi khatre ka lakshan nahi": the danger question's signs are answered no (never over a yes)
+  if (res.cleared?.codes?.length) {
+    record.symptoms = { ...(record.symptoms || {}) };
+    for (const c of res.cleared.codes) if (!(c in record.symptoms)) { record.symptoms[c] = false; changed.push("symptoms." + c); }
+  }
   for (const d of Array.isArray(res.doubts) ? res.doubts : []) if (d && d.field) { const k = doubtKey(d); doubts[k] = d; changed.push("doubt:" + k); }
   for (const x of Array.isArray(res.unread) ? res.unread : []) if (x && x.text && !unread.some((y) => y.text === x.text)) { unread.push({ u, text: String(x.text) }); changed.push("unread"); }
   for (const [k, e] of Object.entries(res.evidence || {})) {
@@ -721,18 +735,40 @@ function betterType(text) {
   return countFields(understand(text, guess).record || {}) > countFields(understand(text, TYPE).record || {}) ? guess : null;
 }
 /** Say each new danger once: refer-today and go-now first, then the watch ones. */
+function dangerChime() { try { tone([880, 660], 0.18, 0, 0.09); tone([880, 660], 0.18, 0.26, 0.09); navigator.vibrate?.([250, 100, 250]); } catch {} }
 function speakNewDangers(now = true) {
   const fresh = flags.filter((f) => !spoken.has(f.code));
   const refer = fresh.filter((f) => f.severity === "refer_now"), watch = fresh.filter((f) => f.severity === "watch");
   for (const f of fresh) spoken.add(f.code);
-  if (refer.length) say(referLine(refer), { now });
-  if (watch.length) say(watch.map((f) => L(f.say) || f.title).join(" "), { now: now && !refer.length });
+  const anyRefer = flags.some((f) => f.severity === "refer_now");
+  const end = LANG === "hi" ? "।" : ".";
+  if (refer.length) {
+    dangerChime();
+    const all = flags.filter((f) => f.severity === "refer_now");
+    const top = [...all].sort((a, b) => (isUrgent(b) ? 1 : 0) - (isUrgent(a) ? 1 : 0))[0];
+    const others = refer.filter((f) => f !== top);
+    // the lead line on its own, so the natural voice has it ready; the other signs by name only
+    if (refer.includes(top)) say(sayOf(top) || top.title, { now });
+    if (others.length) say(L(LINES.also) + others.map((f) => reason(f, LANG)).join(", ") + end, { now: now && !refer.includes(top) });
+    // what to do on the way, out loud (first aid for bleeding, fits, a newborn in danger)
+    if (refer.includes(top) && isUrgent(top) && !top.quiet) {
+      const ow = LANG === "en" ? top.onTheWay : top.onTheWayTts?.[LANG];
+      if (ow) say((LANG === "hi" ? "रास्ते में: " : LANG === "mr" ? "वाटेत: " : "On the way: ") + ow);
+    }
+  }
+  // with a referral open, a watch sign is only named: "come back tomorrow" must never follow "go now"
+  if (watch.length) say(anyRefer ? L(LINES.also) + watch.map((f) => reason(f, LANG)).join(", ") + end : watch.map((f) => sayOf(f) || f.title).join(" "), { now: now && !refer.length });
   return refer.length > 0 || watch.length > 0;
 }
 function answerYesNo(q, yes, text, via) {
-  if (q.field === "feeding") return apply(text, via, "", { feeding: yes ? "good" : "poor" });
+  if (q.field === "feeding") {
+    // "nahi" to "feeding well?" may mean feeding less (watch) or not able to feed at all (urgent): ask which
+    if (!yes) doubts["severity:feeding_none_check"] = { field: "severity", code: "feeding_none_check", say_en: "Can the baby suck at the breast at all?", say_hi: "क्या बच्चा स्तन से बिल्कुल चूस पा रहा है?", say_mr: "बाळ स्तनातून अजिबात चोखू शकतं का?" };
+    return apply(text, via, "", { feeding: yes ? "good" : "poor" });
+  }
   if (q.field === "fetal_movement") return apply(text, via, "", { fetal_movement: yes ? "normal" : "reduced" });
   // "is the headache severe?": haan marks the sign; nahi leaves it out
+  if (q.field === "severity" && q.code === "feeding_none_check") { const ch = yes ? (utter.push({ text, via, prefix: "", set: {} }), []) : apply(text, via, "", { feeding: "none" }); delete doubts["severity:feeding_none_check"]; return [...ch, "severity"]; }
   if (q.field === "severity") { const ch = yes ? apply(text, via, "", { symptoms: { [q.code]: true } }) : (utter.push({ text, via, prefix: "", set: {} }), []); delete doubts["severity:" + q.code]; return [...ch, "severity"]; }
   // "Did you say 400 grams?" / "Did you say BP 140 by 100?": haan takes the value heard, nahi asks for it again
   if (q.doubt) {
@@ -771,6 +807,7 @@ function skipQuestion(q, unchecked) {
   if (q.doubt) skipped.add("doubt:" + (q.code ? `severity:${q.code}` : q.field));
   else if (unchecked) notChecked.add(q.field === "danger" ? q.key : q.field); else skipped.add(q.field === "danger" ? q.key : q.field);
   if (count && count.key === q.key) stopCount();
+  stopHold();
   asking = null; followUp = null; retries = 0;
   say(L(unchecked ? LINES.notChecked : LINES.skipped));
   render();
@@ -912,6 +949,9 @@ function take(text, via = "voice") {
     if (!hit && !changed.filter((c) => c !== "unread").length && !spokeDanger) {
       retries++;
       if (retries <= 2) { logHeard("reprompt", text, `not an answer to: ${q.q?.en || q.key}`); say(L(LINES.reprompt)); asking = q; render(); afterTurn(true); return; }
+      // twice not understood: leave this question and go on, instead of looping
+      retries = 0; skipped.add(q.field === "danger" ? q.key : q.field); asking = null; followUp = null;
+      say(L(LINES.skipLater)); render(); afterTurn(); return;
     }
     if (!hit && changed.length) asked.delete(q.key); // she said something else; ask this again later
     if (hit || retries > 2) retries = 0;
@@ -932,6 +972,8 @@ function afterTurn(again = false) {
   turnTimer = setTimeout(() => maybeAsk(again), 60);
 }
 function maybeAsk(again = false) {
+  // a wait ("ruko") belongs to one question; once she has moved on, it ends
+  if (hold && hold.key !== (nextQuestion()?.key || null)) stopHold();
   if (playing || saved || pending || !utter.length || count || hold || stopAsking) return;
   const q = nextQuestion();
   if (!q) {
@@ -943,7 +985,7 @@ function maybeAsk(again = false) {
   if (!again && !followUp) {
     if (n >= 1) { chain.then(() => openAnswerMic(q)); return; } // asked once already: no re-asking over her
     asked.set(q.key, 1);
-    say(L(q.q)).then(() => (q.timed ? startCount(q) : openAnswerMic(q)));
+    say(L(q.q)).then(() => { if (asking?.key !== q.key || pending || saved) return; q.timed ? startCount(q) : openAnswerMic(q); });
   } else chain.then(() => openAnswerMic(q));
 }
 function openAnswerMic(q, opts) {
@@ -1095,7 +1137,7 @@ async function startListening(mode = "visit", { firstMs } = {}) {
     onState: (s) => listeningStatus(s),
     onPause: () => maybeAsk(),
     keep: (t) => !!command(t), // a command is never thrown away as an echo
-    onEcho: () => { echoTone(); if (Date.now() - lastEchoSay > 5000) { lastEchoSay = Date.now(); say(L(LINES.reprompt)); } },
+    onEcho: () => { echoTone(); }, // the phone heard itself: a soft tone, never "samajh nahi aaya" to her
     onInterim: (t) => {
       if (!t) return;
       if (!interimEl) { interimEl = document.createElement("p"); interimEl.className = "said interim"; $("#said").appendChild(interimEl); document.querySelector("#said .faint")?.remove(); }
@@ -1141,7 +1183,11 @@ function restartSession() {
   if (session) { session.byUser = true; session.noFollow = true; session.stop(); }
   setTimeout(() => startListening(mode), 80);
 }
-$("#mic").addEventListener("click", () => startListening("visit"));
+$("#mic").addEventListener("click", () => {
+  // a tap while the phone is talking means "stop, I'm speaking"
+  if (spokenNow.speaking) { quiet(); if (session) { session.resume?.(); return; } return startListening(asking ? "answer" : "visit"); }
+  startListening("visit");
+});
 
 /* ---------- read back, save, clear ---------- */
 const SP = {
@@ -1190,7 +1236,8 @@ function readBack() { if (!utter.length) return; say(readBackText(), { now: true
 $("#readback").addEventListener("click", readBack);
 
 function askSave() {
-  if (!utter.length || saved) return;
+  if (saved) { say(L(LINES.alreadySaved), { now: true }); return; }
+  if (!utter.length) return;
   pending = { kind: "save", needName: !record.name && !notChecked.has("name") }; asking = null;
   // fields not yet asked are said out loud first; "nahi" goes back to them
   const left = missing();
@@ -1246,7 +1293,7 @@ function questionFor(f) {
 function askClear() {
   if (!utter.length || saved) {
     const wasSaved = !!saved; saved = null; resetVisit();
-    if (wasSaved) { say(L(LINES.newVisit), { now: true }); if (micState.granted) setTimeout(() => { if (!session) startListening("visit"); else { session.noFollow = true; session.byUser = true; session.stop(); setTimeout(() => startListening("visit"), 120); } }, 60); }
+    if (wasSaved) { say(L(LINES.newVisit), { now: true }).then(() => { if (micState.granted) setTimeout(() => { if (!session) startListening("visit"); else { session.noFollow = true; session.byUser = true; session.stop(); setTimeout(() => startListening("visit"), 120); } }, 60); }); }
     return;
   }
   pending = { kind: "clear" }; asking = null; render();
@@ -1301,7 +1348,13 @@ async function flushOutbox() {
   try {
     for (const it of items) {
       try { await api("/api/visits", it.body); sent++; outbox.set(outbox.get().filter((x) => x.localId !== it.localId)); }
-      catch (e) { if (e.status && e.status < 500) { outbox.set(outbox.get().filter((x) => x.localId !== it.localId)); } else break; }
+      catch (e) {
+        // only a visit the server can never accept is dropped; busy, limits and sign-in problems keep it for the next try
+        if ([400, 413, 422].includes(e.status)) { outbox.set(outbox.get().filter((x) => x.localId !== it.localId)); continue; }
+        if (e.status === 429) setTimeout(flushOutbox, 60_000);
+        break;
+      }
+      await new Promise((r) => setTimeout(r, 1500)); // pace the catch-up so a long queue never trips the rate limit
     }
   } finally { flushing = false; }
   drawOutbox();
@@ -1318,12 +1371,12 @@ function savedBox(v, { queued = false } = {}) {
   const unchecked = [...new Set([...notChecked].map((k) => FIELD[k]?.[0] || (k.startsWith("danger") ? "danger signs" : pretty(k))))];
   const notAsked = Array.isArray(v.notAsked) && v.notAsked.length ? v.notAsked : lastNotAsked;
   const heard = v.flags.filter((f) => f.from === "transcript" || f.conflict);
-  return `<div class="saved-box">
+  return `<div class="saved-box${refer.length ? " is-refer" : ""}">
     <div class="register"><div class="reg-head"><span>Saved to the village register<small>${esc(TITLES[v.type])}</small></span><span>${new Date(v.at).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span></div>
-    <table>${rows.map(([l, x]) => `<tr><th>${esc(l)}</th><td>${esc(x)}</td></tr>`).join("")}${yes.length ? `<tr><th>Signs present</th><td>${esc(yes.join(", "))}</td></tr>` : ""}${no.length ? `<tr><th>Checked, not present</th><td>${esc(no.join(", "))}</td></tr>` : ""}${unchecked.length ? `<tr><th>Not checked</th><td>${esc(unchecked.join(", "))}</td></tr>` : ""}${notAsked.length ? `<tr><th>Not asked</th><td>${esc(notAsked.join(", "))}</td></tr>` : ""}<tr><th>Result</th><td>${refer.length ? stampHTML(refer, false).replace('class="stamp', 'class="stamp small-stamp') : v.flags.length ? "watch" : "no danger signs"}</td></tr></table></div>
+    <table>${rows.map(([l, x]) => `<tr><th>${esc(l)}</th><td>${esc(x)}</td></tr>`).join("")}${yes.length ? `<tr><th>Signs present</th><td>${esc(yes.join(", "))}</td></tr>` : ""}${no.length ? `<tr><th>Checked, not present</th><td>${esc(no.join(", "))}</td></tr>` : ""}${unchecked.length ? `<tr><th>Not checked</th><td>${esc(unchecked.join(", "))}</td></tr>` : ""}${notAsked.length ? `<tr><th>Not asked</th><td>${esc(notAsked.join(", "))}</td></tr>` : ""}<tr><th>Result</th><td>${refer.length ? stampHTML(refer, false).replace('class="stamp', 'class="stamp small-stamp') : v.flags.length ? "Watch" : "No danger signs"}</td></tr></table></div>
     ${heard.length ? `<p class="alert watch" style="margin:0"><b>${heard.some((f) => f.conflict) ? "Said in the visit, but the record disagrees (the nurse will check):" : "Also heard in what was said:"}</b> ${esc(heard.map((f) => f.title).join(", "))}. The nurse will see this on the slip.</p>` : ""}
-    <div class="saved-links">${refer.length && !queued ? `<a class="btn refer" href="/slip/${esc(v.id)}">Open the referral slip</a>` : ""}${refer.length ? `<a class="btn ghost" href="tel:108">Call 108</a>` : ""}${queued ? "" : `<a class="btn ghost" href="/anm">See it on the nurse's board</a>`}</div>
-    <p class="faint" id="saved-note" style="margin:0">${queued ? "Saved on this phone. It will be sent to the nurse when there is signal." : `Saved to the register${refer.length ? " and sent to the nurse's board as an open referral" : ""}. ${v.via === "voice" ? "Recorded by voice." : "Typed."}`}</p></div>`;
+    <div class="saved-links">${refer.length && !queued ? `<a class="btn refer" href="/slip/${esc(v.id)}">Open the referral slip</a>` : ""}${refer.length ? `<a class="btn ghost call" href="tel:108">Call 108</a>` : ""}${queued ? "" : `<a class="btn ghost" href="/anm">See it on the nurse's board</a>`}</div>
+    <p class="faint" id="saved-note" style="margin:0">${queued ? "Saved on this phone. It will be sent to the nurse when there is signal." : `Saved to the register${refer.length ? " and sent to the nurse's board as an open referral" : ""}. ${v.via === "voice" ? (utter.some((u) => u.via === "dictated") ? "Dictated (Wispr Flow or the keyboard's mic)." : "Recorded by voice.") : "Typed."}`}</p></div>`;
 }
 async function save() {
   if (!utter.length || saving || saved) return;
@@ -1333,7 +1386,7 @@ async function save() {
   saving = true; pending = null;
   const btn = $("#save"); btn.disabled = true; $("#save [data-ui]").textContent = t("saving");
   record.type = TYPE;
-  const body = { type: TYPE, record: JSON.parse(JSON.stringify(record)), said: utter.map((u) => u.text), lang: LANG, via: utter.every((u) => u.via !== "voice") ? "typed" : "voice" };
+  const body = { type: TYPE, record: JSON.parse(JSON.stringify(record)), said: utter.map((u) => u.text), lang: LANG, via: utter.every((u) => u.via !== "voice" && u.via !== "dictated") ? "typed" : "voice" };
   if (personId) body.personId = personId;
   delete body.record.prev_weight_g; // the server sets the previous weight itself
   body.sid = sessionId(); // the demo board shows the sample village plus this browser's own saves
@@ -1411,7 +1464,9 @@ function resetVisit() {
   stopHold(); stopAsking = false; lastBas = 0; shownRefer = new Set();
   if (banner?.kind !== "person") banner = null;
   $("#saved").innerHTML = ""; $("#save [data-ui]").textContent = t("save"); $("#typed").value = "";
+  store.set("gb-draft", null);
   render();
+  if (!session) setStatus(closedStatus(), "", LANG === "en" ? null : closedStatus("en"));
 }
 function clearVisit() {
   if (utter.length && !saved) { lastCleared = snapshot(); }
@@ -1431,10 +1486,18 @@ function restoreCleared() {
 $("#clear").addEventListener("click", () => { quiet(); if (session) stopListening(); clearVisit(); });
 // the typing box: read by a tap, or by itself ~1.5 s after typing or keyboard dictation pauses
 let typedTimer = null;
-function readTyped() { clearTimeout(typedTimer); const t = $("#typed").value; if (t.trim()) { $("#typed").value = ""; take(t, "typed"); } }
+// text that arrives in bursts with no key pressed is dictation (Wispr Flow, the keyboard's mic): read it sooner, and call it spoken
+let keysSince = 0, dictating = false;
+function readTyped() { clearTimeout(typedTimer); const t = $("#typed").value; if (t.trim()) { $("#typed").value = ""; const v = dictating ? "dictated" : "typed"; dictating = false; keysSince = 0; take(t, v); } }
 $("#typed-go").addEventListener("click", readTyped);
-$("#typed").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); readTyped(); } });
-$("#typed").addEventListener("input", () => { clearTimeout(typedTimer); typedTimer = setTimeout(readTyped, T.typed); });
+$("#typed").addEventListener("keydown", (e) => { keysSince++; if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); readTyped(); } });
+$("#typed").addEventListener("input", (e) => {
+  clearTimeout(typedTimer);
+  const burst = (e.inputType === "insertFromPaste" || e.inputType === "insertText" || e.inputType === "insertReplacementText") && (e.data || "").length >= 8;
+  if (burst && keysSince === 0) dictating = true;
+  const v = $("#typed").value.trimEnd(), unfinished = /(\d|kilo|kg|gram|wajan|vajan|weight|temp|taapmaan|bp|saans|by|ka|ki|ke|aur|and|,)$/i.test(v);
+  typedTimer = setTimeout(readTyped, unfinished ? Math.max(T.typed, 3000) : dictating ? Math.min(T.typed, 500) : T.typed);
+});
 
 /* ---------- pickers ---------- */
 function paintType() {
@@ -1450,7 +1513,7 @@ function switchType(t, { announce }) {
   if (announce) say(L(TYPE_SAY[t]), { now: true });
   render();
 }
-function speakNewDangersQuiet() { flags = check(); const fresh = flags.filter((f) => f.severity === "refer_now"); for (const f of fresh) spoken.add(f.code); if (fresh.length) say(fresh.map((f) => L(f.say) || f.title).join(" ")); }
+function speakNewDangersQuiet() { flags = check(); const fresh = flags.filter((f) => f.severity === "refer_now"); for (const f of fresh) spoken.add(f.code); if (fresh.length) say(fresh.map((f) => sayOf(f) || f.title).join(" ")); }
 function paintUI() {
   document.documentElement.dataset.uilang = LANG;
   // her language first, the English under it, so anyone can operate the screen
@@ -1516,9 +1579,13 @@ paintType();
 render(); loadVillage(); flushOutbox();
 if (!support().stt) { setStatus("This browser can't listen for speech. Type the visit below, or open this page in Chrome or Edge."); $("#type-box").open = true; }
 // the cloud voice: fetch this visit's questions and the usual lines ahead, so they play at once
-function warmLines() { try { warmVoice([L(GUIDE[TYPE]), ...ASK[TYPE].map((r) => L(r[2])), L(LINES.reprompt), L(LINES.confirmSave), L(LINES.saved), L(LINES.savedRefer), L(LINES.allDone)], LANG); } catch {} }
+function warmLines() { try { warmVoice([L(GUIDE[TYPE]), ...ASK[TYPE].map((r) => L(r[2])), ...(R.urgentLines ? R.urgentLines(TYPE, LANG) : []), L(LINES.reprompt), L(LINES.confirmSave), L(LINES.saved), L(LINES.savedRefer), L(LINES.allDone)], LANG); } catch {} }
 (function waitCloud(n = 0) { if (cloud.checked) { if (cloud.on) warmLines(); } else if (n < 40) setTimeout(() => waitCloud(n + 1), 250); })();
 document.querySelectorAll("[data-lang], [data-type]").forEach((b) => b.addEventListener("click", () => setTimeout(warmLines, 50)));
+// a visit left unsaved by a reload or a closed tab (within 3 hours) can be brought back with "wapas" or Undo
+{ const d = store.get("gb-draft"); if (d && d.snap?.utter?.length && Date.now() - d.at < 3 * 3600_000 && !params.get("say") && params.get("example") !== "1") { lastCleared = d.snap; banner = { kind: "cleared", draft: true }; render(); } }
+// open without signal next time: the visit page and its scripts are kept by a small service worker
+if ("serviceWorker" in navigator && !window.__GB_TIMING && location.protocol !== "file:") addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
 // ?debug=1: a small panel listing what the recogniser heard and what happened to it
 if (params.get("debug") === "1") {
   const box = document.createElement("aside");

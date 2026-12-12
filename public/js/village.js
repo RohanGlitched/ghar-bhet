@@ -122,7 +122,8 @@ const whoOf = (p) => (p.kind === "baby" ? `${p.name}'s baby` : p.name);
 const typeOf = (p) => (p.kind === "baby" ? "newborn" : p.kind === "pregnant" ? "anc" : "pnc");
 
 export function mountVillage(root) {
-  const stage = root.querySelector("#vmap-stage"), sheet = root.querySelector("#vmap-sheet"), key = root.querySelector("#vmap-key");
+  // the details drawer sits over the side column on wide screens (not over the map), and under the map on phones
+const stage = root.querySelector("#vmap-stage"), sheet = document.querySelector("#vmap-sheet"), key = root.querySelector("#vmap-key");
   const toasts = document.createElement("div");
   toasts.className = "toasts"; toasts.setAttribute("aria-live", "polite"); toasts.setAttribute("aria-label", "New visits");
   document.body.appendChild(toasts);
@@ -261,7 +262,7 @@ export function mountVillage(root) {
   /* ---------- one person's details ---------- */
   function sheetHTML(p) {
     const s = states.get(p.id) || { st: "none" }, r = s.r;
-    const pill = s.st === "refer" ? (s.go ? `<span class="pill urgent">Go now</span>` : `<span class="pill refer">Refer today</span>`) : s.st === "watch" ? `<span class="pill watch">${p.last?.refer ? "Referred" : "Watch"}</span>` : s.st === "fine" ? `<span class="pill ok">Fine</span>` : `<span class="pill">No visit yet</span>`;
+    const pill = s.st === "refer" ? (s.go ? `<span class="pill urgent">Go now</span>` : `<span class="pill refer">Refer today</span>`) : s.st === "watch" ? `<span class="pill watch">${p.last?.refer ? "Referral seen" : "Watch"}</span>` : s.st === "fine" ? `<span class="pill ok">Fine</span>` : `<span class="pill">No visit yet</span>`;
     let refer = "";
     if (r) {
       const flags = (r.flags || []).map((f) => ({ severity: "refer_now", ...f }));
@@ -270,11 +271,11 @@ export function mountVillage(root) {
     }
     const fu = (S.followups || []).find((f) => f.personId === p.id && f.isDue !== false);
     const plan = p.plan ? `<div class="plan" aria-label="Visit plan">${p.plan.map((d) => `<span class="${d.done ? "done" : d.due ? "due" : d.overdue ? "over" : ""}" title="day ${d.day}: ${d.done ? "done" : d.due ? "due today" : d.overdue ? "missed" : "later"}">day ${d.day}</span>`).join("")}</div>` : "";
-    return `<div class="vs-top"><div><h3 id="vs-h" tabindex="-1">${esc(whoOf(p))}</h3><p class="vs-sub">${p.kind === "pregnant" ? "" : `${KIND_T[p.kind] || ""}, `}${esc(statusEn(p))}</p></div>
-      <button type="button" class="vs-x" aria-label="Close details">${X}</button></div>
+    return `<div class="vs-top"><h3 id="vs-h" tabindex="-1">${esc(whoOf(p))}</h3><button type="button" class="vs-x" aria-label="Close details">${X}</button></div>
+      <p class="vs-sub">${p.kind === "pregnant" ? "" : `${KIND_T[p.kind] || ""}, `}${esc(statusEn(p))}</p>
       <p class="vs-state">${pill}<span>${p.last ? `Last visit ${ago(p.last.at)}` : "Not visited yet"}${p.visits ? `, ${p.visits} visit${p.visits === 1 ? "" : "s"} so far` : ""}</span></p>
       ${s.due ? `<p class="vs-due"><i aria-hidden="true"></i>A home visit is due today</p>` : ""}
-      ${refer}${fu ? `<p class="vs-fu">${esc(fu.reason || "")}</p>` : ""}
+      ${refer}${fu ? `<p class="vs-fu">Referral stuck: ${esc(fu.outcome === "refused" ? "the family refused to go" : fu.outcome === "not_reachable" ? "the family could not be reached" : "no outcome recorded yet")}. Visit again today.</p>` : ""}
       ${p.last?.id ? `<div class="vs-body" data-visit="${esc(p.last.id)}"><div class="rh"><b>Last visit, drawn on the ${p.kind === "baby" ? "baby" : "mother"}</b><span>${ago(p.last.at)}</span></div><div class="vs-bv"><p class="vs-wait">Loading the last visit…</p></div></div>` : ""}${plan}
       <div class="vs-acts">${r ? `<a class="btn small" href="/slip/${esc(r.id)}">Referral slip</a><button type="button" class="btn small ghost" data-goref="${esc(r.id)}">See the referral</button>` : ""}<a class="btn small ${r ? "ghost" : ""}" href="/visit?type=${typeOf(p)}&person=${encodeURIComponent(p.id)}">Start this visit</a></div>`;
   }
@@ -305,12 +306,11 @@ export function mountVillage(root) {
     const p = S?.people.find((x) => x.id === pid); if (!p || !sheet) return;
     houses.forEach((h) => h.classList.remove("sel"));
     selected = pid; el.classList.add("sel"); lastFocus = el;
-    const x = parseFloat(el.style.left);
-    sheet.classList.toggle("left", x > 52); sheet.classList.toggle("right", x <= 52);
     lastSheet = ""; paintSheet(p); sheet.hidden = false;
     sheet.classList.remove("in"); void sheet.offsetWidth; sheet.classList.add("in");
     sheet.querySelector("#vs-h")?.focus({ preventScroll: true });
-    if (narrow.matches) sheet.scrollIntoView({ behavior: reduce.matches ? "auto" : "smooth", block: "nearest" });
+    const r = sheet.getBoundingClientRect();
+    if (r.top < 60 || r.top > innerHeight - 120) sheet.scrollIntoView({ behavior: reduce.matches ? "auto" : "smooth", block: "start" });
   }
   function closeSheet(refocus = true) {
     if (!sheet || sheet.hidden) return;
@@ -326,7 +326,7 @@ export function mountVillage(root) {
       if (card) { card.closest("details")?.setAttribute("open", ""); card.scrollIntoView({ behavior: reduce.matches ? "auto" : "smooth", block: "center" }); card.classList.remove("flash"); void card.offsetWidth; card.classList.add("flash"); }
     }
   });
-  root.addEventListener("keydown", (e) => { if (e.key === "Escape" && !sheet.hidden) { e.preventDefault(); closeSheet(); } });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && sheet && !sheet.hidden) { e.preventDefault(); closeSheet(); } });
 
   build();
   return { render, arrive };

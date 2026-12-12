@@ -32,13 +32,40 @@
   .tblwrap table { min-width: 760px; }
   table.t td { font-size: 13.5px; color: var(--ink-2); }
   table.t td:nth-child(2) { color: var(--ink); font-weight: 500; }
+  /* the rules, one group per visit type, opened on tap */
+  .rg { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; margin-top: 12px; }
+  .rg > summary { list-style: none; cursor: pointer; min-height: 60px; padding: 10px 20px; display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap; }
+  .rg > summary::-webkit-details-marker { display: none; }
+  .rg > summary b { font-size: 17px; font-weight: 600; letter-spacing: -.012em; }
+  .rg > summary .faint { font-size: 13px; }
+  .rg > summary::after { content: ""; margin-left: auto; width: 9px; height: 9px; border-right: 1.5px solid var(--ink-3); border-bottom: 1.5px solid var(--ink-3); transform: rotate(45deg) translate(-2px, -2px); transition: transform .2s; }
+  .rg[open] > summary::after { transform: rotate(225deg) translate(-2px, -2px); }
+  .rg[open] > summary { border-bottom: 1px solid var(--line); }
+  .rg .tblwrap { border-radius: 0 0 14px 14px; }
+  .rg table.t { border: 0; border-radius: 0; }
+  .lvl { display: inline-block; font-size: 12px; font-weight: 600; line-height: 1; padding: 5px 8px; border-radius: 7px; white-space: nowrap; }
+  .lvl.go { background: var(--danger); color: var(--on-danger); }
+  .lvl.refer { background: var(--danger-bg); color: var(--danger-ink); box-shadow: inset 0 0 0 1px var(--danger-line); }
+  .lvl.watch { background: var(--watch-bg); color: var(--watch); box-shadow: inset 0 0 0 1px var(--watch-line); }
+  .ours { display: inline-block; margin-top: 6px; font-size: 11.5px; font-weight: 600; color: var(--watch); background: var(--watch-bg); border: 1px solid var(--watch-line); border-radius: 6px; padding: 2px 7px; }
+  @media (max-width: 600px) {
+    .rg .tblwrap table { min-width: 0; }
+    .rg table.t thead { display: none; }
+    .rg table.t, .rg table.t tbody, .rg table.t tr, .rg table.t td { display: block; width: auto; }
+    .rg table.t tr { padding: 14px 16px; border-top: 1px solid var(--line-2); }
+    .rg table.t tbody tr:first-child { border-top: 0; }
+    .rg table.t td { border: 0; padding: 3px 0; }
+    .rg table.t td[data-l]::before { content: attr(data-l); display: block; font-size: 11.5px; color: var(--ink-3); font-weight: 500; }
+    .rg table.t td.t-sign { font-size: 15.5px; padding-bottom: 6px; }
+    .rg > summary { padding: 10px 16px; }
+  }
 </style>
 </head>
 <body>
 <header id="top"></header>
 <main class="wrap h-wrap">
   <h1>Rules and method</h1>
-  <p class="lead">How a spoken visit becomes a checked record, and every rule that can raise a flag, with its threshold and source. Nothing here uses an AI model. Outside services are optional: the browser's speech recognition, and Google Cloud's natural voice to speak back.</p>
+  <p class="lead">How a spoken visit becomes a checked record, and every rule that can raise a flag, with its threshold and source. No AI model reads the visit or decides danger. The outside services are the browser's speech recognition, which turns her voice into text, and, optionally, Google Cloud's natural voice to speak back.</p>
 
   <h2 class="s">From speech to a checked record</h2>
   <div class="pipe">
@@ -63,20 +90,21 @@
   </ul>
 
   <h2 class="s" id="rules-title">Every rule, with its threshold and source</h2>
-  <p class="muted">Rule set <code id="rs"></code>. <b>Go now</b> means go to the hospital immediately and call 108. <b>Refer today</b> means she must be seen by a doctor or the PHC today. <b>Watch</b> means advise her, check again, and tell the nurse. Newborn rules follow SSBSK 2026, where any single danger sign refers. A sign she mentions that no rule covers is still shown as "Noted: tell the nurse".</p>
-  <div class="tblwrap" id="rules"><p class="faint">Loading the rules…</p></div>
+  <p class="muted">Rule set <code id="rs"></code>. <span class="lvl go">Go now</span> means go to the hospital immediately and call 108. <span class="lvl refer">Refer today</span> means she must be seen by a doctor or the PHC today. <span class="lvl watch">Watch</span> means advise her, check again, and tell the nurse. Newborn rules follow SSBSK 2026, where any single danger sign refers. A sign she mentions that no rule covers is still shown as "Noted: tell the nurse". Each rule names its source; <span id="n-ours">6</span> are marked <span class="ours">Our choice, pending review</span> where the threshold or urgency is ours, not the source's. A PHC doctor reviews the whole table before any pilot.</p>
+  <div id="rules"><p class="faint">Loading the rules…</p></div>
 
   <h2 class="s">Data and privacy</h2>
   <ul class="muted" style="max-width:72ch">
-    <li>Visits are kept on the server that runs the app (one JSON file, copied to the app's own Cloud Storage bucket on the live demo). No visit is sent to any other service.</li>
-    <li>Speech recognition is the browser's own; in Chrome it is processed by Google's speech service. The text, not the audio, reaches Ghar Bhet.</li>
-    <li>No audio is stored. The register keeps a first name, the visit fields and the transcript.</li>
-    <li>The live demo uses made-up sample people, and its board is open so anyone can try it. A pilot adds a nurse login, a consent form and a data-handling note under India's data protection law (DPDP Act 2023).</li>
+    <li><b>Her voice:</b> Chrome and Edge send her audio to Google's or Microsoft's speech service to turn it into text. The text, not the audio, reaches Ghar Bhet, and we store no audio.</li>
+    <li><b>The phone's voice:</b> spoken lines, including the first name and danger signs, go to Google Cloud Text-to-Speech to make the voice. They are cached in memory only.</li>
+    <li><b>The register:</b> it keeps a first name, the visit fields and the transcript. On the live demo it is kept in our own Cloud Storage bucket and cleared after 6 hours.</li>
+    <li><b>The demo board:</b> the people are made-up samples. Each browser sees the sample village plus its own saves.</li>
+    <li><b>For a pilot:</b> an Indian speech engine (Bhashini, or a self-hosted IndicConformer) so audio stays in India, a consent form, and a nurse login under India's data protection law (DPDP Act 2023).</li>
   </ul>
 
   <h2 class="s">Sources</h2>
   <ul class="muted">
-    <li><a href="https://nurturing-care.org/files/SSBSK_Operational_Guidline_2026.pdf">Samagra Shishu Bal Swasthya Karyakram (SSBSK) Operational Guidelines, 2026</a></li>
+    <li><a href="https://nhm.gov.in/New-Update-2025-26/Guidelines/SSBSK/SSBSK_Operational%20Guidline_Final_06-08-2026.pdf">Samagra Shishu Bal Swasthya Karyakram (SSBSK) Operational Guidelines, 2026, official final</a></li>
     <li><a href="https://nhsrcindia.org/sites/default/files/2021-12/Care%20During%20Pregnancy%20and%20Childbirth%20Training%20Manual%20for%20CHO%20at%20AB-HWC.pdf">MoHFW/NHSRC, Care During Pregnancy and Childbirth, CHO training manual (2021)</a></li>
     <li><a href="https://nhsrcindia.org/sites/default/files/2021-12/Newborn%20and%20Child%20Health%20Services%20Training%20Manual%20for%20CHO%20at%20AB-HWC.pdf">MoHFW/NHSRC, Newborn and Child Health, CHO training manual (2021)</a></li>
     <li><a href="https://medbox.org/index.php/dl/5e148832db60a2044c2d3cf4">HBNC Operational Guidelines, 2014</a></li>
@@ -92,7 +120,17 @@ document.getElementById("rs").textContent = RULESET.id;
 const T = { anc: "Pregnancy", pnc: "Mother after birth", newborn: "Newborn" };
 const nRef = RULE_TABLE.filter((r) => r.severity === "refer_now").length, nNow = RULE_TABLE.filter((r) => r.severity === "refer_now" && r.urgent).length;
 document.getElementById("rules-title").textContent = `All ${RULE_TABLE.length} rules (${nNow} go now, ${nRef - nNow} refer today, ${RULE_TABLE.length - nRef} watch), with their thresholds and sources`;
-document.getElementById("rules").innerHTML = `<table class="t"><thead><tr><th>Visit</th><th>Sign</th><th>Threshold</th><th>Level</th><th>What to do</th><th>Source</th></tr></thead><tbody>${RULE_TABLE.map((r) => `<tr><td>${T[r.type]}</td><td>${esc(r.title)}</td><td>${esc(r.threshold || "")}</td><td>${r.severity !== "refer_now" ? '<span class="pill watch">watch</span>' : r.urgent ? '<span class="pill refer">go now</span>' : '<span class="pill refer">refer today</span>'}</td><td>${esc(r.action)}</td><td>${esc(r.source)}<br><code class="faint" style="font-size:12px">${esc(r.code)}</code></td></tr>`).join("")}</tbody></table>`;
+// rules whose threshold or urgency is our choice say so in their source text
+const OURS = /not re-checked by us|gives no number|used here after delivery|used here$/i;
+const ours = (r) => OURS.test(String(r.source || "").trim());
+document.getElementById("n-ours").textContent = RULE_TABLE.filter(ours).length;
+const LV = (r) => r.severity !== "refer_now" ? '<span class="lvl watch">Watch</span>' : r.urgent ? '<span class="lvl go">Go now</span>' : '<span class="lvl refer">Refer today</span>';
+const row = (r) => `<tr><td class="t-sign">${esc(r.title)}</td><td data-l="Threshold">${esc(r.threshold || "")}</td><td>${LV(r)}</td><td data-l="What to do">${esc(r.action)}</td><td data-l="Source">${esc(r.source)}${ours(r) ? '<br><span class="ours">Our choice, pending review</span>' : ""}<br><code class="faint" style="font-size:12px">${esc(r.code)}</code></td></tr>`;
+document.getElementById("rules").innerHTML = ["newborn", "anc", "pnc"].map((t) => {
+  const list = RULE_TABLE.filter((r) => r.type === t);
+  const go = list.filter((r) => r.severity === "refer_now" && r.urgent).length, ref = list.filter((r) => r.severity === "refer_now" && !r.urgent).length;
+  return `<details class="rg" id="rules-${t}"><summary><b>${T[t]}</b><span class="faint">${list.length} rules: ${go} go now, ${ref} refer today, ${list.length - go - ref} watch</span></summary><div class="tblwrap"><table class="t"><thead><tr><th>Sign</th><th>Threshold</th><th>Level</th><th>What to do</th><th>Source</th></tr></thead><tbody>${list.map(row).join("")}</tbody></table></div></details>`;
+}).join("");
 </script>
 </body>
 </html>

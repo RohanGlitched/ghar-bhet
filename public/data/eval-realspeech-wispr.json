@@ -1,8 +1,8 @@
 {
  "set": "realspeech",
  "engine": "wispr",
- "run_at": "2026-11-27T12:41:05.093Z",
- "ruleset": "mohfw-2026.6",
+ "run_at": "2026-12-12T09:59:42.299Z",
+ "ruleset": "mohfw-2026.7",
  "heard": 12,
  "skipped": 0,
  "spoken": {

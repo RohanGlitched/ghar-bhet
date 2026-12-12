@@ -76,3 +76,20 @@ test("'no danger signs' after a positive phrase flips nothing (no punctuation)",
   assert.deepEqual(flips, []);
   assert.equal(understand("बाळ नीट हलतं धोक्याचं लक्षण नाही", "anc").record.fetal_movement, "normal");
 });
+
+// "neither hot nor cold", "ना गरम ना ठंडा": every item of a "na ... na ..." / "neither ... nor ..." list is denied
+test("'neither A nor B' and 'na A na B' lists deny every item, in any order", () => {
+  const flags = (s, t) => checkRecord(understand(s, t).record).filter((f) => f.severity === "refer_now").map((f) => f.code);
+  for (const [t, s] of [["newborn", "neither hot nor cold"], ["newborn", "body is neither cold nor hot"], ["newborn", "बदन ना गरम ना ठंडा"], ["newborn", "बदन ना ठंडा ना गरम"], ["newborn", "अंग ना गरम ना थंड"],
+    ["newborn", "baby is not hot nor cold feeding well"], ["anc", "ना सूजन ना सिर दर्द"], ["anc", "न सूजन न सिरदर्द"], ["newborn", "na bukhar na jhatke"], ["newborn", "ना ताप ना झटके"], ["newborn", "na jhatke na bukhar doodh achha pee raha"]]) {
+    assert.deepEqual(flags(s, t), [], `${t}: ${s}`);
+  }
+  const y = understand("ना ताप ना झटके", "newborn").record.symptoms;
+  assert.deepEqual([y.hot_to_touch, y.convulsions], [false, false]);
+  const z = understand("na bukhar na jhatke", "newborn").record.symptoms;
+  assert.deepEqual([z.hot_to_touch, z.convulsions], [false, false]);
+  // genuinely negative about the baby, read like "doodh nahi peeta"
+  assert.equal(understand("na doodh peeta hai na rota hai", "newborn").record.feeding, understand("doodh nahi peeta", "newborn").record.feeding);
+  // the question tag "na" after a verb does not start a list
+  assert.equal(understand("bukhar hai na? jhatke aaye na? ulti hui", "newborn").record.symptoms.convulsions, true);
+});

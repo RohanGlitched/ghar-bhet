@@ -1,7 +1,7 @@
 {
  "set": "dev3",
- "run_at": "2026-11-27T12:25:52.994Z",
- "ruleset": "mohfw-2026.6",
+ "run_at": "2026-12-12T16:54:56.852Z",
+ "ruleset": "mohfw-2026.8",
  "typed": {
   "mode": "typed",
   "items": 76,
@@ -14,17 +14,17 @@
   },
   "type_detected": 100,
   "danger": {
-   "visits": 46,
-   "caught": 46,
+   "visits": 47,
+   "caught": 47,
    "caught_pct": 100,
-   "normal_visits": 30,
+   "normal_visits": 29,
    "false_alarms": 0,
    "false_alarm_pct": 0
   },
   "flags": {
-   "gold": 72,
-   "predicted": 72,
-   "correct": 72,
+   "gold": 73,
+   "predicted": 73,
+   "correct": 73,
    "recall": 100,
    "precision": 100,
    "refer_now_recall": 100
@@ -217,8 +217,8 @@
     "pct": 100
    },
    "watch-only": {
-    "n": 12,
-    "ok": 12,
+    "n": 11,
+    "ok": 11,
     "pct": 100
    },
    "negation": {
@@ -363,20 +363,20 @@
   },
   "type_detected": 98.7,
   "danger": {
-   "visits": 46,
-   "caught": 46,
+   "visits": 47,
+   "caught": 47,
    "caught_pct": 100,
-   "normal_visits": 30,
+   "normal_visits": 29,
    "false_alarms": 0,
    "false_alarm_pct": 0
   },
   "flags": {
-   "gold": 72,
-   "predicted": 72,
-   "correct": 69,
-   "recall": 95.8,
-   "precision": 95.8,
-   "refer_now_recall": 94.3
+   "gold": 73,
+   "predicted": 73,
+   "correct": 70,
+   "recall": 95.9,
+   "precision": 95.9,
+   "refer_now_recall": 94.4
   },
   "exact_visits": 98.7,
   "by_field": {
@@ -566,8 +566,8 @@
     "pct": 100
    },
    "watch-only": {
-    "n": 12,
-    "ok": 12,
+    "n": 11,
+    "ok": 11,
     "pct": 100
    },
    "negation": {

@@ -272,9 +272,10 @@ details[open] > summary .chev { transform: rotate(180deg); }
 .sf .btn { min-height: 44px; padding: 4px 16px 4px 14px; border-radius: 10px; font-size: 14px; font-weight: 500; gap: 8px; box-shadow: none; }
 .sf .btn .lbl { display: grid; line-height: 1.15; text-align: left; }
 .sf .btn .lbl b { font-weight: 600; }
-.sf .btn .en-gloss { font-size: 11px; font-weight: 400; color: inherit; opacity: .7; }
+.sf .btn .en-gloss { font-size: 11px; font-weight: 400; color: color-mix(in srgb, var(--ink) 72%, var(--surface)); opacity: 1; }
+#save .en-gloss { color: color-mix(in srgb, var(--surface) 78%, var(--ink)); }
 .sf .btn .cmd { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-#save { flex: 1 1 auto; justify-content: center; background: var(--ink); color: var(--surface); }
+#save { flex: 1 1 auto; justify-content: center; background: var(--ink); background-color: var(--ink); color: var(--surface); }
 #readback { background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
 #readback:hover:not([disabled]) { border-color: var(--ink-4); filter: none; }
 #clear { background: transparent; color: var(--ink-2); }
@@ -695,3 +696,51 @@ body:has(#dock) footer.foot { padding-bottom: calc(var(--cap-h, 64px) + 48px); }
 /* a field not said yet: its unit and placeholder are quiet but readable */
 #tiles .tile .fv.empty .u, #tiles .tile.empty .fs, .sheet.is-compact #tiles .tile.empty .fs { color: var(--ink-3); }
 #clear .en-gloss { opacity: 1; color: var(--ink-3); }
+
+/* =====================================================================
+   Best-UX pass R4 (Dec 12): scroll targets clear the header and the
+   capsule, an urgent "send now?" capsule, the refused strip, the other
+   patient's go-now block, no value said twice, a calm band behind the
+   phone capsule.
+   ===================================================================== */
+#alert, #alert-refer, .callout, .bv-card, #tiles .tile, .tile { scroll-margin-top: 72px; scroll-margin-bottom: 170px; }
+
+/* a flag's sub-label that only repeats the value (stage.js marks it) */
+#tiles .tile .freason.is-echo { display: none; }
+
+/* the urgent "save and send now?" question: a red ring, a Go now chip, a red primary answer */
+.vcap:has(#ask.urgent:not([hidden])), .vcap:has(#ask[data-urgent]:not([hidden])) {
+  border-color: color-mix(in srgb, var(--vx-strip) 70%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--vx-strip) 32%, transparent), 0 0 34px -6px color-mix(in srgb, var(--vx-strip) 70%, transparent), 0 18px 40px -12px rgba(10, 12, 16, .45);
+  animation: vx-urgent-ring 2.4s ease-in-out infinite;
+}
+@keyframes vx-urgent-ring { 50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--vx-strip) 18%, transparent), 0 0 44px -4px color-mix(in srgb, var(--vx-strip) 60%, transparent), 0 18px 40px -12px rgba(10, 12, 16, .45); } }
+:is(#ask.urgent, #ask[data-urgent]) .v-ask-q::before { content: "Go now"; justify-self: start; display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 9px 0 8px; margin-bottom: 4px; border-radius: 6px; background: var(--vx-strip); color: #fff; font-size: 12px; font-weight: 600; letter-spacing: 0; line-height: 1; }
+:is(#ask.urgent, #ask[data-urgent]) .v-ask-q .faint { display: none; }
+#ask:is(.urgent, [data-urgent]) .v-ask-btns #yes { background: var(--vx-strip); color: #fff; box-shadow: 0 1px 0 rgba(255, 255, 255, .18) inset, 0 4px 14px -4px color-mix(in srgb, var(--vx-strip) 80%, transparent); }
+#ask:is(.urgent, [data-urgent]) .v-ask-btns #yes:hover { background: color-mix(in srgb, var(--vx-strip) 88%, #fff); }
+#ask:is(.urgent, [data-urgent]) .v-ask-btns #yes .en-gloss { color: rgba(255, 255, 255, .88); }
+#ask:is(.urgent, [data-urgent]) .v-ask-btns #yes .ic { stroke: currentColor; }
+@media (prefers-reduced-motion: reduce) { .vcap:has(#ask.urgent:not([hidden])), .vcap:has(#ask[data-urgent]:not([hidden])) { animation: none; } }
+
+/* the family said no: one strip under the referral, same red family, quieter */
+#alert .alert.refused-strip { display: flex; align-items: flex-start; gap: 10px; padding: 12px 20px; border: 0; border-top: 1px solid var(--danger-line); background: color-mix(in srgb, var(--danger-bg) 60%, var(--surface)); color: var(--ink-2); font-size: 13.5px; line-height: 1.45; }
+#alert .alert.refused-strip::before { content: ""; flex: none; width: 8px; height: 8px; margin-top: 6px; border-radius: 50%; background: var(--vx-strip); box-shadow: 0 0 0 3px color-mix(in srgb, var(--vx-strip) 22%, transparent); }
+#alert .alert.refused-strip p { margin: 0; }
+#alert .alert.refused-strip b { color: var(--danger-ink); font-weight: 600; margin-right: 2px; }
+
+/* the other patient's sign heard in this visit: the same go-now block, with whose it is in the header */
+#alert .alert + .alert.refer { border-top: 1px solid var(--danger-line); }
+#alert .alert.refer.cross { padding-bottom: 4px; }
+#alert .alert-head .who { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px 0 8px; border-radius: 999px; background: rgba(255, 255, 255, .16); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28); color: #fff; font-size: 12.5px; font-weight: 600; line-height: 1; white-space: nowrap; }
+#alert .alert-head .who::before { content: ""; width: 12px; height: 12px; flex: none; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4.5 20.5c1.2-4 4.2-6 7.5-6s6.3 2 7.5 6'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4.5 20.5c1.2-4 4.2-6 7.5-6s6.3 2 7.5 6'/%3E%3C/svg%3E") center / contain no-repeat; }
+#alert .alert-head .alert-n + .who { margin-left: 8px; }
+#alert .alert.cross .cross-note { grid-column: 1 / -1; order: 5; margin: 10px 0 12px; font-size: 12.5px; line-height: 1.45; color: var(--ink-3); }
+
+/* phones: a calm band behind the capsule, so page text never shows between it and the tab bar */
+@media (max-width: 680px) {
+  .dock::before { content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: -28px; bottom: calc(-84px - env(safe-area-inset-bottom)); pointer-events: none;
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--bg) 0%, transparent), color-mix(in srgb, var(--bg) 92%, transparent) 28px, var(--bg) 48px); }
+  body:has(.vcap[data-mode="ask"]) .dock::before { bottom: calc(-12px - env(safe-area-inset-bottom)); }
+}
+#alert .alert.refer .alert-acts:has(> :only-child) { grid-template-columns: minmax(0, 1fr); }

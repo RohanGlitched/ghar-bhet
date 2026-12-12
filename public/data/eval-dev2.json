@@ -1,14 +1,14 @@
 {
  "set": "dev2",
- "run_at": "2026-11-27T12:25:52.618Z",
- "ruleset": "mohfw-2026.6",
+ "run_at": "2026-12-12T16:54:56.110Z",
+ "ruleset": "mohfw-2026.8",
  "typed": {
   "mode": "typed",
   "items": 80,
   "fields": {
-   "gold": 392,
-   "predicted": 388,
-   "correct": 388,
+   "gold": 393,
+   "predicted": 389,
+   "correct": 389,
    "recall": 99,
    "precision": 100
   },
@@ -60,10 +60,10 @@
     "precision": 100
    },
    "symptoms": {
-    "gold": 109,
-    "hit": 105,
-    "pred": 105,
-    "recall": 96.3,
+    "gold": 110,
+    "hit": 106,
+    "pred": 106,
+    "recall": 96.4,
     "precision": 100
    },
    "resp_rate": {
@@ -353,9 +353,9 @@
   "mode": "auto",
   "items": 80,
   "fields": {
-   "gold": 392,
-   "predicted": 375,
-   "correct": 375,
+   "gold": 393,
+   "predicted": 376,
+   "correct": 376,
    "recall": 95.7,
    "precision": 100
   },
@@ -407,10 +407,10 @@
     "precision": 100
    },
    "symptoms": {
-    "gold": 109,
-    "hit": 97,
-    "pred": 97,
-    "recall": 89,
+    "gold": 110,
+    "hit": 98,
+    "pred": 98,
+    "recall": 89.1,
     "precision": 100
    },
    "resp_rate": {

@@ -2,7 +2,7 @@
 // patient's words, and new sign codes (Dec 12 finale review).
 import test from "node:test";
 import assert from "node:assert/strict";
-import { understand } from "../public/js/understand.js";
+import { understand, detectType } from "../public/js/understand.js";
 import { checkRecord } from "../public/js/rules.js";
 
 const R = (s, t) => understand(s, t).record;
@@ -69,7 +69,8 @@ test("new sign codes: vision_dark, palpitations, breathless_rest, cord_bleeding"
   for (const s of ["dil zor se dhadakta hai", "dhak dhak hota hai", "ghabrahat hoti hai", "dhadkan tez hai", "छाती धडधडते"]) for (const t of ["anc", "pnc"]) assert.equal(S(s, t).palpitations, true, `${t} ${s}`);
   for (const s of ["aaram karte hue bhi saans phoolti hai", "baithe baithe saans phoolti", "lete hue bhi saans phoolti hai"]) for (const t of ["anc", "pnc"]) { const y = S(s, t); assert.equal(y.breathless_rest, true, s); assert.equal(y.breathless, true, s); }
   assert.equal(S("aaram se saans le rahi hai saatva mahina", "anc").breathless_rest, undefined);
-  for (const s of ["baby ki naal se khoon aa raha hai", "cord is bleeding", "नाल से खून आ रहा है"]) { const y = S(s, "newborn"); assert.equal(y.cord_bleeding, true, s); assert.equal(y.cord_pus, true, s); }
+  // blood alone is cord_bleeding only (clinical round 4); with pus or redness both
+  for (const s of ["baby ki naal se khoon aa raha hai", "cord is bleeding", "नाल से खून आ रहा है"]) { const y = S(s, "newborn"); assert.equal(y.cord_bleeding, true, s); assert.equal(y.cord_pus, undefined, s); }
   assert.equal(S("no cord bleeding no eye discharge", "newborn").cord_bleeding, undefined); // a denial stays cord_pus: false
 });
 
@@ -188,4 +189,67 @@ test("ASHA end-user round 4: card and 'taken' words are not names, swelling said
   }
   assert.equal(R("वजन तीन किलो सौ ग्राम है", "newborn").weight_g, 3100);
   assert.equal(R("तीन किलो सौ ग्राम", "newborn").weight_g, 3100);
+});
+
+test("clinical round 4: blood from the navel, calf pain in pregnancy, movement not felt yet, no machine", () => {
+  for (const s of ["बेंबीतून रक्त येतंय", "blood coming from the navel", "belly button is bleeding", "naabhi se khoon aa raha hai"]) {
+    const y = S(s, "newborn"); assert.equal(y.cord_bleeding, true, s); assert.equal(y.cord_pus, undefined, s); // blood alone is not an infected cord
+  }
+  for (const s of ["बाळाच्या नाळेतून पू आणि रक्त येतंय", "cord is red and bleeding"]) { const y = S(s, "newborn"); assert.deepEqual([y.cord_bleeding, y.cord_pus], [true, true], s); }
+  assert.equal(S("her calf is swollen and painful", "anc").calf_pain, true);
+  assert.equal(S("her calf is swollen and painful", "anc").abdominal_pain, undefined);
+  const c = S("पिंडली में दर्द और सूजन", "anc"); assert.deepEqual([c.calf_pain, c.abdominal_pain, c.swelling_feet], [true, undefined, undefined]);
+  assert.equal(S("painful", "anc").abdominal_pain, undefined);
+  assert.equal(R("26 weeks, she has not felt the baby move yet", "anc").fetal_movement, "not_yet");
+  assert.equal(R("not yet felt the baby move, 20 weeks", "anc").fetal_movement, "not_yet");
+  assert.equal(R("बच्चा अभी हिलता नहीं पांचवां महीना", "anc").fetal_movement, "not_yet");
+  assert.equal(R("बच्चा अभी हिलता नहीं आठवां महीना", "anc").fetal_movement, "absent"); // late in pregnancy "not moving now" stays the danger
+  assert.equal(R("बच्चा कल से हिलता नहीं", "anc").fetal_movement, "absent");
+  for (const s of ["मशीन नहीं है", "बीपी मशीन नाही", "no BP machine", "बीपी घेतला नाही"]) assert.deepEqual(Object.keys(R(s, "anc")), ["type"], s);
+});
+
+test("round 4 judges: cord, swelling compounds, eye/chest, Roman Marathi numbers, refusals, the mother's words, lexicon, colds, dates", () => {
+  // cord: bleeding never implies pus; a denied bleeding is nothing
+  for (const s of ["cord is dry no bleeding", "naal se khoon nahi aa raha", "khoon nahi naal sukhi hai"]) { const y = S(s, "newborn"); assert.notEqual(y.cord_bleeding, true, s); assert.notEqual(y.cord_pus, true, s); }
+  // swelling of hands and feet together shares the negation
+  for (const s of ["haath pair mein sujan nahi", "हाथ पैर में सूजन नहीं", "hath pair par sujan nahi", "no swelling of hands and feet"]) { const y = S(s, "anc"); assert.deepEqual([y.swelling_face_hands, y.swelling_feet], [false, false], s); }
+  assert.equal(S("डोळ्यातून पिवळं पाणी येतं", "newborn").jaundice, undefined);
+  assert.equal(S("डोळ्यातून पिवळं पाणी येतं", "newborn").eye_discharge, true);
+  assert.equal(S("chhati mein dard hai saans lene mein", "pnc").breast_problem, undefined);
+  let r = R("BP ekshe chalis baay navvad", "anc"); assert.deepEqual([r.bp_sys, r.bp_dia], [140, 90]);
+  assert.equal(S("paay suje aahet", "anc").swelling_feet, true); assert.equal(S("paayala suj nahi", "anc").swelling_feet, false);
+  for (const s of ["the baby refuses feeds", "बच्चा दूध पीने से मना कर रहा है", "बाळ दूध प्यायला नकार देतंय", "doodh pine se mana kar raha hai", "chusta nahi", "refuses milk", "not drinking milk since morning", "baby feeding well uh I mean not feeding at all since last night"]) assert.equal(R(s, "newborn").feeding, "none", s);
+  for (const s of ["feeding very little", "drinks only a little milk"]) assert.equal(R(s, "newborn").feeding, "poor", s);
+  // the mother's words in a baby's visit
+  let u = understand("बच्चा 5 दिन का ठीक है मां का बीपी 160 बाय 110 है सिर दर्द", "newborn");
+  assert.deepEqual(u.others.map((o) => o.who), ["mother"]); assert.equal(u.record.bp_sys, undefined);
+  u = understand("सुनीता का बच्चा 5 दिन का ठीक है सुनीता बेहोश हो गई थी", "newborn");
+  assert.deepEqual(u.others.map((o) => o.text), ["सुनीता बेहोश हो गई थी"]); assert.equal(u.record.symptoms?.lethargy, undefined);
+  u = understand("sunita ka baby 5 din ka sunita ko bahut khoon ja raha hai", "newborn"); assert.deepEqual(u.others.map((o) => o.who), ["mother"]);
+  assert.equal(R("maa kehti hai raat ko jhatke aaye the", "newborn").symptoms.convulsions, true); // what she reports is the baby's
+  u = understand("आईचं बीपी 160 बाय 110 बाळ 5 दिवसांचं", "newborn"); assert.deepEqual(u.others.map((o) => o.who), ["mother"]);
+  assert.equal(detectType("आईचं बीपी 160 बाय 110 बाळ 5 दिवसांचं"), "newborn");
+  assert.equal(R("maa ka temperature 38.5 hai, baby ka 37", "newborn").temp_c, 37);
+  // Roman lexicon
+  assert.equal(S("bachche ke hoth neele pad gaye", "newborn").cyanosis, true);
+  assert.equal(S("rota nahi bas pada rehta hai", "newborn").lethargy, true);
+  assert.equal(S("khudko nuksan pahunchane ki baat karti hai", "pnc").self_harm, true);
+  assert.equal(S("dhabbe aa rahe hain", "anc").bleeding, true);
+  assert.equal(S("sar phat raha hai dard se", "anc").severe_headache, true);
+  assert.equal(S("aankhon ke saamne tare dikhte hain", "anc").blurred_vision, true);
+  assert.equal(S("pair mein ek taraf sujan aur dard", "pnc").calf_pain, true);
+  for (const s of ["बच्चा 5 दिन का झटके आए पता नहीं क्यों", "बच्चा 5 दिन का झटके आए डॉक्टर को नहीं दिखाया", "बच्चा 5 दिन का झटके आए किसी ने नहीं देखा"]) assert.equal(R(s, "newborn").name, undefined, s);
+  // a cold (the illness, the weather) is not a cold baby; a cold baby still is
+  for (const s of ["has a slight cold and cough", "baby has a cold", "caught a cold", "thand lag gayi", "ठंड लग गई", "sardi khansi", "it is very cold outside", "cold weather"]) assert.notEqual(S(s, "newborn").cold_to_touch, true, s);
+  for (const s of ["baby feels cold to touch", "hands and feet cold", "thanda hai", "बच्चा ठंडा है"]) assert.equal(S(s, "newborn").cold_to_touch, true, s);
+  assert.equal(S("has a slight cold and cough", "newborn").cough, true);
+  assert.deepEqual(understand("has a slight cold and cough no danger signs", "newborn").unread, []);
+  // chatter after a name, dates, ages
+  for (const s of ["Sita ka baby 5 din. Amma ji aap baithiye", "Sita ka baby 5 din. अम्मा जी आप बैठिए दो मिनट", "Sita ka baby 5 din. Gita didi zara pankha chala do"]) assert.equal(R(s, "newborn").name, "Sita", s);
+  for (const s of ["born on 5th December baby feeding well", "Monday visit baby 5 days old"]) assert.equal(R(s, "newborn").name, undefined, s);
+  assert.deepEqual(understand("born on 5th December baby feeding well", "newborn").birthDate, { day: 5 });
+  assert.equal(R("C-section 5 days ago baby feeding well", "newborn").day, 5);
+  assert.equal(R("delivered 5 days ago", "pnc").day, 5);
+  assert.equal(R("born yesterday", "newborn").day, 1); assert.equal(R("born today", "newborn").day, 0);
+  assert.equal(R("Hi, I'm visiting Priya, her baby is 5 days old", "newborn").name, "Priya");
 });

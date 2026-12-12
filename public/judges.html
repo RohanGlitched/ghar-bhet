@@ -236,7 +236,7 @@
           <h3 class="j-h3">Measured, first runs only</h3>
           <p class="j-note" id="m-tests"></p>
         </div>
-        <div class="tblwrap"><table class="mt" id="m-table"><caption class="sr">Test results from the published eval files</caption></table></div>
+        <div class="tblwrap" tabindex="0" role="region" aria-label="Test results table, scrolls sideways"><table class="mt" id="m-table"><caption class="sr">Test results from the published eval files</caption></table></div>
         <p class="honest" id="m-honest"></p>
       </div>
     </div>
@@ -278,13 +278,14 @@
       <p class="j-note">We plug into these, not against them: Ghar Bhet is the voice front end that fills the official record they keep.</p>
       <div class="compare" role="table" aria-label="How Ghar Bhet compares with what exists">
         <div class="cmp-row cmp-h" role="row"><span role="columnheader"></span><span role="columnheader">What it does</span><span role="columnheader">How the visit gets in</span><span role="columnheader">Where Ghar Bhet fits</span></div>
-        <div class="cmp-row" role="row"><span role="rowheader">Shaishav app + JANANI (planned under SSBSK 2026)</span><span role="cell">The government's own app to record home visits, with decision support and referral tracking</span><span role="cell">Typed forms</span><span role="cell" class="yes">Our fields are mapped to its schema; we fill it by voice</span></div>
-        <div class="cmp-row" role="row"><span role="rowheader">ANMOL / RCH portal</span><span role="cell">The nurse's (ANM) tablet app; feeds the RCH database</span><span role="cell">Typed, by the nurse</span><span role="cell" class="yes">The ASHA's spoken visit reaches the nurse's board the same hour</span></div>
-        <div class="cmp-row" role="row"><span role="rowheader">Khushi Baby (Rajasthan)</span><span role="cell">Health-worker phone app with due lists and high-risk flags; scaled with the state for about 50,000 ASHAs (project claim)</span><span role="cell">Typed</span><span role="cell" class="yes">A voice layer a partner like this could add</span></div>
-        <div class="cmp-row" role="row"><span role="rowheader">ASHABot (Microsoft Research, Khushi Baby)</span><span role="cell">Answers ASHAs' questions on WhatsApp, with speech in and out</span><span role="cell">Fills no record</span><span role="cell" class="yes">We fill the record and flag danger with cited rules</span></div>
-        <div class="cmp-row" role="row"><span role="rowheader">Wadhwani AI Shishu Maapan</span><span role="cell">Measures newborn weight and size from a phone video</span><span role="cell">A measuring tool; fills no visit record</span><span role="cell" class="yes">Works alongside it: its weight can go into our record</span></div>
-        <div class="cmp-row" role="row"><span role="rowheader">ANCHAL (UNDP, Pune district)</span><span role="cell">Digital tracking of pregnancy and newborn care, planned to link with ANMOL/RCH</span><span role="cell">Typed entry</span><span role="cell" class="yes">A possible partner in our pilot district: we add the voice</span></div>
-        <div class="cmp-row" role="row"><span role="rowheader">A general AI chatbot</span><span role="cell">Free-form answers</span><span role="cell">Varies; the same words may not give the same record</span><span role="cell" class="yes">Same words, same record; every danger flag names its source</span></div>
+        <div class="cmp-row" role="row"><span role="rowheader">Shaishav app + JANANI (planned under SSBSK 2026)</span><span role="cell" data-label="What it does">The government's own app to record home visits, with decision support and referral tracking</span><span role="cell" data-label="How the visit gets in">Typed forms</span><span role="cell" data-label="Where Ghar Bhet fits" class="yes">Our fields are mapped to its schema; we fill it by voice</span></div>
+        <div class="cmp-row" role="row"><span role="rowheader">ANMOL / RCH portal</span><span role="cell" data-label="What it does">The nurse's (ANM) tablet app; feeds the RCH database</span><span role="cell" data-label="How the visit gets in">Typed, by the nurse</span><span role="cell" data-label="Where Ghar Bhet fits" class="yes">The ASHA's spoken visit reaches the nurse's board the same hour</span></div>
+        <div class="cmp-row" role="row"><span role="rowheader">Khushi Baby (Rajasthan)</span><span role="cell" data-label="What it does">Health-worker phone app with due lists and high-risk flags; scaled with the state for about 50,000 ASHAs (project claim)</span><span role="cell" data-label="How the visit gets in">Typed</span><span role="cell" data-label="Where Ghar Bhet fits" class="yes">A voice layer a partner like this could add</span></div>
+        <div class="cmp-row" role="row"><span role="rowheader">ASHABot (Microsoft Research, Khushi Baby)</span><span role="cell" data-label="What it does">Answers ASHAs' questions on WhatsApp, with speech in and out</span><span role="cell" data-label="How the visit gets in">Fills no record</span><span role="cell" data-label="Where Ghar Bhet fits" class="yes">We fill the record and flag danger with cited rules</span></div>
+        <div class="cmp-row" role="row"><span role="rowheader">Wadhwani AI Shishu Maapan</span><span role="cell" data-label="What it does">Measures newborn weight and size from a phone video</span><span role="cell" data-label="How the visit gets in">A measuring tool; fills no visit record</span><span role="cell" data-label="Where Ghar Bhet fits" class="yes">Works alongside it: its weight can go into our record</span></div>
+        <div class="cmp-row" role="row"><span role="rowheader">The state adds speech to Shaishav itself</span><span role="cell" data-label="What it does">Speech-to-text (e.g. Bhashini) gives words</span><span role="cell" data-label="How the visit gets in">Words are not a checked record</span><span role="cell" data-label="Where Ghar Bhet fits" class="yes">We turn her words into the checked record and cited danger rules they plug in</span></div>
+        <div class="cmp-row" role="row"><span role="rowheader">ANCHAL (UNDP, Pune district)</span><span role="cell" data-label="What it does">Digital tracking of pregnancy and newborn care, planned to link with ANMOL/RCH</span><span role="cell" data-label="How the visit gets in">Typed entry</span><span role="cell" data-label="Where Ghar Bhet fits" class="yes">Reported in Pune district (not yet verified by us); a possible partner: we add the voice</span></div>
+        <div class="cmp-row" role="row"><span role="rowheader">A general AI chatbot</span><span role="cell" data-label="What it does">Free-form answers</span><span role="cell" data-label="How the visit gets in">Varies; the same words may not give the same record</span><span role="cell" data-label="Where Ghar Bhet fits" class="yes">Same words, same record; every danger flag names its source</span></div>
       </div>
     </div>
   </section>
@@ -316,5 +317,18 @@
 </main>
 <footer id="foot"></footer>
 <script type="module" src="/js/judges.js"></script>
+<script>
+/* keep the active in-page link in view when the subnav scrolls sideways on phones */
+(() => {
+  const bar = document.querySelector(".j-sub-in");
+  if (!bar) return;
+  new MutationObserver(() => {
+    const a = bar.querySelector('a[aria-current="true"]');
+    if (!a || bar.scrollWidth <= bar.clientWidth) return;
+    const left = a.offsetLeft - bar.offsetLeft - (bar.clientWidth - a.offsetWidth) / 2;
+    bar.scrollTo({ left: Math.max(0, left), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }).observe(bar, { subtree: true, attributes: true, attributeFilter: ["aria-current"] });
+})();
+</script>
 </body>
 </html>

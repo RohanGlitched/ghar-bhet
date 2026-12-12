@@ -267,7 +267,9 @@ export class Store {
     for (const k of SERVER_FIELDS) delete record[k]; // only the server fills these, from the register
     if (body.said != null && !Array.isArray(body.said)) throw badRequest("said must be a list of the sentences spoken.");
     // ID and phone numbers are never kept: a run of 10+ digits, or 4-4-4 groups (Aadhaar), is masked before storing
-    const redact = (t) => t.replace(/\b\d{4}[\s-]\d{4}[\s-]\d{4}\b/g, "[number hidden]").replace(/(?:\+?91[\s-]?)?\b\d[\d\s-]{8,}\d\b/g, (m) => (m.replace(/\D/g, "").length >= 10 ? "[number hidden]" : m));
+    const dev = (t) => t.replace(/[०-९]/g, (d) => String("०१२३४५६७८९".indexOf(d)));
+    // a 12-digit Aadhaar in 4-4-4, a 10-digit mobile (one run, or 5-5), or digits after phone/aadhaar/mobile words; never "BP 130 90 110 70"
+    const redact = (t0) => { const t = dev(t0); return t.replace(/\b\d{4}[\s-]\d{4}[\s-]\d{4}\b/g, "[number hidden]").replace(/(?:\+?91[\s-]?)?\b(?:\d{10}|\d{5}[\s-]\d{5})\b/g, "[number hidden]").replace(/((?:phone|mobile|fon|फ़ोन|फोन|मोबाइल|aadhaar|aadhar|आधार)\D{0,12})[\d\s-]{8,}\d/gi, "$1[number hidden]"); };
     const said = (body.said || []).filter((s) => typeof s === "string").slice(0, 12).map((s) => redact(s.slice(0, 600)));
     const heard = readTranscript(type, said);
     const hasData = (r) => Object.keys(r).some((k) => k !== "type" && k !== "name");

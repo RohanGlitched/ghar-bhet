@@ -32,7 +32,8 @@
           <a class="btn voice" href="/visit"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/></svg>Speak a visit</a>
           <a class="btn ghost" href="/visit?example=1">Try an example, no microphone</a>
         </div>
-        <p class="stakes">19 in every 1,000 newborns in India die in their first month, nearly 40% of them on the first day. A danger sign has to reach a nurse the same hour.<span class="src">SRS 2021; HBNC guidelines 2014</span></p>
+        <p class="stakes">19 in every 1,000 newborns in India die in their first month. When an ASHA sees a danger sign at a home visit, it has to reach a nurse the same hour.<span class="src">SRS 2021</span></p>
+        <p class="proof"><b>About 40 seconds</b> from a danger sign spoken to the referral on the nurse's board.<span class="src">Simulated field test, 12 Dec 2026: an AI tester played an ASHA on a phone-sized screen, her words fed in as text. Not yet with a real ASHA.</span></p>
       </div>
     </div>
 
@@ -66,10 +67,10 @@
     </figure>
 
     <ul class="facts wrap" aria-label="Key numbers">
-      <li><b>6 crore+</b><span>newborn home visits a year to record: about 1.5 crore babies, at least 4 visits each</span></li>
-      <li><b>96.6%</b><span>of record fields read right on the first sealed set; 91.1% on a second sealed set, run once</span></li>
+      <li><b>6 crore+</b><span>newborn home visits a year to record: about 1.5 crore babies, at least 4 visits each<small class="src-tag">SSBSK newborn guidelines 2026</small></span></li>
+      <li><b>96.6%</b><span>of record fields read right from written visit transcripts (first sealed run); through real speech, 70% with Wispr Flow and 54% with Chrome's mic on 12 visits</span></li>
       <li><b>37 of 38</b><span>test visits with a danger sign flagged, first run on the sealed set</span></li>
-      <li><b>No model decides danger</b><span><span data-rules>99</span> fixed rules, each naming its source; <span data-choice>19</span> say where a threshold is our choice, pending a doctor’s review</span></li>
+      <li><b>No model decides danger</b><span><span data-rules>100</span> fixed rules, each naming its source; <span data-choice>20</span> say where a threshold is our choice, pending a doctor’s review</span></li>
     </ul>
   </section>
 
@@ -160,26 +161,23 @@
         <div class="biz-c">
           <span class="biz-k">Buyer</span>
           <b>The state health mission (NHM)</b>
-          <p>Keeping records is already a paid ASHA task: Rs 500 a month in the 2013-14 incentive list.<sup class="cite">1</sup> The 2026 newborn guidelines move home-visit recording into a government app, Shaishav, which feeds the JANANI portal.<sup class="cite">2</sup> We fill that record by voice.</p>
+          <p>Keeping records is already a paid ASHA task: Rs 500 a month in the 2013-14 incentive list, up to Rs 617 crore a year across 10.29 lakh ASHAs.<sup class="cite">1</sup> The 2026 newborn guidelines move home-visit recording into a government app, Shaishav, which feeds the JANANI portal.<sup class="cite">2</sup> We fill that record by voice.</p>
+          <p class="biz-fig"><b>Rs 375 crore a year<sup class="cite">4</sup></b><span>newborn-visit incentives: 1.5 crore babies at Rs 250 each (2014 rate). The visit record is the voucher for it.</span></p>
         </div>
         <div class="biz-c">
           <span class="biz-k">How it's bought</span>
           <b>A line in the state's yearly health plan</b>
           <p>States fund new tools through the health mission's yearly plan (the NHM Programme Implementation Plan). Before that: a pilot funded by a foundation or CSR. The price per ASHA per year is set in the pilot, against the time it saves.</p>
+          <p class="biz-fig"><b>Rs 10 crore</b><span>for every Rs 100 per ASHA per year across India; Rs 70 lakh in Maharashtra. No price is set yet.</span></p>
         </div>
         <div class="biz-c">
           <span class="biz-k">Cost to run</span>
-          <b>No model fee to read a visit; the voice is cached</b>
-          <p>Reading and the rules run in the phone's browser. The voice is a set of shared lines, made once and stored, plus a short read-back for each visit (about 200 characters, about $0.006 a visit at Google's listed price).</p>
-          <p class="biz-est"><span class="mono">Estimate</span> All fixed spoken lines in three languages come to under 24,000 characters, counted from the code. Made once, that is under 3% of the 1 million characters a month in Google's free tier; beyond it, Google lists $30 per million.<sup class="cite">3</sup></p>
+          <b>No model fee, and the voice is cached</b>
+          <p>Reading and the rules run in the phone's browser. The voice is a set of shared lines, made once and stored, plus a short read-back for each visit, about 200 characters.</p>
+          <p class="biz-fig"><b>About Rs 0.5 a visit<sup class="cite">3</sup></b><span>for the spoken read-back at Google's listed price (estimate below). The shared lines fit in the free tier.</span></p>
         </div>
       </div>
-      <ul class="biz-nums" aria-label="What states already pay for this work">
-        <li><b>Rs 375 crore a year<sup class="cite">4</sup></b><span>newborn-visit incentives: 1.5 crore babies at Rs 250 each (2014 rate). The visit record is the voucher for this payment.</span></li>
-        <li><b>Up to Rs 617 crore a year<sup class="cite">1</sup></b><span>record-keeping pay: 10.29 lakh ASHAs at Rs 500 a month (2013-14 rate; may now sit inside the fixed incentive).</span></li>
-        <li><b>Rs 10 crore</b><span>for every Rs 100 per ASHA per year across India; Rs 70 lakh in Maharashtra. No price is set yet.</span></li>
-      </ul>
-      <p class="biz-note">What states already pay for this work, computed from the sources below. Not our revenue.</p>
+      <p class="biz-note">The crore figures are what states already pay for this work, computed from the sources below; they are not our revenue.<br><span class="biz-est"><b>Estimate.</b> A 200-character read-back at Google's listed $30 per million characters<sup class="cite">3</sup> is about Rs 0.5 (US$0.006), at about Rs 84 to the US dollar. All fixed spoken lines in three languages come to under 24,000 characters, counted from the code: made once, that is under 3% of the 1 million characters a month in Google's free tier.</span></p>
       <div class="plan90">
         <h3>The next 90 days</h3>
         <ol>
@@ -204,7 +202,7 @@
       </div>
       <ul class="road">
         <li><span class="tag built">Built</span><b>The voice loop</b><p>She speaks, it asks for what's missing, she corrects herself and saves, all by voice.</p></li>
-        <li><span class="tag built">Built</span><b><span data-rules>99</span> rules, each with its source</b><p>Each with its threshold and source, from Health Ministry manuals and the 2026 newborn guidelines.</p></li>
+        <li><span class="tag built">Built</span><b><span data-rules>100</span> rules, each with its source</b><p>Each with its threshold and source, from Health Ministry manuals and the 2026 newborn guidelines.</p></li>
         <li><span class="tag built">Built</span><b>The nurse's board</b><p>Referrals arrive live; she can ask it questions out loud.</p></li>
         <li><span class="tag built">Built</span><b>Did the baby reach hospital?</b><p>Each referral records what happened next: reached, admitted, refused or not reachable. Referrals with no answer after 24 hours come back to the nurse.</p></li>
         <li><span class="tag built">Built</span><b>Offline outbox</b><p>A visit saved without signal is sent when signal returns.</p></li>

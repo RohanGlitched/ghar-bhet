@@ -2,7 +2,7 @@
 
 <p align="center">
 <img alt="tests" src="https://img.shields.io/badge/unit%20tests-passing-1d7347">
-<img alt="voice scenarios" src="https://img.shields.io/badge/browser%20voice%20scenarios-118%20passing-1d7347">
+<img alt="voice scenarios" src="https://img.shields.io/badge/browser%20voice%20scenarios-120%20passing-1d7347">
 <img alt="danger decided by" src="https://img.shields.io/badge/danger%20decided%20by-cited%20rules%2C%20no%20AI-16191d">
 <img alt="dependencies" src="https://img.shields.io/badge/npm%20dependencies-0-16191d">
 <img alt="languages" src="https://img.shields.io/badge/speaks-Hindi%20%C2%B7%20Marathi%20%C2%B7%20English-f2b705">
@@ -75,7 +75,7 @@ The mic pauses while the phone speaks, so it never hears itself, and tones mark 
 |---|---|---|
 | Hearing her voice | The browser's speech recognition: Google's online service in Chrome, Microsoft's in Edge (hi-IN, mr-IN, en-IN). Free, needs a connection; we store no audio. | Typing always works. Any dictation tool that types text works, such as Wispr Flow. India's own speech services (Bhashini; IIT Madras's ASR lists Hindi and Marathi) or open models such as AI4Bharat IndicConformer can be swapped in. Chrome is adding on-device recognition. |
 | Reading the visit | Our rule-based reader, `public/js/understand.js` | Nothing to stop: no AI API, no key, no fee per visit |
-| Danger rules | A fixed table where each rule names its source, `public/js/rules.js` (99 rules, rule set mohfw-2026.8) | Versioned in code; an update is a reviewed change, not a model retrain |
+| Danger rules | A fixed table where each rule names its source, `public/js/rules.js` (100 rules, rule set mohfw-2026.8) | Versioned in code; an update is a reviewed change, not a model retrain |
 | Speaking alerts | Google Cloud Text-to-Speech, Chirp 3 HD voices (Hindi, Marathi, English), via our server with no key on the phone (`GB_TTS=google`); cached, with a daily character cap inside the free tier | The phone's own voice takes over offline or if the cloud is slow; every alert is also on screen as text |
 | No signal | Once opened, the visit page works without signal; typing and saving keep working | Saves wait in the outbox on the phone and are sent when signal returns |
 | The register | A small Node server; on the live demo it is backed up to the app's own Cloud Storage bucket (free tier) | Runs on any server or a PHC laptop with `docker compose up` (a local JSON file) |
@@ -97,7 +97,7 @@ flowchart LR
 ```
 
 - `public/js/understand.js`: the reader. Number words in Hindi, Marathi and English (dedh sau = 150, saadhe aath = 8.5, deedshe = 150, "one forty" = 140, "ek kilo saat sau gram" = 1700 g, "2,400 grams"), Fahrenheit to Celsius, BP said as "by", "bata" or "upar/neeche", negation ("sujan nahin hai", "taap naahi", "no fits", "jhatke? nahi"), self-corrections, past values ("pichli baar") losing to today's, other people's symptoms (the mother-in-law's) left out, and odd values ("400 grams") asked back. Roman letters for display.
-- `public/js/rules.js`: 99 rules (rule set mohfw-2026.8), each with its threshold, source document and page or table, and spoken lines in Hindi, Marathi and English. `noted()` lists any sign she said that no rule covers, so nothing she says is silent.
+- `public/js/rules.js`: 100 rules (rule set mohfw-2026.8), each with its threshold, source document and page or table, and spoken lines in Hindi, Marathi and English. `noted()` lists any sign she said that no rule covers, so nothing she says is silent.
 - `public/js/visit.js`, `voice.js`, `ask.js`: the voice loop on the phone and the nurse's spoken questions.
 - `server/`: a zero-dependency Node server. It keeps the village register, re-checks every saved visit with the same rules (a client can't send its own flags), rate-limits writes, and streams referrals to the nurse's board with server-sent events.
 - `eval/`: the record spec, the test sets, the checker that re-computes every right answer from the spec, and `run.js`. [eval/README.md](eval/README.md) says which command gives which published number.
@@ -106,7 +106,7 @@ flowchart LR
 npm test                          # reader, every rule threshold, server, known failure cases
 node eval/run.js heldout          # the held-out set with today's rules
 node eval/run.js vignettes        # the guideline cases
-# 118 browser voice scenarios with a fake recogniser:
+# 120 browser voice scenarios with a fake recogniser:
 #   npm i --no-save playwright && npx playwright install chromium
 #   PORT=8091 ALLOW_RESET=1 node server/index.js   (in another terminal)
 npm run e2e -- http://localhost:8091
@@ -114,7 +114,7 @@ npm run e2e -- http://localhost:8091
 
 ## Honest limits
 
-- **"Not a medical device" is our design intent, not a classification.** We would confirm with the regulator (CDSCO) before a pilot. The rules support the nurse's and doctor's judgement and never replace it. Each rule names its source; 8 say where the threshold or urgency is our choice (marked on the rules page). No clinician has reviewed the table yet; a PHC medical officer's review and sign-off is the first step of the pilot.
+- **"Not a medical device" is our design intent, not a classification.** We would confirm with the regulator (CDSCO) before a pilot. The rules support the nurse's and doctor's judgement and never replace it. Each rule names its source; 20 say where the threshold or urgency is our choice (marked on the rules page). No clinician has reviewed the table yet; a PHC medical officer's review and sign-off is the first step of the pilot.
 - **The main test sentences are written, not recorded.** They are in the style ASHAs speak. Real speech is measured on a small set (Wispr Flow and the browser mic); a pilot must measure it at scale.
 - **Speech recognition depends on the browser** and needs a connection. Chrome and Edge listen in Hindi, Marathi and English; other browsers can type.
 - **The village on the nurse's board is a made-up sample.** Each browser sees the sample village plus its own saves. A pilot adds a nurse login.

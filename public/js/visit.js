@@ -30,7 +30,8 @@ let flags = [];
 let doubts = {};         // key -> { field, heard, say_en, ... }
 let unread = [];         // body-related words the reader could not place: [{ u, text }]
 let refused = false;
-let carryText = null;     // a sentence about the next visit, said while the phone asked to save this one      // the family said they will not go: saved with the referral, so the nurse follows up today
+let carryText = null;
+let bpTop = null;         // the top BP number said on its own, waiting for the bottom one     // a sentence about the next visit, said while the phone asked to save this one      // the family said they will not go: saved with the referral, so the nurse follows up today
 let corrected = new Set(); // fields she corrected by voice ("nahi nahi, 37"), sent so the server ignores the old value
 let cross = [];          // the other patient's signs heard in this visit (the mother in a baby's visit, the baby after birth): [{ who, type, text, flags }]
 let spoken = new Set();  // alert codes already said out loud
@@ -74,6 +75,7 @@ const LINES = {
   urgentSaveTip: { en: "If you need to leave now, say save; the other questions can wait.", hi: "अभी जाना हो तो 'सेव करो' बोलिए, बाकी सवाल बाद में।", mr: "आत्ता निघायचं असेल तर 'जतन करा' म्हणा, बाकी प्रश्न नंतर." },
   refusedSay: { en: "Tell the family: the 108 ambulance is free, and this sign can take the baby's or mother's life. Please go today. I am telling the nurse now.", hi: "परिवार को बताइए: 108 एम्बुलेंस मुफ़्त है, और यह लक्षण जान ले सकता है। आज ही अस्पताल जाइए। मैं नर्स को अभी बता रही हूँ।", mr: "घरच्यांना सांगा: 108 रुग्णवाहिका मोफत आहे, आणि हे लक्षण जीव घेऊ शकतं. आजच दवाखान्यात जा. मी नर्सला आत्ता कळवते." },
   emptyVisit: { en: "Nothing is recorded yet. First say the weight, a reading or a sign.", hi: "अभी कुछ दर्ज नहीं हुआ। पहले वज़न, कोई माप या लक्षण बोलिए।", mr: "अजून काहीच नोंदलं नाही. आधी वजन, एखादं माप किंवा लक्षण सांगा." },
+  refusedToday: { en: "Tell the family: the PHC visit today is free under the government scheme (JSSK), and the nurse can see the baby or mother early. I am telling the nurse now.", hi: "परिवार को बताइए: आज पीएचसी जाना मुफ़्त है (सरकारी योजना, जेएसएसके), और नर्स जल्दी देख लेंगी। मैं नर्स को अभी बता रही हूँ।", mr: "घरच्यांना सांगा: आज पीएचसीला जाणं मोफत आहे (सरकारी योजना, जेएसएसके), आणि नर्स लवकर तपासतील. मी नर्सला आत्ता कळवते." },
   urgentSave: { en: "The other questions can wait. Save and send to the nurse now?", hi: "बाकी सवाल बाद में। अभी सेव करके नर्स को भेजूँ?", mr: "बाकी प्रश्न नंतर. आत्ता जतन करून नर्सला पाठवू?" },
   restored: { en: "The visit is back.", hi: "विज़िट वापस आ गई।", mr: "भेट परत आली." },
   savedRefer: { en: "Visit saved. Referral sent to the nurse.", hi: "विज़िट सेव हो गई। नर्स को रेफरल भेज दिया।", mr: "भेट जतन झाली. नर्सला रेफरल पाठवला." },
@@ -179,6 +181,10 @@ const LANG_CMD = [["mr", W("(?:marathi|मराठी)(?: mein| में| madh
 function command(text) {
   const k0 = norm(text), k = strip(k0);
   const is = (name) => CORE[name].test(k) || CORE[name].test(k0);
+  // "हाँ एक मिनट देखती हूँ", "one second, let me check", "give me two minutes": she is busy, never a weight of 1 kg
+  if (k0.split(" ").length <= 7 && HOLD_ON.test(k0)) return "wait";
+  // "क्या?", "फिर से", "सुना नहीं", "pardon": say it again (checked before save, so "phir se" never saves)
+  if (k0.split(" ").length <= 5 && REPEAT_ASK.test(k0)) return "repeat";
   for (const name of ["save", "unchecked", "skip", "read", "stop", "fresh", "undo", "wait", "repeat", "help"]) {
     if (is(name)) return name;
     const words = k.split(" ");
@@ -191,7 +197,7 @@ function command(text) {
   // "त्या नाही म्हणतात तरी नर्सला कळवा": "tell the nurse" anywhere in a short sentence is save and send
   if (k0.split(" ").length <= 10 && /(नर्सला कळवा|नर्सला सांगा|नर्स को बता|narsala kalva|nursela kalva|nurse ko bata|tell the nurse)/.test(k0)) return "save";
   // "वजन नहीं किया मशीन खराब है": not done, anywhere in a short sentence
-  if (k0.split(" ").length <= 9 && /(नहीं किया|नही किया|नहीं लिया|नही लिया|nahi kiya|nahi liya|मशीन (खराब|ख़राब)|machine kharab|केलं नाही|घेतलं नाही|kela nahi|ghetla nahi|नंतर सांगते|बाद में बताती|baad mein batati|nantar sangte)/.test(k0) && !numbersIn(k0).length) return /नंतर सांगते|बाद में बताती|baad mein batati|nantar sangte/.test(k0) ? "skip" : "unchecked";
+  if (k0.split(" ").length <= 9 && /(नहीं किया|नही किया|नहीं लिया|नही लिया|nahi kiya|nahi liya|मशीन (खराब|ख़राब)|machine kharab|मशीन नहीं|मशीन नाही|machine nahi|no (bp )?machine|घेतला नाही|घेतलं नाही|not taken|didn.?t take|केलं नाही|घेतलं नाही|kela nahi|ghetla nahi|नंतर सांगते|बाद में बताती|baad mein batati|nantar sangte)/.test(k0) && !numbersIn(k0).length) return /नंतर सांगते|बाद में बताती|baad mein batati|nantar sangte/.test(k0) ? "skip" : "unchecked";
   // a reply the reader can read ("बच्चा हिल नहीं रहा", "khoon nahi", "baby not feeding") is content, never a bare yes or no
   if (saysSomething(text)) return null;
   if (is("yes") || (!k && /^(ji|jee|जी|ok|okay|theek hai|thik hai|ठीक है)$/.test(k0))) return "yes";
@@ -219,6 +225,11 @@ const SWITCH_SAVE = {
 };
 // the family says they will not go to the hospital
 const REFUSE = /(नाही म्हणतात|नहीं मान रहे|मानत नाहीत|nahi maan rahe|nahi mhantat|मना करत|ऐकत नाहीत|नहीं सुन रहे|नाही जाणार|जाणार नाही|नहीं जाएंगे|नहीं जायेंगे|नहीं जाएँगे|नही जाएंगे|नहीं ले जाएंगे|nahi jayenge|nahi jaenge|nahi janar|janar nahi|नको दवाखाना|दवाखान्यात नको|अस्पताल नहीं|hospital nahi|won't go|will not go|not going to (the )?hospital|refuse|मना कर|नकार)/;
+const HOLD_ON = /((^|\s)(ek|one|1|do|two|2|एक|दो) (minute|min|minat|second|sec|seconds|minutes|मिनट|मिनिट|मिनिटं|सेकंड|सेकंद|पल)\b|just a (sec|second|minute)|let me (check|see)|give me (a|one|two|a few) (sec|second|minute|minutes)|hold on|dekhti hoon|dekhti hu|देखती हूँ|देखती हूं|देखते हैं|baghte|बघते|बघू)/;
+const REPEAT_ASK = /^(क्या|क्या\?|kya|kya\?|फिर से|phir se|दोबारा|dobara|एक बार और|ek baar aur|सुना नहीं|suna nahi|आपने क्या कहा|aapne kya kaha|क्या कहा|काय|kay|परत सांगा|parat sanga|पुन्हा सांगा|punha sanga|pardon|sorry\?|say again|what\?|what did you say|come again)\??$/;
+// a refusal is about going: the hospital, 108, the doctor, or going itself (never "the baby refuses milk")
+const REFUSE_ABOUT = /(दवाखान|अस्पताल|हॉस्पिटल|hospital|aspatal|davakhan|108|एक सौ आठ|डॉक्टर|doctor|phc|पीएचसी|fru|जाणार|जाएंगे|जायेंगे|ले जाएंगे|jayenge|jaenge|janar|go|going|नही म्हणतात|नाही म्हणतात|नहीं मान|मानत नाहीत|maan rahe|mhantat|ऐकत नाहीत|नहीं सुन)/;
+const FEED_WORD = /(दूध|doodh|dudh|feed|स्तन|stan|पीने|प्यायला|pine|pyayla|पीता|पितं)/;
 // talk to the family during a visit, never an answer: ignored quietly instead of "didn't catch that"
 const CHATTER = /(टीव्ही|टीवी|\btv\b|t v|बंद कर|band kar|बसा|बैठो|बैठिए|baitho|basa|चहा|चाय|chai|chaha|पाणी द्या|पानी (दो|लाओ|ला)|इकडे ये|इधर आ|idhar aa|ikade ye|फोन आला|फोन आया|phone aaya|बाहेर गेले|बाहर गए|दार लाव|दरवाज़ा|darwaza|आवाज कमी|आवाज़ कम|awaaz kam|मुलांना|बच्चों को (बाहर|चुप)|शांत बसा|चुप रहो|chup raho)/;
 const NEG_WORD = /^(nahi|nahin|nai|नहीं|नही|नाही|no|not|nope|ajibat|अजिबात|never|kabhi|कभी)$/;
@@ -233,7 +244,7 @@ function saysSomething(text) {
   } catch { return false; }
 }
 // a corrected value said on its own: "nahi nahi, 37.8"
-const CORRECTION = /^(nahi nahi|nahin nahin|नहीं नहीं|नही नही|नाही नाही|no no|sorry|सॉरी|maaf|galat|गलत|galti|चूक|chuk|चुकलं|chukla|wrong|not that|i mean)(?=\s|,|$)/i;
+const CORRECTION = /^(माफ़ कीजिए|माफ कीजिए|माफ़|माफ|maaf kijiye|nahi nahi|nahin nahin|नहीं नहीं|नही नही|नाही नाही|no no|sorry|सॉरी|maaf|galat|गलत|galti|चूक|chuk|चुकलं|chukla|wrong|not that|i mean)(?=\s|,|$)/i;
 // words that say which field a number belongs to
 const FIELD_WORD = /(wajan|vajan|vazan|weight|gram|kilo|\bkg\b|temp|taap|tap|bukhar|fever|degree|\bbp\b|saans|shwas|breath|\bhb\b|haemo|hemo|\bpad|\bdin\b|divas|\bday|hafte|week|mahin|month|वज|ग्राम|किलो|ताप|बुखार|डिग्री|बीपी|साँस|सांस|श्वास|हीमो|हिमो|पैड|पॅड|दिन|दिवस|हफ्त|आठवड|महिन|महीन)/i;
 // a name with brackets, '=', digits or more than 3 words is not a name
@@ -527,7 +538,7 @@ function notedSigns() {
   return Object.entries(record.symptoms || {}).filter(([k, v]) => v === true && !(symptomFlag(k) && fired.has(symptomFlag(k)))).map(([code]) => ({ code, label_en: symLabel(code) }));
 }
 // the one big line the alert leads with comes from the rule's own urgent field (bigLine, in ask.js)
-const stampHTML = (refer, press = true) => refer.some(isUrgent) ? `<span class="stamp urgent ${press ? "press" : ""}">GO NOW · 108</span>` : `<span class="stamp ${press ? "press" : ""}">REFER TODAY</span>`;
+const stampHTML = (refer, press = true) => refer.length && refer.every((f) => f.quiet) ? `<span class="stamp ${press ? "press" : ""}">STAY WITH HER · 14416</span>` : refer.some(isUrgent) ? `<span class="stamp urgent ${press ? "press" : ""}">GO NOW · 108</span>` : `<span class="stamp ${press ? "press" : ""}">REFER TODAY</span>`;
 const whyBox = (f) => `<details class="why"><summary>Why</summary><p>${esc(f.why)}${f.from === "transcript" ? " (heard in what was said; check it)" : ""} <span class="src">Source: ${esc(f.source)} · rule id: ${esc(f.code)}</span></p></details>`;
 const hearBtn = (what, label = "Hear it again", en = null) => `<button class="hear" type="button" data-hear="${what}" aria-label="${esc(label)}">${ICON.speaker}<span>${esc(label)}${en && en !== label ? `<small class="en-gloss">${esc(en)}</small>` : ""}</span></button>`;
 /** A screen word in her language with the English under it (hi/mr only). */
@@ -623,6 +634,7 @@ function render() {
     html += `<div class="alert refer ${refer.some(isUrgent) ? "urgent" : ""}" id="alert-refer" tabindex="-1" aria-label="${esc(title)}"><div class="alert-head"><h3 class="sr">${esc(title)}</h3>${FLAG_IC}${stampHTML(refer)}<span class="alert-n">${refer.length} reason${refer.length > 1 ? "s" : ""}</span></div>
       ${referHTML(groups, { ...alertRoman(groups), title, hear: hearBtn("refer", t("hearAgain"), LANG === "en" ? null : tEn("hearAgain")) })}<div class="alert-why">${reasons.map((r) => `<span>${esc(r)}</span>`).join("")}${src ? `<em class="alert-src">Source <b>${esc(src)}</b></em>` : ""}</div></div>`;
   }
+  if (refused && !saved) html += `<div class="alert refused-strip" role="status"><p><b>Family said no.</b> 108 is free; the nurse is told now and follows up today.</p></div>`;
   if (watch.length) {
     html += `<div class="alert watch"><h3>${refer.length ? "Also watch" : "No danger sign, but watch"}</h3><ul>${watch.map((f) => `<li><b>${esc(f.title)}.</b> ${refer.length ? "Tell the hospital team too, and follow it up after the hospital visit." : esc(f.action)}${whyBox(f)}</li>`).join("")}</ul>${hearBtn("watch", t("hearAgain"))}</div>`;
   }
@@ -631,6 +643,13 @@ function render() {
     const who = c.who === "mother" ? "the mother" : "the baby";
     const way = R.firstAid(c.flags), go = cr.some(isUrgent);
     const call = go ? `<a class="btn call" href="tel:108"><span>Call 108<small class="en-line">free ambulance</small></span></a>` : "";
+    if (cr.length) {
+      const cg = groupAlerts(cr, c.type, R.groupFlags);
+      const ctitle = `For ${who}: ${cr[0].title}`;
+      html += `<div class="alert refer cross ${go ? "urgent" : ""}" aria-label="${esc(ctitle)}"><div class="alert-head"><h3 class="sr">${esc(ctitle)}</h3>${FLAG_IC}${stampHTML(cr)}<span class="who">${c.who === "mother" ? "Mother" : "Baby"}</span></div>
+        ${referHTML(cg, { ...alertRoman(cg), title: ctitle })}<p class="faint cross-note">Heard: “${esc(romanize(c.text))}”. This is ${who}'s sign, so it is kept out of this record and sent to the nurse.</p></div>`;
+      continue;
+    }
     html += `<div class="alert ${cr.length ? "refer" : "watch"} cross"><h3>For ${who}: ${cr.length ? (go ? "go now · 108" : "refer today") : "watch"}</h3><ul>${c.flags.map((f) => `<li><b>${esc(f.title)}.</b> ${esc(f.action)}</li>`).join("")}</ul>${way ? `<p><b>On the way:</b> ${esc(way)}</p>` : ""}${call}<p class="faint">Heard: “${esc(romanize(c.text))}”. This is ${who}'s sign, so it is kept out of this record and sent to the nurse.</p></div>`;
   }
   if (noted.length || unread.length) {
@@ -654,8 +673,10 @@ function render() {
   const ask = $("#ask");
   const q = !saved && utter.length ? nextQuestion() : null;
   if (pending) {
-    ask.hidden = false; ask.className = "v-ask confirm";
-    const body = pending.kind === "save"
+    ask.hidden = false; ask.className = `v-ask confirm${pending.urgentOffer ? " urgent" : ""}`;
+    const body = pending.kind === "save" && pending.urgentOffer
+      ? ["Go now · danger found", "Save and send to the nurse now? The other questions can wait.", `Say "haan" to send now, or keep going with the visit.`, `${ICON.tick}Send now`, "Keep going"]
+      : pending.kind === "save"
       ? [`Before saving`, pending.missing ? `Still missing: ${pending.missingEn}. Save anyway?` : pending.needName ? "Save without a name?" : "Save this visit?", pending.missing ? `Say "haan" to save now, or "nahi" to answer them.` : pending.needName ? `Say the name, or "haan" to save without it.` : `Say "haan" or "nahi", or tap.`, `${ICON.tick}${t("yesSave")}`, t("no")]
       : pending.kind === "confirmBack"
         ? ["Check the change", `${pending.labelEn}: is that right?`, `Say "haan", or "nahi" to say it again.`, `${ICON.tick}Yes`, "No, say again"]
@@ -817,7 +838,7 @@ function apply(text, via, prefix = "", set = null, display = null) {
 /** Re-read every utterance (after the visit type changed). */
 function rebuild() {
   const old = utter;
-  utter = []; record = { type: TYPE }; evidence = {}; doubts = {}; unread = []; cross = []; corrected = new Set(); refused = false;
+  utter = []; record = { type: TYPE }; evidence = {}; doubts = {}; unread = []; cross = []; corrected = new Set(); refused = false; bpTop = null;
   for (const u of old) apply(u.read || u.text, u.via, u.prefix, u.set, u.read ? u.text : null);
   flags = check();
 }
@@ -905,6 +926,9 @@ function answerYesNo(q, yes, text, via) {
     else if (yes && d.field === "temp" && nums.length) { const v = nums[0]; if (v >= 30 && v <= 44) set = { temp_c: v }; else if (v >= 90 && v <= 110) set = { temp_f: v, temp_c: Math.round(((v - 32) * 5 / 9) * 10) / 10 }; }
     else if (yes && nums.length && FIELD[d.field]) set = { [d.field]: nums[0] };
     if (set) { const ch = apply(text, via, "", set); delete doubts[doubtKey(d)]; return [...ch, "doubt-ok"]; }
+    // a second "nahi" (no machine, not taken) closes it as not checked, instead of asking for the number forever
+    if (!yes && d.reasked) { delete doubts[doubtKey(d)]; notChecked.add(DOUBT_FIELD[d.field] || d.field); utter.push({ text, via, prefix: "", set: {} }); say(L(LINES.notChecked)); return ["unchecked"]; }
+    d.reasked = true;
     utter.push({ text, via, prefix: "", set: {} }); say(L(LINES.number)); return ["followup"];
   }
   if (q.field === "danger") {
@@ -930,8 +954,10 @@ function answerName(text, via) {
   }
   return apply(text, via);
 }
+const DOUBT_FIELD = { bp: "bp_sys", temp: "temp_c", weight: "weight_g" };
 function skipQuestion(q, unchecked) {
-  if (q.doubt) skipped.add("doubt:" + (q.code ? `severity:${q.code}` : q.field));
+  // skipping a half-heard value also leaves its field ("BP heard, no numbers" + "chhodo" never comes back as "BP kitna hai?")
+  if (q.doubt) { skipped.add("doubt:" + (q.code ? `severity:${q.code}` : q.field)); if (!q.code) { const f = DOUBT_FIELD[q.field] || q.field; (unchecked ? notChecked : skipped).add(f); delete doubts[q.field]; } }
   else if (unchecked) notChecked.add(q.field === "danger" ? q.key : q.field); else skipped.add(q.field === "danger" ? q.key : q.field);
   if (count && count.key === q.key) stopCount();
   stopHold();
@@ -999,11 +1025,11 @@ function take(text, via = "voice") {
   text = String(text || "").trim();
   if (!text) return;
   // the family refuses the hospital: one line she can use, and the nurse is told (never ignored)
-  if (!saved && !refused && REFUSE.test(norm(text)) && (flags.some((f) => f.severity === "refer_now") || cross.some((c) => c.flags.some((f) => f.severity === "refer_now")))) {
+  if (!saved && !refused && REFUSE.test(norm(text)) && REFUSE_ABOUT.test(norm(text)) && !FEED_WORD.test(norm(text)) && (flags.some((f) => f.severity === "refer_now") || cross.some((c) => c.flags.some((f) => f.severity === "refer_now")))) {
     refused = true; utter.push({ text, via, prefix: "", set: {} });
     if (pending?.urgentOffer) pending = null;
     logHeard("refused", text, "family refused the referral");
-    say(L(LINES.refusedSay), { now: true }).then(() => { if (!saved) offerUrgentSave(true); });
+    say(L(flags.some(isUrgent) || cross.some((c) => c.flags.some(isUrgent)) ? LINES.refusedSay : LINES.refusedToday), { now: true }).then(() => { if (!saved) offerUrgentSave(true); });
     render(); return;
   }
   const cmd = command(text);
@@ -1013,6 +1039,10 @@ function take(text, via = "voice") {
   // a pending "save?", "clear?", "temperature 37?" or "…, theek?" is answered first
   if (pending) {
     if (cmd === "yes" || (pending.kind === "save" && cmd === "save")) return confirmPending(true);
+    if (pending.kind === "confirmBack" && numbersIn(text).length && /^(no|nahi|nahin|नहीं|नही|नाही|nai|not)\b/i.test(norm(text))) {
+      const f = pending.fields?.[0];
+      if (f && ANCHOR[f]) { const keep = pending; pending = null; const ch = apply(text.replace(/^\S+[\s,]*/, ""), via, ANCHOR[f] + " ", null, text); flags = check(); if (ch.includes(f) || ch.some((c) => c.startsWith(f.split("_")[0]))) { speakBack([f]); render(); afterTurn(); return; } pending = keep; }
+    }
     if (cmd === "no") return confirmPending(false);
     if (pending.kind === "save" && pending.needName && !cmd) {
       // she said the name in answer to "save without a name?"
@@ -1058,13 +1088,23 @@ function take(text, via = "voice") {
   }
   if (cmd?.startsWith("lang:")) { const l = cmd.slice(5); setLang(l); say(LANG_SET[l], { now: true, lang: l }).then(() => { if (session) restartSession(); }); return; }
 
-  const q = asking || (followUp ? nextQuestion() : null);
+  let q = asking || (followUp ? nextQuestion() : null);
+  // a bare number with no question open ("68" said after another answer): it belongs to the numeric question still open, breaths first
+  if (!q && !cmd && utter.length && norm(text).split(" ").length <= 2 && numbersIn(text).length === 1) {
+    const order = ["resp_rate", "temp_c", "weight_g", "hb", "pads", "day", "weeks"];
+    const open = missing().filter((r) => order.includes(r[0])).sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0]))[0];
+    if (open) { const prev = nextQuestion(); q = prev && prev.field === open[0] ? prev : { key: rowKey(open), field: open[0], fields: fieldsOf(open), prefix: open[1] || ANCHOR[open[0]] || "", q: open[2], yesno: false, timed: 0 }; asking = q; logHeard("read", text, `bare number: taken as ${open[0]}`); }
+  }
   // "today or from the card?": answered in her words ("कार्ड वर", "कार्डवर लिहिलेलं", "आज घेतला", "aaj liya")
   if (q && /_source$/.test(q.field) && !cmd) {
     const k = norm(text);
     const v = /(कार्ड|card|kard|लिहिल|लिखा|likha|lihil|पुराना|मागच|पिछल|pichl|magch)/.test(k) ? "card" : /(आज|aaj|\baj\b|today|अभी|abhi|आत्ता|aatta|घेतला|घेतलं|ghetla|लिया|liya|तपासल|tapasl|जाँच|जांच|jaanch|jaanch|naapa|नापा|मोजल|mojl)/.test(k) ? "today" : null;
     if (v) {
-      record[q.field] = v; delete doubts[q.field]; utter.push({ text, via, prefix: "", set: { [q.field]: v } });
+      record[q.field] = v; delete doubts[q.field];
+      // anything else said in the same reply ("aaj liya, aur bahut tez sar dard hai") is read too
+      const rest = U.understand(text, TYPE).record || {};
+      if (Object.keys(rest).some((f) => f !== "type" && f !== "name")) apply(text, via, "", null); else utter.push({ text, via, prefix: "", set: { [q.field]: v } });
+      record[q.field] = v;
       retries = 0; asking = null; flags = check(); logHeard("read", text, `${q.field}: ${v}`);
       speakNewDangers(); render(); afterTurn(); return;
     }
@@ -1090,6 +1130,21 @@ function take(text, via = "voice") {
     // but only when the words alone don't already fill that field
     const words = norm(text).split(" ").length;
     let prefix = "";
+    // BP said one number at a time: "140" … "नब्बे" (top, then bottom)
+    if (q?.field === "bp_sys" && !corr) {
+      const ns = numbersIn(readText).map((x) => (typeof x === "object" ? Number(x.value) : Number(x))).filter((n) => Number.isFinite(n));
+      if (ns.length === 1 && bpTop == null && ns[0] >= 70 && ns[0] <= 250) {
+        bpTop = ns[0]; utter.push({ text, via, prefix: "", set: {} }); logHeard("read", text, `BP top ${bpTop}, waiting for the bottom`);
+        say(L({ hi: "और नीचे वाला?", mr: "आणि खालचा?", en: "And the lower number?" }), { now: true }).then(() => { if (asking?.field === "bp_sys") openAnswerMic(asking); });
+        render(); return;
+      }
+      if (ns.length === 1 && bpTop != null && ns[0] >= 40 && ns[0] <= 140) {
+        const top = bpTop; bpTop = null;
+        changed = apply(readText, via, "", { bp_sys: top, bp_dia: ns[0] }, display);
+        flags = check(); speakNewDangers(); if (!flags.some((f) => f.severity === "refer_now")) say(L({ hi: `बीपी ${top} बटा ${ns[0]}।`, mr: `बीपी ${top} बाय ${ns[0]}.`, en: `BP ${top} over ${ns[0]}.` }));
+        asking = null; render(); afterTurn(); return;
+      }
+    }
     const birthQ = q?.field === "birth_weight_g";
     if (q && q.prefix && (words <= 5 || birthQ) && !corr) { let dry = {}; try { dry = understand(readText, TYPE).record || {}; } catch {} if (!q.fields.some((f) => dry[f] != null)) prefix = q.prefix + " "; }
     const todayWeight = record.weight_g;
@@ -1363,7 +1418,7 @@ function restartSession() {
 }
 $("#mic").addEventListener("click", () => {
   const tellDraft = banner?.draft && !utter.length && !banner.told;
-  if (tellDraft) { banner.told = true; startListening("visit"); setTimeout(() => say(L(LINES.draftBack), { now: true }), 60); return; }
+  if (tellDraft) { banner.told = true; startListening("visit"); setTimeout(() => { if (!utter.length && lastCleared) say(L(LINES.draftBack), { now: true }); }, 60); return; }
   // a tap while the phone is talking means "stop, I'm speaking"
   if (spokenNow.speaking) { quiet(); if (session) { session.resume?.(); return; } return startListening(asking ? "answer" : "visit"); }
   startListening("visit");
@@ -1409,7 +1464,7 @@ function readBackText({ short = false } = {}) {
     : watch.length && (dangerOpen() || notChecked.has("danger")) ? { hi: `ख़तरे के लक्षण अभी नहीं पूछे। ध्यान रखें: ${names}।`, mr: `धोक्याची लक्षणे अजून विचारली नाहीत. लक्ष ठेवा: ${names}.`, en: `Danger signs not checked yet. Watch: ${names}.` }
     : watch.length ? { hi: `ख़तरा नहीं, पर ध्यान रखें: ${names}।`, mr: `धोका नाही, पण लक्ष ठेवा: ${names}.`, en: `No danger, but watch: ${names}.` }
     : dangerOpen()
-      ? { hi: "अब तक बताए में ख़तरे का कोई लक्षण नहीं।", mr: "आतापर्यंत सांगितलेल्यात धोक्याचं लक्षण नाही.", en: "No danger sign in what was said so far." }
+      ? { hi: "ख़तरे के लक्षण अभी नहीं पूछे।", mr: "धोक्याची लक्षणे अजून विचारली नाहीत.", en: "Danger signs not checked yet." }
       : { hi: "ख़तरे का कोई लक्षण नहीं।", mr: "धोक्याचं लक्षण नाही.", en: "No danger signs." };
   const sep = LANG === "hi" ? "। " : ". ";
   const tail = refer.length && watch.length ? " " + watchTail() : "";
@@ -1432,7 +1487,7 @@ $("#readback").addEventListener("click", readBack);
 
 function askSave() {
   if (saved) { say(L(LINES.alreadySaved), { now: true }); return; }
-  if (!utter.length) return;
+  if (!utter.length) { say(L(LINES.emptyVisit), { now: true }).then(() => { if (!session && micState.granted) startListening("visit"); }); return; }
   // nothing recorded yet: say so at once, instead of asking "save anyway?" and then refusing
   if (countFields(record) === 0 && !cross.some((c) => c.flags.length)) { say(L(LINES.emptyVisit), { now: true }).then(() => { if (!session && micState.granted) startListening("visit"); }); return; }
   pending = { kind: "save", needName: !record.name && !notChecked.has("name") }; asking = null;
@@ -1585,14 +1640,14 @@ function savedBox(v, { queued = false } = {}) {
     <table>${rows.map(([l, x]) => `<tr><th>${esc(l)}</th><td>${esc(x)}</td></tr>`).join("")}${yes.length ? `<tr><th>Signs present</th><td>${esc(yes.join(", "))}</td></tr>` : ""}${no.length ? `<tr><th>Checked, not present</th><td>${esc(no.join(", "))}</td></tr>` : ""}${unchecked.length ? `<tr><th>Not checked</th><td>${esc(unchecked.join(", "))}</td></tr>` : ""}${notAsked.length ? `<tr><th>Not asked</th><td>${esc(notAsked.join(", "))}</td></tr>` : ""}<tr><th>Result</th><td>${refer.length ? stampHTML(refer, false).replace('class="stamp', 'class="stamp small-stamp') : v.flags.length ? (dangerOpen() || notChecked.has("danger") ? "Watch · danger signs not checked" : "Watch") : dangerOpen() || notChecked.has("danger") ? "Danger signs not checked" : "No danger signs"}</td></tr></table></div>
     ${heard.length ? `<p class="alert watch" style="margin:0"><b>${heard.some((f) => f.conflict) ? "Said in the visit, but the record disagrees (the nurse will check):" : "Also heard in what was said:"}</b> ${esc(heard.map((f) => f.title).join(", "))}. The nurse will see this on the slip.</p>` : ""}
     <div class="saved-links">${refer.length && !queued ? `<a class="btn refer" href="/slip/${esc(v.id)}">Open the referral slip</a>` : ""}${refer.length ? `<a class="btn ghost call" href="tel:108">Call 108</a>` : ""}${queued ? "" : `<a class="btn ghost" href="/anm">See it on the nurse's board</a>`}</div>
-    <p class="faint" id="saved-note" style="margin:0">${queued ? "Saved on this phone. It will be sent to the nurse when there is signal." : `Saved to the register${refer.length ? " and sent to the nurse's board as an open referral" : ""}. ${v.via === "voice" ? (utter.some((u) => u.via === "dictated") ? "Dictated (Wispr Flow or the keyboard's mic)." : "Recorded by voice.") : utter.some((u) => u.via === "example") ? "From a sample visit." : "Typed."}`}</p></div>`;
+    <p class="faint" id="saved-note" style="margin:0">${queued ? "Saved on this phone. It will be sent to the nurse when there is signal." : `Saved to the register${refer.length ? (refused ? " and sent to the nurse as refused by the family: she follows up today" : " and sent to the nurse's board as an open referral") : ""}. ${v.via === "voice" ? (utter.some((u) => u.via === "dictated") ? "Dictated (Wispr Flow or the keyboard's mic)." : "Recorded by voice.") : utter.some((u) => u.via === "example") ? "From a sample visit." : "Typed."}`}</p></div>`;
 }
 async function save() {
   if (!utter.length || saving || saved) return;
   quiet();
   if (count) stopCount();
   if (session) { session.byUser = true; session.noFollow = true; session.stop(); }
-  saving = true; pending = null;
+  saving = true; pending = null; setStatus("Sending to the nurse…", "wait");
   const btn = $("#save"); btn.disabled = true; $("#save [data-ui]").textContent = t("saving");
   record.type = TYPE;
   const body = { type: TYPE, record: JSON.parse(JSON.stringify(record)), corrected: [...corrected], ...(refused ? { refused: true } : {}), others: cross.filter((c) => c.flags.length).map((c) => ({ who: c.who, text: c.text, codes: c.flags.map((f) => f.code) })), said: utter.filter((u) => !u.chatter).map((u) => u.text), lang: LANG, via: utter.every((u) => u.via !== "voice" && u.via !== "dictated") ? "typed" : "voice" };
@@ -1671,7 +1726,7 @@ function speakBack(fields) {
 function snapshot() { return JSON.parse(JSON.stringify({ TYPE, utter, record, evidence, doubts, unread, cross, spoken: [...spoken], skipped: [...skipped], notChecked: [...notChecked] })); }
 function resetVisit() {
   clearTimeout(turnTimer); stopCount();
-  utter = []; record = { type: TYPE }; evidence = {}; flags = []; doubts = {}; unread = []; cross = []; corrected = new Set(); refused = false; spoken = new Set(); asked = new Map(); skipped = new Set(); notChecked = new Set();
+  utter = []; record = { type: TYPE }; evidence = {}; flags = []; doubts = {}; unread = []; cross = []; corrected = new Set(); refused = false; bpTop = null; spoken = new Set(); asked = new Map(); skipped = new Set(); notChecked = new Set();
   asking = null; followUp = null; pending = null; retries = 0; lastFilled = new Set(); saved = null; offerSave = false; lastError = null; toldTapToAnswer = false;
   stopHold(); stopAsking = false; lastBas = 0; shownRefer = new Set();
   if (banner?.kind !== "person") banner = null;
@@ -1800,6 +1855,9 @@ function warmLines() { try { warmVoice([...(R.urgentLines ? R.urgentLines(TYPE, 
 document.querySelectorAll("[data-lang], [data-type]").forEach((b) => b.addEventListener("click", () => setTimeout(warmLines, 50)));
 // a visit left unsaved by a reload or a closed tab (within 3 hours) can be brought back with "wapas" or Undo
 { const d = store.get("gb-draft"); if (d && d.snap?.utter?.length && Date.now() - d.at < 3 * 3600_000 && !params.get("say") && params.get("example") !== "1") { lastCleared = d.snap; banner = { kind: "cleared", draft: true }; render(); } }
+// the app is ready: a tap made while it was loading starts the mic now
+window.__gbReady = true; try { window.__earlyTapOff?.(); } catch {}
+if (window.__earlyTap) { window.__earlyTap = false; setTimeout(() => { if (!session) startListening("visit"); }, 50); }
 // open without signal next time: the visit page and its scripts are kept by a small service worker
 if ("serviceWorker" in navigator && !window.__GB_TIMING && location.protocol !== "file:") addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
 // ?debug=1: a small panel listing what the recogniser heard and what happened to it

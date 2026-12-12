@@ -1,7 +1,7 @@
 {
- "run_at": "2026-11-27T12:25:55.659Z",
+ "run_at": "2026-12-12T16:55:01.981Z",
  "set": "vignettes2",
- "ruleset": "mohfw-2026.6",
+ "ruleset": "mohfw-2026.8",
  "items": 40,
  "refer": {
   "positives": 27,
@@ -75,6 +75,7 @@
    ],
    "record": {
     "type": "newborn",
+    "name": "Piya",
     "feeding": "none"
    },
    "agree": true
@@ -260,7 +261,6 @@
    ],
    "record": {
     "type": "newborn",
-    "name": "Ajubaju",
     "feeding": "good",
     "symptoms": {
      "cord_pus": true,
@@ -315,7 +315,6 @@
    ],
    "record": {
     "type": "newborn",
-    "name": "Doing",
     "weight_g": 2400,
     "day": 14,
     "feeding": "good",
@@ -338,6 +337,7 @@
    ],
    "record": {
     "type": "anc",
+    "month": 7,
     "symptoms": {
      "bleeding": true
     }

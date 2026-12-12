@@ -494,7 +494,9 @@ test("r4: general patterns", () => {
   assert.equal(rec("baby has fast breathing and grunting", "newborn").symptoms.difficulty_breathing, true);
   assert.equal(rec("saans tez chal rahi hai", "newborn").symptoms.difficulty_breathing, true);
   assert.equal(rec("breathing fast counted 72 in one min", "newborn").symptoms?.difficulty_breathing, undefined, "a count is the sign");
-  assert.equal(rec("baby ki naabhi se khoon aa raha hai", "newborn").symptoms.cord_pus, true);
+  // blood alone from the navel is cord bleeding (go now), not an infected cord (clinical round 4, Dec 12)
+  assert.equal(rec("baby ki naabhi se khoon aa raha hai", "newborn").symptoms.cord_bleeding, true);
+  assert.equal(rec("baby ki naabhi se khoon aa raha hai", "newborn").symptoms.cord_pus, undefined);
   assert.equal(rec("khoon ke thakke aa rahe hain", "pnc").symptoms.heavy_bleeding, true);
   assert.equal(rec("she fainted twice", "pnc").symptoms.dizziness, true);
   assert.equal(rec("baby's lips are blue", "newborn").symptoms.cyanosis, true);
@@ -718,7 +720,7 @@ test("r8: everyday words for danger signs", () => {
 
 test("r8: false alarms gone (a cold, warm limbs, stomach pain without a severity word, known epilepsy)", () => {
   for (const s of ["baby ko thandi lag gayi hai", "baby ko sardi zukaam hai"]) {
-    assert.deepEqual(flags(s, "newborn"), [], s); assert.ok(read(s, "newborn").unread.length, `${s}: shown as Noted`);
+    assert.deepEqual(flags(s, "newborn"), [], s); assert.ok(read(s, "newborn").unread.length || noted(read(s, "newborn").record).length, `${s}: shown as Noted`); // a cold is the "cough" code now (noted), Dec 12
   }
   assert.deepEqual(flags("teesra din hai, bukhar nahi hai, doodh achhe se pee raha hai, haath pair garam hain", "newborn"), []);
   const plain = checkRecord(rec("pet mein dard hai", "anc"))[0];
@@ -732,7 +734,7 @@ test("r8: false alarms gone (a cold, warm limbs, stomach pain without a severity
 });
 
 test("r8: nothing with a body or harm word is silent", () => {
-  for (const [s, t] of [["pati ne maara, chot lagi hai", "pnc"], ["doodh nahi aa raha", "pnc"], ["baby ko sardi zukaam hai", "newborn"]]) assert.ok(read(s, t).unread.length, s);
+  for (const [s, t] of [["pati ne maara, chot lagi hai", "pnc"], ["doodh nahi aa raha", "pnc"], ["baby ko sardi zukaam hai", "newborn"]]) assert.ok(read(s, t).unread.length || noted(read(s, t).record).length, s);
 });
 
 test("r8 clinical: puerperal sepsis is urgent", () => {

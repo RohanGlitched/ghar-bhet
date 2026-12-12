@@ -62,6 +62,14 @@ function decorate(d) {
     if (q.length) fs.setAttribute("lang", "hi-Latn");
   }
 
+  // a flag's sub-label that only repeats the value ("Feeding less" over "Less") is dropped; the badge still says the level
+  for (const t of $$("#tiles .tile.flagged")) {
+    const why = t.querySelector(".freason"), v = t.querySelector(".fv .v")?.textContent.trim().toLowerCase();
+    if (!why) continue;
+    const w = why.textContent.trim().toLowerCase();
+    why.classList.toggle("is-echo", !!v && v.length > 1 && (w === v || new RegExp(`(^|\\s)${v.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}($|\\s)`).test(w)));
+  }
+
   // progress ticks and the sheet's tag
   const ticks = $("#ticks");
   if (ticks) {

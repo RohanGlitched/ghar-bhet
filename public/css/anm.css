@@ -328,7 +328,7 @@
 .embed .b-head { margin-bottom: 16px; }
 
 /* Best-UX R3: a stuck referral's rail is the colour of its badge; one toast at a time inside the phone-width demo frame */
-.fu:has(.pill.urgent)::before, .fu:has(.pill.refer)::before { background: var(--danger); }
+.fu:has(.pill.urgent)::before, .fu:has(.pill.refer)::before, .fu:has(.stamp)::before { background: var(--danger); }
 @media (max-width: 680px) { .embed .toasts { display: none; } }
 .col > .col + .fu-wrap:not([hidden]) { margin-top: 16px; }
 .ref-refused { margin: 6px 0 8px; padding: 8px 10px; border-radius: 8px; background: var(--danger-bg); color: var(--danger-ink); font-size: 13.5px; line-height: 1.45; }
@@ -346,3 +346,30 @@
 @media (max-width: 680px) {
   .b-wrap .vmap-stage text, .b-wrap .vmap-key, .b-wrap .vmap-key *, .b-wrap .ask-chips button, .b-wrap .stats, .b-wrap .stats *, .b-wrap .seen-line span { font-size: max(14px, 1em) !important; }
 }
+
+/* Best-UX R4: the stuck list wears the same go-now stamp as Open referrals; a refused referral that is
+   still open gets one line pointing back up; "Seen recently" opens flat, with no card inside a card */
+.fu .due-top { align-items: center; }
+.fu .stamp { flex: none; }
+.fu-also { font: inherit; text-align: left; cursor: pointer; width: 100%; min-height: 52px; display: flex; align-items: center; gap: 4px 10px; flex-wrap: wrap; padding: 10px 16px 10px 20px; position: relative; overflow: hidden; border-radius: 14px; border: 1px dashed var(--danger-line); background: var(--surface); color: var(--ink); transition: border-color .15s, background .15s; }
+.fu-also::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--danger); }
+.fu-also:hover { border-color: var(--danger); background: var(--danger-bg); }
+.fu-also b { font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
+.fu-also span { font-size: 13.5px; color: var(--danger-ink); }
+.fu-also em { margin-left: auto; font-style: normal; font-size: 13.5px; font-weight: 500; color: var(--ink-2); white-space: nowrap; }
+.fu-also em i { font-style: normal; display: inline-block; margin-left: 2px; color: var(--danger-ink); }
+.seen-line > .col { gap: 0; }
+.seen-line .ref { border: 0; border-top: 1px solid var(--line-2); border-radius: 0; background: none; padding: 12px 0 2px; overflow: visible; box-shadow: none; }
+.seen-line .ref::before { display: none; }
+.seen-line .ref-head { display: none; }
+.seen-line .ref > .faint { margin-top: 0 !important; }
+@media (max-width: 640px) {
+  .outcome { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .outcome .faint { grid-column: 1 / -1; margin: 0; }
+  .outcome button { min-height: 44px; padding: 0 10px; border-radius: 12px; line-height: 1.2; }
+  .fu-also { padding: 10px 14px 10px 17px; }
+  .fu-also { flex-wrap: nowrap; }
+  .fu-also b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fu-also span { display: none; }
+}
+#refs .ref { scroll-margin-top: 76px; }

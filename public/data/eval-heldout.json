@@ -1,14 +1,14 @@
 {
  "set": "heldout",
- "run_at": "2026-11-27T12:25:54.054Z",
- "ruleset": "mohfw-2026.6",
+ "run_at": "2026-12-12T16:54:58.547Z",
+ "ruleset": "mohfw-2026.8",
  "typed": {
   "mode": "typed",
   "items": 60,
   "fields": {
-   "gold": 291,
-   "predicted": 294,
-   "correct": 289,
+   "gold": 293,
+   "predicted": 296,
+   "correct": 291,
    "recall": 99.3,
    "precision": 98.3
   },
@@ -22,9 +22,9 @@
    "false_alarm_pct": 0
   },
   "flags": {
-   "gold": 92,
-   "predicted": 92,
-   "correct": 92,
+   "gold": 93,
+   "predicted": 93,
+   "correct": 93,
    "recall": 100,
    "precision": 100,
    "refer_now_recall": 100
@@ -67,11 +67,11 @@
     "precision": 100
    },
    "symptoms": {
-    "gold": 73,
-    "hit": 73,
-    "pred": 76,
+    "gold": 75,
+    "hit": 75,
+    "pred": 78,
     "recall": 100,
-    "precision": 96.1
+    "precision": 96.2
    },
    "temp_c": {
     "gold": 15,
@@ -370,9 +370,9 @@
   "mode": "auto",
   "items": 60,
   "fields": {
-   "gold": 291,
-   "predicted": 284,
-   "correct": 280,
+   "gold": 293,
+   "predicted": 286,
+   "correct": 282,
    "recall": 96.2,
    "precision": 98.6
   },
@@ -386,11 +386,11 @@
    "false_alarm_pct": 0
   },
   "flags": {
-   "gold": 92,
-   "predicted": 91,
-   "correct": 87,
+   "gold": 93,
+   "predicted": 92,
+   "correct": 88,
    "recall": 94.6,
-   "precision": 95.6,
+   "precision": 95.7,
    "refer_now_recall": 93.2
   },
   "exact_visits": 85,
@@ -431,11 +431,11 @@
     "precision": 100
    },
    "symptoms": {
-    "gold": 73,
-    "hit": 65,
-    "pred": 67,
-    "recall": 89,
-    "precision": 97
+    "gold": 75,
+    "hit": 67,
+    "pred": 69,
+    "recall": 89.3,
+    "precision": 97.1
    },
    "temp_c": {
     "gold": 15,

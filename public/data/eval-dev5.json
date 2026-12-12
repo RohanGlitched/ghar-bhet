@@ -1,7 +1,7 @@
 {
  "set": "dev5",
- "run_at": "2026-11-27T12:25:53.589Z",
- "ruleset": "mohfw-2026.6",
+ "run_at": "2026-12-12T16:54:57.823Z",
+ "ruleset": "mohfw-2026.8",
  "typed": {
   "mode": "typed",
   "items": 26,

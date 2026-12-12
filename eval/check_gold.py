@@ -59,7 +59,7 @@ SYMPTOMS = {
             "pallor",                                                              # v4
             "jaundice", "epigastric_pain",                                         # v5
             "self_harm",                                                           # v6
-            "vision_dark", "palpitations", "breathless_rest"},                     # v7 (Dec 12)
+            "vision_dark", "palpitations", "breathless_rest", "calf_pain"},        # v7 (Dec 12)
     "pnc": {"heavy_bleeding", "fever", "foul_discharge", "convulsions", "blurred_vision",
             "abnormal_speech", "breathless", "abdominal_pain", "burning_urine",
             "swelling_face_hands", "breast_problem", "dizziness",
@@ -92,7 +92,7 @@ SEVERITY = {
     "anc_dizziness": W, "anc_high_risk": W,
     "anc_high_fever": R, "anc_low_fever": W, "anc_preterm_labour": R, "anc_labour": R,
     "anc_malpresentation": R, "anc_anaemia_breathless": R, "anc_pallor": R, "anc_jaundice": R, "anc_pulse": R, "anc_self_harm": R,
-    "pnc_heavy_bleeding": R, "anc_low_bp": R, "pnc_low_bp": R, "anc_vision_danger": R, "pnc_vision_danger": R, "anc_breathless_rest": R, "nb_cord_bleeding": R, "pnc_severe_hypertension": R, "pnc_hypertension": R,
+    "pnc_heavy_bleeding": R, "anc_low_bp": R, "anc_calf_pain": R, "pnc_low_bp": R, "anc_vision_danger": R, "pnc_vision_danger": R, "anc_breathless_rest": R, "nb_cord_bleeding": R, "pnc_severe_hypertension": R, "pnc_hypertension": R,
     "pnc_severe_anaemia": R, "pnc_high_fever": R, "pnc_uti": R, "pnc_infection": R, "pnc_sepsis": R,
     "pnc_fever": R, "pnc_convulsions": R, "pnc_neuro": R, "pnc_headache": R,
     "pnc_breathless": R, "pnc_abdominal_pain": R, "pnc_swelling": R, "pnc_jaundice": R,
@@ -183,6 +183,8 @@ def compute_flags(r):
         out.add(f"{t}_vision_danger")
     if t == "anc" and (yes("breathless_rest") or (yes("breathless") and yes("palpitations"))):
         out.add("anc_breathless_rest")
+    if t == "anc" and yes("calf_pain"):
+        out.add("anc_calf_pain")
     if t == "newborn" and yes("cord_bleeding"):
         out.add("nb_cord_bleeding")
     if t == "anc":
@@ -322,7 +324,7 @@ def compute_flags(r):
             out.add("nb_fast_breathing")
         if (temp is not None and temp >= 37.5 - EPS) or yes("hot_to_touch"):
             out.add("nb_fever")
-        if (temp is not None and temp < 36 - EPS) or yes("cold_to_touch"):
+        if (temp is not None and temp < 36 - EPS) or (yes("cold_to_touch") and not (temp is not None and temp >= 36.5 - EPS)):
             out.add("nb_hypothermia")
         if temp is not None and 36 - EPS <= temp < 36.5 - EPS:
             out.add("nb_cool")

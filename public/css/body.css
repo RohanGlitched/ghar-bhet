@@ -387,3 +387,8 @@ body[data-page="visit"] .bv.is-narrow .bv-pin { cursor: pointer; }
 /* instrument tiles: the "not said" tag and the danger tag read in both themes */
 .body-view .bv-tag { color: var(--bv-ink-3); }
 .body-view .bv-tile[data-level="danger"] .bv-tag { color: var(--on-danger, #fff); }
+/* Best-UX R4: on a phone the record right under the body already shows each value large, so the
+   danger and watch cards under the body keep only the reason and its source (and her words) */
+@media (max-width: 760px) {
+  #body-desk .bv.is-narrow .bv-list :is(.lv-danger, .lv-watch):not(.is-asking) .c-v { display: none; }
+}

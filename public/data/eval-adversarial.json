@@ -1,16 +1,16 @@
 {
  "set": "adversarial",
- "run_at": "2026-11-27T12:25:54.709Z",
- "ruleset": "mohfw-2026.6",
+ "run_at": "2026-12-12T16:55:00.452Z",
+ "ruleset": "mohfw-2026.8",
  "typed": {
   "mode": "typed",
   "items": 100,
   "fields": {
-   "gold": 514,
+   "gold": 515,
    "predicted": 516,
-   "correct": 514,
+   "correct": 515,
    "recall": 100,
-   "precision": 99.6
+   "precision": 99.8
   },
   "type_detected": 100,
   "danger": {
@@ -22,14 +22,14 @@
    "false_alarm_pct": 0
   },
   "flags": {
-   "gold": 124,
-   "predicted": 126,
-   "correct": 124,
+   "gold": 125,
+   "predicted": 127,
+   "correct": 125,
    "recall": 100,
    "precision": 98.4,
    "refer_now_recall": 100
   },
-  "exact_visits": 98,
+  "exact_visits": 99,
   "by_field": {
    "name": {
     "gold": 100,
@@ -46,11 +46,11 @@
     "precision": 100
    },
    "symptoms": {
-    "gold": 142,
-    "hit": 142,
+    "gold": 143,
+    "hit": 143,
     "pred": 144,
     "recall": 100,
-    "precision": 98.6
+    "precision": 99.3
    },
    "weight_g": {
     "gold": 22,
@@ -217,8 +217,8 @@
   "by_tag": {
    "colloquial-danger": {
     "n": 25,
-    "ok": 24,
-    "pct": 96
+    "ok": 25,
+    "pct": 100
    },
    "filler": {
     "n": 2,
@@ -312,8 +312,8 @@
    },
    "not-in-spec": {
     "n": 4,
-    "ok": 3,
-    "pct": 75
+    "ok": 4,
+    "pct": 100
    },
    "negated-list": {
     "n": 6,
@@ -484,8 +484,8 @@
   "by_lang": {
    "hi/roman": {
     "n": 30,
-    "ok": 29,
-    "pct": 96.7
+    "ok": 30,
+    "pct": 100
    },
    "mr/devanagari": {
     "n": 12,
@@ -551,15 +551,13 @@
    {
     "id": "adv-086",
     "said": "Didi, Sushila ko delivery ke doosre din aankhen upar chadh gayi aur haath pair akad gaye, do minute tak, ab behosh si hai.",
-    "wrong": [
-     "symptoms.dizziness: extra true"
-    ],
+    "wrong": [],
     "flags_want": [
      "pnc_convulsions"
     ],
     "flags_got": [
-     "pnc_convulsions",
-     "pnc_anaemia_signs"
+     "pnc_unconscious",
+     "pnc_convulsions"
     ]
    }
   ]
@@ -568,30 +566,30 @@
   "mode": "auto",
   "items": 100,
   "fields": {
-   "gold": 514,
-   "predicted": 499,
-   "correct": 496,
-   "recall": 96.5,
-   "precision": 99.4
+   "gold": 515,
+   "predicted": 500,
+   "correct": 498,
+   "recall": 96.7,
+   "precision": 99.6
   },
-  "type_detected": 91,
+  "type_detected": 92,
   "danger": {
    "visits": 59,
-   "caught": 55,
-   "caught_pct": 93.2,
+   "caught": 56,
+   "caught_pct": 94.9,
    "normal_visits": 41,
    "false_alarms": 1,
    "false_alarm_pct": 2.4
   },
   "flags": {
-   "gold": 124,
-   "predicted": 116,
-   "correct": 108,
-   "recall": 87.1,
-   "precision": 93.1,
-   "refer_now_recall": 84.3
+   "gold": 125,
+   "predicted": 120,
+   "correct": 111,
+   "recall": 88.8,
+   "precision": 92.5,
+   "refer_now_recall": 86.7
   },
-  "exact_visits": 89,
+  "exact_visits": 91,
   "by_field": {
    "name": {
     "gold": 100,
@@ -602,17 +600,17 @@
    },
    "day": {
     "gold": 65,
-    "hit": 62,
-    "pred": 62,
-    "recall": 95.4,
+    "hit": 61,
+    "pred": 61,
+    "recall": 93.8,
     "precision": 100
    },
    "symptoms": {
-    "gold": 142,
-    "hit": 133,
-    "pred": 136,
-    "recall": 93.7,
-    "precision": 97.8
+    "gold": 143,
+    "hit": 135,
+    "pred": 137,
+    "recall": 94.4,
+    "precision": 98.5
    },
    "weight_g": {
     "gold": 22,
@@ -693,9 +691,9 @@
    },
    "hb": {
     "gold": 10,
-    "hit": 9,
-    "pred": 9,
-    "recall": 90,
+    "hit": 10,
+    "pred": 10,
+    "recall": 100,
     "precision": 100
    },
    "ifa_tablets": {
@@ -779,8 +777,8 @@
   "by_tag": {
    "colloquial-danger": {
     "n": 25,
-    "ok": 21,
-    "pct": 84
+    "ok": 22,
+    "pct": 88
    },
    "filler": {
     "n": 2,
@@ -789,8 +787,8 @@
    },
    "past-value": {
     "n": 11,
-    "ok": 9,
-    "pct": 81.8
+    "ok": 10,
+    "pct": 90.9
    },
    "normal": {
     "n": 28,
@@ -874,8 +872,8 @@
    },
    "not-in-spec": {
     "n": 4,
-    "ok": 3,
-    "pct": 75
+    "ok": 4,
+    "pct": 100
    },
    "negated-list": {
     "n": 6,
@@ -919,8 +917,8 @@
    },
    "unitless-temp": {
     "n": 2,
-    "ok": 1,
-    "pct": 50
+    "ok": 2,
+    "pct": 100
    },
    "english-in-devanagari": {
     "n": 2,
@@ -1024,8 +1022,8 @@
    },
    "fever-exclusion": {
     "n": 3,
-    "ok": 2,
-    "pct": 66.7
+    "ok": 3,
+    "pct": 100
    },
    "marathi-english": {
     "n": 1,
@@ -1046,8 +1044,8 @@
   "by_lang": {
    "hi/roman": {
     "n": 30,
-    "ok": 28,
-    "pct": 93.3
+    "ok": 29,
+    "pct": 96.7
    },
    "mr/devanagari": {
     "n": 12,
@@ -1061,8 +1059,8 @@
    },
    "en/roman": {
     "n": 21,
-    "ok": 17,
-    "pct": 81
+    "ok": 18,
+    "pct": 85.7
    },
    "mr/roman": {
     "n": 10,
@@ -1201,15 +1199,13 @@
    {
     "id": "adv-086",
     "said": "Didi, Sushila ko delivery ke doosre din aankhen upar chadh gayi aur haath pair akad gaye, do minute tak, ab behosh si hai.",
-    "wrong": [
-     "symptoms.dizziness: extra true"
-    ],
+    "wrong": [],
     "flags_want": [
      "pnc_convulsions"
     ],
     "flags_got": [
-     "pnc_convulsions",
-     "pnc_anaemia_signs"
+     "pnc_unconscious",
+     "pnc_convulsions"
     ]
    },
    {
@@ -1225,31 +1221,20 @@
     "flags_got": []
    },
    {
-    "id": "adv-097",
-    "said": "Mother Gauri, day 5, temperature was 102 last night, now 103 when I checked. Burning urine also.",
-    "wrong": [
-     "symptoms.burning_urine: want true got undefined"
-    ],
-    "flags_want": [
-     "pnc_high_fever",
-     "pnc_uti"
-    ],
-    "flags_got": [
-     "nb_fever"
-    ]
-   },
-   {
     "id": "adv-099",
     "said": "Yogita, dusra divas, khup raktasrav hotoy, gaadi bharun, hemoglobin aath.",
     "wrong": [
-     "hb: want 8 got undefined",
+     "day: want 2 got undefined",
      "symptoms.heavy_bleeding: want true got undefined"
     ],
     "flags_want": [
      "pnc_heavy_bleeding",
      "pnc_moderate_anaemia"
     ],
-    "flags_got": []
+    "flags_got": [
+     "anc_bleeding",
+     "anc_moderate_anaemia"
+    ]
    }
   ]
  }

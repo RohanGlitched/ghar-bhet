@@ -151,7 +151,18 @@ function paint() {
   const fu = (S.followups || []).filter((f) => f.isDue !== false && (!f.due || f.due <= Date.now()) && (f.outcome === "refused" || (!inOpen.has(f.referralId) && !inOpen.has(f.personId || `${f.type}:${f.name}`))));
   $("#fu-wrap").hidden = !fu.length;
   $("#fu-h").textContent = `Referrals stuck: visit again today (${fu.length})`;
-  $("#followups").innerHTML = fu.map((f) => `<div class="due fu"><div class="due-top"><b>${esc(f.type === "newborn" ? `${f.name}'s baby` : f.name || "")}</b>${quietRef(S.referrals.find((r) => r.id === f.referralId)) ? `<span class="pill urgent">Stay with her</span>` : f.urgent ? `<span class="pill urgent">Go now</span>` : `<span class="pill refer">Refer today</span>`}</div><p class="faint" style="margin:0">${esc(stuckWhy(f))}</p>${f.referralId ? `<a class="btn small ghost" href="/slip/${esc(f.referralId)}" style="justify-self:start">Referral slip</a>` : ""}</div>`).join("");
+  // a refused referral that is still open is already a full card above: here it gets one line that points back to it
+  const openOf = (f) => open.find((r) => r.id === f.referralId) || open.find((r) => (r.personId || `${r.type}:${r.name}`) === (f.personId || `${f.type}:${f.name}`));
+  const fuName = (f) => esc(f.type === "newborn" ? `${f.name}'s baby` : f.name || "");
+  const fuStamp = (f) => quietRef(S.referrals.find((r) => r.id === f.referralId)) ? `<span class="stamp urgent">STAY WITH HER</span>` : f.urgent ? `<span class="stamp urgent">GO NOW · 108</span>` : `<span class="stamp">REFER TODAY</span>`;
+  $("#followups").innerHTML = fu.map((f) => { const o = openOf(f); return o
+    ? `<button type="button" class="fu-also" data-jump="${esc(o.id)}"><b>${fuName(f)}</b><span>Family refused</span><em>Also in open referrals <i aria-hidden="true">↑</i></em></button>`
+    : `<div class="due fu"><div class="due-top"><b>${fuName(f)}</b>${fuStamp(f)}</div><p class="faint" style="margin:0">${esc(stuckWhy(f))}</p>${f.referralId ? `<a class="btn small ghost" href="/slip/${esc(f.referralId)}" style="justify-self:start">Referral slip</a>` : ""}</div>`; }).join("");
+  document.querySelectorAll("[data-jump]").forEach((b) => b.addEventListener("click", () => {
+    const card = document.querySelector(`#refs [data-ref="${CSS.escape(b.dataset.jump)}"]`); if (!card) return;
+    card.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+    card.classList.remove("flash"); void card.offsetWidth; card.classList.add("flash");
+  }));
   S.referrals.forEach((r) => seenIds.add(r.id));
   document.querySelectorAll("[data-seen]").forEach((b) => b.addEventListener("click", () => mark(b, b.dataset.seen, "seen")));
   document.querySelectorAll("[data-open]").forEach((b) => b.addEventListener("click", () => mark(b, b.dataset.open, "open")));

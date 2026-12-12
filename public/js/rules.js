@@ -143,7 +143,7 @@ const RULES = [
     say: { en: "Anaemia close to the delivery. Take her to the big hospital this week, and plan the delivery there.", hi: "डिलीवरी पास है और खून की कमी है। इसी हफ़्ते बड़े अस्पताल ले जाइए, और डिलीवरी वहीं करवाइए।", mr: "प्रसूती जवळ आहे आणि रक्ताची कमतरता आहे. याच आठवड्यात मोठ्या दवाखान्यात न्या, आणि प्रसूती तिथेच करा." } },
   { code: "anc_low_bp", type: "anc", severity: "refer_now", urgent: true,
     threshold: "Systolic BP under 90, taken today", src: `${DOC.sba} (shock: a weak, fast pulse and falling BP after bleeding or infection need urgent referral). The under-90 line is chosen by us, pending a doctor's review`,
-    when: (r) => has(r.bp_sys) && r.bp_sys < 90 && r.bp_source !== "card",
+    when: (r) => has(r.bp_sys) && r.bp_sys < 90 && r.bp_source !== "card" && r.bp_source !== "earlier",
     title: "Very low BP", why: (r) => `BP ${r.bp_sys}/${r.bp_dia ?? "?"}: the top number is under 90.`,
     action: "Very low BP can mean hidden bleeding or a serious infection. Keep her lying down and warm; take her to the FRU now. Call 108.",
     say: { en: "Her BP is very low. Keep her lying down and take her to the hospital now.", hi: "बीपी बहुत कम है। उन्हें लिटाकर रखिए और अभी अस्पताल ले जाइए।", mr: "बीपी खूप कमी आहे. तिला झोपवून ठेवा आणि आत्ताच दवाखान्यात न्या." } },
@@ -157,8 +157,14 @@ const RULES = [
     threshold: "Breathless even at rest, or breathless with a racing heart", src: `${DOC.cho_anc}, p.17 (breathlessness at rest is a symptom of complication). Adding a racing heart, and the FRU now, is chosen by us, pending a doctor's review`,
     when: (r) => S(r, "breathless_rest") || (S(r, "breathless") && S(r, "palpitations")),
     title: "Breathless at rest", why: () => "Breathless even at rest, or with a racing heart: severe anaemia or a heart problem.",
-    action: "Keep her sitting up; take her to the FRU now. Call 108.",
-    say: { en: "She is breathless even at rest. Keep her sitting up and take her to the hospital now.", hi: "आराम में भी साँस फूल रही है। उन्हें बिठाकर रखिए और अभी अस्पताल ले जाइए।", mr: "आराम करतानाही धाप लागते. तिला बसवून ठेवा आणि आत्ताच दवाखान्यात न्या." } },
+    action: "Take her to the FRU now (sitting up if that eases her breathing). Call 108.",
+    say: { en: "She is breathless even at rest. Take her to the hospital now.", hi: "आराम में भी साँस फूल रही है। अभी अस्पताल ले जाइए।", mr: "आराम करतानाही धाप लागते. आत्ताच दवाखान्यात न्या." } },
+  { code: "anc_calf_pain", type: "anc", severity: "refer_now", urgent: false, covers: ["calf_pain"],
+    threshold: "Calf pain or swelling said", src: `${DOC.cho_anc}, p.17 (symptoms of complication: refer); a painful swollen calf in pregnancy can be a clot. This rule and its FRU destination are chosen by us, pending a doctor's review`,
+    when: (r) => S(r, "calf_pain"),
+    title: "Painful or swollen calf", why: () => "Pain or swelling in the calf during pregnancy.",
+    action: "Take her to the FRU or district hospital today, where a clot can be scanned; she should not rub or press the leg. Sudden breathlessness or chest pain means the FRU now, call 108.",
+    say: { en: "Her calf is painful or swollen. Take her to the big hospital today.", hi: "पिंडली में दर्द या सूजन है। आज ही बड़े अस्पताल ले जाइए।", mr: "पोटरीत दुखणे किंवा सूज आहे. आजच मोठ्या दवाखान्यात न्या." } },
   { code: "anc_moderate_anaemia", type: "anc", severity: "watch", urgent: false,
     threshold: "Hb 7 to 9.9 g/dl", src: `${DOC.amb}, Table 1 p.40 (mild-moderate anaemia: 2 IFA tablets daily for 1 month; for moderate anaemia IV iron as advised by the treating physician); ${DOC.cho_anc}, p.35`,
     when: (r) => has(r.hb) && r.hb >= 7 && r.hb < 10,
@@ -214,7 +220,7 @@ const RULES = [
     action: "Take her to the PHC today, and test for malaria.",
     say: { en: "Fever in pregnancy. Take her to the PHC today.", hi: "गर्भावस्था में बुखार है। आज ही पीएचसी ले जाइए।", mr: "गरोदरपणात ताप आहे. आजच पीएचसीला न्या." } },
   { code: "anc_fetal_movement", type: "anc", severity: "refer_now", urgent: true,
-    threshold: "Baby moving less, or not at all", src: `${DOC.cho_anc}, p.17 and p.27 (decreased or absent foetal movements). Urgency (FRU now) chosen by us, pending a doctor's review; ASHA guidance says to go immediately, day or night (page to be cited)`,
+    threshold: "Baby moving less, or not at all", src: `${DOC.cho_anc}, p.17 and p.27 (decreased or absent foetal movements). Urgency (FRU now) chosen by us, pending a doctor's review; ASHA guidance says to go immediately, day or night (ASHA module; page reference pending)`,
     // movements are felt from about 20 weeks: before that "not felt" is normal, never a danger sign
     when: (r) => ((r.fetal_movement === "reduced" || r.fetal_movement === "absent") && !(has(r.weeks) && r.weeks < 20) && !(!has(r.weeks) && has(r.month) && r.month < 5))
       || (r.fetal_movement === "not_yet" && ((has(r.weeks) && r.weeks >= 24) || (!has(r.weeks) && has(r.month) && r.month >= 6))), // "not felt yet" by 24 weeks is a worry
@@ -306,7 +312,7 @@ const RULES = [
     action: "Get her Hb checked; tell the nurse (ANM) today.",
     say: { en: "Dizziness can be a sign of anaemia. Get her hemoglobin checked, and tell the nurse.", hi: "चक्कर खून की कमी का निशान हो सकता है। हीमोग्लोबिन जँचवाइए, और एएनएम को बताइए।", mr: "चक्कर हे रक्ताच्या कमतरतेचे लक्षण असू शकते. हिमोग्लोबिन तपासा, आणि एएनएमला कळवा." } },
   { code: "anc_self_harm", quiet: true, type: "anc", severity: "refer_now", urgent: true, covers: ["self_harm"],
-    threshold: "Thoughts of harming herself or the baby said", src: `${DOC.telemanas}; ASHA guidance: "Ask for thoughts of suicide. If present, discuss with the Medical Officer immediately" (page to be cited; urgency chosen by us, pending a doctor's review)`,
+    threshold: "Thoughts of harming herself or the baby said", src: `${DOC.telemanas}; ASHA guidance: "Ask for thoughts of suicide. If present, discuss with the Medical Officer immediately" (ASHA module; page reference pending; urgency chosen by us, pending a doctor's review)`,
     when: (r) => S(r, "self_harm"),
     title: "Thoughts of self-harm", why: () => "She spoke of harming herself or the baby.",
     action: "Do not leave her alone. Tell the nurse (ANM) or medical officer now. Call Tele-MANAS 14416 (free, 24 hours) with her.",
@@ -468,7 +474,7 @@ const RULES = [
     say: { en: "The stitches look infected. Take her to the PHC today.", hi: "टांकों में इन्फ़ेक्शन लग रहा है। आज ही पीएचसी ले जाइए।", mr: "टाक्यांना संसर्ग दिसतो. आजच पीएचसीला न्या." } },
   { code: "pnc_low_bp", type: "pnc", severity: "refer_now", urgent: true,
     threshold: "Systolic BP under 90, taken today", src: `${DOC.sba} (shock: a weak, fast pulse and falling BP after bleeding or infection need urgent referral). The under-90 line is chosen by us, pending a doctor's review`,
-    when: (r) => has(r.bp_sys) && r.bp_sys < 90 && r.bp_source !== "card",
+    when: (r) => has(r.bp_sys) && r.bp_sys < 90 && r.bp_source !== "card" && r.bp_source !== "earlier",
     title: "Very low BP", why: (r) => `BP ${r.bp_sys}/${r.bp_dia ?? "?"}: the top number is under 90.`,
     action: "Very low BP can mean hidden bleeding or a serious infection. Keep her lying down and warm; take her to the FRU now. Call 108.",
     say: { en: "Her BP is very low. Keep her lying down and take her to the hospital now.", hi: "बीपी बहुत कम है। उन्हें लिटाकर रखिए और अभी अस्पताल ले जाइए।", mr: "बीपी खूप कमी आहे. तिला झोपवून ठेवा आणि आत्ताच दवाखान्यात न्या." } },
@@ -560,7 +566,8 @@ const RULES = [
     say: { en: "The baby has a fever. Take the baby to the hospital now.", hi: "बच्चे को बुखार है। अभी अस्पताल ले जाइए।", mr: "बाळाला ताप आहे. आत्ताच दवाखान्यात न्या." } },
   { code: "nb_hypothermia", type: "newborn", severity: "refer_now", urgent: true, covers: ["cold_to_touch"],
     threshold: "Below 36 °C (96.8 °F), or cold to touch", src: `${DOC.ssbsk}, Table 3.3 p.22 ('less than 36 °C'; the June 2026 draft said 35.5 °C)`,
-    when: (r) => tBelow(r, 36) || S(r, "cold_to_touch"),
+    // a measured normal temperature (36.5 or more) wins over the word "cold" ("has a cold", "cold outside")
+    when: (r) => tBelow(r, 36) || (S(r, "cold_to_touch") && !tAtLeast(r, 36.5)),
     title: "Too cold", why: (r) => has(tempC(r)) ? `${showT(r)} is below 36 °C.` : "The baby is cold to touch.",
     action: "Skin-to-skin with the mother now, cover the head, and take the baby to the newborn unit (SNCU) now.",
     say: { en: "The baby is too cold. Keep the baby skin to skin with the mother, and take the baby to the hospital now.", hi: "बच्चा बहुत ठंडा है। माँ की छाती से लगाकर रखिए, और अभी अस्पताल ले जाइए।", mr: "बाळ खूप थंड आहे. आईच्या छातीशी लावून ठेवा, आणि आत्ताच दवाखान्यात न्या." } },
@@ -651,7 +658,7 @@ const RULES = [
   { code: "nb_cord_infection", type: "newborn", severity: "refer_now", urgent: false, covers: ["cord_pus"],
     threshold: "Pus, redness or bleeding at the cord said", src: `${DOC.ssbsk}, Form 3 p.114 (pus or bleeding from umbilicus: if YES, refer in consultation with ANM/CHO); ${DOC.cho_nb} (umbilicus red or draining pus)`,
     when: (r) => S(r, "cord_pus"),
-    title: "Cord infection", why: () => "Redness, pus or bleeding at the cord.",
+    title: "Cord infection", why: () => "Redness or pus at the cord.",
     action: "Call the nurse (ANM) now and take the baby to the PHC today. Keep the cord clean and dry.",
     say: { en: "The cord looks infected. Call the nurse and take the baby to the PHC today.", hi: "नाल में इन्फ़ेक्शन लग रहा है। एएनएम को फ़ोन कीजिए और आज ही पीएचसी ले जाइए।", mr: "नाळेला संसर्ग दिसतो. एएनएमला फोन करा आणि आजच पीएचसीला न्या." } },
   { code: "nb_skin_pustules", type: "newborn", severity: "refer_now", urgent: false, covers: ["skin_pustules"],
@@ -695,7 +702,7 @@ const RULES = [
 // Where each rule sends her, in a few words. The UI groups flags by this.
 const D = {
   nbNow: "Newborn unit (SNCU) now, call 108", nbToday: "PHC or newborn unit (SNCU) today", nbAnm: "Call the nurse (ANM); PHC today",
-  fruNow: "FRU (hospital) now, call 108", fru102: "FRU (hospital) now, call 102 or 108", fruToday: "FRU or district hospital today",
+  fruNow: "FRU (hospital) now, call 108", fru102: "FRU (hospital) now, call 102 or 108", fruToday: "FRU or district hospital today", fruWeek: "FRU this week; plan the delivery where blood is available",
   phcToday: "PHC today", phcNow: "PHC doctor (MO) now, call 102 or 108", moToday: "Medical officer at the PHC today", delivery: "Delivery facility, call 102",
   phcWeek: "PHC or FRU this week", choWeek: "CHO or doctor (MO) this week", selfHarm: "Stay with her; nurse or doctor now; Tele-MANAS 14416",
   anc24: "Tell the nurse (ANM); plan care at the 24-hour PHC", tellAnm: "Tell the nurse (ANM) today", iron: "Iron tablets; tell the nurse (ANM)",
@@ -704,7 +711,7 @@ const D = {
 const WHERE = {
   anc_imminent_eclampsia: D.fruNow, anc_severe_hypertension: D.fru102, anc_preeclampsia: D.phcNow, anc_hypertension: D.phcToday,
   anc_headache_vision: D.fru102, anc_severe_anaemia: D.fru102, anc_anaemia_breathless: D.fru102, anc_pallor: D.phcToday,
-  anc_vision_danger: D.fruNow, pnc_vision_danger: D.fruNow, anc_breathless_rest: D.fruNow, nb_cord_bleeding: D.nbNow, anc_low_bp: D.fruNow, pnc_low_bp: D.fruNow, anc_anaemia_near_term: "FRU this week; plan the delivery where blood is available", anc_moderate_anaemia: D.iron, anc_mild_anaemia: D.iron, anc_bleeding: D.fruNow, anc_leaking: D.fru102, anc_convulsions: D.fruNow, anc_unconscious: D.fruNow, pnc_unconscious: D.fruNow,
+  anc_vision_danger: D.fruNow, pnc_vision_danger: D.fruNow, anc_breathless_rest: D.fruNow, nb_cord_bleeding: D.nbNow, anc_calf_pain: D.fruToday, anc_low_bp: D.fruNow, pnc_low_bp: D.fruNow, anc_anaemia_near_term: D.fruWeek, anc_moderate_anaemia: D.iron, anc_mild_anaemia: D.iron, anc_bleeding: D.fruNow, anc_leaking: D.fru102, anc_convulsions: D.fruNow, anc_unconscious: D.fruNow, pnc_unconscious: D.fruNow,
   anc_high_fever: D.fru102, anc_low_fever: D.tomorrow, anc_fever: D.phcToday, anc_fetal_movement: D.fru102, anc_swelling: D.phcToday,
   anc_breathless: D.phcToday, anc_abdominal_pain: D.fru102, anc_burning_urine: D.phcToday, anc_discharge: D.moToday,
   anc_labour_prolonged: D.fru102, anc_preterm_labour: D.fru102, anc_labour: D.delivery, anc_malpresentation: D.phcWeek,
@@ -796,7 +803,7 @@ for (const r of RULES) {
   else if (r.type === "newborn" && r.urgent) { r.onTheWay = ON_WAY_NB; r.action += " On the way: " + ON_WAY_NB.charAt(0).toLowerCase() + ON_WAY_NB.slice(1); r.src += "; on the way: SSBSK 2026 p.22 (pre-referral stabilisation)"; }
   else if (r.code === "pnc_heavy_bleeding") { r.onTheWay = ON_WAY_BLEED; r.src += "; on the way: SBA 2010 p.51 (uterine massage) and p.8 (blood donors)"; }
   else if (r.code === "anc_bleeding") { r.onTheWay = ON_WAY_APH; r.src += "; on the way: SBA 2010, bleeding in pregnancy (no vaginal examination; left lateral; blood donors, p.8)"; }
-  else if (r.urgent) r.onTheWay = r.code.endsWith("_convulsions") ? ON_WAY_FITS : ON_WAY_MOTHER;
+  else if (r.urgent) r.onTheWay = /_(convulsions|unconscious)$/.test(r.code) ? ON_WAY_FITS : ON_WAY_MOTHER; // unconscious: left side and a clear airway, like fits
   else r.onTheWay = null;
   r.where = WHERE[r.code];
   if (!r.where) throw new Error("rule " + r.code + " has no destination");
@@ -820,7 +827,7 @@ export const SYMPTOM_LABELS = {
     swelling_face_hands: "Swelling of face or hands", swelling_feet: "Swelling of feet", fever: "Fever", breathless: "Breathlessness",
     abdominal_pain: "Stomach pain", vomiting: "Vomiting", dizziness: "Giddiness or weakness", burning_urine: "Burning urine", foul_discharge: "Abnormal discharge",
     high_fever: "High fever", labour_pain: "Labour pains", pallor: "Paleness", jaundice: "Yellow eyes or skin", epigastric_pain: "Upper stomach pain",
-    unconscious: "Unconscious", vision_dark: "Darkness before the eyes", palpitations: "Racing heart", breathless_rest: "Breathless at rest",
+    unconscious: "Unconscious", calf_pain: "Calf pain or swelling", vision_dark: "Darkness before the eyes", palpitations: "Racing heart", breathless_rest: "Breathless at rest",
   },
   pnc: {
     heavy_bleeding: "Heavy bleeding", fever: "Fever", foul_discharge: "Foul-smelling discharge", convulsions: "Fits", blurred_vision: "Blurred vision",
@@ -858,12 +865,12 @@ export const fieldLabel = (field) => FIELD_LABELS[field] || String(field).replac
 
 // Most urgent first; among equally urgent flags, the one that needs the bigger facility leads
 // (eclampsia: the fits rule's FRU beats pre-eclampsia's PHC), never the order of this file.
-const LEVEL = new Map([[D.nbNow, 0], [D.fruNow, 0], [D.fru102, 0], [D.phcNow, 1], [D.selfHarm, 1], [D.delivery, 1], [D.fruToday, 2], [D.nbToday, 2], [D.moToday, 3], [D.phcToday, 3], [D.nbAnm, 3], [D.phcWeek, 4], [D.choWeek, 4]]);
+const LEVEL = new Map([[D.nbNow, 0], [D.fruNow, 0], [D.fru102, 0], [D.phcNow, 1], [D.selfHarm, 1], [D.delivery, 1], [D.fruToday, 2], [D.fruWeek, 3], [D.nbToday, 2], [D.moToday, 3], [D.phcToday, 3], [D.nbAnm, 3], [D.phcWeek, 4], [D.choWeek, 4]]);
 const level = (f) => LEVEL.get(f.where) ?? 5;
 const rank = (f) => (f.urgent ? 0 : f.severity === "refer_now" ? 10 : 20) + level(f);
 // First aid on the way is chosen from every referral that fired, by what matters most on the road:
 // fits (left side, airway) > bleeding > newborn warmth > "go with her".
-const WAY_PRIORITY = [ON_WAY_FITS, ON_WAY_APH, ON_WAY_BLEED, ON_WAY_BLEED_LATE, ON_WAY_NB, ON_WAY_NB_FEVER, ON_WAY_MOTHER];
+const WAY_PRIORITY = [ON_WAY_FITS, ON_WAY_APH, ON_WAY_BLEED, ON_WAY_BLEED_LATE, ON_WAY_NB_FEVER, ON_WAY_NB, ON_WAY_MOTHER];
 export function firstAid(flags) {
   const ways = (flags || []).filter((f) => f.severity === "refer_now" && f.onTheWay).map((f) => f.onTheWay);
   if (!ways.length) return null;
@@ -893,6 +900,12 @@ export function checkRecord(record) {
     if (r.code === "pnc_heavy_bleeding" && has(record.day) && record.day > 7) {
       const w = ON_WAY_BLEED_LATE;
       Object.assign(f, { onTheWay: w, onTheWayRoman: { hi: roman(ON_WAY_TEXT[w].hi), mr: roman(ON_WAY_TEXT[w].mr) }, onTheWayTts: { hi: tts(ON_WAY_TEXT[w].hi), mr: tts(ON_WAY_TEXT[w].mr) }, onTheWaySay: { en: w, ...ON_WAY_TEXT[w] } });
+    }
+    if (r.code === "anc_fetal_movement" && record.fetal_movement === "not_yet") {
+      Object.assign(f, { urgent: false, onTheWay: null, onTheWayRoman: null, onTheWayTts: null, onTheWaySay: null, where: D.fruToday, title: "Movement not felt yet",
+        why: "She has not felt the baby move yet, at 24 weeks or later.", action: "Take her to the FRU or PHC today to check the baby's heartbeat.",
+        say: { en: "She has not felt the baby move yet. Get the baby's heartbeat checked at the hospital today.", hi: "अभी तक बच्चे की हलचल महसूस नहीं हुई। आज ही अस्पताल में बच्चे की धड़कन जँचवाइए।", mr: "अजून बाळाची हालचाल जाणवली नाही. आजच दवाखान्यात बाळाचे ठोके तपासा." } });
+      f.sayRoman = { hi: roman(f.say.hi), mr: roman(f.say.mr) }; f.sayTts = { hi: tts(f.say.hi), mr: tts(f.say.mr) };
     }
     const kind = CARD_AWARE[r.code];
     // Pregnancy stomach pain said without a severity word: FRU today, not by 108

@@ -158,6 +158,10 @@
   </div>
 </div>
 <footer id="foot"></footer>
+<script>
+// a tap on the mic before the app has loaded (slow 3G) is remembered and acted on once it's ready
+(function () { var m = document.getElementById("mic"); if (!m) return; function early() { if (window.__gbReady) return; window.__earlyTap = true; m.setAttribute("aria-busy", "true"); var st = document.getElementById("status"); if (st) st.textContent = "Loading… the mic will start in a moment."; } m.addEventListener("click", early); window.__earlyTapOff = function () { m.removeEventListener("click", early); m.removeAttribute("aria-busy"); }; })();
+</script>
 <script type="module" src="/js/stage.js"></script>
 <script type="module" src="/js/visit.js"></script>
 </body>

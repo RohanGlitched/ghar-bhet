@@ -139,7 +139,7 @@ await run("loose save regex is gone (sevan, own Marathi alert)", async () => {
   const asked = await until(page, () => window.__gb().pending === "save");
   await until(page, () => window.__gb().mode === "answer" && window.__sr.current?.running);
   const sp = await spoken(page);
-  const readBack = sp.some((t) => /Sunita/.test(t) && /ख़तरे का कोई लक्षण नहीं/.test(t)); // short read-back before saving (numbers included since Dec 12)
+  const readBack = sp.some((t) => /Sunita/.test(t) && /(ख़तरे का कोई लक्षण नहीं|ख़तरे के लक्षण अभी नहीं पूछे)/.test(t)); // short read-back before saving (numbers included; honest when danger signs are not asked)
   const confirm = sp.some((t) => /सेव करूँ/.test(t));
   await say(page, "हाँ");
   const saved = await until(page, () => window.__gb().saved && window.__gb().saved !== "queued");
@@ -403,6 +403,32 @@ await run("ASHA r5: wrong type at the start is undone by voice", async () => {
   await say(page, "सुनीताचं बाळ सातवा दिवस वजन 2 किलो 900");
   const kept = await until(page, () => window.__gb().record.weight_g === 2900 && window.__gb().record.day === 7, null, 6000);
   ok("'नाही नाही चुकलं बाळाची भेट आहे' switches back to newborn, and her baby sentence is kept", back && kept, JSON.stringify({ type: (await gb(page)).TYPE, rec: (await gb(page)).record, sp: (await spoken(page)).slice(-3) }));
+  await ctx.close();
+});
+
+/* Voice judge round 4 */
+await run("R4 voice: hold-on words are never a weight", async () => {
+  const { ctx, page } = await open("/visit?type=newborn&lang=hi");
+  await tapMic(page);
+  await say(page, "सुनीता का बेबी 7 दिन का है");
+  await until(page, () => window.__gb().asking === "weight_g" && window.__gb().mode === "answer" && window.__sr.current?.running && !window.speechSynthesis.speaking, null, 12000);
+  await say(page, "हाँ एक मिनट देखती हूँ");
+  await sleep(1200);
+  const g = await gb(page);
+  ok("'हाँ एक मिनट देखती हूँ' to the weight question sets no weight and no alert", g.record.weight_g == null && !g.flags.includes("nb_very_low_weight"), JSON.stringify({ rec: g.record, flags: g.flags }));
+  await ctx.close();
+});
+await run("R4 voice: BP said one number at a time", async () => {
+  const { ctx, page } = await open("/visit?type=anc&lang=hi");
+  await tapMic(page);
+  await say(page, "मीना आठवां महीना");
+  await until(page, () => window.__gb().asking === "bp_sys" && window.__gb().mode === "answer" && window.__sr.current?.running && !window.speechSynthesis.speaking, null, 12000);
+  await say(page, "एक सौ चालीस");
+  const askedLow = await until(page, () => window.__spoken.some((x) => /नीचे वाला/.test(x.text)) && window.__sr.current?.running && !window.speechSynthesis.speaking, null, 8000);
+  if (!askedLow) { const g0 = await gb(page); ok("BP one at a time", false, JSON.stringify({ asking: g0.asking, rec: g0.record, heard: g0.heard, sp: (await spoken(page)).slice(-3) })); await ctx.close(); return; }
+  await say(page, "नब्बे");
+  const got = await until(page, () => window.__gb().record.bp_sys === 140 && window.__gb().record.bp_dia === 90, null, 6000);
+  ok("'एक सौ चालीस' then 'नब्बे' gives BP 140/90", got, JSON.stringify({ rec: (await gb(page)).record, sp: (await spoken(page)).slice(-3) }));
   await ctx.close();
 });
 

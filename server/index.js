@@ -9,6 +9,9 @@ import { fileURLToPath } from "node:url";
 import { Store, levelOf, normSid, SHARED_BOARD } from "./store.js";
 import { RULE_TABLE, RULESET } from "../public/js/rules.js";
 import { synth, tts, isCached, stored as storedLine } from "./tts.js";
+// Only fixed lines are stored for good: Hindi and Marathi lines with no Roman letters (no names) and no numbers but 108/102/14416,
+// and English lines with no digits but those. A read-back (a name, a weight) is never written to the bucket.
+const fixedLine = (text, lang) => { const t = String(text || "").replace(/\b(108|102|14416)\b/g, ""); return !/\d/.test(t) && (lang === "en" ? !/^\s*[A-Z][a-z]+[.।]/.test(t) : !/[A-Za-z]/.test(t)); };
 
 const ROOT = fileURLToPath(new URL("../public/", import.meta.url));
 const PORT = Number(process.env.PORT) || 8080;
@@ -149,11 +152,15 @@ async function api(req, res, url) {
     try {
       const b = await readBody(req, 4000);
       // a line already made (in memory or the bucket) costs nothing: only new synthesis is limited and counted
-      let mp3 = await storedLine(b.text, b.lang);
+      // in memory: free. Otherwise the rate limit first, then the bucket (made lines cost no allowance), then Google.
+      let mp3 = isCached(b.text, b.lang) ? await storedLine(b.text, b.lang) : null;
       if (!mp3) {
         const why = allowSpeak(req); if (why) return limited(res, why, "spoken lines");
+        mp3 = await storedLine(b.text, b.lang);
+      }
+      if (!mp3) {
         if (!spendSpeech(req, String(b.text || "").length)) return send(res, 429, { error: "This device has used today's natural-voice allowance; the phone's own voice speaks instead." });
-        mp3 = await synth(b.text, b.lang, { persist: b.shared === true });
+        mp3 = await synth(b.text, b.lang, { persist: b.shared === true && fixedLine(b.text, b.lang) });
       }
       res.writeHead(200, { "content-type": "audio/mpeg", "cache-control": "private, max-age=86400", ...SECURITY });
       return res.end(mp3);

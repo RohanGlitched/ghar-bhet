@@ -1,16 +1,16 @@
 {
  "set": "dev",
- "run_at": "2026-11-27T12:25:52.164Z",
- "ruleset": "mohfw-2026.6",
+ "run_at": "2026-12-12T16:54:55.252Z",
+ "ruleset": "mohfw-2026.8",
  "typed": {
   "mode": "typed",
   "items": 120,
   "fields": {
-   "gold": 583,
-   "predicted": 584,
-   "correct": 583,
+   "gold": 587,
+   "predicted": 587,
+   "correct": 587,
    "recall": 100,
-   "precision": 99.8
+   "precision": 100
   },
   "type_detected": 100,
   "danger": {
@@ -22,14 +22,14 @@
    "false_alarm_pct": 0
   },
   "flags": {
-   "gold": 175,
-   "predicted": 178,
-   "correct": 173,
+   "gold": 176,
+   "predicted": 179,
+   "correct": 174,
    "recall": 98.9,
    "precision": 97.2,
    "refer_now_recall": 98.6
   },
-  "exact_visits": 99.2,
+  "exact_visits": 100,
   "by_field": {
    "name": {
     "gold": 119,
@@ -60,11 +60,11 @@
     "precision": 100
    },
    "symptoms": {
-    "gold": 150,
-    "hit": 150,
-    "pred": 151,
+    "gold": 154,
+    "hit": 154,
+    "pred": 154,
     "recall": 100,
-    "precision": 99.3
+    "precision": 100
    },
    "resp_rate": {
     "gold": 10,
@@ -154,8 +154,8 @@
   "by_tag": {
    "filler": {
     "n": 16,
-    "ok": 15,
-    "pct": 93.8
+    "ok": 16,
+    "pct": 100
    },
    "numbers-in-words": {
     "n": 49,
@@ -174,18 +174,18 @@
    },
    "local-idiom": {
     "n": 47,
-    "ok": 46,
-    "pct": 97.9
+    "ok": 47,
+    "pct": 100
    },
    "multi-sign": {
     "n": 40,
-    "ok": 39,
-    "pct": 97.5
+    "ok": 40,
+    "pct": 100
    },
    "numbers-digits": {
     "n": 60,
-    "ok": 59,
-    "pct": 98.3
+    "ok": 60,
+    "pct": 100
    },
    "fahrenheit": {
     "n": 17,
@@ -199,8 +199,8 @@
    },
    "borderline": {
     "n": 29,
-    "ok": 28,
-    "pct": 96.6
+    "ok": 29,
+    "pct": 100
    },
    "normal-visit": {
     "n": 18,
@@ -256,8 +256,8 @@
   "by_lang": {
    "hi/devanagari": {
     "n": 42,
-    "ok": 41,
-    "pct": 97.6
+    "ok": 42,
+    "pct": 100
    },
    "hi/roman": {
     "n": 18,
@@ -307,17 +307,15 @@
    {
     "id": "anc-013",
     "said": "दीदी, शांति को सुबह झटके आए थे, अभी बेहोश जैसी है। बीपी 160 बाय 110।",
-    "wrong": [
-     "symptoms.dizziness: extra true"
-    ],
+    "wrong": [],
     "flags_want": [
      "anc_convulsions",
      "anc_severe_hypertension"
     ],
     "flags_got": [
      "anc_severe_hypertension",
-     "anc_convulsions",
-     "anc_dizziness"
+     "anc_unconscious",
+     "anc_convulsions"
     ]
    },
    {
@@ -352,11 +350,11 @@
   "mode": "auto",
   "items": 120,
   "fields": {
-   "gold": 583,
-   "predicted": 559,
-   "correct": 558,
-   "recall": 95.7,
-   "precision": 99.8
+   "gold": 587,
+   "predicted": 561,
+   "correct": 561,
+   "recall": 95.6,
+   "precision": 100
   },
   "type_detected": 89.2,
   "danger": {
@@ -368,14 +366,14 @@
    "false_alarm_pct": 3.3
   },
   "flags": {
-   "gold": 175,
-   "predicted": 172,
-   "correct": 157,
-   "recall": 89.7,
+   "gold": 176,
+   "predicted": 173,
+   "correct": 158,
+   "recall": 89.8,
    "precision": 91.3,
-   "refer_now_recall": 87.7
+   "refer_now_recall": 87.8
   },
-  "exact_visits": 89.2,
+  "exact_visits": 90,
   "by_field": {
    "name": {
     "gold": 119,
@@ -406,11 +404,11 @@
     "precision": 100
    },
    "symptoms": {
-    "gold": 150,
-    "hit": 131,
-    "pred": 132,
-    "recall": 87.3,
-    "precision": 99.2
+    "gold": 154,
+    "hit": 134,
+    "pred": 134,
+    "recall": 87,
+    "precision": 100
    },
    "resp_rate": {
     "gold": 10,
@@ -500,8 +498,8 @@
   "by_tag": {
    "filler": {
     "n": 16,
-    "ok": 14,
-    "pct": 87.5
+    "ok": 15,
+    "pct": 93.8
    },
    "numbers-in-words": {
     "n": 49,
@@ -520,18 +518,18 @@
    },
    "local-idiom": {
     "n": 47,
-    "ok": 39,
-    "pct": 83
+    "ok": 40,
+    "pct": 85.1
    },
    "multi-sign": {
     "n": 40,
-    "ok": 36,
-    "pct": 90
+    "ok": 37,
+    "pct": 92.5
    },
    "numbers-digits": {
     "n": 60,
-    "ok": 52,
-    "pct": 86.7
+    "ok": 53,
+    "pct": 88.3
    },
    "fahrenheit": {
     "n": 17,
@@ -545,8 +543,8 @@
    },
    "borderline": {
     "n": 29,
-    "ok": 25,
-    "pct": 86.2
+    "ok": 26,
+    "pct": 89.7
    },
    "normal-visit": {
     "n": 18,
@@ -602,8 +600,8 @@
   "by_lang": {
    "hi/devanagari": {
     "n": 42,
-    "ok": 38,
-    "pct": 90.5
+    "ok": 39,
+    "pct": 92.9
    },
    "hi/roman": {
     "n": 18,
@@ -667,17 +665,15 @@
    {
     "id": "anc-013",
     "said": "दीदी, शांति को सुबह झटके आए थे, अभी बेहोश जैसी है। बीपी 160 बाय 110।",
-    "wrong": [
-     "symptoms.dizziness: extra true"
-    ],
+    "wrong": [],
     "flags_want": [
      "anc_convulsions",
      "anc_severe_hypertension"
     ],
     "flags_got": [
      "anc_severe_hypertension",
-     "anc_convulsions",
-     "anc_dizziness"
+     "anc_unconscious",
+     "anc_convulsions"
     ]
    },
    {
@@ -752,7 +748,8 @@
     "said": "साँस फूल रही है लेटे लेटे भी, चेहरे पर सूजन है। सुनीता, सात दिन हुए।",
     "wrong": [
      "symptoms.breathless: want true got undefined",
-     "symptoms.swelling_face_hands: want true got undefined"
+     "symptoms.swelling_face_hands: want true got undefined",
+     "symptoms.breathless_rest: want true got undefined"
     ],
     "flags_want": [
      "pnc_breathless",

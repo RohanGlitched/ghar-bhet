@@ -66,6 +66,7 @@ const LINES = {
   confirmClear: { en: "This visit is not saved. Clear it? Say yes or no.", hi: "यह विज़िट सेव नहीं हुई। मिटा दूँ? हाँ या नहीं बोलिए।", mr: "ही भेट जतन झाली नाही. पुसू का? हो किंवा नाही सांगा." },
   kept: { en: "OK, the visit is kept.", hi: "ठीक है, विज़िट रखी है।", mr: "ठीक आहे, भेट ठेवली आहे." },
   cleared: { en: "Cleared. Say undo to bring it back.", hi: "मिटा दिया। वापस लाने के लिए 'वापस' बोलिए।", mr: "पुसली. परत आणण्यासाठी 'परत' म्हणा." },
+  notSavedYet: { en: "All right, not saved yet.", hi: "ठीक है, अभी सेव नहीं किया।", mr: "ठीक आहे, अजून जतन केले नाही." },
   restored: { en: "The visit is back.", hi: "विज़िट वापस आ गई।", mr: "भेट परत आली." },
   savedRefer: { en: "Visit saved. Referral sent to the nurse.", hi: "विज़िट सेव हो गई। नर्स को रेफरल भेज दिया।", mr: "भेट जतन झाली. नर्सला रेफरल पाठवला." },
   saved: { en: "Visit saved.", hi: "विज़िट सेव हो गई।", mr: "भेट जतन झाली." },
@@ -630,6 +631,7 @@ function render() {
   // the mic panel shows what the phone is waiting for right now
   if (session && !spokenNow.speaking && !lastError) listeningStatus("listening");
   // an unsaved visit survives a reload: it is offered back on the next load
+  if (banner?.draft && utter.length) banner = null; // a new visit has started: the old one stays reachable by "wapas"
   if (utter.length && !saved) store.set("gb-draft", { at: Date.now(), snap: snapshot() }); else if (saved) store.set("gb-draft", null);
   // presentation layers (the body view, the stage) redraw from the same record
   const askingNow = !saved && !pending && utter.length ? nextQuestion() : null;
@@ -894,6 +896,7 @@ function take(text, via = "voice") {
     }
     // an unclear reply keeps the yes/no question open once, and asks again
     if (!cmd && !pending.reasked && pending.kind !== "confirmBack") { pending.reasked = true; say(L(LINES.yesNo), { now: true }).then(() => { if (pending) openAnswerMic(null); }); render(); return; }
+    if (pending.kind === "save") say(L(LINES.notSavedYet)); // she should know nothing was saved
     pending = null; // anything else: carry on with what she said
   }
   if (cmd === "undo") { if (banner?.kind === "switch") { const from = banner.from; banner = null; return switchType(from, { announce: false }); } return restoreCleared(); }
@@ -1193,6 +1196,7 @@ function restartSession() {
   setTimeout(() => startListening(mode), 80);
 }
 $("#mic").addEventListener("click", () => {
+  if (banner?.draft && !utter.length && !banner.told) { banner.told = true; say(L(LINES.draftBack)); }
   // a tap while the phone is talking means "stop, I'm speaking"
   if (spokenNow.speaking) { quiet(); if (session) { session.resume?.(); return; } return startListening(asking ? "answer" : "visit"); }
   startListening("visit");
@@ -1369,7 +1373,7 @@ async function flushOutbox() {
     }
   } finally { flushing = false; }
   drawOutbox();
-  if (sent) { setStatus(`Sent ${sent} waiting visit${sent > 1 ? "s" : ""} to the nurse.`); if (saved?.queued) $("#saved-note").textContent = "Sent to the nurse's board."; loadVillage(); }
+  if (sent) { setStatus(`Sent ${sent} waiting visit${sent > 1 ? "s" : ""} to the nurse.`); if (saved?.queued) { saved.queued = false; $("#saved-note").textContent = "Sent to the nurse's board."; const h = $("#saved .reg-head span"); if (h?.firstChild) h.firstChild.textContent = "Saved to the village register"; } loadVillage(); }
 }
 addEventListener("online", flushOutbox);
 setInterval(() => { if (outbox.get().length && navigator.onLine) flushOutbox(); }, 60_000); // a server that was busy gets another try
@@ -1488,10 +1492,10 @@ function clearVisit() {
 }
 function restoreCleared() {
   if (!lastCleared) return;
-  const s = lastCleared; lastCleared = null;
+  const s = lastCleared; lastCleared = utter.length && !saved ? snapshot() : null;
   if (s.TYPE !== TYPE) { TYPE = s.TYPE; paintType(); }
   utter = s.utter; record = s.record; evidence = s.evidence; doubts = s.doubts; unread = s.unread || []; spoken = new Set(s.spoken); skipped = new Set(s.skipped); notChecked = new Set(s.notChecked);
-  flags = check(); banner = null; asked = new Map();
+  flags = check(); banner = lastCleared ? { kind: "cleared" } : null; asked = new Map();
   say(L(LINES.restored), { now: true });
   render();
 }

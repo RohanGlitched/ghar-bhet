@@ -76,7 +76,7 @@ SYMPTOMS = {
                 "cyanosis", "cord_bleeding"},                                       # v4, v7
 }
 ALBUMIN = {"nil", "trace", "1", "2", "3", "4"}
-FETAL = {"normal", "reduced", "absent"}
+FETAL = {"normal", "reduced", "absent", "not_yet"}
 FEEDING = {"good", "poor", "none"}
 BIRTHPLACE = {"home", "facility"}
 SOURCE = {"today", "card", "earlier"}
@@ -244,7 +244,10 @@ def compute_flags(r):
                            ("vomiting", "anc_vomiting"), ("dizziness", "anc_dizziness")]:
             if yes(code):
                 out.add(flag)
-        if g("fetal_movement") in {"reduced", "absent"}:
+        # Dec 12: movements are felt from about 20 weeks; before that "not felt" is normal
+        early = (g("weeks") is not None and g("weeks") < 20) or (g("weeks") is None and g("month") is not None and g("month") < 5)
+        late_nf = (g("weeks") is not None and g("weeks") >= 24) or (g("weeks") is None and g("month") is not None and g("month") >= 6)
+        if (g("fetal_movement") in {"reduced", "absent"} and not early) or (g("fetal_movement") == "not_yet" and late_nf):
             out.add("anc_fetal_movement")
         if yes("pallor") and yes("breathless"):
             out.add("anc_anaemia_breathless")

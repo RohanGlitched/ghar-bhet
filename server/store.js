@@ -561,7 +561,8 @@ export class Store {
       id: v.id, at: v.at, name: v.name, type: v.type, personId: v.personId, status: v.referral.status, urgent: referralUrgent(v),
       seenAt: v.referral.seenAt || null, seenBy: v.referral.seenBy || v.referral.by || null, reopenedAt: v.referral.reopenedAt || null,
       outcome: v.referral.outcome || null, outcomeAt: v.referral.outcomeAt || null, outcomeBy: v.referral.outcomeBy || null,
-      flags: v.flags.filter((f) => f.severity === "refer_now").map((f) => ({ code: f.code, urgent: isUrgent(f), title: f.title, why: f.why, action: f.action, ...(f.from ? { from: f.from, note: f.note } : {}), ...(f.conflict ? { conflict: true } : {}) })),
+      forWho: (() => { const rf = v.flags.filter((f) => f.severity === "refer_now"); return rf.length && rf.every((f) => f.for) ? rf[0].for : null; })(),
+      flags: v.flags.filter((f) => f.severity === "refer_now").map((f) => ({ code: f.code, urgent: isUrgent(f), title: f.title, why: f.why, action: f.action, ...(f.for ? { for: f.for } : {}), ...(f.from ? { from: f.from, note: f.note } : {}), ...(f.conflict ? { conflict: true } : {}) })),
       fromTranscript: (v.transcript?.added || []).length > 0, conflict: (v.transcript?.conflicts || []).length > 0, count: v.count || 1, level: levelOf(v.flags),
       sample: sampleIds.has(v.personId) && isSampleVisit(v), samplePerson: sampleIds.has(v.personId),
     }));

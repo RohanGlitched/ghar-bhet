@@ -162,8 +162,8 @@ const CORE = {
   wait: W("ek minute ruko|एक मिनट रुको|ek second ruko|एक सेकंड रुको|ruko|ruk jao|ruko zara|zara ruko|thoda ruko|ek minute|ek min|ek second|ek sec|wait|wait a minute|one minute|just a minute|hold on|रुको|रुकिए|रुक जाओ|जरा रुको|थोडा रुको|एक मिनट|एक सेकंड|थांबा|थांब|एक मिनिट|thamba|thamb|वेट|थोडं थांबा|थोडा थांबा"),
   skip: W("chhodo|chodo|chhod do|chod do|छोडो|छोड दो|छोडिए|छोड दीजिए|छोड|rehne do|rahne do|रहने दो|रहने दीजिए|baad mein|baad me|बाद में|aage|आगे|skip|next|agla|अगला|पुढे|pudhe|सोडा|soda|सोड|सोडून द्या|राहू दे|राहू द्या|rahu de|rahu dya|नंतर|nantar|later|skip it|स्किप|स्किप करो|नेक्स्ट"),
   unchecked: W("nahi kiya|nahin kiya|नहीं किया|नही किया|nahi liya|nahin liya|नहीं लिया|नही लिया|(wajan|vajan|weight|bp|taapmaan|temperature|वजन|वज़न|बीपी|तापमान) (nahi|nahin|नहीं|नही) (liya|kiya|लिया|किया|naapa|नापा)|machine kharab( hai)?|मशीन (खराब|ख़राब) (है|आहे)|मशीन (खराब|ख़राब)|(वजन|bp|बीपी|तापमान) (केलं|घेतलं|केला|घेतला) नाही|kela nahi|ghetla nahi|केलं नाही|घेतलं नाही|thermometer nahi hai|थर्मामीटर नहीं है|pata nahi|pata nahin|nahi pata|nahin pata|पता नहीं|पता नही|नहीं पता|नही पता|maloom nahi|malum nahi|मालूम नहीं|नहीं मालूम|माहीत नाही|माहित नाही|नाही माहीत|mahit nahi|mahiti nahi|not checked|didn't check|did not check|nahi dekha|नहीं देखा|देखा नहीं|नहीं जांचा|जांचा नहीं|तपासलं नाही|तपासले नाही|नाही तपासलं|tapasla nahi|don't know|dont know|i don't know"),
-  yes: W("bilkul|ji bilkul|haan bilkul|haan ji bilkul|बिल्कुल|बिलकुल|जी बिल्कुल|हां बिल्कुल|हां जी बिल्कुल|हां जी|haan|han|haa|ha|haanji|haan ji|ji haan|ji|jee|हां|हा|हां जी|जी|जी हां|हो|होय|हो ना|ho|hoy|yes|yeah|yep|yes please|ok|okay|ok ji|okay ji|ओके|ओके जी|ठीक|ठीक है|theek|theek hai|thik hai|हां हां|haan haan|बरोबर|barobar|sahi|सही|सही है|हां सही है|हो बरोबर"),
-  no: W("nahi|nahin|nai|na|nahi ji|nahi hai|nahin hai|नहीं|नही|नहीं जी|नहीं है|ना|नाही|नाही आहे|नाय|no|nope|nothing|none|kuch nahi|kuchh nahi|कुछ नहीं|कुछ भी नहीं|koi nahi|कोई नहीं|kahi nahi|काही नाही|kahich nahi|काहीच नाही|कोणतंही नाही|nahi nahi|नहीं नहीं|नाही नाही|एकही नाही|नहीं ऐसा कुछ नहीं|नहीं ऐसा कुछ भी नहीं|ऐसा कुछ नहीं|ऐसा कुछ भी नहीं|nahi aisa kuch nahi|aisa kuch nahi|aisa kuchh nahi|nahi aisa kuchh nahi|नहीं कुछ नहीं|nahi kuch nahi|असं काही नाही|असं काहीच नाही|nothing like that|no nothing|nothing at all|cancel|कैंसल|कॅन्सल|रद्द|रद्द करो|रद्द करा|radd karo"),
+  yes: W("येस|यस|येह|येस येस|yes yes|ओके|ok ji|"+"bilkul|ji bilkul|haan bilkul|haan ji bilkul|बिल्कुल|बिलकुल|जी बिल्कुल|हां बिल्कुल|हां जी बिल्कुल|हां जी|haan|han|haa|ha|haanji|haan ji|ji haan|ji|jee|हां|हा|हां जी|जी|जी हां|हो|होय|हो ना|ho|hoy|yes|yeah|yep|yes please|ok|okay|ok ji|okay ji|ओके|ओके जी|ठीक|ठीक है|theek|theek hai|thik hai|हां हां|haan haan|बरोबर|barobar|sahi|सही|सही है|हां सही है|हो बरोबर"),
+  no: W("नो|नोप|नो नो|नो डेंजर साइन|नो डेंजर साईन|नो डेंजर|"+"nahi|nahin|nai|na|nahi ji|nahi hai|nahin hai|नहीं|नही|नहीं जी|नहीं है|ना|नाही|नाही आहे|नाय|no|nope|nothing|none|kuch nahi|kuchh nahi|कुछ नहीं|कुछ भी नहीं|koi nahi|कोई नहीं|kahi nahi|काही नाही|kahich nahi|काहीच नाही|कोणतंही नाही|nahi nahi|नहीं नहीं|नाही नाही|एकही नाही|नहीं ऐसा कुछ नहीं|नहीं ऐसा कुछ भी नहीं|ऐसा कुछ नहीं|ऐसा कुछ भी नहीं|nahi aisa kuch nahi|aisa kuch nahi|aisa kuchh nahi|nahi aisa kuchh nahi|नहीं कुछ नहीं|nahi kuch nahi|असं काही नाही|असं काहीच नाही|nothing like that|no nothing|nothing at all|cancel|कैंसल|कॅन्सल|रद्द|रद्द करो|रद्द करा|radd karo"),
 };
 const TYPE_CMD = {
   anc: W("(?:pregnancy|garbhavati|garbhvati|garbhwati|गर्भवती|गरोदर|anc)(?: visit| विजिट| भेट| wali visit)?"),
@@ -252,7 +252,7 @@ const FIELD = {
   bp_sys: ["Blood pressure", (r) => r.bp_sys != null ? `${r.bp_sys}/${r.bp_dia ?? "?"}` : null],
   hb: ["Hb (g/dl)", (r) => r.hb],
   albumin: ["Urine albumin", (r) => r.albumin ? (/\d/.test(r.albumin) ? `${r.albumin}+` : r.albumin) : null],
-  fetal_movement: ["Baby moving", (r) => r.fetal_movement],
+  fetal_movement: ["Baby moving", (r) => r.fetal_movement === "not_yet" ? "not felt yet" : r.fetal_movement],
   pads: ["Pads a day", (r) => r.pads],
   ifa_tablets: ["Iron tablets", (r) => r.ifa_tablets],
 };
@@ -373,12 +373,18 @@ function rowsFor(type = TYPE) {
 }
 const USE_ASK_CHECKS = false;
 const rowKey = (row) => row[7] || row[0];
+/** Danger signs not fully asked: still open, given up on after reprompts, or "not checked". */
+function dangerOpen() {
+  return rowsFor().some((r) => r[0] === "danger" && (r[3] || []).some((c) => !(record.symptoms && c in record.symptoms)) && !notChecked.has(rowKey(r)));
+}
 function missing() {
   return rowsFor().filter((row) => {
     const [field, , , syms] = row;
     if (skipped.has(rowKey(row)) || notChecked.has(rowKey(row)) || skipped.has(field) && field !== "danger" || notChecked.has(field) && field !== "danger") return false;
     // the danger row stays open until every sign it names has an answer; one sign said doesn't answer the others
     if (field === "danger") return (syms || []).some((s) => !(record.symptoms && s in record.symptoms));
+    // the baby's movement is asked only from about 20 weeks: before that it is not felt yet
+    if (field === "fetal_movement" && ((record.weeks != null && record.weeks < 20) || (record.weeks == null && record.month != null && record.month < 5))) return false;
     return !fieldsOf(row).some((f) => record[f] != null);
   });
 }
@@ -595,7 +601,9 @@ function render() {
   for (const c of cross.filter((c) => c.flags.length)) {
     const cr = c.flags.filter((f) => f.severity === "refer_now"), top = cr[0] || c.flags[0];
     const who = c.who === "mother" ? "the mother" : "the baby";
-    html += `<div class="alert ${cr.length ? "refer" : "watch"} cross"><h3>For ${who}: ${cr.length ? (cr.some(isUrgent) ? "go now" : "refer today") : "watch"}</h3><ul>${c.flags.map((f) => `<li><b>${esc(f.title)}.</b> ${esc(f.action)}</li>`).join("")}</ul><p class="faint">Heard: “${esc(c.text)}”. This is ${who}'s sign, so it is not in this record; tell the nurse.</p></div>`;
+    const way = R.firstAid(c.flags), go = cr.some(isUrgent);
+    const call = go ? `<a class="btn call" href="tel:108"><span>Call 108<small class="en-line">free ambulance</small></span></a>` : "";
+    html += `<div class="alert ${cr.length ? "refer" : "watch"} cross"><h3>For ${who}: ${cr.length ? (go ? "go now · 108" : "refer today") : "watch"}</h3><ul>${c.flags.map((f) => `<li><b>${esc(f.title)}.</b> ${esc(f.action)}</li>`).join("")}</ul>${way ? `<p><b>On the way:</b> ${esc(way)}</p>` : ""}${call}<p class="faint">Heard: “${esc(romanize(c.text))}”. This is ${who}'s sign, so it is kept out of this record and sent to the nurse.</p></div>`;
   }
   if (noted.length || unread.length) {
     html += `<div class="alert noted"><h3>Noted, tell the nurse</h3>${noted.length ? `<p>${esc(noted.map((n) => n.label_en).join(", "))}. No rule here covers ${noted.length > 1 ? "these signs" : "this sign"}, so the phone can't judge ${noted.length > 1 ? "them" : "it"}. Tell the nurse (ANM) today.</p>` : ""}${unread.length ? `<p class="unread"><b>Words not understood:</b> ${unread.map((x) => `"${esc(romanize(x.text))}"`).join(", ")}. The phone could not place ${unread.length > 1 ? "these" : "this"}; tell the nurse.</p>` : ""}${hearBtn("noted")}</div>`;
@@ -752,6 +760,14 @@ function apply(text, via, prefix = "", set = null, display = null) {
   }
   for (const d of Array.isArray(res.doubts) ? res.doubts : []) if (d && d.field) { const k = doubtKey(d); doubts[k] = d; changed.push("doubt:" + k); }
   for (const x of Array.isArray(res.unread) ? res.unread : []) if (x && x.text && !unread.some((y) => y.text === x.text)) { unread.push({ u, text: String(x.text) }); changed.push("unread"); }
+  // "5 तारखेला झाली": the age from the delivery date, this month or last
+  if (res.birthDate?.day && record.day == null && (TYPE === "newborn" || TYPE === "pnc")) {
+    const now = new Date(), d = res.birthDate.day;
+    let born = new Date(now.getFullYear(), now.getMonth(), d);
+    if (born > now) born = new Date(now.getFullYear(), now.getMonth() - 1, d);
+    const days = Math.round((now - born) / 86400000);
+    if (days >= 0 && days <= 60) { record.day = days; changed.push("day"); }
+  }
   // the other patient's words are never dropped: read them as that patient's visit and run the same rules
   for (const o of Array.isArray(res.others) ? res.others : []) {
     const otype = o.who === "mother" && TYPE === "newborn" ? "pnc" : o.who === "baby" && TYPE === "pnc" ? "newborn" : null;
@@ -790,6 +806,14 @@ function betterType(text) {
 const firstAidLine = (ow) => (LANG === "hi" ? "रास्ते में: " : LANG === "mr" ? "वाटेत: " : "On the way: ") + ow;
 function dangerChime() { try { tone([880, 660], 0.18, 0, 0.09); tone([880, 660], 0.18, 0.26, 0.09); navigator.vibrate?.([250, 100, 250]); } catch {} }
 let alertBusy = false, alertGen = 0;
+/** After the first go-now alert: one real question, "save and send to the nurse now?" (the other questions can wait). */
+function offerUrgentSave() {
+  if (spoken.has("tip:urgent-save") || saved || playing || pending) return;
+  spoken.add("tip:urgent-save");
+  pending = { kind: "save", urgentOffer: true, needName: false, missing: missing().map(rowKey) };
+  say(L(LINES.urgentSave)).then(() => { if (pending?.urgentOffer) openAnswerMic(null); });
+  render();
+}
 function speakCross() {
   for (const c of cross) {
     const f = c.flags.find((x) => x.severity === "refer_now");
@@ -798,6 +822,9 @@ function speakCross() {
     const pre = c.who === "mother" ? { hi: "माँ के लिए: ", mr: "आईसाठी: ", en: "For the mother: " } : { hi: "बच्चे के लिए: ", mr: "बाळासाठी: ", en: "For the baby: " };
     if (isUrgent(f)) dangerChime();
     say(L(pre) + (f.quiet ? L(LINES.readScreen) : L(f.say)));
+    const fa = R.firstAidFlag(c.flags);
+    if (fa && isUrgent(f) && !f.quiet) { const ow = fa.onTheWaySay?.[LANG] || (LANG === "en" ? fa.onTheWay : null); if (ow) say(firstAidLine(ow)); }
+    if (isUrgent(f)) offerUrgentSave();
   }
 }
 function speakNewDangers(now = true) {
@@ -823,7 +850,7 @@ function speakNewDangers(now = true) {
       const ow = fa.onTheWaySay?.[LANG] || (LANG === "en" ? fa.onTheWay : null);
       if (ow) { spoken.add("way:" + fa.onTheWay); say(firstAidLine(ow)); }
     }
-    if (all.some(isUrgent) && !spoken.has("tip:urgent-save") && !saved) { spoken.add("tip:urgent-save"); say(L(LINES.urgentSaveTip)); }
+    if (all.some(isUrgent)) offerUrgentSave();
     alertBusy = true; const mine = ++alertGen; chain.then(() => { if (mine === alertGen) alertBusy = false; });
   }
   // with a referral open, a watch sign is only named: "come back tomorrow" must never follow "go now"
@@ -955,8 +982,9 @@ function take(text, via = "voice") {
       if (record.name) { pending = null; return askSave(); }
     }
     // an unclear reply keeps the yes/no question open once, and asks again
-    if (!cmd && !pending.reasked && pending.kind !== "confirmBack") { pending.reasked = true; say(L(LINES.yesNo), { now: true }).then(() => { if (pending) openAnswerMic(null); }); render(); return; }
-    if (pending.kind === "save") say(L(LINES.notSavedYet)); // she should know nothing was saved
+    if (pending.urgentOffer && !cmd) { pending = null; } // anything but yes / no / save: she carried on with the visit, so read it
+    else if (!cmd && !pending.reasked && pending.kind !== "confirmBack") { pending.reasked = true; say(L(LINES.yesNo), { now: true }).then(() => { if (pending) openAnswerMic(null); }); render(); return; }
+    if (pending?.kind === "save" && !pending.urgentOffer) say(L(LINES.notSavedYet)); // she should know nothing was saved
     pending = null; // anything else: carry on with what she said
   }
   if (cmd === "undo") { if (banner?.kind === "switch") { const from = banner.from; banner = null; return switchType(from, { announce: false }); } return restoreCleared(); }
@@ -1279,7 +1307,7 @@ const SP = {
   bp_sys: (r) => r.bp_sys != null && { hi: `बीपी ${r.bp_sys} बटा ${r.bp_dia ?? ""}`, mr: `बीपी ${r.bp_sys} बाय ${r.bp_dia ?? ""}`, en: `BP ${r.bp_sys} over ${r.bp_dia ?? "unknown"}` },
   hb: (r) => r.hb != null && { hi: `हीमोग्लोबिन ${r.hb}`, mr: `हिमोग्लोबिन ${r.hb}`, en: `Hb ${r.hb}` },
   albumin: (r) => r.albumin && (r.albumin === "nil" ? { hi: "एल्ब्यूमिन नहीं", mr: "अल्ब्युमिन नाही", en: "albumin nil" } : r.albumin === "trace" ? { hi: "एल्ब्यूमिन थोड़ा", mr: "अल्ब्युमिन थोडं", en: "albumin trace" } : { hi: `एल्ब्यूमिन ${r.albumin} प्लस`, mr: `अल्ब्युमिन ${r.albumin} प्लस`, en: `albumin ${r.albumin} plus` }),
-  fetal_movement: (r) => r.fetal_movement && { hi: { normal: "बच्चा ठीक हिल रहा है", reduced: "बच्चा कम हिल रहा है", absent: "बच्चा हिल नहीं रहा" }[r.fetal_movement], mr: { normal: "बाळ नीट हलतं", reduced: "बाळ कमी हलतं", absent: "बाळ हलत नाही" }[r.fetal_movement], en: { normal: "baby moving well", reduced: "baby moving less", absent: "baby not moving" }[r.fetal_movement] },
+  fetal_movement: (r) => r.fetal_movement && { hi: { normal: "बच्चा ठीक हिल रहा है", reduced: "बच्चा कम हिल रहा है", absent: "बच्चा हिल नहीं रहा", not_yet: "हलचल अभी महसूस नहीं होती" }[r.fetal_movement], mr: { normal: "बाळ नीट हलतं", reduced: "बाळ कमी हलतं", absent: "बाळ हलत नाही", not_yet: "हालचाल अजून जाणवत नाही" }[r.fetal_movement], en: { normal: "baby moving well", reduced: "baby moving less", absent: "baby not moving", not_yet: "movement not felt yet" }[r.fetal_movement] },
   pads: (r) => r.pads != null && { hi: `दिन में ${r.pads} पैड`, mr: `दिवसाला ${r.pads} पॅड`, en: `${r.pads} pads a day` },
   ifa_tablets: (r) => r.ifa_tablets != null && { hi: `आयरन की ${r.ifa_tablets} गोलियाँ`, mr: `लोहाच्या ${r.ifa_tablets} गोळ्या`, en: `${r.ifa_tablets} iron tablets` },
 };
@@ -1302,9 +1330,9 @@ function readBackText({ short = false } = {}) {
   const names = watch.map((f) => reason(f, LANG)).join(", ");
   const end = refer.some(isUrgent) ? { hi: "ख़तरे का लक्षण है, अभी अस्पताल ले जाइए, 108 बुलाइए।", mr: "धोक्याचं लक्षण आहे, आत्ताच दवाखान्यात न्या, 108 बोलवा.", en: "Danger sign: go now, call 108." }
     : refer.length ? { hi: "ख़तरे का लक्षण है, आज ही रेफर कीजिए।", mr: "धोक्याचं लक्षण आहे, आजच रेफर करायचं.", en: "Danger sign: refer today." }
-    : watch.length && (missing().some((r) => r[0] === "danger") || notChecked.has("danger")) ? { hi: `ख़तरे के लक्षण अभी नहीं पूछे। ध्यान रखें: ${names}।`, mr: `धोक्याची लक्षणे अजून विचारली नाहीत. लक्ष ठेवा: ${names}.`, en: `Danger signs not checked yet. Watch: ${names}.` }
+    : watch.length && (dangerOpen() || notChecked.has("danger")) ? { hi: `ख़तरे के लक्षण अभी नहीं पूछे। ध्यान रखें: ${names}।`, mr: `धोक्याची लक्षणे अजून विचारली नाहीत. लक्ष ठेवा: ${names}.`, en: `Danger signs not checked yet. Watch: ${names}.` }
     : watch.length ? { hi: `ख़तरा नहीं, पर ध्यान रखें: ${names}।`, mr: `धोका नाही, पण लक्ष ठेवा: ${names}.`, en: `No danger, but watch: ${names}.` }
-    : missing().some((r) => r[0] === "danger")
+    : dangerOpen()
       ? { hi: "अब तक बताए में ख़तरे का कोई लक्षण नहीं।", mr: "आतापर्यंत सांगितलेल्यात धोक्याचं लक्षण नाही.", en: "No danger sign in what was said so far." }
       : { hi: "ख़तरे का कोई लक्षण नहीं।", mr: "धोक्याचं लक्षण नाही.", en: "No danger signs." };
   const sep = LANG === "hi" ? "। " : ". ";
@@ -1316,9 +1344,12 @@ function readBackText({ short = false } = {}) {
     return " " + L(pre) + reason(f, LANG) + (LANG === "hi" ? "।" : ".");
   }).join("");
   // a field the phone gave up on is said, so "no danger" never hides a reading it couldn't take
-  const lost = [...new Set(rowsFor().filter((r) => skipped.has(rowKey(r)) && r[0] !== "danger" && !fieldsOf(r).some((f) => record[f] != null)).map((r) => missingLabel(r, LANG)))];
+  const lost = [...new Set(rowsFor().filter((r) => skipped.has(rowKey(r)) && (r[0] === "danger" ? (r[3] || []).some((c) => !(record.symptoms && c in record.symptoms)) : !fieldsOf(r).some((f) => record[f] != null))).map((r) => missingLabel(r, LANG)))];
   const lostTail = lost.length ? " " + (LANG === "hi" ? `समझ नहीं आया: ${lost.join(", ")}।` : LANG === "mr" ? `समजलं नाही: ${lost.join(", ")}.` : `Not understood: ${lost.join(", ")}.`) : "";
-  return (parts.length ? parts.join(sep) + sep : "") + L(end) + tail + crossTail + lostTail;
+  const endLine = crossTail && !refer.length && !watch.length && !dangerOpen()
+    ? (TYPE === "newborn" ? { hi: "बच्चे में ख़तरे का लक्षण नहीं।", mr: "बाळात धोक्याचं लक्षण नाही.", en: "No danger sign in the baby." } : { hi: "माँ में ख़तरे का लक्षण नहीं।", mr: "आईमध्ये धोक्याचं लक्षण नाही.", en: "No danger sign in the mother." })
+    : end;
+  return (parts.length ? parts.join(sep) + sep : "") + L(endLine) + tail + crossTail + lostTail;
 }
 function readBack() { if (!utter.length) return; say(readBackText(), { now: true }); }
 $("#readback").addEventListener("click", readBack);
@@ -1349,7 +1380,7 @@ function missingLabel(row, lang) {
 }
 function missingLine(labs) {
   const join = (a, and) => (a.length > 1 ? `${a.slice(0, -1).join(", ")} ${and} ${a[a.length - 1]}` : a[0]);
-  return LANG === "hi" ? `${join(labs, "और")} अभी बाकी हैं। फिर भी सेव करूँ? हाँ या नहीं बोलिए।` : LANG === "mr" ? `${join(labs, "आणि")} अजून बाकी आहे. तरीही जतन करू? हो किंवा नाही सांगा.` : `${join(labs, "and")} still missing. Save anyway? Say yes or no.`;
+  return LANG === "hi" ? `${join(labs, "और")} अभी बाकी हैं। फिर भी सेव करूँ? हाँ या नहीं बोलिए।` : LANG === "mr" ? `${join(labs, "आणि")} ${labs.length > 1 ? "अजून बाकी आहेत" : "अजून बाकी आहे"}. तरीही जतन करू? हो किंवा नाही सांगा.` : `${join(labs, "and")} still missing. Save anyway? Say yes or no.`;
 }
 /** "Phir se bolo": the current question or the open yes/no again; nothing changes. */
 function repeatLine() {
@@ -1463,7 +1494,7 @@ function savedBox(v, { queued = false } = {}) {
   const heard = v.flags.filter((f) => f.from === "transcript" || f.conflict);
   return `<div class="saved-box${refer.length ? " is-refer" : ""}">
     <div class="register"><div class="reg-head"><span>${queued ? "Saved on this phone, waiting for signal" : "Saved to the village register"}<small>${esc(TITLES[v.type])}</small></span><span>${new Date(v.at).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span></div>
-    <table>${rows.map(([l, x]) => `<tr><th>${esc(l)}</th><td>${esc(x)}</td></tr>`).join("")}${yes.length ? `<tr><th>Signs present</th><td>${esc(yes.join(", "))}</td></tr>` : ""}${no.length ? `<tr><th>Checked, not present</th><td>${esc(no.join(", "))}</td></tr>` : ""}${unchecked.length ? `<tr><th>Not checked</th><td>${esc(unchecked.join(", "))}</td></tr>` : ""}${notAsked.length ? `<tr><th>Not asked</th><td>${esc(notAsked.join(", "))}</td></tr>` : ""}<tr><th>Result</th><td>${refer.length ? stampHTML(refer, false).replace('class="stamp', 'class="stamp small-stamp') : v.flags.length ? "Watch" : missing().some((r) => r[0] === "danger") || notChecked.has("danger") ? "Danger signs not checked" : "No danger signs"}</td></tr></table></div>
+    <table>${rows.map(([l, x]) => `<tr><th>${esc(l)}</th><td>${esc(x)}</td></tr>`).join("")}${yes.length ? `<tr><th>Signs present</th><td>${esc(yes.join(", "))}</td></tr>` : ""}${no.length ? `<tr><th>Checked, not present</th><td>${esc(no.join(", "))}</td></tr>` : ""}${unchecked.length ? `<tr><th>Not checked</th><td>${esc(unchecked.join(", "))}</td></tr>` : ""}${notAsked.length ? `<tr><th>Not asked</th><td>${esc(notAsked.join(", "))}</td></tr>` : ""}<tr><th>Result</th><td>${refer.length ? stampHTML(refer, false).replace('class="stamp', 'class="stamp small-stamp') : v.flags.length ? "Watch" : dangerOpen() || notChecked.has("danger") ? "Danger signs not checked" : "No danger signs"}</td></tr></table></div>
     ${heard.length ? `<p class="alert watch" style="margin:0"><b>${heard.some((f) => f.conflict) ? "Said in the visit, but the record disagrees (the nurse will check):" : "Also heard in what was said:"}</b> ${esc(heard.map((f) => f.title).join(", "))}. The nurse will see this on the slip.</p>` : ""}
     <div class="saved-links">${refer.length && !queued ? `<a class="btn refer" href="/slip/${esc(v.id)}">Open the referral slip</a>` : ""}${refer.length ? `<a class="btn ghost call" href="tel:108">Call 108</a>` : ""}${queued ? "" : `<a class="btn ghost" href="/anm">See it on the nurse's board</a>`}</div>
     <p class="faint" id="saved-note" style="margin:0">${queued ? "Saved on this phone. It will be sent to the nurse when there is signal." : `Saved to the register${refer.length ? " and sent to the nurse's board as an open referral" : ""}. ${v.via === "voice" ? (utter.some((u) => u.via === "dictated") ? "Dictated (Wispr Flow or the keyboard's mic)." : "Recorded by voice.") : utter.some((u) => u.via === "example") ? "From a sample visit." : "Typed."}`}</p></div>`;
@@ -1489,7 +1520,7 @@ async function save() {
     return askSave();
   }
   if (notChecked.size) body.notChecked = [...notChecked];
-  const skippedRows = rowsFor().filter((r) => skipped.has(rowKey(r)) && !fieldsOf(r).some((f) => record[f] != null) && r[0] !== "danger");
+  const skippedRows = rowsFor().filter((r) => skipped.has(rowKey(r)) && (r[0] === "danger" ? (r[3] || []).some((c) => !(record.symptoms && c in record.symptoms)) : !fieldsOf(r).some((f) => record[f] != null)));
   const notAsked = [...new Set([...missing().map((r) => missingLabel(r, "en")), ...skippedRows.map((r) => missingLabel(r, "en") + " (not understood)")])];
   lastNotAsked = notAsked;
   if (notAsked.length) body.notAsked = notAsked;

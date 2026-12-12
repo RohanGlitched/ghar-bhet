@@ -275,6 +275,39 @@ await run("ASHA judge: Marathi name with yaancha", async () => {
   await n.ctx.close();
 });
 
+/* ASHA judge round 2 */
+await run("ASHA r2: go-now offers save and saves on haan", async () => {
+  const { ctx, page } = await open("/visit?type=newborn&lang=hi");
+  await tapMic(page);
+  await say(page, "सुनीता का बेबी 3 दिन का है बच्चा दूध नहीं पी रहा");
+  const offered = await until(page, () => window.__gb().pending === "save" && window.__spoken.some((x) => /अभी सेव करके नर्स को भेजूँ/.test(x.text)), null, 10000);
+  await until(page, () => window.__sr.current?.running && !window.speechSynthesis.speaking, null, 8000);
+  await say(page, "हाँ");
+  const savedNow = await until(page, () => !!window.__gb().saved, null, 8000);
+  ok("after a go-now alert the phone asks 'अभी सेव करके नर्स को भेजूँ?' and 'हाँ' saves at once", offered && savedNow, JSON.stringify({ offered, savedNow, sp: (await spoken(page)).slice(-3) }));
+  await ctx.close();
+});
+await run("ASHA r2: yes in Devanagari saves", async () => {
+  const { ctx, page } = await open("/visit?type=newborn&lang=mr");
+  await tapMic(page);
+  await say(page, "सुनीता यांचं बाळ सातवा दिवस वजन तीन किलो");
+  await say(page, "जतन करा");
+  await until(page, () => window.__gb().pending === "save" && window.__sr.current?.running && !window.speechSynthesis.speaking, null, 10000);
+  await say(page, "येस");
+  const savedNow = await until(page, () => !!window.__gb().saved, null, 8000);
+  ok("'येस' (Chrome's spelling of yes) answers the save question", savedNow, JSON.stringify({ pending: (await gb(page)).pending, sp: (await spoken(page)).slice(-2) }));
+  await ctx.close();
+});
+await run("ASHA r2: 4th month, movement not felt yet is no alert", async () => {
+  const { ctx, page } = await open("/visit?type=anc&lang=mr");
+  await tapMic(page);
+  await say(page, "मीना कांबळे चौथा महिना चालू आहे बीपी 110 बाय 70 अजून हालचाल नाही जाणवत");
+  await sleep(1500);
+  const g = await gb(page);
+  ok("4th month: 'अजून हालचाल नाही जाणवत' raises no go-now", !g.flags.includes("anc_fetal_movement"), JSON.stringify({ flags: g.flags, rec: g.record }));
+  await ctx.close();
+});
+
 await run("nahi cancels a voice save", async () => {
   const { ctx, page } = await open("/visit?type=newborn&lang=hi");
   await tapMic(page);

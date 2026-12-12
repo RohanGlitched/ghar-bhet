@@ -23,7 +23,7 @@ const DEV_EN = {};
 for (const [d, e] of Object.entries({
   "वन": "one", "टू": "two", "थ्री": "three", "फ़ोर": "four", "फोर": "four", "फ़ाइव": "five", "फाइव": "five", "सिक्स": "six", "सेवन": "seven", "एट": "eight", "नाइन": "nine", "टेन": "ten",
   "ट्वेंटी": "twenty", "थर्टी": "thirty", "फ़ोर्टी": "forty", "फोर्टी": "forty", "फ़िफ़्टी": "fifty", "फिफ्टी": "fifty", "सिक्सटी": "sixty", "सेवेंटी": "seventy", "एटी": "eighty", "नाइंटी": "ninety", "हंड्रेड": "hundred",
-  "ऑफ़": "of", "ऑफ": "of", "डे": "day", "वेट": "weight", "फीडिंग": "feeding", "नो": "no", "वोमिटिंग": "vomiting", "फीवर": "fever", "बेबी": "baby", "ब्रीदिंग": "breathing",
+  "ऑफ़": "of", "ऑफ": "of", "डेंजर": "danger", "डेन्जर": "danger", "साइन": "sign", "साईन": "sign", "साइन्स": "signs", "साईन्स": "signs", "सिम्पटम": "symptom", "डे": "day", "वेट": "weight", "फीडिंग": "feeding", "नो": "no", "वोमिटिंग": "vomiting", "फीवर": "fever", "बेबी": "baby", "ब्रीदिंग": "breathing",
   // clinical English that Chrome hi-IN writes in Devanagari ("बेबी ब्रीदिंग फास्ट है")
   "फास्ट": "fast", "स्लो": "slow", "लूज़": "loose", "लूज": "loose", "मोशन": "motion", "मोशंस": "motions", "मोशन्स": "motions", "जॉन्डिस": "jaundice", "जॉन्डिश": "jaundice", "जौंडिस": "jaundice",
   "येलो": "yellow", "सकिंग": "sucking", "नॉर्मल": "normal", "नार्मल": "normal", "प्रॉब्लम": "problem", "प्रोब्लम": "problem", "प्रॉब्लेम": "problem", "रेस्पिरेटरी": "respiratory", "रेस्पिरेट्री": "respiratory",
@@ -774,10 +774,12 @@ let SIGN_WORD = null;
 // Family names said after the first name ("Sunita Sharma ka baby")
 const SURNAME = /^(sharma|patil|yadav|devi|kumari|singh|jadhav|pawar|more|shinde|gupta|verma|shaikh|khan|pathan|kamble|gaikwad|chavan|deshmukh|kulkarni|joshi|mishra|tiwari|pandey|chauhan|thakur|rathod|bhosale|bhosle|kale|salunkhe|waghmare|bai|bee|begum|शर्मा|पाटील|यादव|देवी|कुमारी|सिंह|जाधव|पवार|मोरे|शिंदे|गुप्ता|वर्मा|शेख|खान|कांबळे|गायकवाड|चव्हाण|देशमुख|भोसले|काळे|साळुंखे|वाघमारे|बाई|बेगम)$/;
 // Honorifics and polite possessives said after a name ("रेखा ताईंचं बाळ", "सुनीता पवार यांचं बाळ", "सुनीता दीदी का बच्चा")
-const HONORIFIC = /^(यांचं|यांची|यांच्या|यांचे|यांचा|यांना|यांनी|ताई|ताईं|ताईंचं|ताईचं|ताईंची|ताईची|ताईंच्या|ताईच्या|ताईंचे|ताईचे|ताईंना|ताईला|दीदी|दीदीं|दीदीचं|दीदी का|बाई|बाईंचं|बाईचं|जी|tai|taai|taich|tainch|didi|didee|bai|ji|yancha|yanchi|yanche|yanchya|yanna)$/;
+const HONORIFIC = /^(यांच|यांना|यांनी|ताई|दीदी|बाई|आक्का|अक्का|मावशी|काकू|जी$|tai$|taai$|didi$|didee$|bai$|ji$|akka|aakka|mavshi|maushi|kaku$|yanch|yanna)/;
+// the same said glued to the name: "शांताबाईंचं", "कमलआक्कांचं" (the name is what comes before)
+const HONOR_GLUED = /(बाईं|बाई|ताईं|ताई|आक्कां|आक्का|अक्कां|अक्का|मावशीं|मावशी|काकूं|काकू|दीदीं|दीदी)$/;
 // words that start like these are never names (dates, verbs, honorifics, places around the cord)
-const NOT_NAME_PREFIX = /^(तारख|तारीख|tarikh|tareekh|tarakh|lihil|लिहिल|यांच|यांना|ताईं|ताईच|खून|रक्त|आजूबाजू|aajubaaju|ajubaju|भोवत|bhovat)/;
-const NOT_NAME_RE = /^(thik|theek|thick|achha|accha|acha|haan|han|haa|doing|does|giving|taking|kmc|kangaroo|pichh?l[aeiy]|पिछल[ाीे]|pehl[aei]|पहल[ाीे]|jeen[ae]|jine|जीने|जीना|jeev|जीव|chukl|चुकल|ti|ती|तिचा|तिची|तिचे|तिला|tichi|ticha|tila|usko|usse|unko|inko|wo|woh|vo|ye|yeh|वो|ये|वह|यह|उसको|उनको|kal|कल|aaj|आज|ab|अब|mahine|महीने|baar|बार|galat|गलत|galti|गलती|dobara|दोबारा|recount|matlab|मतलब)$/;
+const NOT_NAME_PREFIX = /^(तारख|तारीख|tarikh|tareekh|tarakh|lihil|लिहिल|यांच|यांना|ताईं|ताईच|आक्क|अक्क|मावश|काकू|बाईं|बाईच|खून|रक्त|आजूबाजू|aajubaaju|ajubaju|भोवत|bhovat)/;
+const NOT_NAME_RE = /^(basa|बसा|बस|baitho|बैठो|baitha|बैठा|chala|चला|chalo|चलो|thamba|थांबा|ruko|रुको|रुका|ya|या|aao|आओ|aaiye|आइए|ये|ye|thik|theek|thick|achha|accha|acha|haan|han|haa|doing|does|giving|taking|kmc|kangaroo|pichh?l[aeiy]|पिछल[ाीे]|pehl[aei]|पहल[ाीे]|jeen[ae]|jine|जीने|जीना|jeev|जीव|chukl|चुकल|ti|ती|तिचा|तिची|तिचे|तिला|tichi|ticha|tila|usko|usse|unko|inko|wo|woh|vo|ye|yeh|वो|ये|वह|यह|उसको|उनको|kal|कल|aaj|आज|ab|अब|mahine|महीने|baar|बार|galat|गलत|galti|गलती|dobara|दोबारा|recount|matlab|मतलब)$/;
 function okName(w) {
   const lo = K(w);
   if (!SIGN_WORD) { SIGN_WORD = new Set(); for (const t of Object.values(SYMPTOMS)) for (const list of Object.values(t)) for (const sq of list) if (sq.length === 1 && sq[0].length >= 3) SIGN_WORD.add(sq[0]); }
@@ -864,7 +866,9 @@ function findName(tok) {
   // "Sunita Sharma ka baby": a surname after the first name; the first name is hers
   let ci = c.i;
   if (!c.stem && (SURNAME.test(tok[ci].lo) || HONORIFIC.test(tok[ci].lo)) && tok[ci - 1] && okName(tok[ci - 1].t) && /^[A-Z\u0900-\u097f]/.test(tok[ci - 1].t) && !SURNAME.test(tok[ci - 1].lo)) ci--;
-  const raw = ci === c.i ? c.stem || tok[c.i].t : tok[ci].t;
+  let raw = ci === c.i ? c.stem || tok[c.i].t : tok[ci].t;
+  // "शांताबाईंचं बाळ": the honorific glued to the name is not part of it
+  { const m = raw.match(HONOR_GLUED); if (m && raw.length - m[0].length >= 2) raw = raw.slice(0, -m[0].length); }
   return { value: nameCase(raw), at: span(tok, ci, ci + 1), score: c.score };
 }
 
@@ -1213,7 +1217,13 @@ export function understand(text, hint) {
     const cands = [];
     for (const an of anchors) {
       if (otherAt(an.i0)) continue; // "baby ka temperature 38" in a mother's visit
-      if (noValue(an)) continue;
+      // "ताप नाही 36.7": no fever, and a reading said right after it (a decimal, or with its unit)
+      if (noValue(an)) {
+        let k = an.i1; while (tok[k] && !NEG.has(tok[k].lo) && !TEMP_OK.test(tok[k].lo) && k < an.i1 + 3) k++;
+        const n = nums.find((x) => x.i0 === k + 1 || (x.i0 === k + 2 && /^(hai|है|aahe|आहे)$/.test(tok[k + 1]?.lo || "")));
+        if (n && okT(n) && (n.value % 1 !== 0 || UNIT_F.has(tok[n.i1]?.lo) || UNIT_C.has(tok[n.i1]?.lo) || /^(degree|डिग्री|°)$/.test(tok[n.i1]?.lo || tok[n.i1]?.t || "")) && !otherAt(an.i0) && !cands.includes(n)) cands.push(n);
+        continue;
+      }
       const n = tempNear(an);
       if (n && okT(n) && !cands.includes(n)) cands.push(n);
       // a number after "temperature/bukhar/taap" that is not a temperature is asked back, never dropped
@@ -1679,6 +1689,16 @@ export function understand(text, hint) {
       else if (w.some((x) => NEG.has(x) || STOP.has(x))) v = "absent";
       else if (w.some((x) => GOOD.has(x)) || /^(हलतं|हलते|हिल रहा|moving|kicking)/.test(tok[i].lo) || w.includes("रहा") || w.includes("raha") || w.includes("rahi") || w.includes("आहे") || w.includes("lot")) v = "normal";
       if (v) pick = { v, i0: a, i1: b + 1 };
+    }
+    // "अजून हालचाल नाही जाणवत", "abhi tak harkat mehsoos nahi hui": not felt YET (early pregnancy), not movement
+    // that stopped. "not_yet" is its own value; rules.js decides with the weeks. Movement that stopped stays absent.
+    if (pick && pick.v === "absent") {
+      const [na, nb] = nearOf(tok, pick.i0, 4, 6);
+      const w = tok.slice(Math.max(0, na - 2), nb + 1).map((x) => x.lo);
+      const yet = w.some((x, q) => /^(ajun|ajoon|अजून|yet|अजुन)$/.test(x) || ((x === "abhi" || x === "अभी" || x === "ab" || x === "अब") && /^(tak|तक)$/.test(w[q + 1] || "")));
+      const feel = w.some((x) => /^(mehsoos|mahsoos|mehsus|महसूस|janavat|jaanavat|जाणवत|जाणवली|जाणवले|जाणवलं|felt|feel|feels|feeling)/.test(x));
+      const stopped = w.some((x) => /^(band|बंद|stopped|stop|thambl|थांबल|pehle|पहले|pahle|आधी|aadhi|kal|कल|काल|since|se|से|पासून|pasun|subah|सुबह|सकाळ)$/.test(x));
+      if (!stopped && (yet || (feel && w.some((x) => /^(abhi|अभी|ab|अब)$/.test(x))))) pick.v = "not_yet";
     }
     if (pick) set("fetal_movement", pick.v, span(tok, pick.i0, pick.i1));
   }
@@ -2180,6 +2200,16 @@ export function understand(text, hint) {
     i = b + 1;
     while (i < tok.length && (BREAK.has(tok[i].t) || JOIN.has(tok[i].lo))) i++;
   }
+  // The date of the delivery, as said: "5 तारखेला झाली", "paanch tarikh ko hui", "delivered on the 5th". The reader does no
+  // calendar maths; birthDate = { day: N } (the day of the month) is returned beside the record for the app to use.
+  let birthDate = null;
+  if (type === "newborn" || type === "pnc") for (let k = 0; k < tok.length && !birthDate; k++) {
+    if (!/^(तारखेला|तारखेस|तारीख|तारखेत|तारखेचा|तारखेची|तारखेला\.|tarikh|tareekh|tarik|tarkhela|tarakhela|tarikhela|date)$/.test(tok[k].lo) && !(/^(th|st|nd|rd)$/.test(tok[k].lo) && tok[k - 2]?.lo === "the")) continue;
+    const n = nums.find((x) => x.i1 === k) || (tok[k].lo === "date" ? nums.find((x) => x.i0 === k + 1) : null);
+    if (!n || !Number.isInteger(n.value) || n.value < 1 || n.value > 31) continue;
+    const near = tok.slice(Math.max(0, k - 6), k + 6).map((x) => x.lo);
+    if (near.some((x) => /^(डिलिव्हरी|डिलीवरी|डिलिवरी|delivery|deliveri|delivered|प्रसूत|बाळंत|prasav|प्रसव|जन्म|janam|born|birth|झाली|झाला|हुई|हुआ|hui|hua|jhali|zali|paida|पैदा)/.test(x))) birthDate = { day: n.value };
+  }
   // The other patient's words: the mother's in a newborn visit, the baby's in a pregnancy or after-birth visit.
   // They stay out of the record (as before) and are returned so the app can read them as that patient's visit:
   // others = [{ who: "mother" | "baby", text, start, end }] (start/end: offsets into the text). Other relatives are not listed.
@@ -2234,7 +2264,7 @@ export function understand(text, hint) {
     }
     for (const o of others) { o.text = raw.slice(o.start, o.end); delete o.ca; delete o.cb; }
   }
-  return { type, record: rec, evidence: ev, tokens: tok.length, nameScore, doubts, unread, past, cleared, others: others.map(({ who, text, start, end }) => ({ who, text, start, end })) };
+  return { type, record: rec, evidence: ev, tokens: tok.length, nameScore, doubts, unread, past, cleared, others: others.map(({ who, text, start, end }) => ({ who, text, start, end })), birthDate };
 }
 
 function specificity(code) {
@@ -2254,5 +2284,5 @@ export function merge(prev, next) {
   // a new reading with no source of its own, said after an earlier one ("pehle 150/100 tha" then "bp 120 by 80"), is today's
   for (const [k, f] of [["bp", "bp_sys"], ["hb", "hb"]]) if (next.record[f] != null && next.record[k + "_source"] == null && !next.past?.[k] && prev.record[k + "_source"] === "earlier") { record[k + "_source"] = "today"; delete record[k + "_date"]; }
   if (prev.record.symptoms || next.record.symptoms) record.symptoms = { ...(prev.record.symptoms || {}), ...(next.record.symptoms || {}) };
-  return { type: record.type, record, evidence: { ...prev.evidence, ...next.evidence }, doubts: next.doubts || [], unread: next.unread || [], past: { ...(prev.past || {}), ...(next.past || {}) }, cleared: next.cleared || prev.cleared || null, others: [...(prev.others || []), ...(next.others || [])] };
+  return { type: record.type, record, evidence: { ...prev.evidence, ...next.evidence }, doubts: next.doubts || [], unread: next.unread || [], past: { ...(prev.past || {}), ...(next.past || {}) }, cleared: next.cleared || prev.cleared || null, others: [...(prev.others || []), ...(next.others || [])], birthDate: next.birthDate || prev.birthDate || null };
 }

@@ -143,3 +143,22 @@ test("ASHA end-user round: honorifics, the mother after birth, sign flips, BP on
   const nm = R("वजन नहीं लिया मशीन खराब है", "newborn"); assert.equal(nm.weight_g, undefined);
   const bp = R("बीपी नहीं किया मशीन खराब है", "anc"); assert.equal(bp.bp_sys, undefined);
 });
+
+test("ASHA end-user round 2: honorifics glued to names, chatter, a reading after 'no fever', Devanagari 'no danger sign', not felt yet, delivery date", () => {
+  assert.equal(R("शांताबाईंचं बाळ सातवा दिवस", "newborn").name, "Shanta");
+  assert.equal(R("कमल आक्कांचं बाळ सातवा दिवस", "newborn").name, "Kamal");
+  assert.equal(R("सुनीता मावशींचं बाळ", "newborn").name, "Sunita");
+  assert.equal(R("रेखा काकूंचं बाळ", "newborn").name, "Rekha");
+  assert.equal(R("हो हो बसा", "newborn").name, undefined);
+  assert.equal(R("हो हो बसा रेखाचं बाळ पाचवा दिवस", "newborn").name, "Rekha");
+  const t = R("रेखाचं बाळ पाचवा दिवस वजन 2 किलो 700 ताप नाही 36.7", "newborn");
+  assert.deepEqual([t.temp_c, t.symptoms.hot_to_touch, t.weight_g, t.day], [36.7, false, 2700, 5]);
+  for (const s of ["नो डेंजर साइन", "नो डेंजर साईन बाळ ठीक आहे", "no danger sign"]) assert.ok(understand(s, "newborn").cleared, s);
+  assert.equal(R("अजून हालचाल नाही जाणवत पाचवा महिना", "anc").fetal_movement, "not_yet");
+  assert.equal(R("abhi harkat mehsoos nahi hoti chautha mahina", "anc").fetal_movement, "not_yet");
+  assert.equal(R("बाळाची हालचाल नाही", "anc").fetal_movement, "absent");
+  assert.equal(R("kal se bachcha hil nahi raha", "anc").fetal_movement, "absent");
+  assert.deepEqual(understand("डिलिव्हरी 5 तारखेला झाली", "newborn").birthDate, { day: 5 });
+  assert.deepEqual(understand("paanch tarikh ko hui delivery", "newborn").birthDate, { day: 5 });
+  assert.equal(understand("5 तारखेला ताप आला", "newborn").birthDate, null);
+});

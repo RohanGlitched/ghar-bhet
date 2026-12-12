@@ -215,7 +215,9 @@ const RULES = [
     say: { en: "Fever in pregnancy. Take her to the PHC today.", hi: "गर्भावस्था में बुखार है। आज ही पीएचसी ले जाइए।", mr: "गरोदरपणात ताप आहे. आजच पीएचसीला न्या." } },
   { code: "anc_fetal_movement", type: "anc", severity: "refer_now", urgent: true,
     threshold: "Baby moving less, or not at all", src: `${DOC.cho_anc}, p.17 and p.27 (decreased or absent foetal movements). Urgency (FRU now) chosen by us, pending a doctor's review; ASHA guidance says to go immediately, day or night (page to be cited)`,
-    when: (r) => r.fetal_movement === "reduced" || r.fetal_movement === "absent",
+    // movements are felt from about 20 weeks: before that "not felt" is normal, never a danger sign
+    when: (r) => ((r.fetal_movement === "reduced" || r.fetal_movement === "absent") && !(has(r.weeks) && r.weeks < 20) && !(!has(r.weeks) && has(r.month) && r.month < 5))
+      || (r.fetal_movement === "not_yet" && ((has(r.weeks) && r.weeks >= 24) || (!has(r.weeks) && has(r.month) && r.month >= 6))), // "not felt yet" by 24 weeks is a worry
     title: "Baby moving less", why: (r) => r.fetal_movement === "absent" ? "No foetal movement felt." : "Foetal movement is reduced.",
     action: "Take her to the FRU (hospital) now to check the baby's heartbeat; call 102 or 108.",
     say: { en: "The baby is moving less. Take her to the hospital now to check the heartbeat. Call 102 or 108.", hi: "पेट में बच्चा कम हिल रहा है। धड़कन जाँचने के लिए अभी बड़े अस्पताल ले जाइए। 102 या 108 पर फ़ोन कीजिए।", mr: "पोटातील बाळाची हालचाल कमी आहे. ठोके तपासायला आत्ताच मोठ्या दवाखान्यात न्या. 102 किंवा 108 ला फोन करा." } },

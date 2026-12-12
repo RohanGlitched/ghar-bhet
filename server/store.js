@@ -295,7 +295,11 @@ export class Store {
     // Re-read what the ASHA said. A refer-level sign in her words is never lost: if the record
     // lacks it, it is added; if the record disagrees, the record's value is kept and the flag is
     // added marked as a conflict for the nurse to check. Nothing the record has is removed.
-    const extra = transcriptFlags(record, heard.record, flags);
+    // a value she corrected by voice and confirmed is not re-read from her earlier words
+    const fixedBy = Array.isArray(body.corrected) ? body.corrected.filter((f) => typeof f === "string" && /^[a-z_]+$/.test(f)).slice(0, 12) : [];
+    const words = { ...(heard.record || {}) };
+    for (const f of fixedBy) { delete words[f]; if (f === "temp_c" || f === "temp_f" || f === "temp") { delete words.temp_c; delete words.temp_f; } if (f === "bp_sys" || f === "bp") { delete words.bp_sys; delete words.bp_dia; } if (f === "weight_g" || f === "weight_kg") { delete words.weight_g; delete words.weight_kg; } }
+    const extra = transcriptFlags(record, words, flags);
     flags = [...flags, ...extra.flags];
     // The other patient's signs (the mother in a baby's visit, the baby after birth) are never dropped:
     // the server re-reads those words as that patient's visit and adds its referral, labelled for whom.

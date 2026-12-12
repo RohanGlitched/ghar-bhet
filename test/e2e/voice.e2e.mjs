@@ -139,7 +139,7 @@ await run("loose save regex is gone (sevan, own Marathi alert)", async () => {
   const asked = await until(page, () => window.__gb().pending === "save");
   await until(page, () => window.__gb().mode === "answer" && window.__sr.current?.running);
   const sp = await spoken(page);
-  const readBack = sp.some((t) => /Sunita/.test(t) && /ख़तरे का कोई लक्षण नहीं/.test(t) && !/बीपी 120/.test(t)); // short read-back before saving
+  const readBack = sp.some((t) => /Sunita/.test(t) && /ख़तरे का कोई लक्षण नहीं/.test(t)); // short read-back before saving (numbers included since Dec 12)
   const confirm = sp.some((t) => /सेव करूँ/.test(t));
   await say(page, "हाँ");
   const saved = await until(page, () => window.__gb().saved && window.__gb().saved !== "queued");
@@ -233,6 +233,46 @@ await run("the other patient's danger is spoken", async () => {
   const card = await page.evaluate(() => /For the mother/.test(document.querySelector("#alert")?.innerText || ""));
   ok("'सुनीता को बहुत खून जा रहा है' in a newborn visit: 'माँ के लिए: …' is spoken and a 'For the mother' card shows", spokenMom && card, JSON.stringify({ spokenMom, card, sp: (await spoken(page)).slice(-3) }));
   await ctx.close();
+});
+
+/* Dec 12 ASHA judge P0: on a slow link Chrome's final text can come late or never; the words shown are kept */
+await run("late final text keeps the partial words", async () => {
+  const { ctx, page } = await open("/visit?type=newborn&lang=hi");
+  await tapMic(page);
+  await say(page, "सुनीता का बेबी 7 दिन का है");
+  await until(page, () => window.__gb().asking === "weight_g", null, 12000);
+  await until(page, () => window.__gb().mode === "answer" && window.__sr.current?.running && !window.speechSynthesis.speaking);
+  await page.evaluate(() => window.__say("वजन 3 किलो", false)); // partial words only, no final text
+  const kept = await until(page, () => window.__gb().record.weight_g === 3000, null, 14000);
+  {
+    const m = await open("/visit?type=newborn&lang=hi&recmode=single");
+    await tapMic(m.page);
+    await m.page.evaluate(() => window.__say("सुनीता का बेबी 7 दिन का है वजन 3 किलो", false)); // Android, one phrase, final text never comes
+    const keptA = await until(m.page, () => window.__gb().record.weight_g === 3000 && window.__gb().record.day === 7, null, 8000);
+    ok("Android one-answer mode: words shown but no final text are kept, not 'nothing heard'", keptA, JSON.stringify({ rec: (await gb(m.page)).record, log: (await gb(m.page)).heard }));
+    await m.ctx.close();
+  }
+  ok("partial words with no final text are kept as her answer", kept, JSON.stringify({ rec: (await gb(page)).record, mode: (await gb(page)).mode, log: (await gb(page)).heard }));
+  await ctx.close();
+});
+
+/* Dec 12 ASHA end-user judge: her worst moment, a Marathi mother bleeding said during a newborn-type visit */
+await run("ASHA judge: Marathi mother bleeding in a newborn visit", async () => {
+  const { ctx, page } = await open("/visit?type=newborn&lang=mr");
+  await tapMic(page);
+  await say(page, "सविता गायकवाड डिलिव्हरी होऊन पाच दिवस झाले खूप रक्त जातंय");
+  const alerted = await until(page, () => window.__spoken.some((x) => /रक्तस्राव|रक्त/.test(x.text) && /108|दवाखान्यात/.test(x.text)) || window.__gb().flags.includes("pnc_heavy_bleeding"), null, 8000);
+  const g = await gb(page);
+  ok("'सविता … खूप रक्त जातंय' on a newborn screen raises the bleeding alert (switch or 'आईसाठी')", alerted, JSON.stringify({ type: g.TYPE, flags: g.flags, sp: (await spoken(page)).slice(-3) }));
+  await ctx.close();
+});
+await run("ASHA judge: Marathi name with yaancha", async () => {
+  const n = await open("/visit?type=newborn&lang=mr");
+  await tapMic(n.page);
+  await say(n.page, "सुनीता पवार यांचं बाळ आज सातवा दिवस वजन तीन किलो");
+  const nm = await until(n.page, () => window.__gb().record.name === "Sunita", null, 6000);
+  ok("'सुनीता पवार यांचं बाळ' gives the name Sunita", nm, JSON.stringify((await gb(n.page)).record));
+  await n.ctx.close();
 });
 
 await run("nahi cancels a voice save", async () => {
@@ -813,7 +853,7 @@ await run("save flow r4", async () => {
   await say(page, "save karo");
   await until(page, () => window.__gb().pending === "save" && window.__spoken.some((x) => /सेव करूँ/.test(x.text)));
   const rb = (await spoken(page)).find((t) => /Sunita/.test(t) && /लक्षण/.test(t)) || "";
-  const short = /Sunita/.test(rb) && !/वज़न 2800/.test(rb);
+  const short = /Sunita/.test(rb) && /वज़न 2800/.test(rb) && /तापमान 37/.test(rb); // Dec 12 ASHA judge: the numbers are read back so she can catch a mishearing
   await until(page, () => window.__sr.current?.running);
   await say(page, "हाँ");
   await until(page, () => window.__gb().saved && window.__gb().saved !== "queued");
@@ -821,7 +861,7 @@ await run("save flow r4", async () => {
   await say(page, "naya");
   const fresh = await until(page, () => !window.__gb().saved && window.__gb().utter === 0 && window.__spoken.some((x) => /नई विज़िट/.test(x.text)));
   const visitMic = await until(page, () => window.__gb().mode === "visit" && window.__sr.current?.running);
-  ok("first mic open speaks a one-line guide; save reads back only the name and the result; after saving the mic listens for 'naya', which starts the next visit by voice", guide && short && nextMic && fresh && visitMic, JSON.stringify({ guide, rb, nextMic, fresh, visitMic }));
+  ok("first mic open speaks a one-line guide; save reads back the name, the numbers and the result; after saving the mic listens for 'naya', which starts the next visit by voice", guide && short && nextMic && fresh && visitMic, JSON.stringify({ guide, rb, nextMic, fresh, visitMic }));
   await ctx.close();
   const p2 = await open("/visit?type=newborn&lang=hi");
   await p2.page.evaluate(() => { document.querySelector("#tips").click(); });

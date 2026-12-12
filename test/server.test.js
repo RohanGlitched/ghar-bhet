@@ -657,3 +657,9 @@ test("ID and phone numbers in what was said are not stored", async () => {
   const said = JSON.stringify(v.visit?.said || v.said || "");
   assert.ok(!/9876543210|1234 5678 9012/.test(said), said);
 });
+test("a value she corrected by voice is not re-raised from her earlier words", async () => {
+  const v = await (await post(BASE, "/api/visits", { type: "newborn", record: { name: "Corrfix", day: 7, weight_g: 3000, temp_c: 37 }, corrected: ["temp_c"], said: ["Corrfix ka baby 7 din ka wajan 3 kilo taapmaan 38", "sorry 37 hai"], lang: "hi" })).json();
+  assert.ok(!(v.flags || []).some((f) => f.code === "nb_fever"), JSON.stringify(v.flags));
+  const w = await (await post(BASE, "/api/visits", { type: "newborn", record: { name: "Corrkeep", day: 7, weight_g: 3000, temp_c: 37 }, said: ["Corrkeep ka baby 7 din ka wajan 3 kilo taapmaan 38"], lang: "hi" })).json();
+  assert.ok((w.flags || []).some((f) => f.code === "nb_fever"), "without a correction the words still win: " + JSON.stringify(w.flags));
+});

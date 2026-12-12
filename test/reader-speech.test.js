@@ -70,7 +70,7 @@ test("new sign codes: vision_dark, palpitations, breathless_rest, cord_bleeding"
   for (const s of ["aaram karte hue bhi saans phoolti hai", "baithe baithe saans phoolti", "lete hue bhi saans phoolti hai"]) for (const t of ["anc", "pnc"]) { const y = S(s, t); assert.equal(y.breathless_rest, true, s); assert.equal(y.breathless, true, s); }
   assert.equal(S("aaram se saans le rahi hai saatva mahina", "anc").breathless_rest, undefined);
   for (const s of ["baby ki naal se khoon aa raha hai", "cord is bleeding", "नाल से खून आ रहा है"]) { const y = S(s, "newborn"); assert.equal(y.cord_bleeding, true, s); assert.equal(y.cord_pus, true, s); }
-  assert.equal(S("no cord bleeding no eye discharge", "newborn").cord_bleeding, false);
+  assert.equal(S("no cord bleeding no eye discharge", "newborn").cord_bleeding, undefined); // a denial stays cord_pus: false
 });
 
 test("Roman spellings, corrections, hiccups, months, ages, weights", () => {
@@ -106,4 +106,40 @@ test("names: surnames, a relative's name, words that are never names", () => {
   assert.equal(R("pati ka naam Ramesh hai, Sunita ka baby 5 din", "newborn").name, "Sunita");
   assert.equal(R("Thik hai baby 5 din ka", "newborn").name, undefined);
   assert.equal(R("Haan baby 5 din ka", "newborn").name, undefined);
+});
+
+test("ASHA end-user round: honorifics, the mother after birth, sign flips, BP on the card, Marathi days", () => {
+  // names: honorifics, polite possessives and surnames are not the name
+  assert.equal(R("सुनीता पवार यांचं बाळ आज सातवा दिवस", "newborn").name, "Sunita");
+  assert.equal(R("सुनीता पवार यांचं बाळ आज सातवा दिवस", "newborn").day, 7);
+  assert.equal(R("रेखा ताईंचं बाळ", "newborn").name, "Rekha");
+  assert.equal(R("बेबी ऑफ़ अश्विनी डिलिव्हरी 5 तारखेला झाली", "newborn").name, "Ashvini");
+  assert.equal(R("बेबी ऑफ़ अश्विनी डिलिव्हरी 5 तारखेला झाली", "newborn").day, undefined); // a date, not a day of life
+  assert.equal(R("सुनीता दीदी का बच्चा", "newborn").name, "Sunita");
+  assert.equal(R("कार्डवर 130 बाय 90 लिहिलंय", "anc").name, undefined);
+  // the mother's heavy bleeding after delivery, said in a newborn visit, goes to `others`
+  const s = "सविता गायकवाड डिलिव्हरी होऊन पाच दिवस झाले खूप रक्त जातंय";
+  const nb = understand(s, "newborn");
+  assert.equal(nb.record.name, "Savita"); assert.equal(nb.record.day, 5);
+  assert.deepEqual(nb.others.map(({ who, text }) => ({ who, text })), [{ who: "mother", text: s }]);
+  const pnc = R(s, "pnc");
+  assert.equal(pnc.symptoms.heavy_bleeding, true); assert.equal(pnc.day, 5);
+  assert.deepEqual(understand("baby ki naal se khoon aa raha hai, delivery 5 din pehle hui", "newborn").others, []); // the baby's cord
+  // sign flips
+  const b = R("baby weight 3.1 kg temperature normal breathing normal feeding good", "newborn");
+  assert.notEqual(b.symptoms?.difficulty_breathing, true); assert.equal(b.feeding, "good"); assert.equal(b.weight_g, 3100);
+  assert.equal(R("दूध ठीक पी रहा है कोई खतरा नहीं", "newborn").feeding, "good");
+  assert.equal(S("चक्कर येते बाकी नाही", "pnc").dizziness, true);
+  assert.equal(S("chakkar aate hain baaki kuch nahi", "pnc").dizziness, true);
+  // BP written on the card
+  for (const t of ["कार्ड पे लिखा है 130 बाई 90", "card pe likha hai 130 by 90", "कार्डवर 130 बाय 90 लिहिलंय"]) {
+    const r = R(t, "anc"); assert.deepEqual([r.bp_sys, r.bp_dia, r.bp_source], [130, 90, "card"], t);
+  }
+  // Marathi ordinal days, the navel, nothing measured
+  for (const [t, d] of [["बाळ एकविसावा दिवस", 21], ["बाळ अठ्ठाविसावा दिवस", 28], ["बाळ सातवा दिवस", 7], ["बाळ चौदावा दिवस", 14], ["बाळ तिसरा दिवस", 3]]) assert.equal(R(t, "newborn").day, d, t);
+  assert.equal(R("बेचाळिसावा दिवस", "pnc").day, 42);
+  assert.equal(S("बेंबीतून पू येतोय", "newborn").cord_pus, true);
+  assert.equal(S("बेंबी लाल झाली आहे", "newborn").cord_pus, true);
+  const nm = R("वजन नहीं लिया मशीन खराब है", "newborn"); assert.equal(nm.weight_g, undefined);
+  const bp = R("बीपी नहीं किया मशीन खराब है", "anc"); assert.equal(bp.bp_sys, undefined);
 });

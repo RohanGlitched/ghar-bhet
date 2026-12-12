@@ -239,7 +239,7 @@ export const echoTone = () => tone([220], 0.12, 0, 0.04);
 export function dictate({ lang = "hi", onInterim, onPhrase, onError, onPause, onEcho, onState, keep, firstMs = 8000, quietMs = 4000, pauseMs = null, single = false } = {}) {
   let rec, stopped = false, paused = false, running = false, finalText = "", quiet = null, pauseT = null, resolveDone, startedAt = Date.now();
   const done = new Promise((r) => (resolveDone = r));
-  const S = { stop: () => finish(), pause, resume, extend, release, done, error: null, heard: false, lastHeard: 0, deadline: 0, lang };
+  const S = { stop: () => timeUp(), pause, resume, extend, release, done, error: null, heard: false, lastHeard: 0, deadline: 0, lang };
   const finish = () => {
     if (stopped) return; stopped = true; clearTimeout(quiet); clearTimeout(pauseT);
     if (active === S) active = null;
@@ -247,16 +247,29 @@ export function dictate({ lang = "hi", onInterim, onPhrase, onError, onPause, on
     onState && onState("ended");
     resolveDone(finalText.trim());
   };
-  const arm = (ms) => { clearTimeout(quiet); if (ms == null) { S.deadline = 0; return; } S.deadline = Date.now() + ms; quiet = setTimeout(finish, ms); };
+  // On a slow link Chrome's final text can come well after her last word: when the silence clock runs
+  // out with words shown but no final text, those last words are her phrase (never "nothing heard").
+  const timeUp = () => {
+    const t = (S.lastInterim || "").trim();
+    if (!stopped && !paused && t && !isEcho(t)) {
+      S.lastInterim = ""; logHeard("heard", t, "partial kept at time-up");
+      S.heard = true; S.lastHeard = Date.now();
+      finalText += (finalText ? " " : "") + t;
+      onPhrase && onPhrase(t, finalText);
+    }
+    finish();
+  };
+  const arm = (ms) => { clearTimeout(quiet); if (ms == null) { S.deadline = 0; return; } S.deadline = Date.now() + ms; quiet = setTimeout(timeUp, ms); };
   const armAfterSpeech = () => {
-    arm(single ? 700 : quietMs);
+    // one answer: end soon after the final text; while only partial words have come, give the final text time to arrive
+    arm(single ? ((S.lastInterim || "").trim() ? 2200 : 700) : quietMs);
     clearTimeout(pauseT);
     if (pauseMs && onPause) pauseT = setTimeout(() => { if (!stopped && !paused) onPause(); }, pauseMs);
   };
   let gotSincePause = true;
   function pause() {
     if (stopped || paused) return;
-    paused = true; gotSincePause = false; clearTimeout(quiet); clearTimeout(pauseT); S.deadline = 0;
+    paused = true; gotSincePause = false; clearTimeout(quiet); clearTimeout(pauseT); S.deadline = 0; S.lastInterim = "";
     try { rec && rec.abort(); } catch {}
     onState && onState("paused");
   }
@@ -300,11 +313,12 @@ export function dictate({ lang = "hi", onInterim, onPhrase, onError, onPause, on
           logHeard("heard", t, rec.lang);
           S.heard = true; S.lastHeard = Date.now();
           finalText += (finalText ? " " : "") + t;
+          S.lastInterim = "";
           onPhrase && onPhrase(t, finalText);
           if (stopped || paused) return;
         } else if (!isEcho(t)) interim += r[0].transcript;
       }
-      if (interim) { S.lastHeard = Date.now(); onInterim && onInterim(interim, finalText); }
+      if (interim) { S.lastHeard = Date.now(); S.lastInterim = interim; onInterim && onInterim(interim, finalText); }
       if (interim || S.heard) { if ((S.holdUntil || 0) > Date.now()) arm(S.holdUntil - Date.now()); else armAfterSpeech(); }
     };
     rec.onerror = (e) => {

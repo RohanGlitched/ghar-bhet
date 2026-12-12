@@ -3,6 +3,7 @@
 // same rules the phone uses, and streams new referrals to the nurse's board.
 import http from "node:http";
 import { readFile, stat } from "node:fs/promises";
+import { gzipSync } from "node:zlib";
 import { join, extname, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Store, levelOf, normSid, SHARED_BOARD } from "./store.js";
@@ -218,17 +219,27 @@ async function api(req, res, url) {
   return send(res, 404, { error: "Not found" });
 }
 
-async function serveFile(res, rel, status = 200) {
+// Text files go out gzipped (about a fifth of the bytes on a 3G first open), with an ETag so a
+// revisit costs a 304 instead of the whole file. Compressed bytes are kept in memory per file version.
+const GZ = new Map(); // path -> { tag, raw, gz }
+const TEXT = new Set([".html", ".js", ".css", ".json", ".svg", ".webmanifest", ".txt"]);
+async function serveFile(res, rel, status = 200, req = null) {
   const path = normalize(join(ROOT, rel));
   if (!path.startsWith(normalize(ROOT))) return send(res, 403, "Forbidden", "text/plain; charset=utf-8");
   try {
     const s = await stat(path);
     if (!s.isFile()) throw new Error("not a file");
     const ext = extname(path);
-    res.writeHead(status, { "content-type": TYPES[ext] || "application/octet-stream", "cache-control": [".html", ".js", ".css", ".json", ".webmanifest"].includes(ext) ? "no-cache" : "public, max-age=3600", ...SECURITY });
-    res.end(await readFile(path));
+    const tag = `"${s.size.toString(36)}-${Math.floor(s.mtimeMs).toString(36)}"`;
+    const head = { "content-type": TYPES[ext] || "application/octet-stream", "cache-control": [".html", ".js", ".css", ".json", ".webmanifest"].includes(ext) ? "no-cache" : "public, max-age=3600", etag: tag, vary: "accept-encoding", ...SECURITY };
+    if (status === 200 && req?.headers["if-none-match"] === tag) { res.writeHead(304, head); return res.end(); }
+    let c = GZ.get(path);
+    if (!c || c.tag !== tag) { const raw = await readFile(path); c = { tag, raw, gz: TEXT.has(ext) && raw.length > 1024 ? gzipSync(raw, { level: 9 }) : null }; GZ.set(path, c); }
+    if (c.gz && /\bgzip\b/.test(req?.headers["accept-encoding"] || "")) { res.writeHead(status, { ...head, "content-encoding": "gzip", "content-length": c.gz.length }); return res.end(c.gz); }
+    res.writeHead(status, { ...head, "content-length": c.raw.length });
+    res.end(c.raw);
   } catch {
-    if (rel !== "404.html") return serveFile(res, "404.html", 404);
+    if (rel !== "404.html") return serveFile(res, "404.html", 404, req);
     send(res, 404, "Not found", "text/plain; charset=utf-8");
   }
 }
@@ -243,13 +254,13 @@ const server = http.createServer(async (req, res) => {
     // a slip for a visit that isn't in the register still shows the page (it explains), but with a 404 status
     if (page === "slip.html" && clean.startsWith("/slip/")) {
       const id = clean.slice(6);
-      if (!(store.db.visits || []).some((v) => v.id === id)) return await serveFile(res, page, 404);
+      if (!(store.db.visits || []).some((v) => v.id === id)) return await serveFile(res, page, 404, req);
     }
-    if (page) return await serveFile(res, page);
+    if (page) return await serveFile(res, page, 200, req);
     let rel;
     try { rel = decodeURIComponent(url.pathname.slice(1)); } catch { return send(res, 400, "That address isn't valid.", "text/plain; charset=utf-8"); }
     if (rel.includes("\0")) return send(res, 400, "That address isn't valid.", "text/plain; charset=utf-8");
-    return await serveFile(res, rel);
+    return await serveFile(res, rel, 200, req);
   } catch (e) {
     if (res.headersSent) return res.destroy();
     send(res, e.status || 500, { error: e.status ? e.message : "Something went wrong on the server." });

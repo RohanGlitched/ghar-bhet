@@ -15,23 +15,23 @@
 
 - **What it does:** turns a spoken visit (newborn, pregnancy, or mother after birth) into a checked record, with the words behind every value, and raises a referral the nurse sees at once when a danger sign is present.
 - **Who it's for:** India's **10.29 lakh ASHAs** (PIB, Jan 2025) and the nurses (ANMs, auxiliary nurse-midwives) they report to.
-- **Measured accuracy, first run on 60 visit transcripts it had never seen** (written the way ASHAs speak, not recorded): **96.6%** of record fields read correctly (281 of 291), **98.6%** precision, **37 of 38** danger visits flagged (against our own rule table), **1 of 22** normal visits wrongly flagged. On a harder independent set of 100 tricky visits, written by a separate writer that never saw the code, the first run read 88.3% of fields and caught 50 of 59 danger visits (7 of 41 false alarms); on a second independent set of 60 in mostly English clinical shorthand it read 80.3% of fields and caught 36 of 39 danger visits, but raised 9 false alarms in 21 normal visits. [Every result and every miss](https://ghar-bhet-194851097912.us-central1.run.app/evidence).
+- **Measured accuracy, first run on 60 visit transcripts it had never seen** (written the way ASHAs speak, not recorded): **96.6%** of record fields read correctly (281 of 291), **98.6%** precision, **37 of 38** danger visits flagged (against our own rule table), **1 of 22** normal visits wrongly flagged. On a harder independent set of 100 tricky visits, written by a separate writer that never saw the code, the first run read 88.3% of fields and caught 50 of 59 danger visits (7 of 41 false alarms); on a second independent set of 60 in mostly English clinical shorthand it read 80.3% of fields and caught 36 of 39 danger visits, but raised 9 false alarms in 21 normal visits. [Every result and every miss](https://gharbhet.in/evidence).
 - **Final sealed test, run once:** 60 visits written after all the fixes and kept unopened until the end: 91.1% of fields, 36 of 37 danger visits flagged, 1 of 23 normal visits wrongly flagged.
 - **Real speech (12 visits read aloud through Wispr Flow):** 8 of 8 danger visits flagged, 70.2% of fields read right.
 - **Run it in one command:** `docker compose up`, then open http://localhost:8080. No API keys needed to run it, no accounts, and no AI model reads the visit or decides danger. Every setting is optional; see [.env.example](.env.example). The natural cloud voice is optional too: set `GB_TTS=google` (Google Cloud Text-to-Speech, Chirp 3 HD, signed in with `gcloud auth login` locally or the service's own identity on Cloud Run, no key file). Without it, the phone's own voice speaks.
 - **Demo video (2:49):** https://youtu.be/vGSeAeO3o6s
-- **Live demo:** https://ghar-bhet-194851097912.us-central1.run.app (no login). Without a microphone: https://ghar-bhet-194851097912.us-central1.run.app/visit?example=1
+- **Live demo:** https://gharbhet.in (no login). Without a microphone: https://gharbhet.in/visit?example=1
 
 **Theme:** Healthcare access · **State:** Maharashtra · **Built for:** Scaler × Wispr Flow "India Runs on Voice", Round 2 · **Builder:** Rohan Borade (solo)
 
 ## Try it in one minute
 
-1. Open the [visit page](https://ghar-bhet-194851097912.us-central1.run.app/visit) in Chrome or Edge. Pick **Newborn** and **Hindi**.
+1. Open the [visit page](https://gharbhet.in/visit) in Chrome or Edge. Pick **Newborn** and **Hindi**.
 2. Tap the mic once and say: *"Sunita ka baby, saat din ka hai. Wajan ek kilo saat sau gram. Doodh kam pee raha hai, aur pasli chal rahi hai."* (Sunita's baby is 7 days old, weighs 1.7 kg, is feeding less, and her chest pulls in.) No microphone? Tap the first example.
 3. The tiles fill: 7 days, 1700 g, feeding less, chest indrawing. The phone says the danger aloud in Hindi and shows **Go now · 108**.
 4. It asks what's missing ("What is the baby's temperature?") and listens for your answer. Say a number, "nahi" to a yes/no question, or "chhodo" to skip.
 5. Say **"save karo"**. It reads the visit back in Hindi; say **"haan"**.
-6. Open the [nurse's board](https://ghar-bhet-194851097912.us-central1.run.app/anm): the referral is there with a printable slip. Tap its mic and ask *"Aaj kaun kaun refer hua?"* (Who was referred today?); it answers out loud.
+6. Open the [nurse's board](https://gharbhet.in/anm): the referral is there with a printable slip. Tap its mic and ask *"Aaj kaun kaun refer hua?"* (Who was referred today?); it answers out loud.
 
 ## How it meets the Round 2 brief
 
@@ -59,7 +59,7 @@ The mic pauses while the phone speaks, so it never hears itself, and tones mark 
 
 - **One narrow use case, end to end:** a home visit becomes a checked record and, if needed, a referral the nurse sees at once. It works on the live link and with `docker compose up`.
 - **Coding tool:** built during the hackathon (first commit 27 Nov 2026) with a coding tool. About 16,000 lines of our own code and tests (JavaScript, HTML and CSS in `git ls-files`, counted on 12 Dec 2026): the reader (`understand.js`), the rules (`rules.js`), the server, the pages, the unit tests (`npm test`) and a 99-scenario browser voice test. What was built when: [BUILD-LOG.md](BUILD-LOG.md).
-- **Wispr Flow:** the visit page's text box works with any dictation tool that types, and Wispr Flow was used for our real-speech test: on the [real speech test page](https://ghar-bhet-194851097912.us-central1.run.app/dictation.html) the builder read 12 test visits aloud through Wispr Flow (and, separately, through Chrome's mic), and the reader was scored on exactly what the engine wrote. Wispr Flow: 70.2% of fields, 8 of 8 danger visits, 0 of 4 false alarms. Chrome's mic: 54.4% of fields, 7 of 8 danger visits (re-scored on 12 Dec with the current reader, the same transcripts give 61.4% and 8 of 8; they were looked at while fixing, so that is not an unseen test). Raw transcripts and scores: [eval/realspeech/](eval/realspeech/) and the [evidence page](https://ghar-bhet-194851097912.us-central1.run.app/evidence).
+- **Wispr Flow:** the visit page's text box works with any dictation tool that types, and Wispr Flow was used for our real-speech test: on the [real speech test page](https://gharbhet.in/dictation.html) the builder read 12 test visits aloud through Wispr Flow (and, separately, through Chrome's mic), and the reader was scored on exactly what the engine wrote. Wispr Flow: 70.2% of fields, 8 of 8 danger visits, 0 of 4 false alarms. Chrome's mic: 54.4% of fields, 7 of 8 danger visits (re-scored on 12 Dec with the current reader, the same transcripts give 61.4% and 8 of 8; they were looked at while fixing, so that is not an unseen test). Raw transcripts and scores: [eval/realspeech/](eval/realspeech/) and the [evidence page](https://gharbhet.in/evidence).
 
 ### 4. Test it: "A few real users should finish the task unaided."
 
@@ -123,7 +123,7 @@ npm run e2e -- http://localhost:8091
 
 ## Sources
 
-Every threshold, with its source, is in [docs/RESEARCH.md](docs/RESEARCH.md) and on the [rules page](https://ghar-bhet-194851097912.us-central1.run.app/how). Key documents: SSBSK Operational Guidelines 2026; MoHFW/NHSRC CHO training manuals on pregnancy and on newborn health (2021); HBNC Operational Guidelines 2014; the Mother and Child Protection card; SBA guidelines 2010; Maternal Near Miss guidelines 2014.
+Every threshold, with its source, is in [docs/RESEARCH.md](docs/RESEARCH.md) and on the [rules page](https://gharbhet.in/how). Key documents: SSBSK Operational Guidelines 2026; MoHFW/NHSRC CHO training manuals on pregnancy and on newborn health (2021); HBNC Operational Guidelines 2014; the Mother and Child Protection card; SBA guidelines 2010; Maternal Near Miss guidelines 2014.
 
 ## License
 

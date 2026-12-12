@@ -121,6 +121,7 @@ function run() {
     $("#b-heard").innerHTML = `<span class="ph">Nothing yet.</span>`;
     $("#b-rec").innerHTML = ""; $("#b-fired").innerHTML = ""; $("#b-fired-n").textContent = "";
     $("#b-left").innerHTML = `<li class="none">Nothing yet.</li>`;
+    sayPane(null); boardPane(null);
     $("#b-time").textContent = ""; $("#b-hear").disabled = true;
     return;
   }
@@ -174,6 +175,36 @@ function run() {
   const miss = (CORE[TYPE] || []).filter((k) => !has(r[k]) && !(k === "weeks" && has(r.month)));
   if (miss.length) left.push(`<li><span class="lt ask">Will ask</span><span>${esc(miss.map((k) => (k === "name" && TYPE === "newborn" ? "mother's name" : k === "bp_sys" ? "BP" : lc(fieldLabel(k).replace(/\s*\([^)]*\)/, "")))).join(", "))}</span><small>On the visit page the phone asks these out loud.</small></li>`);
   $("#b-left").innerHTML = left.join("") || `<li class="none">Everything was read.</li>`;
+  sayPane(flags);
+  boardPane({ r, flags, v, rs });
+}
+
+/* said out loud: the top rule's own line, in the bench's language (Roman script), with the English beside it */
+function sayPane(flags) {
+  const el = $("#b-say");
+  const top = flags && flags.length ? (groupFlags(flags)[0]?.flags || [])[0] || flags[0] : null;
+  if (!top) {
+    el.innerHTML = `<p class="say-none">${flags ? "No rule fired, so no warning. The phone reads the record back before saving." : "When a rule fires, the phone says its warning here, in her language."}</p>`;
+    return;
+  }
+  const ql = LANG === "en" ? "en" : `${LANG}-Latn`;
+  const line = LANG === "en" ? top.say?.en : top.sayRoman?.[LANG] || top.say?.en;
+  const way = flags.find((f) => f.onTheWay);
+  const wayLine = way ? (LANG === "en" ? way.onTheWay : way.onTheWayRoman?.[LANG] || way.onTheWay) : "";
+  const [c] = SEV(top);
+  el.innerHTML = `<blockquote class="say-q ${c}"><p lang="${ql}">${esc(line || top.title)}</p>${LANG !== "en" && top.say?.en ? `<footer>${esc(top.say.en)}</footer>` : ""}</blockquote>`
+    + (wayLine ? `<p class="say-way"><b>On the way</b><span lang="${ql}">${esc(wayLine)}</span></p>` : "");
+}
+
+/* the nurse's board: how this visit would land there, built from the same record and flags */
+function boardPane(d) {
+  const el = $("#b-board");
+  if (!d) { el.innerHTML = `<div class="bd-row bd-empty"><span class="bd-dot"></span><span>A saved visit lands here, sorted by urgency.</span></div>`; return; }
+  const { r, flags, v } = d;
+  const who = has(r.name) ? (r.type === "newborn" ? `${r.name}'s baby` : r.name) : r.type === "newborn" ? "A newborn" : "A mother";
+  const when = r.type === "newborn" ? (has(r.day) ? `day ${r.day}` : "") : r.type === "anc" ? (has(r.weeks) ? `${r.weeks} weeks` : has(r.month) ? `month ${r.month}` : "") : has(r.day) ? `day ${r.day} after birth` : "";
+  const titles = flags.slice(0, 4).map((f) => `<span class="bd-t ${SEV(f)[0]}">${esc(f.title)}</span>`).join("") + (flags.length > 4 ? `<span class="bd-t">+${flags.length - 4}</span>` : "");
+  el.innerHTML = `<div class="bd-row ${v.cls}"><span class="bd-dot" aria-hidden="true"></span><span class="bd-who"><b>${esc(who)}</b><small>${esc([TYPE_LABEL[r.type], when].filter(Boolean).join(" · "))}</small></span><span class="vchip ${v.cls}">${esc(v.word)}</span>${v.where && flags.length ? `<span class="bd-where">${esc(v.where)}</span>` : ""}${titles ? `<span class="bd-ts">${titles}</span>` : ""}</div><a class="lnk bd-go" href="/anm">Open the nurse's board</a>`;
 }
 
 // hovering or focusing a record row lights up the words it came from
@@ -249,9 +280,12 @@ const SCRIPT = { type: "newborn", lang: "hi", text: "Sunita ka baby 7 din ka hai
   $("#script-bench").addEventListener("click", () => load(SCRIPT));
   const { res, flags, notes } = read(SCRIPT.text, SCRIPT.type);
   res._text = SCRIPT.text;
-  $("#s-fill").textContent = rows(res).map((r) => (r.key === "name" ? r.value : r.key.startsWith("symptoms.") ? `${r.label.toLowerCase()}: ${r.value.toLowerCase()}` : r.key === "day" ? `day ${r.value}` : r.key === "feeding" ? `feeding ${r.value}` : r.value)).join(" · ");
+  const fill = $("#s-fill");
+  fill.classList.remove("mono"); fill.classList.add("s-chips");
+  fill.innerHTML = rows(res).map((r) => `<span class="chip mono${r.cls === "yes" ? " yes" : ""}">${esc(r.key === "name" ? r.value : r.key.startsWith("symptoms.") ? `${r.label.toLowerCase()}: ${r.value.toLowerCase()}` : r.key === "day" ? `day ${r.value}` : r.key === "feeding" ? `feeding ${r.value}` : r.value)}</span>`).join("");
   const v = verdictOf(flags, notes);
-  $("#s-verdict").innerHTML = `<q>${esc(v.word)}</q>, from ${flags.length} rules`;
+  $("#s-verdict").classList.add("s-v");
+  $("#s-verdict").innerHTML = `<span class="vchip ${v.cls}">${esc(v.word)}</span><span>from ${flags.length} rules</span>`;
   $("#s-verdict").title = flags.map((f) => f.title).join(", ");
 }
 
@@ -261,7 +295,7 @@ const CASES = [
     look: "1700 g read from words. Under 1800 g, so go now.", ok: ({ r, f }) => r.weight_g === 1700 && fired(f, "nb_very_low_weight"),
     show: ({ r }) => [`${r.weight_g} g`] },
   { cat: "Number words", type: "anc", lang: "hi", text: "Pooja 9 mahine pregnant, aaj Hb saadhe aath",
-    look: "“Saadhe aath” is 8.5 g/dl: moderate anaemia, watch.", ok: ({ r, f }) => r.hb === 8.5 && fired(f, "anc_moderate_anaemia"),
+    look: "“Saadhe aath” is 8.5 g/dl: moderate anaemia. This close to delivery, refer today.", ok: ({ r, f }) => r.hb === 8.5 && fired(f, "anc_moderate_anaemia"),
     show: ({ r }) => [`Hb ${r.hb}`] },
   { cat: "Correction", type: "newborn", lang: "hi", text: "baby 5 din ka, taapmaan 38 nahi nahi 37.8",
     look: "Keeps 37.8, drops the 38. Fever, so go now.", ok: ({ r, f }) => r.temp_c === 37.8 && fired(f, "nb_fever"),
@@ -355,11 +389,15 @@ function renderCases() {
   const groups = [];
   CASES.forEach((c, i) => { const g = groups[groups.length - 1]; if (g && g.cat === c.cat) g.items.push([c, i]); else groups.push({ cat: c.cat, known: !!c.known, items: [[c, i]] }); });
   const html = groups.map((g) => `<section class="cgroup${g.known ? " known" : ""}" aria-labelledby="cg-${g.items[0][1]}"><h3 class="cg-h" id="cg-${g.items[0][1]}">${esc(g.cat)}</h3><div class="cg-list">${g.items.map(([c, i]) => one(c, i)).join("")}</div></section>`).join("");
+  const bad = marks.filter((m) => !m.ok && !CASES[m.i].known);
+  const card = bad.length ? `<div class="differs-card" role="note"><b>Differs on this device</b><span>${bad.length} of ${CASES.length - CASES.filter((c) => c.known).length} checks gave a different result here than described: ${bad.map((m) => `<a href="#case-row-${m.i}">${esc(m.cat)}</a>`).join(", ")}. Each is marked in red below, as it ran.</span></div>` : "";
   $("#cases").innerHTML = html;
+  $("#cases").insertAdjacentHTML("beforebegin", card);
   for (const b of document.querySelectorAll(".case-load")) b.addEventListener("click", () => { const c = CASES[+b.dataset.i]; c.btn = b; load(c); });
   // one tick per check, in page order: a glance shows every result
   $("#sc-strip").innerHTML = marks.map((m) => `<i class="${m.ok ? "ok" : "bad"}" title="${esc(m.cat)}"></i>`).join("");
   const normal = CASES.length - limits;
+  $("#tally").classList.toggle("has-bad", pass < normal);
   $("#tally").innerHTML = `<b class="mono">${pass} of ${normal}</b> behave as described, checked live on this device when the page opened.${limits ? ` Plus ${limits} known limit, shown as it is.` : ""}`;
   return { repeat, total: CASES.length };
 }
@@ -385,6 +423,22 @@ function renderLines() {
 }
 
 /* ---------------- what holds it up ---------------- */
+/** One phrase from the 60-second sentence, traced live through the four steps. */
+function renderTrace() {
+  const { res, flags } = read(SCRIPT.text, SCRIPT.type);
+  const e = res.evidence?.weight_g, w = e && e.start != null ? SCRIPT.text.slice(e.start, e.end) : "";
+  const f = flags.find((x) => (x.code || "").includes("weight")) || flags[0];
+  const ql = "hi-Latn";
+  if (w) $("#fx-in").innerHTML = `<q lang="${ql}">${esc(w)}</q>`;
+  if (has(res.record.weight_g)) $("#fx-read").innerHTML = `<code>weight_g: ${esc(res.record.weight_g)}</code>`;
+  if (w) $("#fx-kept").innerHTML = `<span class="mono">${esc(res.record.weight_g)} g</span><span class="fl-arr" aria-hidden="true">←</span><q lang="${ql}">${esc(w)}</q>`;
+  if (f) { const [c, word] = SEV(f); $("#fx-check").innerHTML = `<span class="vchip ${c}">${esc(word)}</span><span>${esc(f.title)}</span>`; }
+  // never silent: two live examples, read on this device
+  const ex = [["baby 7 din ka, wajan 15 kilo", (r) => r.doubts?.[0] && `Asks back: ${r.doubts[0].say_en}`, "wajan 15 kilo"],
+    ["baby 7 din ka, kuch ajeeb sa lag raha hai", (r) => r.unread?.[0] && "Shown to the nurse as not understood", "kuch ajeeb sa lag raha hai"]];
+  $("#fx-never").innerHTML = ex.map(([t, say, q]) => { const out = say(understand(t, "newborn")); return out ? `<span class="nv"><q lang="${ql}">${esc(q)}</q><span class="fl-arr" aria-hidden="true">→</span><span>${esc(out)}</span></span>` : ""; }).join("");
+}
+
 function renderStats() {
   const n = RULE_TABLE.length;
   const urgent = RULE_TABLE.filter((r) => r.severity === "refer_now" && r.urgent).length;
@@ -406,22 +460,26 @@ async function renderMeasured() {
   const get = (f) => fetch(`/data/${f}`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
   const [h1, h2, a1, a2, v2, w, c] = await Promise.all(["eval-heldout-run1.json", "eval-heldout2.json", "eval-adversarial-run1.json", "eval-adversarial2-run1.json", "eval-vignettes2-run1.json", "eval-realspeech-wispr-run1.json", "eval-realspeech-browser-run1.json"].map(get));
   // a thin bar under each share, drawn to scale (0 to 100%)
-  const pct = (v, sub) => `<td class="n"><span class="pv">${v}%</span><span class="pbar" aria-hidden="true"><i style="width:${Math.max(0, Math.min(100, +v))}%"></i></span>${sub ? `<small>${sub}</small>` : ""}</td>`;
-  const typed = (d, label) => d && `<tr><th scope="row">${label(d)}</th>${pct(d.typed.fields.recall, `${d.typed.fields.correct} of ${d.typed.fields.gold}`)}<td class="n">${d.typed.danger.caught} of ${d.typed.danger.visits}</td><td class="n">${d.typed.danger.false_alarms} of ${d.typed.danger.normal_visits}</td></tr>`;
-  const speech = (d, eng) => d && `<tr><th scope="row">${d.heard} visits read aloud, through ${eng}</th>${pct(d.spoken.fields.recall, `written: ${d.written.fields.recall}%`)}<td class="n">${d.spoken.danger.caught} of ${d.spoken.danger.visits}</td><td class="n">${d.spoken.danger.false_alarms} of ${d.spoken.danger.normal_visits}</td></tr>`;
+  const COLS = ["Fields read right", "Danger visits flagged", "Normal visits flagged"];
+  const bar = (share, cls = "") => `<span class="pbar${cls}" aria-hidden="true"><i style="width:${Math.max(0, Math.min(100, share)).toFixed(1)}%"></i></span>`;
+  const pct = (v, sub) => `<td class="n" data-l="${COLS[0]}"><span class="pv">${v}%</span>${bar(+v)}${sub ? `<small>${sub}</small>` : ""}</td>`;
+  const of = (a, b, col, cls) => `<td class="n" data-l="${COLS[col]}"><span class="pv">${a} of ${b}</span>${b ? bar((100 * a) / b, cls) : ""}</td>`;
+  const typed = (d, label) => d && `<tr><th scope="row">${label(d)}</th>${pct(d.typed.fields.recall, `${d.typed.fields.correct} of ${d.typed.fields.gold}`)}${of(d.typed.danger.caught, d.typed.danger.visits, 1)}${of(d.typed.danger.false_alarms, d.typed.danger.normal_visits, 2, " fa")}</tr>`;
+  const speech = (d, eng) => d && `<tr><th scope="row">${d.heard} visits read aloud, through ${eng}</th>${pct(d.spoken.fields.recall, `written: ${d.written.fields.recall}%`)}${of(d.spoken.danger.caught, d.spoken.danger.visits, 1)}${of(d.spoken.danger.false_alarms, d.spoken.danger.normal_visits, 2, " fa")}</tr>`;
   const grp = (t) => `<tr class="grp"><th scope="rowgroup" colspan="4">${t}</th></tr>`;
   const rowsHTML = [
     grp("Typed"),
     typed(h1, (d) => `${d.typed.items} everyday visits, sealed until the reader was done`),
-    typed(h2, (d) => `${d.typed.items} new visits written after every fix, run once`),
+    typed(h2, (d) => `${d.typed.items} new visits written on 27 Nov, sealed, run once`),
     typed(a1, (d) => `${d.typed.items} tricky visits by a separate writer that never saw the code`),
     typed(a2, (d) => `${d.typed.items} English clinical-shorthand visits`),
-    v2 && `<tr><th scope="row">${v2.items} cases labelled from guideline text only</th><td class="n faint">n/a</td><td class="n">${v2.refer.tp} of ${v2.refer.positives}</td><td class="n">${v2.refer.fp} of ${v2.refer.negatives}</td></tr>`,
+    v2 && `<tr><th scope="row">${v2.items} cases labelled from guideline text only</th><td class="n faint" data-l="${COLS[0]}"><span class="pv">n/a</span></td>${of(v2.refer.tp, v2.refer.positives, 1)}${of(v2.refer.fp, v2.refer.negatives, 2, " fa")}</tr>`,
     (w || c) && grp("Spoken"),
     speech(w, "Wispr Flow"),
     speech(c, "Chrome's mic"),
   ].filter(Boolean).join("");
-  $("#m-table").insertAdjacentHTML("beforeend", `<thead><tr><th scope="col">Test set, first run</th><th scope="col">Fields read right</th><th scope="col">Danger visits flagged</th><th scope="col">Normal visits flagged</th></tr></thead><tbody>${rowsHTML}</tbody>`);
+  $("#m-table").querySelectorAll("thead, tbody").forEach((x) => x.remove());
+  $("#m-table").insertAdjacentHTML("beforeend", `<thead><tr><th scope="col">Test set, first run</th><th scope="col">Fields read right</th><th scope="col">Danger visits flagged <small>higher is better</small></th><th scope="col">Normal visits flagged <small>lower is better</small></th></tr></thead><tbody>${rowsHTML}</tbody>`);
   const parts = [];
   if (h1) parts.push(`Every miss is published: <a href="/evidence#misses">${h1.typed.misses.length} on the first sealed run</a>, with the words that caused each.`);
   if (w && c) parts.push(`In a noisy hall, a headset helps.`);
@@ -456,7 +514,7 @@ const CRIT = [
   // round 1 carries weights: draw them to scale as one bar
   const wbar = `<div class="wbar" aria-hidden="true">${r1[1].map(([name, w]) => `<span style="flex:${parseFloat(w)} 1 0"><b class="mono">${w}</b><small>${esc(name)}</small></span>`).join("")}</div>`;
   $("#crit").innerHTML = `<div class="crit-g r1"><h3 class="j-h3">${esc(r1[0])}</h3>${wbar}<dl>${r1[1].map(row).join("")}</dl></div>`
-    + `<div class="crit-pair">${rest.map(([g, list]) => `<div class="crit-g"><h3 class="j-h3">${esc(g)}</h3><dl>${list.map(row).join("")}</dl></div>`).join("")}</div>`;
+    + rest.map(([g, list]) => `<div class="crit-g"><h3 class="j-h3">${esc(g)}</h3><dl class="crit-grid n${list.length}">${list.map(row).join("")}</dl></div>`).join("");
 }
 
 /* ---------------- start ---------------- */
@@ -468,6 +526,7 @@ run();
 const { repeat, total } = renderCases();
 renderLines();
 renderStats();
+renderTrace();
 {
   const a = understand(SCRIPT.text, SCRIPT.type), b = understand(SCRIPT.text, SCRIPT.type);
   const same = JSON.stringify(a) === JSON.stringify(b);

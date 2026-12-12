@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Test results · Ghar Bhet</title>
-<meta name="description" content="How accurately Ghar Bhet fills a visit record from spoken Hindi, Marathi and English, and how many danger visits it flags, measured on held-out visit transcripts written from the spec by a separate AI writing pass that never saw the code. Every miss listed.">
+<meta name="description" content="Every Ghar Bhet test result and every miss. First run on 60 unseen visit transcripts: 96.6% of record fields read right, 37 of 38 danger visits flagged, 1 of 22 false alarms; independent sets, real speech through Wispr Flow, and a comparison with Gemini 3.5 Flash.">
+<link rel="canonical" href="https://gharbhet.in/evidence"><meta property="og:type" content="website"><meta property="og:site_name" content="Ghar Bhet"><meta property="og:title" content="Test results · Ghar Bhet"><meta property="og:description" content="Every Ghar Bhet test result and every miss. First run on 60 unseen visit transcripts: 96.6% of record fields read right, 37 of 38 danger visits flagged, 1 of 22 false alarms; independent sets, real speech through Wispr Flow, and a comparison with Gemini 3.5 Flash."><meta property="og:url" content="https://gharbhet.in/evidence"><meta property="og:image" content="https://gharbhet.in/og.png"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#F4F5F6">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<meta property="og:image" content="https://gharbhet.in/og.png"><meta property="og:url" content="https://gharbhet.in/">
+
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/app.css">
@@ -20,9 +21,9 @@
   <section class="ev-sec" data-nav="Headline" aria-labelledby="ev-title">
     <h1 id="ev-title">How accurately it reads a visit</h1>
     <p class="ev-lead" id="headline">The first run on sealed visit transcripts it had never seen, before any fix.</p>
-    <dl class="ev-stats" id="stats"></dl>
+    <dl class="ev-stats" id="stats"><!--pre:stats--><div><dt>of record fields read right</dt><dd><span class="big">96.6<small>%</small></span><span class="stat-trk" aria-hidden="true"><i style="width:96.6%"></i></span><span class="stat-sub">281<span class="of"> of 291</span> fields</span></dd></div><div><dt>danger visits flagged</dt><dd><span class="big">37<span class="of"> of 38</span></span><span class="dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="mx"></i></span></dd></div><div><dt>normal visits wrongly flagged</dt><dd><span class="big">1<span class="of"> of 22</span></span><span class="dots" aria-hidden="true"><i class="fa"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i></span></dd></div><!--/pre:stats--></dl>
 
-    <div class="sb" id="pair" role="figure" aria-labelledby="pair-h"><p class="faint">Loading results…</p></div>
+    <div class="sb" id="pair" role="figure" aria-labelledby="pair-h"><!--pre:pair--><div class="sb-top"><h2 id="pair-h">Every first run, before any fix</h2><span class="sb-key"><span><i></i>Sealed first run</span><span><i class="h"></i>After fixes (tuned, not independent)</span></span></div><div role="table" aria-labelledby="pair-h"><div class="sb-row sb-head" role="row"><span role="columnheader">Test</span><span role="columnheader">Fields read right (bars start at 0%)</span><span role="columnheader">Danger visits flagged</span><span role="columnheader">Normal visits wrongly flagged</span></div><div class="sb-row" role="row"><div class="sb-l" role="rowheader"><b>Everyday visits</b><small>60 sealed, our own spec</small></div><div class="sb-cell-bar"><div class="sb-bar"><span class="trk" aria-hidden="true"><i class="f" style="width:96.6%"></i><i class="h" style="left:calc(96.6% - 4px);width:calc(2.7% + 4px)"></i></span><b>96.6%</b></div><small class="sb-tuned">After fixes <span class="num">99.3%</span>, tuned on these visits</small></div><div class="sb-n" role="cell" data-l="Danger visits flagged">37<span class="of"> of 38</span></div><div class="sb-n" role="cell" data-l="Normal visits wrongly flagged">1<span class="of"> of 22</span></div></div><div class="sb-row" role="row"><div class="sb-l" role="rowheader"><b>Tricky visits</b><small>100 by a separate writer</small></div><div class="sb-cell-bar"><div class="sb-bar"><span class="trk" aria-hidden="true"><i class="f" style="width:88.3%"></i><i class="h" style="left:calc(88.3% - 4px);width:calc(11.7% + 4px)"></i></span><b>88.3%</b></div><small class="sb-tuned">After fixes <span class="num">100%</span>, tuned on these visits</small></div><div class="sb-n" role="cell" data-l="Danger visits flagged">50<span class="of"> of 59</span></div><div class="sb-n" role="cell" data-l="Normal visits wrongly flagged">7<span class="of"> of 41</span></div></div><div class="sb-row" role="row"><div class="sb-l" role="rowheader"><b>Clinical shorthand</b><small>60 by another separate writer</small></div><div class="sb-cell-bar"><div class="sb-bar"><span class="trk" aria-hidden="true"><i class="f" style="width:80.3%"></i><i class="h" style="left:calc(80.3% - 4px);width:calc(19.7% + 4px)"></i></span><b>80.3%</b></div><small class="sb-tuned">After fixes <span class="num">100%</span>, tuned on these visits</small></div><div class="sb-n" role="cell" data-l="Danger visits flagged">36<span class="of"> of 39</span></div><div class="sb-n" role="cell" data-l="Normal visits wrongly flagged">9<span class="of"> of 21</span></div></div><div class="sb-row" role="row"><div class="sb-l" role="rowheader"><b>Second sealed set</b><small>60 written on 27 Nov, run once</small></div><div class="sb-cell-bar"><div class="sb-bar"><span class="trk" aria-hidden="true"><i class="f" style="width:91.1%"></i></span><b>91.1%</b></div></div><div class="sb-n" role="cell" data-l="Danger visits flagged">36<span class="of"> of 37</span></div><div class="sb-n" role="cell" data-l="Normal visits wrongly flagged">1<span class="of"> of 23</span></div></div><div class="sb-row" role="row"><div class="sb-l" role="rowheader"><b>Guideline cases</b><small>40 labelled from the guideline text</small></div><div class="sb-cell-bar sb-na">No record fields: refer or not</div><div class="sb-n" role="cell" data-l="Danger visits flagged">25<span class="of"> of 27</span></div><div class="sb-n" role="cell" data-l="Normal visits wrongly flagged">3<span class="of"> of 13</span></div></div></div><!--/pre:pair--></div>
     <p class="ev-note">Visits written the way ASHAs speak by a separate AI writing pass that never saw the code. Danger flags are scored against our rule table (labels from the guideline text: <a href="#vig-h">Guidelines</a>). Reproduce with <code>node eval/run.js</code> in the <a href="https://github.com/RohanGlitched/ghar-bhet/tree/main/eval">eval folder</a>.</p>
   </section>
 
@@ -31,15 +32,141 @@
       <h2 id="runs-h">Each test, in full</h2>
       <p>Sealed first runs lead. Runs after fixes used the same visits, so they're marked tuned.</p>
     </div>
-    <div id="runs"><p class="faint">Loading results…</p></div>
+    <div id="runs"><!--pre:runs--><div class="tabs" role="tablist" aria-label="Tests"><button role="tab" id="tab-everyday" aria-controls="panel-everyday" aria-selected="true" tabindex="0">Everyday<span class="num">60</span></button><button role="tab" id="tab-tricky" aria-controls="panel-tricky" aria-selected="false" tabindex="-1">Tricky<span class="num">100</span></button><button role="tab" id="tab-shorthand" aria-controls="panel-shorthand" aria-selected="false" tabindex="-1">Shorthand<span class="num">60</span></button><button role="tab" id="tab-sealed2" aria-controls="panel-sealed2" aria-selected="false" tabindex="-1">Second sealed<span class="num">60</span></button></div><div role="tabpanel" id="panel-everyday" aria-labelledby="tab-everyday" tabindex="0"><p class="tab-sub">Visits written from our own spec, kept sealed until the reader was finished.</p><div class="rc-grid"><article class="rc sealed"><div class="rc-top"><h3>First run</h3><span class="tag sealed">Sealed</span></div><p class="rc-sub">60 sealed visits, first rule set (mohfw-2026.1, 37 rules). Run once, before any change.</p>
+  <dl class="rc-nums">
+    <div><dt>fields read right <small>(281<span class="of"> of 291</span>)</small></dt><dd>96.6%</dd></div>
+    <div><dt>filled fields correct</dt><dd>98.6%</dd></div>
+    <div><dt>danger visits flagged</dt><dd>37<span class="of"> of 38</span></dd></div>
+    <div><dt>normal visits wrongly flagged</dt><dd>1<span class="of"> of 22</span></dd></div>
+  </dl>
+  <details class="more rc-foot"><summary>More measures</summary><dl class="mini">
+    <dt>Danger signs caught (per sign)</dt><dd>97.2%</dd>
+    <dt>Raised signs that were real</dt><dd>98.6%</dd>
+    <dt>Whole visit exactly right</dt><dd>86.7%</dd>
+    <dt>Visit type guessed, fields read right</dt><dd>93.8%</dd>
+    <dt>Visit type guessed, danger visits flagged</dt><dd>35<span class="of"> of 38</span></dd>
+  </dl></details></article><article class="rc tuned"><div class="rc-top"><h3>After fixes</h3><span class="tag tuned">Tuned</span></div><p class="rc-sub">Same visits, after fixing the gaps the first run found.</p>
+  <dl class="rc-nums">
+    <div><dt>fields read right <small>(289<span class="of"> of 291</span>)</small></dt><dd>99.3%</dd></div>
+    <div><dt>filled fields correct</dt><dd>99.3%</dd></div>
+    <div><dt>danger visits flagged</dt><dd>38<span class="of"> of 38</span></dd></div>
+    <div><dt>normal visits wrongly flagged</dt><dd>0<span class="of"> of 22</span></dd></div>
+  </dl>
+  <details class="more rc-foot"><summary>More measures</summary><dl class="mini">
+    <dt>Danger signs caught (per sign)</dt><dd>100%</dd>
+    <dt>Raised signs that were real</dt><dd>100%</dd>
+    <dt>Whole visit exactly right</dt><dd>96.7%</dd>
+    <dt>Visit type guessed, fields read right</dt><dd>96.2%</dd>
+    <dt>Visit type guessed, danger visits flagged</dt><dd>36<span class="of"> of 38</span></dd>
+  </dl></details></article><article class="rc tuned"><div class="rc-top"><h3>Today</h3><span class="tag tuned">Tuned</span></div><p class="rc-sub">Same visits, today's rules (mohfw-2026.8). The larger rule table (SSBSK 2026 Forms 3 and 4) turns 7 normal visits into referrals: 45 danger, 15 normal.</p>
+  <dl class="rc-nums">
+    <div><dt>fields read right <small>(291<span class="of"> of 293</span>)</small></dt><dd>99.3%</dd></div>
+    <div><dt>filled fields correct</dt><dd>98.3%</dd></div>
+    <div><dt>danger visits flagged</dt><dd>45<span class="of"> of 45</span></dd></div>
+    <div><dt>normal visits wrongly flagged</dt><dd>0<span class="of"> of 15</span></dd></div>
+  </dl>
+  <details class="more rc-foot"><summary>More measures</summary><dl class="mini">
+    <dt>Danger signs caught (per sign)</dt><dd>100%</dd>
+    <dt>Raised signs that were real</dt><dd>100%</dd>
+    <dt>Whole visit exactly right</dt><dd>91.7%</dd>
+    <dt>Visit type guessed, fields read right</dt><dd>96.2%</dd>
+    <dt>Visit type guessed, danger visits flagged</dt><dd>43<span class="of"> of 45</span></dd>
+  </dl></details></article></div></div><div role="tabpanel" id="panel-tricky" aria-labelledby="tab-tricky" tabindex="0" hidden=""><p class="tab-sub">Deliberately hard visits from a separate writer that never saw the code: colloquial danger phrases, other people's symptoms, denials, mild vs severe, exact thresholds.</p><div class="rc-grid"><article class="rc sealed"><div class="rc-top"><h3>First run</h3><span class="tag sealed">Sealed</span></div><p class="rc-sub">100 visits, run once against the reader as it was.</p>
+  <dl class="rc-nums">
+    <div><dt>fields read right <small>(454<span class="of"> of 514</span>)</small></dt><dd>88.3%</dd></div>
+    <div><dt>filled fields correct</dt><dd>96%</dd></div>
+    <div><dt>danger visits flagged</dt><dd>50<span class="of"> of 59</span></dd></div>
+    <div><dt>normal visits wrongly flagged</dt><dd>7<span class="of"> of 41</span></dd></div>
+  </dl>
+  <details class="more rc-foot"><summary>More measures</summary><dl class="mini">
+    <dt>Danger signs caught (per sign)</dt><dd>81.8%</dd>
+    <dt>Raised signs that were real</dt><dd>89.2%</dd>
+    <dt>Whole visit exactly right</dt><dd>51%</dd>
+    <dt>Visit type guessed, fields read right</dt><dd>85.2%</dd>
+    <dt>Visit type guessed, danger visits flagged</dt><dd>48<span class="of"> of 59</span></dd>
+  </dl></details></article><article class="rc tuned"><div class="rc-top"><h3>After fixes</h3><span class="tag tuned">Tuned</span></div><p class="rc-sub">Same visits, after fixing what the first run found.</p>
+  <dl class="rc-nums">
+    <div><dt>fields read right <small>(515<span class="of"> of 515</span>)</small></dt><dd>100%</dd></div>
+    <div><dt>filled fields correct</dt><dd>99.8%</dd></div>
+    <div><dt>danger visits flagged</dt><dd>59<span class="of"> of 59</span></dd></div>
+    <div><dt>normal visits wrongly flagged</dt><dd>0<span class="of"> of 41</span></dd></div>
+  </dl>
+  <details class="more rc-foot"><summary>More measures</summary><dl class="mini">
+    <dt>Danger signs caught (per sign)</dt><dd>100%</dd>
+    <dt>Raised signs that were real</dt><dd>98.4%</dd>
+    <dt>Whole visit exactly right</dt><dd>99%</dd>
+    <dt>Visit type guessed, fields read right</dt><dd>96.7%</dd>
+    <dt>Visit type guessed, danger visits flagged</dt><dd>56<span class="of"> of 59</span></dd>
+  </dl></details></article></div></div><div role="tabpanel" id="panel-shorthand" aria-labelledby="tab-shorthand" tabindex="0" hidden=""><p class="tab-sub">Mostly English clinical shorthand (“no h/o fits”, “temp 101.4F”, “wt 2.1kg”) from another separate writer.</p><div class="rc-grid"><article class="rc sealed"><div class="rc-top"><h3>First run</h3><span class="tag sealed">Sealed</span></div><p class="rc-sub">60 visits, run once against the reader as it was.</p>
+  <dl class="rc-nums">
+    <div><dt>fields read right <small>(241<span class="of"> of 300</span>)</small></dt><dd>80.3%</dd></div>
+    <div><dt>filled fields correct</dt><dd>91.6%</dd></div>
+    <div><dt>danger visits flagged</dt><dd>36<span class="of"> of 39</span></dd></div>
+    <div><dt>normal visits wrongly flagged</dt><dd>9<span class="of"> of 21</span></dd></div>
+  </dl>
+  <details class="more rc-foot"><summary>More measures</summary><dl class="mini">
+    <dt>Danger signs caught (per sign)</dt><dd>74.2%</dd>
+    <dt>Raised signs that were real</dt><dd>87.8%</dd>
+    <dt>Whole visit exactly right</dt><dd>38.3%</dd>
+    <dt>Visit type guessed, fields read right</dt><dd>72.7%</dd>
+    <dt>Visit type guessed, danger visits flagged</dt><dd>30<span class="of"> of 39</span></dd>
+  </dl></details></article><article class="rc tuned"><div class="rc-top"><h3>After fixes</h3><span class="tag tuned">Tuned</span></div><p class="rc-sub">Same visits after fixes. Newer rules (low mood after birth refers; weight loss after birth is checked) make the split 41 danger, 19 normal.</p>
+  <dl class="rc-nums">
+    <div><dt>fields read right <small>(301<span class="of"> of 301</span>)</small></dt><dd>100%</dd></div>
+    <div><dt>filled fields correct</dt><dd>99.7%</dd></div>
+    <div><dt>danger visits flagged</dt><dd>41<span class="of"> of 41</span></dd></div>
+    <div><dt>normal visits wrongly flagged</dt><dd>0<span class="of"> of 19</span></dd></div>
+  </dl>
+  <details class="more rc-foot"><summary>More measures</summary><dl class="mini">
+    <dt>Danger signs caught (per sign)</dt><dd>100%</dd>
+    <dt>Raised signs that were real</dt><dd>99%</dd>
+    <dt>Whole visit exactly right</dt><dd>98.3%</dd>
+    <dt>Visit type guessed, fields read right</dt><dd>88.7%</dd>
+    <dt>Visit type guessed, danger visits flagged</dt><dd>35<span class="of"> of 41</span></dd>
+  </dl></details></article></div></div><div role="tabpanel" id="panel-sealed2" aria-labelledby="tab-sealed2" tabindex="0" hidden=""><p class="tab-sub">Written after the fixes, kept unopened, run once before submission.</p><div class="rc-grid"><article class="rc sealed"><div class="rc-top"><h3>First run</h3><span class="tag sealed">Sealed</span></div><p class="rc-sub">60 new visits, run once.</p>
+  <dl class="rc-nums">
+    <div><dt>fields read right <small>(286<span class="of"> of 314</span>)</small></dt><dd>91.1%</dd></div>
+    <div><dt>filled fields correct</dt><dd>95%</dd></div>
+    <div><dt>danger visits flagged</dt><dd>36<span class="of"> of 37</span></dd></div>
+    <div><dt>normal visits wrongly flagged</dt><dd>1<span class="of"> of 23</span></dd></div>
+  </dl>
+  <details class="more rc-foot"><summary>More measures</summary><dl class="mini">
+    <dt>Danger signs caught (per sign)</dt><dd>93.9%</dd>
+    <dt>Raised signs that were real</dt><dd>96.3%</dd>
+    <dt>Whole visit exactly right</dt><dd>58.3%</dd>
+    <dt>Visit type guessed, fields read right</dt><dd>90.1%</dd>
+    <dt>Visit type guessed, danger visits flagged</dt><dd>35<span class="of"> of 37</span></dd>
+  </dl></details></article></div></div><!--/pre:runs--></div>
   </section>
 
   <section class="ev-sec" data-nav="Real speech" aria-labelledby="speech-h">
     <div class="ev-h">
       <h2 id="speech-h">Real speech</h2>
-      <p>12 visits read aloud, scored on exactly what each speech engine wrote. Mishearings cost fields far more than danger flags.</p>
+      <p id="speech-p">Visits read aloud, scored on exactly what each speech engine wrote. Mishearings cost fields far more than danger flags.</p>
     </div>
-    <div id="speech"></div>
+    <div id="speech"><!--pre:speech--><div class="sp-grid"><article class="rc"><div class="rc-top"><h3>Wispr Flow</h3><span class="tag sealed">First run</span></div><p class="rc-sub">12 visits read aloud by a person.</p>
+  <div class="sp-bars">
+    <div class="sp-bar"><span>From speech</span><span class="trk" aria-hidden="true"><i class="f" style="width:70.2%"></i></span><b>70.2%</b></div>
+    <div class="sp-bar"><span>From written text</span><span class="trk" aria-hidden="true"><i class="s" style="width:98.2%"></i></span><b>98.2%</b></div>
+  </div>
+  <dl class="rc-nums">
+    <div><dt>danger visits flagged from speech <small>(written: 8<span class="of"> of 8</span>)</small></dt><dd>8<span class="of"> of 8</span></dd></div>
+    <div><dt>normal visits wrongly flagged</dt><dd>0<span class="of"> of 4</span></dd></div>
+    <div><dt>filled fields correct from speech</dt><dd>81.6%</dd></div>
+    <div><dt>fields in the answers</dt><dd>57</dd></div>
+  </dl>
+  <p class="rescore"><b>Re-scored 12 Dec with today's reader:</b> same result.</p></article><article class="rc"><div class="rc-top"><h3>Chrome microphone</h3><span class="tag sealed">First run</span></div><p class="rc-sub">12 visits read aloud by a person.</p>
+  <div class="sp-bars">
+    <div class="sp-bar"><span>From speech</span><span class="trk" aria-hidden="true"><i class="f" style="width:54.4%"></i></span><b>54.4%</b></div>
+    <div class="sp-bar"><span>From written text</span><span class="trk" aria-hidden="true"><i class="s" style="width:98.2%"></i></span><b>98.2%</b></div>
+  </div>
+  <dl class="rc-nums">
+    <div><dt>danger visits flagged from speech <small>(written: 8<span class="of"> of 8</span>)</small></dt><dd>7<span class="of"> of 8</span></dd></div>
+    <div><dt>normal visits wrongly flagged</dt><dd>0<span class="of"> of 4</span></dd></div>
+    <div><dt>filled fields correct from speech</dt><dd>79.5%</dd></div>
+    <div><dt>fields in the answers</dt><dd>57</dd></div>
+  </dl>
+  <p class="rescore"><b>Re-scored 12 Dec with today's reader:</b> 61.4% of fields, 85.4% of filled fields correct, 8<span class="of"> of 8</span> danger visits, 0<span class="of"> of 4</span> false alarms. Looked at while fixing the reader, so tuned.</p></article></div><!--/pre:speech--></div>
   </section>
 
   <section class="ev-sec" data-nav="Guidelines" aria-labelledby="vig-h">
@@ -47,7 +174,24 @@
       <h2 id="vig-h">Checked against the guidelines</h2>
       <p>Short cases labelled “refer” or not straight from the guideline text, before the rules ran.</p>
     </div>
-    <div class="rc-grid" id="vig"></div>
+    <div class="rc-grid" id="vig"><!--pre:vig--><article class="rc sealed"><div class="rc-top"><h3>Sealed guideline cases</h3><span class="tag sealed">Sealed</span></div><p class="rc-sub">40 cases by a separate writer from the guideline text alone, each label quoting its page. First run on the shipped rules.</p>
+  <dl class="rc-nums">
+    <div><dt>should refer, caught</dt><dd>25<span class="of"> of 27</span></dd></div>
+    <div><dt>should not refer, left alone</dt><dd>10<span class="of"> of 13</span></dd></div>
+    <div><dt>urgent cases flagged urgent</dt><dd>19<span class="of"> of 23</span></dd></div>
+    <div><dt>urgent flags on urgent cases</dt><dd>86.4%</dd></div>
+  </dl>
+  <div class="vg-map"><span class="dots sq" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="mx"></i><i class="mx"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="fa"></i><i class="fa"></i><i class="fa"></i></span>
+  <p class="vg-key"><span><i class="on"></i>Referred, as labelled</span><span><i class="mx"></i>Not referred, labelled refer</span><span><i class="off"></i>Left alone, as labelled</span><span><i class="fa"></i>Referred, labelled not</span></p></div></article><article class="rc"><div class="rc-top"><h3>First guideline cases</h3><span class="tag tuned">Tuned since</span></div><p class="rc-sub">52 short cases, labelled from the guideline wording.</p>
+  <dl class="rc-nums">
+    <div><dt>caught on the first run <small>(old 37-rule table)</small></dt><dd>11<span class="of"> of 24</span></dd></div>
+    <div><dt>caught today <small>(mohfw-2026.8, tuned)</small></dt><dd>43<span class="of"> of 43</span></dd></div>
+    <div><dt>should not refer, left alone</dt><dd>9<span class="of"> of 9</span></dd></div>
+    <div><dt>urgent cases flagged urgent today</dt><dd>18<span class="of"> of 18</span></dd></div>
+  </dl>
+  <div class="vg-map"><span class="dots sq" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i></span>
+  <p class="vg-key"><span class="vg-cap">Today, tuned:</span><span><i class="on"></i>Referred, as labelled</span><span><i class="off"></i>Left alone, as labelled</span></p></div>
+  <details class="more rc-foot"><summary>What the first run changed</summary><p class="rc-sub" style="margin:0 0 14px">The old table had no rules for high BP after birth, high-risk pregnancy or several newborn signs; those were added. Three labels were later corrected from the source text, not from the rules. Details in eval/README.md.</p></details></article><!--/pre:vig--></div>
   </section>
 
   <section class="ev-sec" data-nav="AI model" aria-labelledby="llm-h">
@@ -55,10 +199,22 @@
       <h2 id="llm-h">Compared with a large AI model</h2>
       <p>Gemini 3.5 Flash read the second sealed set, scored by the same checker and rules. It read more fields right and flagged the same danger visits. Ours stays the one that decides; a model fits as a second reader on the nurse's board.</p>
     </div>
-    <ul class="why-row" aria-label="Why the fixed reader decides">
-      <li>Works with no signal</li><li>Answers instantly</li><li>Free per visit</li><li>Same answer every time</li>
-    </ul>
-    <div id="llm"></div>
+    <div class="llm-grid">
+      <aside class="why" aria-labelledby="why-h">
+        <h3 id="why-h">Why the fixed reader decides</h3>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8.5a15 15 0 0 1 20 0M5.5 12a10 10 0 0 1 13 0M9 15.5a5 5 0 0 1 6 0"/><path d="M12 19h.01"/><path d="M3 3l18 18"/></svg><b>Works with no signal</b><span>Reads on the phone, in the village.</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><b>Answers instantly</b><span>The alert is ready as she finishes.</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9h6M9 12.5h6M12 9c2.5 0 2.5 3.5 0 3.5L9.5 16"/></svg><b>Free per visit</b><span>No model bill per home visit.</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"/></svg><b>Same answer every time</b><span>A doctor can check every rule.</span></li>
+        </ul>
+      </aside>
+      <div id="llm"><!--pre:llm--><div class="tblwrap"><table class="t"><thead><tr><th>Second sealed set, 60 visits</th><th>Ghar Bhet reader</th><th>Gemini 3.5 Flash</th></tr></thead><tbody><tr><td>Fields read right</td><td class="n">93.6%</td><td class="n">97.5%</td></tr><tr><td>Filled fields correct</td><td class="n">95.8%</td><td class="n">98.4%</td></tr><tr><td>Danger visits flagged</td><td class="n">37<span class="of"> of 37</span></td><td class="n">37<span class="of"> of 37</span></td></tr><tr><td>Normal visits wrongly flagged</td><td class="n">1<span class="of"> of 23</span></td><td class="n">1<span class="of"> of 23</span></td></tr><tr><td>Danger signs caught</td><td class="n">96.3%</td><td class="n">95.1%</td></tr><tr><td>Whole visit exactly right</td><td class="n">65%</td><td class="n">81.7%</td></tr><tr><td>Time per visit</td><td class="n">instant, offline</td><td class="n">1.3 s, online</td></tr><tr><td>Same refer decision on every run</td><td class="n">60<span class="of"> of 60</span></td><td class="n">58<span class="of"> of 60</span></td></tr></tbody></table></div><p class="ev-note">Our column is today's reader, tuned after this set's first run (36<span class="of"> of 37</span> danger visits then).</p><details class="xp"><summary><b>About this comparison</b><span>Settings, timing, raw runs</span></summary><div class="xp-body"><ul>
+      <li>Temperature 0, the same record format, no examples from any test set. One run on 2026-12-12 under rule set mohfw-2026.8.</li>
+      <li>Time is the median; the slowest tenth of model calls took 31 s or more.</li>
+      <li>The same-decision figure comes from 3 earlier runs at temperature 0 with a schema-order bug that lowered the model's field scores; the bug does not change how much a run varies.</li>
+      <li>Prompt, raw runs and cost are in <a href="https://github.com/RohanGlitched/ghar-bhet/tree/main/eval">eval/</a> (llm.js, llm-results.json).</li></ul></div></details><!--/pre:llm--></div>
+    </div>
   </section>
 
   <section class="ev-sec" data-nav="Method" aria-labelledby="method-h">
@@ -70,8 +226,8 @@
       <li><b>Contract first</b><span>Record format and danger rules (<a href="/how">see them</a>) written before any test sentence.</span></li>
       <li><b>Separate writer</b><span>An AI writing pass, given only the spec, wrote visits the way ASHAs talk.</span></li>
       <li><b>Tuning sets</b><span>200 sentences (120 + 80) used to improve the reader. Not quoted as accuracy.</span></li>
-      <li class="key"><b>Sealed set</b><span>60 kept unopened until the reader was done. The first run is the honest measure.</span></li>
-      <li class="key"><b>Second sealed set</b><span>60 more, written after the fixes, run once before submission.</span></li>
+      <li class="key"><b>Sealed set</b><span><i class="num" id="n-sealed">60</i> kept unopened until the reader was done. The first run is the honest measure.</span></li>
+      <li class="key"><b>Second sealed set</b><span><i class="num" id="n-sealed2">60</i> more, written after the fixes, run once before submission.</span></li>
     </ol>
     <details class="xp">
       <summary><b>What the visits sound like</b><span>Languages, numbers, idioms</span></summary>
@@ -84,20 +240,21 @@
       <h2 id="miss-h">Every miss, in the open</h2>
       <p>The first sealed run, broken down by field and language, with each miss written out.</p>
     </div>
+    <div class="miss-sum" id="miss-sum" hidden></div>
     <details class="xp" id="misses-x">
-      <summary><b>Every miss</b><span id="misses-n"></span></summary>
+      <summary><b>Every miss</b><span id="misses-n"><!--pre:misses-n-->8 visits on the first sealed run<!--/pre:misses-n--></span></summary>
       <div class="xp-body">
         <p class="miss-key"><span><i class="d"></i>Missed danger or false alarm</span><span><i></i>Field read wrong</span><span>Shown in Roman letters</span></p>
-        <div id="misses"></div>
+        <div id="misses"><!--pre:misses--><div class="miss "><p class="said">guriya ki bachchi ikkis din ki hai, ankh se pani aur kichar a raha, badan bhi garam hai, par roti zor se hai.</p><p>Name: should be "Gudiya", read "Guriya" <code>name</code></p><p>Weak cry: should be “no”, read empty <code>symptoms.weak_cry</code></p><p class="id">h-nb-010</p></div><div class="miss "><p class="said">vrishalichan bal tisarya divsachan, vajan did kilo, dudh pit nahi, ang thand lagtany.</p><p>Name: should be "Vrushali", read "Vrishali" <code>name</code></p><p class="id">h-nb-015</p></div><div class="miss danger"><p class="said">bal phakt hat lavla tarach haltan, radnan kami, julab pan hotayat. anuradhachan bal, sahava divas, vajan don kilo.</p><p>Lethargy: should be “yes”, read empty <code>symptoms.lethargy</code></p><p>Weak cry: should be “yes”, read empty <code>symptoms.weak_cry</code></p><p><b>Missed danger sign:</b> Moves only when touched <code>nb_lethargy</code></p><p class="id">h-nb-021</p></div><div class="miss "><p class="said">Jayashree cha bal, chauda divas, vajan don kilo charshe, taap nahi, pan shwas 64 ahe minitala, dudh kami pitay</p><p>Day: should be 14, read empty <code>day</code></p><p class="id">h-nb-022</p></div><div class="miss danger"><p class="said">BP 170 by 115, chehra suja hua, albumin teen plus, 36 hafte, Champa</p><p>Swelling face hands: should be “yes”, read empty <code>symptoms.swelling_face_hands</code></p><p><b>Missed danger sign:</b> Swelling of face or hands <code>anc_swelling</code></p><p class="id">h-anc-010</p></div><div class="miss "><p class="said">Umm, Tabassum ka BP 140 by 88 hai, swelling kahin nahi, headache nahi, 27 weeks</p><p>Name: should be "Tabassum", read "Umm" <code>name</code></p><p class="id">h-anc-020</p></div><div class="miss danger"><p class="said">Temperature 38.9 hai, bas, aur kuch nahi. Paanch pad lag rahe hain din mein... nahi, chaar. Day 5, Jamuna.</p><p>Pads a day: should be 4, read 5 <code>pads</code></p><p><b>False alarm:</b> Heavy bleeding <code>pnc_heavy_bleeding</code></p><p class="id">h-pnc-006</p></div><div class="miss "><p class="said">Shalan tai, chautha divas, taap 99 degree, srav la vas yeto</p><p>Foul discharge: should be “yes”, read empty <code>symptoms.foul_discharge</code></p><p class="id">h-pnc-010</p></div><!--/pre:misses--></div>
       </div>
     </details>
     <details class="xp">
-      <summary><b>By field</b><span id="fields-n"></span></summary>
-      <div class="tblwrap" id="fields"></div>
+      <summary><b>By field</b><span id="fields-n"><!--pre:fields-n-->17 fields, recall and precision<!--/pre:fields-n--></span></summary>
+      <div class="tblwrap" id="fields"><!--pre:fields--><table class="t"><thead><tr><th>Field</th><th class="n r">In the answers</th><th class="n r">Read right</th><th class="n">Recall</th><th class="n r">Precision</th></tr></thead><tbody><tr><td>Signs (present or absent)</td><td class="n r">73</td><td class="n r">68</td><td class="n"><span class="cellbar" aria-hidden="true"><i style="width:93.2%"></i></span>93.2%</td><td class="n r">100%</td></tr><tr><td>Name</td><td class="n r">59</td><td class="n r">56</td><td class="n"><span class="cellbar" aria-hidden="true"><i style="width:94.9%"></i></span>94.9%</td><td class="n r">94.9%</td></tr><tr><td>Day</td><td class="n r">38</td><td class="n r">37</td><td class="n"><span class="cellbar" aria-hidden="true"><i style="width:97.4%"></i></span>97.4%</td><td class="n r">100%</td></tr><tr><td>Newborn weight</td><td class="n r">15</td><td class="n r">15</td><td class="n"><span class="cellbar" aria-hidden="true"><i style="width:100%"></i></span>100%</td><td class="n r">100%</td></tr><tr><td>Temperature</td><td class="n r">15</td><td class="n r">15</td><td class="n"><span class="cellbar" aria-hidden="true"><i style="width:100%"></i></span>100%</td><td class="n r">100%</td></tr><tr><td>Feeding</td><td class="n r">14</td><td class="n r">14</td><td class="n"><span class="cellbar" aria-hidden="true"><i style="width:100%"></i></span>100%</td><td class="n r">100%</td></tr><tr><td>BP (upper)</td><td class="n r">12</td><td class="n r">12</td><td class="n"><span class="cellbar" aria-hidden="true"><i style="width:100%"></i></span>100%</td><td class="n r">100%</td></tr><tr><td>BP (lower)</td><td class="n r">12</td><td class="n r">12</td><td class="n"><span class="cellbar" aria-hidden="true"><i style="width:100%"></i></span>100%</td><td class="n r">100%</td></tr><tr><td>Weeks of pregnancy</td><td class="n r">11</td><td class="n r">11</td><td class="n"><span class="cellbar" aria-hidden="true"><i style="width:100%"></i></span>100%</td><td class="n r">100%</td></tr><tr><td>Month of pregnancy</td><td class="n r">10</td><td class="n r">10</td><td class="n"><span class="cellbar" aria-hidden="true"><i style="width:100%"></i></span>100%</td><td class="n r">100%</td></tr><tr><td>Hb</td><td class="n r">9</td><td class="n r">9</td><td class="n"><span class="cellbar" aria-hidden="true"><i style="width:100%"></i></span>100%</td><td class="n r">100%</td></tr><tr><td>Breaths a minute</td><td class="n r">5</td><td class="n r">5</td><td class="n"><span class="cellbar" aria-hidden="true"><i style="width:100%"></i></span>100%</td><td class="n r">100%</td></tr><tr><td>Urine albumin</td><td class="n r">5</td><td class="n r">5</td><td class="n"><span class="cellbar" aria-hidden="true"><i style="width:100%"></i></span>100%</td><td class="n r">100%</td></tr><tr><td>Pads a day</td><td class="n r">5</td><td class="n r">4</td><td class="n"><span class="cellbar" aria-hidden="true"><i style="width:80%"></i></span>80%</td><td class="n r">80%</td></tr><tr><td>Baby's movement</td><td class="n r">4</td><td class="n r">4</td><td class="n"><span class="cellbar" aria-hidden="true"><i style="width:100%"></i></span>100%</td><td class="n r">100%</td></tr><tr><td>Mother's weight</td><td class="n r">2</td><td class="n r">2</td><td class="n"><span class="cellbar" aria-hidden="true"><i style="width:100%"></i></span>100%</td><td class="n r">100%</td></tr><tr><td>Iron tablets</td><td class="n r">2</td><td class="n r">2</td><td class="n"><span class="cellbar" aria-hidden="true"><i style="width:100%"></i></span>100%</td><td class="n r">100%</td></tr></tbody></table><!--/pre:fields--></div>
     </details>
     <details class="xp">
-      <summary><b>By language</b><span id="langs-n"></span></summary>
-      <div id="langs"></div>
+      <summary><b>By language</b><span id="langs-n"><!--pre:langs-n-->7 groups, whole visit exactly right<!--/pre:langs-n--></span></summary>
+      <div id="langs"><!--pre:langs--><div class="tblwrap"><table class="t"><thead><tr><th>Language</th><th class="n r">Visits</th><th class="n">Whole visit exactly right</th></tr></thead><tbody><tr><td>Hindi, Devanagari</td><td class="n r">21</td><td class="n"><span class="cellbar" aria-hidden="true"><i style="width:95.2%"></i></span>20 (95.2%)</td></tr><tr><td>Hindi, Roman script</td><td class="n r">9</td><td class="n"><span class="cellbar" aria-hidden="true"><i style="width:77.8%"></i></span>7 (77.8%)</td></tr><tr><td>Marathi, Devanagari</td><td class="n r">15</td><td class="n"><span class="cellbar" aria-hidden="true"><i style="width:86.7%"></i></span>13 (86.7%)</td></tr><tr><td>Marathi, Roman script</td><td class="n r">3</td><td class="n"><span class="cellbar" aria-hidden="true"><i style="width:33.3%"></i></span>1 (33.3%)</td></tr><tr><td>English</td><td class="n r">6</td><td class="n"><span class="cellbar" aria-hidden="true"><i style="width:100%"></i></span>6 (100%)</td></tr><tr><td>Mixed, Devanagari</td><td class="n r">4</td><td class="n"><span class="cellbar" aria-hidden="true"><i style="width:100%"></i></span>4 (100%)</td></tr><tr><td>Mixed, Roman script</td><td class="n r">2</td><td class="n"><span class="cellbar" aria-hidden="true"><i style="width:50%"></i></span>1 (50%)</td></tr></tbody></table></div><p class="ev-note" style="margin:0;padding:12px 20px 16px">Small groups move a lot with one miss: Roman-script Marathi has 3 visits.</p><!--/pre:langs--></div>
     </details>
   </section>
 
@@ -107,10 +264,11 @@
       <p>A pilot with real ASHAs measures these next.</p>
     </div>
     <ul class="limits">
-      <li><b>Written, not recorded</b>The visits follow how ASHAs speak; none were recorded from ASHAs.</li>
-      <li><b>Speech at small scale</b>Real speech is measured on 12 visits. Speech-to-text and reading need testing together at scale.</li>
-      <li><b>One shared spec</b>The writer and the reader share a spec. If it misses how some ASHAs speak, both miss it.</li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13 7 4 4"/></svg><b>Written, not recorded</b>The visits follow how ASHAs speak; none were recorded from ASHAs.</li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><b>Speech at small scale</b>Real speech is measured on 12 visits. Speech-to-text and reading need testing together at scale.</li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l3 3v15H6z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg><b>One shared spec</b>The writer and the reader share a spec. If it misses how some ASHAs speak, both miss it.</li>
     </ul>
+    <p class="lim-next"><span class="pv-dot" aria-hidden="true"></span><span>Next: a pilot with real ASHAs, recorded speech, and a PHC doctor's review of every rule.</span><a href="/how#rules-title">See the rules</a></p>
   </section>
 </main>
 <footer id="foot"></footer>
@@ -123,9 +281,11 @@ const get = (f) => fetch(`/data/${f}`).then((r) => r.ok ? r.json() : null).then(
 const [r1, r2, h2, now, vig, rsW, rsB, adv1, advNow, adv21, adv2Now, vig2, rsWnow, rsBnow, llm] = await Promise.all(["eval-heldout-run1.json", "eval-heldout-run2.json", "eval-heldout2.json", "eval-heldout.json", "eval-vignettes.json", "eval-realspeech-wispr-run1.json", "eval-realspeech-browser-run1.json", "eval-adversarial-run1.json", "eval-adversarial.json", "eval-adversarial2-run1.json", "eval-adversarial2.json", "eval-vignettes2-run1.json", "eval-realspeech-wispr.json", "eval-realspeech-browser.json", "eval-llm.json"].map(get));
 const $ = (id) => document.getElementById(id);
 const pct = (d) => d?.typed?.fields?.recall;
-const of = (a, b) => `${a} of ${b}`;
+const of = (a, b) => `${a}<span class="of"> of ${b}</span>`;
 const later = (a, b) => (a && b && b.run_at !== a.run_at ? b : null); // a tuned re-run on the same visits
 const day = (iso) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
+// one dot per visit: the first n "on", the rest "off" (decorative; the number beside it is the data)
+const dots = (n, total, on, off) => `<span class="dots" aria-hidden="true">${Array.from({ length: total }, (_, i) => `<i class="${i < n ? on : off}"></i>`).join("")}</span>`;
 const track = (v, cls = "f") => `<span class="trk" aria-hidden="true"><i class="${cls}" style="width:${v}%"></i></span>`;
 
 // ---- headline: the sealed first run ----
@@ -133,10 +293,11 @@ if (r1) {
   const d = r1.typed.danger;
   $("headline").textContent = `The first run on ${r1.typed.items} sealed visit transcripts it had never seen, before any fix.`;
   $("stats").innerHTML = [
-    [`${pct(r1)}<small>%</small>`, "of record fields read right"],
-    [of(d.caught, d.visits), "danger visits flagged"],
-    [of(d.false_alarms, d.normal_visits), "normal visits wrongly flagged"],
-  ].map(([v, l]) => `<div><dt>${l}</dt><dd>${v}</dd></div>`).join("");
+    [`${pct(r1)}<small>%</small>`, "of record fields read right", `<span class="stat-trk" aria-hidden="true"><i style="width:${pct(r1)}%"></i></span><span class="stat-sub">${of(r1.typed.fields.correct, r1.typed.fields.gold)} fields</span>`],
+    [of(d.caught, d.visits), "danger visits flagged", dots(d.caught, d.visits, "on", "mx")],
+    [of(d.false_alarms, d.normal_visits), "normal visits wrongly flagged", dots(d.false_alarms, d.normal_visits, "fa", "off")],
+  ].map(([v, l, viz]) => `<div><dt>${l}</dt><dd><span class="big">${v}</span>${viz}</dd></div>`).join("");
+  $("n-sealed").textContent = r1.typed.items;
 }
 
 // ---- scoreboard: every first run, with the tuned re-run hatched beside it ----
@@ -159,6 +320,7 @@ if (r1) {
     + `<div role="table" aria-labelledby="pair-h"><div class="sb-row sb-head" role="row"><span role="columnheader">Test</span><span role="columnheader">Fields read right (bars start at 0%)</span><span role="columnheader">Danger visits flagged</span><span role="columnheader">Normal visits wrongly flagged</span></div>${body}</div>`;
 }
 
+if (h2) $("n-sealed2").textContent = h2.typed.items;
 // ---- each test, in tabs ----
 const card = (title, sub, r, kind) => r ? `<article class="rc ${kind}"><div class="rc-top"><h3>${title}</h3><span class="tag ${kind}">${kind === "sealed" ? "Sealed" : "Tuned"}</span></div><p class="rc-sub">${sub}</p>
   <dl class="rc-nums">
@@ -207,6 +369,7 @@ $("runs").innerHTML = `<div class="tabs" role="tablist" aria-label="Tests">${tab
 }
 
 // ---- real speech ----
+if (rsW || rsB) $("speech-p").textContent = `${(rsW || rsB).heard} visits read aloud, scored on exactly what each speech engine wrote. Mishearings cost fields far more than danger flags.`;
 const same = (a, b) => JSON.stringify([a.spoken.fields, a.spoken.danger]) === JSON.stringify([b.spoken.fields, b.spoken.danger]);
 const rs = (eng, r, rNow) => {
   if (!r) return "";
@@ -228,20 +391,25 @@ $("speech").innerHTML = (rs("Wispr Flow", rsW, rsWnow) + rs("Chrome microphone",
   : `<p class="muted">Not run yet. A person reads 12 of the held-out visits aloud on the <a href="/dictation.html">real speech test page</a>; the results appear here.</p>`;
 
 // ---- against the guidelines ----
+// one square per case: referred as labelled, missed, left alone, referred though labelled not
+const vgMap = (r, cap = "") => `<div class="vg-map"><span class="dots sq" aria-hidden="true">${[[r.tp, "on"], [r.fn, "mx"], [r.tn, "off"], [r.fp, "fa"]].map(([n, c]) => `<i class="${c}"></i>`.repeat(n)).join("")}</span>
+  <p class="vg-key">${cap}${[["on", "Referred, as labelled", r.tp], ["mx", "Not referred, labelled refer", r.fn], ["off", "Left alone, as labelled", r.tn], ["fa", "Referred, labelled not", r.fp]].filter(([, , n]) => n).map(([c, l]) => `<span><i class="${c}"></i>${l}</span>`).join("")}</p></div>`;
 $("vig").innerHTML = (vig2 ? `<article class="rc sealed"><div class="rc-top"><h3>Sealed guideline cases</h3><span class="tag sealed">Sealed</span></div><p class="rc-sub">${vig2.items} cases by a separate writer from the guideline text alone, each label quoting its page. First run on the shipped rules.</p>
   <dl class="rc-nums">
     <div><dt>should refer, caught</dt><dd>${of(vig2.refer.tp, vig2.refer.positives)}</dd></div>
     <div><dt>should not refer, left alone</dt><dd>${of(vig2.refer.tn, vig2.refer.negatives)}</dd></div>
     <div><dt>urgent cases flagged urgent</dt><dd>${of(vig2.urgent.caught, vig2.urgent.gold)}</dd></div>
     <div><dt>urgent flags on urgent cases</dt><dd>${vig2.urgent.precision}%</dd></div>
-  </dl><div class="rc-foot" style="height:14px"></div></article>` : "")
+  </dl>
+  ${vgMap(vig2.refer)}</article>` : "")
   + (vig ? `<article class="rc"><div class="rc-top"><h3>First guideline cases</h3><span class="tag tuned">Tuned since</span></div><p class="rc-sub">${vig.items} short cases, labelled from the guideline wording.</p>
   <dl class="rc-nums">
-    <div><dt>caught on the first run <small>(old 37-rule table)</small></dt><dd>11 of 24</dd></div>
+    <div><dt>caught on the first run <small>(old 37-rule table)</small></dt><dd>${of(11, 24)}</dd></div>
     <div><dt>caught today <small>(${esc(vig.ruleset)}, tuned)</small></dt><dd>${of(vig.refer.tp, vig.refer.positives)}</dd></div>
     <div><dt>should not refer, left alone</dt><dd>${of(vig.refer.tn, vig.refer.negatives)}</dd></div>
     <div><dt>urgent cases flagged urgent today</dt><dd>${of(vig.urgent.caught, vig.urgent.gold)}</dd></div>
   </dl>
+  ${vgMap(vig.refer, `<span class="vg-cap">Today, tuned:</span>`)}
   <details class="more rc-foot"><summary>What the first run changed</summary><p class="rc-sub" style="margin:0 0 14px">The old table had no rules for high BP after birth, high-risk pregnancy or several newborn signs; those were added. Three labels were later corrected from the source text, not from the rules. Details in eval/README.md.</p></details></article>` : "");
 
 // ---- compared with a large AI model ----
@@ -287,9 +455,16 @@ if (r1) {
     return `${esc(label[0].toUpperCase() + label.slice(1))}: should be ${esc(val(want))}, read ${esc(val(got))} <code>${esc(fl)}</code>`;
   };
   const ms = r1.typed.misses;
+  const isDanger = (m) => m.flags_want.some((c) => !m.flags_got.includes(c)) || m.flags_got.some((c) => !m.flags_want.includes(c));
+  {
+    const n = r1.typed.items, nd = ms.filter(isDanger).length, nf = ms.length - nd, ok = n - ms.length;
+    $("miss-sum").hidden = false;
+    $("miss-sum").innerHTML = `<figure class="ms-map"><span class="dots sq big" aria-hidden="true">${`<i class="on"></i>`.repeat(ok)}${`<i class="fd"></i>`.repeat(nf)}${`<i class="mx"></i>`.repeat(nd)}</span><figcaption>Each square is one of the ${n} sealed visits, first run.</figcaption></figure>
+      <dl class="ms-nums"><div><dt>whole visit exactly right</dt><dd>${of(ok, n)}</dd></div><div><dt>a field read wrong, flags right</dt><dd>${of(nf, n)}</dd></div><div><dt>a danger sign missed or extra</dt><dd>${of(nd, n)}</dd></div></dl>`;
+  }
   $("misses-n").textContent = `${ms.length} visits on the first sealed run`;
   $("misses").innerHTML = ms.map((m) => {
-    const danger = m.flags_want.join() !== [...m.flags_got].sort().join() && (m.flags_want.some((c) => !m.flags_got.includes(c)) || m.flags_got.some((c) => !m.flags_want.includes(c)));
+    const danger = isDanger(m);
     const missed = m.flags_want.filter((c) => !m.flags_got.includes(c)), extra = m.flags_got.filter((c) => !m.flags_want.includes(c));
     return `<div class="miss ${danger ? "danger" : ""}"><p class="said">${esc(romanize(m.said))}</p>${m.wrong.map((w) => `<p>${plain(w)}</p>`).join("")}${missed.length ? `<p><b>Missed danger sign:</b> ${missed.map(flagName).join(", ")}</p>` : ""}${extra.length ? `<p><b>False alarm:</b> ${extra.map(flagName).join(", ")}</p>` : ""}<p class="id">${esc(m.id)}</p></div>`;
   }).join("");

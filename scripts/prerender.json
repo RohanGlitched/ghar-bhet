@@ -1,0 +1,1 @@
+{ "judges": ["m-tests", "m-table", "m-honest"], "evidence": ["stats", "pair", "runs", "speech", "vig", "llm", "misses-n", "misses", "fields-n", "fields", "langs-n", "langs"], "how": ["facts", "rules"] }

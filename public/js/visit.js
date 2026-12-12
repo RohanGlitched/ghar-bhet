@@ -73,6 +73,7 @@ const LINES = {
   notSavedYet: { en: "All right, not saved yet.", hi: "ठीक है, अभी सेव नहीं किया।", mr: "ठीक आहे, अजून जतन केले नाही." },
   urgentSaveTip: { en: "If you need to leave now, say save; the other questions can wait.", hi: "अभी जाना हो तो 'सेव करो' बोलिए, बाकी सवाल बाद में।", mr: "आत्ता निघायचं असेल तर 'जतन करा' म्हणा, बाकी प्रश्न नंतर." },
   refusedSay: { en: "Tell the family: the 108 ambulance is free, and this sign can take the baby's or mother's life. Please go today. I am telling the nurse now.", hi: "परिवार को बताइए: 108 एम्बुलेंस मुफ़्त है, और यह लक्षण जान ले सकता है। आज ही अस्पताल जाइए। मैं नर्स को अभी बता रही हूँ।", mr: "घरच्यांना सांगा: 108 रुग्णवाहिका मोफत आहे, आणि हे लक्षण जीव घेऊ शकतं. आजच दवाखान्यात जा. मी नर्सला आत्ता कळवते." },
+  emptyVisit: { en: "Nothing is recorded yet. First say the weight, a reading or a sign.", hi: "अभी कुछ दर्ज नहीं हुआ। पहले वज़न, कोई माप या लक्षण बोलिए।", mr: "अजून काहीच नोंदलं नाही. आधी वजन, एखादं माप किंवा लक्षण सांगा." },
   urgentSave: { en: "The other questions can wait. Save and send to the nurse now?", hi: "बाकी सवाल बाद में। अभी सेव करके नर्स को भेजूँ?", mr: "बाकी प्रश्न नंतर. आत्ता जतन करून नर्सला पाठवू?" },
   restored: { en: "The visit is back.", hi: "विज़िट वापस आ गई।", mr: "भेट परत आली." },
   savedRefer: { en: "Visit saved. Referral sent to the nurse.", hi: "विज़िट सेव हो गई। नर्स को रेफरल भेज दिया।", mr: "भेट जतन झाली. नर्सला रेफरल पाठवला." },
@@ -199,6 +200,15 @@ function command(text) {
   { const w = k0.split(/\s+/).filter(Boolean);
     if (w.length && w.length <= 6 && w.some((x) => NEG_WORD.test(x)) && w.every((x) => NEG_WORD.test(x) || NEG_FILL.test(x))) return "no"; }
   for (const [t, re] of Object.entries(TYPE_CMD)) if (re.test(k)) return "type:" + t;
+  { // "नाही नाही चुकलं, बाळाची भेट आहे" / "galat, baby ki visit hai": the type said after a correction word
+    const lead = k0.replace(/^(nahi nahi|nahin nahin|नहीं नहीं|नाही नाही|no no|sorry|सॉरी|galat|गलत|चुकलं|चुकीचं|चूक|chukla|wrong)[\s,]*/g, "").replace(/^(चुकलं|चुकीचं|galat|गलत|chukla)[\s,]*/, "");
+    // only a reply that starts with a correction word, and is short (a whole visit sentence is never a type command)
+    const tail = lead !== k0 && lead.split(" ").length <= 5 ? lead.replace(/\s*(आहे|है|hai|aahe)$/, "").trim() : k0;
+    if (tail !== k0) for (const [t, re] of Object.entries(TYPE_CMD)) if (re.test(tail) || re.test(strip(tail))) return "type:" + t;
+    if (tail !== k0 && /(बाळाची भेट|बाळाची|नवजात|बच्चे की|baby ki|newborn)/.test(tail)) return "type:newborn";
+    if (tail !== k0 && /(गरोदर|गर्भवती|pregnan|garbhvati|garodar)/.test(tail)) return "type:anc";
+    if (tail !== k0 && /(प्रसूतीनंतर|डिलीवरी के बाद|after birth|आईची भेट)/.test(tail)) return "type:pnc";
+  }
   for (const [l, re] of LANG_CMD) if (re.test(k)) return "lang:" + l;
   return null;
 }
@@ -989,7 +999,7 @@ function take(text, via = "voice") {
   text = String(text || "").trim();
   if (!text) return;
   // the family refuses the hospital: one line she can use, and the nurse is told (never ignored)
-  if (!saved && REFUSE.test(norm(text)) && (flags.some((f) => f.severity === "refer_now") || cross.some((c) => c.flags.some((f) => f.severity === "refer_now")))) {
+  if (!saved && !refused && REFUSE.test(norm(text)) && (flags.some((f) => f.severity === "refer_now") || cross.some((c) => c.flags.some((f) => f.severity === "refer_now")))) {
     refused = true; utter.push({ text, via, prefix: "", set: {} });
     if (pending?.urgentOffer) pending = null;
     logHeard("refused", text, "family refused the referral");
@@ -1072,7 +1082,7 @@ function take(text, via = "voice") {
   else if (q && !followUp && (cmd === "yes" || cmd === "no")) changed = answerYesNo(q, cmd === "yes", text, via);
   else if (q && !followUp && q.field === "name") changed = answerName(text, via);
   else {
-    if (!utter.length && via !== "example") {
+    if ((!utter.length || countFields(record) === 0) && via !== "example") {
       const t = betterType(text);
       if (t) { const from = TYPE; switchType(t, { announce: true }); banner = { kind: "switch", from }; switchedNow = true; }
     }
@@ -1109,7 +1119,7 @@ function take(text, via = "voice") {
     if (hit && hold) stopHold();
     if (!hit && !changed.filter((c) => c !== "unread").length && !spokeDanger && (CHATTER.test(norm(text)) || norm(text).split(" ").length <= 2) && !/\d/.test(text) && !unread.some((x) => x.text === text)) {
       // she is talking to the family ("TV band karo", "chaha ghya"): no telling-off, the mic stays open for her answer
-      logHeard("chatter", text, "ignored quietly"); asking = q; render(); afterTurn(true); return;
+      logHeard("chatter", text, "ignored quietly"); if (utter.length && utter[utter.length - 1].text === text) utter[utter.length - 1].chatter = true; asking = q; render(); afterTurn(true); return;
     }
     if (!hit && !changed.filter((c) => c !== "unread").length && !spokeDanger) {
       retries++;
@@ -1583,7 +1593,7 @@ async function save() {
   saving = true; pending = null;
   const btn = $("#save"); btn.disabled = true; $("#save [data-ui]").textContent = t("saving");
   record.type = TYPE;
-  const body = { type: TYPE, record: JSON.parse(JSON.stringify(record)), corrected: [...corrected], ...(refused ? { refused: true } : {}), others: cross.filter((c) => c.flags.length).map((c) => ({ who: c.who, text: c.text, codes: c.flags.map((f) => f.code) })), said: utter.map((u) => u.text), lang: LANG, via: utter.every((u) => u.via !== "voice" && u.via !== "dictated") ? "typed" : "voice" };
+  const body = { type: TYPE, record: JSON.parse(JSON.stringify(record)), corrected: [...corrected], ...(refused ? { refused: true } : {}), others: cross.filter((c) => c.flags.length).map((c) => ({ who: c.who, text: c.text, codes: c.flags.map((f) => f.code) })), said: utter.filter((u) => !u.chatter).map((u) => u.text), lang: LANG, via: utter.every((u) => u.via !== "voice" && u.via !== "dictated") ? "typed" : "voice" };
   if (personId) body.personId = personId;
   delete body.record.prev_weight_g; // the server sets the previous weight itself
   body.sid = sessionId(); // the demo board shows the sample village plus this browser's own saves
@@ -1627,6 +1637,8 @@ async function save() {
     if (e.status && e.status < 500) {
       $("#saved").innerHTML = `<p class="alert watch" style="margin:0">${esc(e.message)} The visit is still on this screen; nothing was lost.</p>`;
       if (/name/i.test(e.message)) { say(L(LINES.badName), { now: true }); delete record.name; }
+      // a refused save is said out loud in her language, and the mic stays open for what's missing
+      else { say(L(/nothing in it/i.test(e.message) ? LINES.emptyVisit : LINES.notSavedYet), { now: true }).then(() => { if (!session && micState.granted) startListening("visit"); }); }
     }
     else queue();
   } finally {

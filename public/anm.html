@@ -122,7 +122,7 @@ function seenLines(seen) {
   for (const r of seen) { const k = r.personId || `${r.type}:${r.name}`; if (!by.has(k)) by.set(k, []); by.get(k).push(r); }
   return [...by.values()].slice(0, 3).map((rs) => {
     const r = rs[0], out = r.outcome ? (typeof r.outcome === "string" ? r.outcome : r.outcome.outcome) : null;
-    return `<details class="seen-line" data-person="${esc(r.personId || r.name)}"><summary><b>${esc(refName(r))}</b><span>seen ${r.seenAt ? ago(r.seenAt) : ""}${out ? ` · ${esc(OUTCOME_LABEL[out] || out)}` : ""}${rs.length > 1 ? ` · ${rs.length} referrals` : ""}</span></summary><div class="col">${rs.map(refCard).join("")}</div></details>`;
+    return `<details class="seen-line"${out ? "" : " open"} data-person="${esc(r.personId || r.name)}"><summary><b>${esc(refName(r))}</b><span>seen ${r.seenAt ? ago(r.seenAt) : ""}${out ? ` · ${esc(OUTCOME_LABEL[out] || out)}` : ""}${rs.length > 1 ? ` · ${rs.length} referrals` : ""}</span></summary><div class="col">${rs.map(refCard).join("")}</div></details>`;
   }).join("");
 }
 const levelPill = (p) => {
@@ -148,7 +148,7 @@ function paint() {
   // follow up today: from the server's list when it has one
   // stuck: due again, and not already a card in Open referrals above (one person, one place)
   const inOpen = new Set(open.flatMap((r) => [r.id, r.personId || `${r.type}:${r.name}`]));
-  const fu = (S.followups || []).filter((f) => f.isDue !== false && (!f.due || f.due <= Date.now()) && !inOpen.has(f.referralId) && !inOpen.has(f.personId || `${f.type}:${f.name}`));
+  const fu = (S.followups || []).filter((f) => f.isDue !== false && (!f.due || f.due <= Date.now()) && (f.outcome === "refused" || (!inOpen.has(f.referralId) && !inOpen.has(f.personId || `${f.type}:${f.name}`))));
   $("#fu-wrap").hidden = !fu.length;
   $("#fu-h").textContent = `Referrals stuck: visit again today (${fu.length})`;
   $("#followups").innerHTML = fu.map((f) => `<div class="due fu"><div class="due-top"><b>${esc(f.type === "newborn" ? `${f.name}'s baby` : f.name || "")}</b>${quietRef(S.referrals.find((r) => r.id === f.referralId)) ? `<span class="pill urgent">Stay with her</span>` : f.urgent ? `<span class="pill urgent">Go now</span>` : `<span class="pill refer">Refer today</span>`}</div><p class="faint" style="margin:0">${esc(stuckWhy(f))}</p>${f.referralId ? `<a class="btn small ghost" href="/slip/${esc(f.referralId)}" style="justify-self:start">Referral slip</a>` : ""}</div>`).join("");

@@ -332,3 +332,14 @@
 @media (max-width: 680px) { .embed .toasts { display: none; } }
 .col > .col + .fu-wrap:not([hidden]) { margin-top: 16px; }
 .ref-refused { margin: 6px 0 8px; padding: 8px 10px; border-radius: 8px; background: var(--danger-bg); color: var(--danger-ink); font-size: 13.5px; line-height: 1.45; }
+
+/* Dec 12, nurse on a phone (ASHA field test round 5): today's work first, the map after; nothing under 14 px */
+@media (max-width: 680px) {
+  .b-wrap { display: flex; flex-direction: column; }
+  .b-wrap > .b-head { order: 0; }
+  .b-wrap > .b-grid { order: 1; margin-bottom: 36px; }
+  .b-wrap > .b-hero { order: 2; }
+  .b-wrap > * { order: 3; }
+  .b-wrap .ref p, .b-wrap .due p, .b-wrap .faint, .b-wrap small, .b-wrap .pill { font-size: max(14px, 1em); }
+  .b-wrap .ref .src { font-size: 13px; }
+}

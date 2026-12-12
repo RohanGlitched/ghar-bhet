@@ -391,6 +391,21 @@ await run("ASHA r4: Marathi after-birth visit switches from pregnancy by voice",
   await ctx.close();
 });
 
+await run("ASHA r5: wrong type at the start is undone by voice", async () => {
+  const { ctx, page } = await open("/visit?type=newborn&lang=mr");
+  await tapMic(page);
+  await say(page, "गरोदर भेट");
+  await until(page, () => window.__gb().TYPE === "anc", null, 6000);
+  await until(page, () => window.__sr.current?.running && !window.speechSynthesis.speaking, null, 8000);
+  await say(page, "नाही नाही चुकलं बाळाची भेट आहे");
+  const back = await until(page, () => window.__gb().TYPE === "newborn", null, 6000);
+  await until(page, () => window.__sr.current?.running && !window.speechSynthesis.speaking, null, 8000);
+  await say(page, "सुनीताचं बाळ सातवा दिवस वजन 2 किलो 900");
+  const kept = await until(page, () => window.__gb().record.weight_g === 2900 && window.__gb().record.day === 7, null, 6000);
+  ok("'नाही नाही चुकलं बाळाची भेट आहे' switches back to newborn, and her baby sentence is kept", back && kept, JSON.stringify({ type: (await gb(page)).TYPE, rec: (await gb(page)).record, sp: (await spoken(page)).slice(-3) }));
+  await ctx.close();
+});
+
 await run("nahi cancels a voice save", async () => {
   const { ctx, page } = await open("/visit?type=newborn&lang=hi");
   await tapMic(page);

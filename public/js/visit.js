@@ -29,6 +29,7 @@ let evidence = {};       // field -> { u, start, end }
 let flags = [];
 let doubts = {};         // key -> { field, heard, say_en, ... }
 let unread = [];         // body-related words the reader could not place: [{ u, text }]
+let cross = [];          // the other patient's signs heard in this visit (the mother in a baby's visit, the baby after birth): [{ who, type, text, flags }]
 let spoken = new Set();  // alert codes already said out loud
 let asked = new Map();   // question key -> times spoken
 let skipped = new Set(), notChecked = new Set();
@@ -180,14 +181,25 @@ function command(text) {
   }
   // "I did not check the danger signs" / "lakshan check nahi kiye": not checked, never "no"
   if (k0.split(" ").length <= 8 && /(did ?n.?t|did not|not|nahi|nahin|नहीं|नही|नाही)\s+(check|checked|dekh|dekha|dekhe|jaanch|jaancha|tapas|देख|जांच|जाँच|तपास|चेक)|(check|checked|dekha|dekhe|jaancha|tapasle|tapasli|देखा|देखे|जांचा|जाँचा|तपासल|चेक)\w*\s*(nahi|nahin|नहीं|नही|नाही|kiye nahi|kiya nahi|not)/i.test(k0)) return "unchecked";
+  // a reply the reader can read ("बच्चा हिल नहीं रहा", "khoon nahi", "baby not feeding") is content, never a bare yes or no
+  if (saysSomething(text)) return null;
   if (is("yes") || (!k && /^(ji|jee|जी|ok|okay|theek hai|thik hai|ठीक है)$/.test(k0))) return "yes";
   if (is("no")) return "no";
-  // "बिल्कुल नहीं", "not at all", "absolutely not", "nahi bilkul bhi nahi": a short reply with a negation and no yes word is a no
+  // "बिल्कुल नहीं", "not at all", "absolutely not", "nahi bilkul bhi nahi": only negation and intensifier words
   { const w = k0.split(/\s+/).filter(Boolean);
-    if (w.length <= 5 && !/\d/.test(k0) && !CORRECTION.test(k0) && !numbersIn(k0).length && w.some((x) => /^(nahi|nahin|nai|नहीं|नही|नाही|no|not|nope|ajibat|अजिबात|never)$/.test(x)) && !w.some((x) => /^(haan|han|हां|हा|yes|ho|होय|ji)$/.test(x))) return "no"; }
+    if (w.length && w.length <= 6 && w.some((x) => NEG_WORD.test(x)) && w.every((x) => NEG_WORD.test(x) || NEG_FILL.test(x))) return "no"; }
   for (const [t, re] of Object.entries(TYPE_CMD)) if (re.test(k)) return "type:" + t;
   for (const [l, re] of LANG_CMD) if (re.test(k)) return "lang:" + l;
   return null;
+}
+const NEG_WORD = /^(nahi|nahin|nai|नहीं|नही|नाही|no|not|nope|ajibat|अजिबात|never|kabhi|कभी)$/;
+const NEG_FILL = /^(bilkul|बिल्कुल|बिलकुल|bhi|भी|ekdum|एकदम|at|all|absolutely|ji|जी|kuch|कुछ|kahi|काही|re|ho|हो|अजून|ajun|abhi|अभी|toh|तो)$/;
+/** True when the reader finds a value or a sign in the words (a sign said absent counts: it names which sign). */
+function saysSomething(text) {
+  try {
+    const r = understand(text, TYPE).record || {};
+    return Object.keys(r).some((f) => f !== "type" && f !== "name" && (f !== "symptoms" || Object.keys(r.symptoms || {}).length));
+  } catch { return false; }
 }
 // a corrected value said on its own: "nahi nahi, 37.8"
 const CORRECTION = /^(nahi nahi|nahin nahin|नहीं नहीं|नही नही|नाही नाही|no no|sorry|सॉरी|maaf|galat|गलत|galti|चूक|chuk|चुकलं|chukla|wrong|not that|i mean)(?=\s|,|$)/i;
@@ -228,7 +240,7 @@ const FEED = { good: "well", poor: "less", none: "not feeding" };
 const FIELD = {
   name: ["Name", (r) => r.name],
   day: ["Days since birth", (r) => r.day != null ? `${r.day} day${r.day === 1 ? "" : "s"}` : null],
-  weight_g: ["Weight", (r) => r.weight_g != null ? `${r.weight_g} g` : null],
+  weight_g: ["Weight", (r) => r.weight_g != null ? `${Number(r.weight_g).toLocaleString("en-IN")} g` : null],
   weight_kg: ["Weight", (r) => r.weight_kg != null ? `${r.weight_kg} kg` : null],
   temp_c: ["Temperature", (r) => r.temp_c != null ? `${r.temp_c} °C${r.temp_f != null ? ` (${r.temp_f} °F)` : ""}` : r.temp_f != null ? `${r.temp_f} °F` : null],
   resp_rate: ["Breaths a minute", (r) => r.resp_rate],
@@ -387,7 +399,19 @@ function nextQuestion() {
     return { key: "doubt:" + k, field: d.field, fields, prefix: ANCHOR[d.field] || "", q: { en, hi, mr }, doubt: d, yesno: /^(did|is|are|was)\b/i.test(en) };
   }
   const row = missing()[0];
-  if (row) return { key: rowKey(row), field: row[0], fields: fieldsOf(row), prefix: row[1], q: row[2], syms: row[3], yesno: !!row[5], timed: row[6] || 0, roman: row[8] || null };
+  if (row) {
+    // a danger question she has partly answered asks only for the signs still open ("And fits or blurred vision?")
+    if (row[0] === "danger" && row[3]?.length) {
+      const open = row[3].filter((c) => !(record.symptoms && c in record.symptoms));
+      if (open.length && open.length < row[3].length) {
+        const list = (l) => open.map((c) => l === "en" ? symLabel(c) : (SYM_SAY[c]?.[l === "hi" ? 0 : 1] || symLabel(c)));
+        const join = (xs, or) => xs.length > 1 ? xs.slice(0, -1).join(", ") + ` ${or} ` + xs[xs.length - 1] : xs[0];
+        const q = { en: `And ${join(list("en"), "or")}?`, hi: `और ${join(list("hi"), "या")}?`, mr: `आणि ${join(list("mr"), "किंवा")}?` };
+        return { key: rowKey(row), askKey: rowKey(row) + "|" + open.join(","), field: "danger", fields: fieldsOf(row), prefix: row[1], q, syms: open, yesno: true, timed: 0, roman: { hi: romanize(q.hi), mr: romanize(q.mr) } };
+      }
+    }
+    return { key: rowKey(row), field: row[0], fields: fieldsOf(row), prefix: row[1], q: row[2], syms: row[3], yesno: !!row[5], timed: row[6] || 0, roman: row[8] || null };
+  }
   // then anything extra the rules want (for a newborn: the birth weight from the MCP card)
   const e = extras()[0];
   if (!e) return null;
@@ -484,7 +508,7 @@ function alertRoman(groups) {
   const cap = (s) => String(s).replace(/(^|[.!?]\s+)([a-z])/g, (m, a, b) => a + b.toUpperCase());
   const raw = pick(g.whereRoman) || pick(f.whereRoman) || pick(f.sayRoman) || pick(f.roman) || (f.say?.[LANG] ? romanize(f.say[LANG]) : null);
   const main = raw ? cap(raw) : null;
-  const otwRaw = pick(g.onTheWayRoman) || pick(f.onTheWayRoman);
+  const otwRaw = pick(g.onTheWayRoman) || pick((R.firstAidFlag(g.flags) || f).onTheWayRoman);
   const otw = Array.isArray(otwRaw) ? otwRaw.map(cap) : otwRaw ? cap(otwRaw) : null;
   return { main, otw };
 }
@@ -517,7 +541,7 @@ function render() {
     const cap = caption(k);
     const isAsk = !has && (askF.includes(k) || (k === "temp_c" && askF.includes("temp_f")) || (k === "weeks" && askF.includes("month")));
     const m = has && k !== "albumin" ? /^(-?\d[\d.,/?]*)\s*(.*)$/.exec(String(v)) : null;
-    const val = m ? m[1] : has ? String(v).replace(/^./, (c) => c.toUpperCase()) : "";
+    const val = m ? (/^\d{4,}$/.test(m[1]) ? Number(m[1]).toLocaleString("en-IN") : m[1]) : has ? String(v).replace(/^./, (c) => c.toUpperCase()) : "";
     const unit = m ? m[2] || UNIT[k] || "" : has ? "" : UNIT[k] || "";
     const fl = flagOf[k];
     const flag = fl ? `<span class="flag ${fl.severity === "refer_now" ? (isUrgent(fl) ? "lv-go" : "lv-refer") : "lv-watch"}">${fl.severity === "refer_now" ? (isUrgent(fl) ? "Go now" : "Refer today") : "Watch"}</span><span class="freason">${esc(fl.title)}</span>` : doubt ? `<span class="flag check">${esc(t("check"))}</span>` : "";
@@ -564,10 +588,15 @@ function render() {
   if (watch.length) {
     html += `<div class="alert watch"><h3>${refer.length ? "Also watch" : "No danger sign, but watch"}</h3><ul>${watch.map((f) => `<li><b>${esc(f.title)}.</b> ${refer.length ? "Tell the hospital team too, and follow it up after the hospital visit." : esc(f.action)}${whyBox(f)}</li>`).join("")}</ul>${hearBtn("watch", t("hearAgain"))}</div>`;
   }
+  for (const c of cross.filter((c) => c.flags.length)) {
+    const cr = c.flags.filter((f) => f.severity === "refer_now"), top = cr[0] || c.flags[0];
+    const who = c.who === "mother" ? "the mother" : "the baby";
+    html += `<div class="alert ${cr.length ? "refer" : "watch"} cross"><h3>For ${who}: ${cr.length ? (cr.some(isUrgent) ? "go now" : "refer today") : "watch"}</h3><ul>${c.flags.map((f) => `<li><b>${esc(f.title)}.</b> ${esc(f.action)}</li>`).join("")}</ul><p class="faint">Heard: “${esc(c.text)}”. This is ${who}'s sign, so it is not in this record; tell the nurse.</p></div>`;
+  }
   if (noted.length || unread.length) {
     html += `<div class="alert noted"><h3>Noted, tell the nurse</h3>${noted.length ? `<p>${esc(noted.map((n) => n.label_en).join(", "))}. No rule here covers ${noted.length > 1 ? "these signs" : "this sign"}, so the phone can't judge ${noted.length > 1 ? "them" : "it"}. Tell the nurse (ANM) today.</p>` : ""}${unread.length ? `<p class="unread"><b>Words not understood:</b> ${unread.map((x) => `"${esc(romanize(x.text))}"`).join(", ")}. The phone could not place ${unread.length > 1 ? "these" : "this"}; tell the nurse.</p>` : ""}${hearBtn("noted")}</div>`;
   }
-  if (!refer.length && !watch.length && !noted.length && !unread.length && !anyYes && enough) {
+  if (!refer.length && !watch.length && !noted.length && !unread.length && !anyYes && enough && !cross.some((c) => c.flags.length)) {
     html = `<div class="alert ok"><h3>No danger signs in what was said</h3><p>Checked against ${TYPE === "newborn" ? "the 2026 newborn danger signs" : TYPE === "anc" ? "the Health Ministry (MoHFW) pregnancy danger signs" : "the danger signs for a mother after birth"}. A sign that wasn't said can't be checked.</p></div>`;
   }
   $("#alert").innerHTML = html;
@@ -576,7 +605,7 @@ function render() {
   const fresh = refer.filter((f) => !shownRefer.has(f.code));
   if (fresh.length && !playing) {
     fresh.forEach((f) => shownRefer.add(f.code));
-    requestAnimationFrame(() => { const a = $("#alert-refer"); if (!a) return; a.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" }); a.focus({ preventScroll: true }); });
+    requestAnimationFrame(() => { const a = $("#alert-refer"); if (!a) return; a.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" }); if (document.activeElement?.id === "typed") return; /* she is typing or dictating: keep her there; the alert is announced by aria-live */ a.focus({ preventScroll: true }); });
   }
   // the side list: what the rules found, compact, with its level and source
   const lvl = (f) => (isUrgent(f) ? "go now" : f.severity === "refer_now" ? "refer today" : "watch");
@@ -719,6 +748,16 @@ function apply(text, via, prefix = "", set = null, display = null) {
   }
   for (const d of Array.isArray(res.doubts) ? res.doubts : []) if (d && d.field) { const k = doubtKey(d); doubts[k] = d; changed.push("doubt:" + k); }
   for (const x of Array.isArray(res.unread) ? res.unread : []) if (x && x.text && !unread.some((y) => y.text === x.text)) { unread.push({ u, text: String(x.text) }); changed.push("unread"); }
+  // the other patient's words are never dropped: read them as that patient's visit and run the same rules
+  for (const o of Array.isArray(res.others) ? res.others : []) {
+    const otype = o.who === "mother" && TYPE === "newborn" ? "pnc" : o.who === "baby" && TYPE === "pnc" ? "newborn" : null;
+    if (!otype || !o.text || cross.some((c) => c.text === o.text)) continue;
+    let of = [];
+    try { of = R.checkRecord(understand(String(o.text), otype).record || { type: otype }).filter((f) => f.severity === "refer_now" || f.severity === "watch"); } catch {}
+    cross.push({ who: o.who, type: otype, text: String(o.text), flags: of });
+    if (!of.length && !unread.some((y) => y.text === o.text)) unread.push({ u, text: String(o.text) });
+    changed.push("cross");
+  }
   for (const [k, e] of Object.entries(res.evidence || {})) {
     if (!e) continue;
     const start = e.start - prefix.length, end = e.end - prefix.length;
@@ -730,7 +769,7 @@ function apply(text, via, prefix = "", set = null, display = null) {
 /** Re-read every utterance (after the visit type changed). */
 function rebuild() {
   const old = utter;
-  utter = []; record = { type: TYPE }; evidence = {}; doubts = {}; unread = [];
+  utter = []; record = { type: TYPE }; evidence = {}; doubts = {}; unread = []; cross = [];
   for (const u of old) apply(u.read || u.text, u.via, u.prefix, u.set, u.read ? u.text : null);
   flags = check();
 }
@@ -746,6 +785,17 @@ function betterType(text) {
 /** Say each new danger once: refer-today and go-now first, then the watch ones. */
 const firstAidLine = (ow) => (LANG === "hi" ? "रास्ते में: " : LANG === "mr" ? "वाटेत: " : "On the way: ") + ow;
 function dangerChime() { try { tone([880, 660], 0.18, 0, 0.09); tone([880, 660], 0.18, 0.26, 0.09); navigator.vibrate?.([250, 100, 250]); } catch {} }
+let alertBusy = false, alertGen = 0;
+function speakCross() {
+  for (const c of cross) {
+    const f = c.flags.find((x) => x.severity === "refer_now");
+    if (!f || spoken.has("cross:" + c.text)) continue;
+    spoken.add("cross:" + c.text);
+    const pre = c.who === "mother" ? { hi: "माँ के लिए: ", mr: "आईसाठी: ", en: "For the mother: " } : { hi: "बच्चे के लिए: ", mr: "बाळासाठी: ", en: "For the baby: " };
+    if (isUrgent(f)) dangerChime();
+    say(L(pre) + (f.quiet ? L(LINES.readScreen) : L(f.say)));
+  }
+}
 function speakNewDangers(now = true) {
   const holdFeed = !!doubts["severity:feeding_none_check"];
   const fresh = flags.filter((f) => !spoken.has(f.code) && !(holdFeed && f.code === "nb_poor_feeding"));
@@ -753,6 +803,7 @@ function speakNewDangers(now = true) {
   for (const f of fresh) spoken.add(f.code);
   const anyRefer = flags.some((f) => f.severity === "refer_now");
   const end = LANG === "hi" ? "।" : ".";
+  if (alertBusy) now = false; // an alert still playing is never cut off by the next one
   if (refer.length) {
     dangerChime();
     const all = flags.filter((f) => f.severity === "refer_now");
@@ -762,10 +813,13 @@ function speakNewDangers(now = true) {
     if (refer.includes(top)) say(sayOf(top) || top.title, { now });
     if (others.length) say(L(LINES.also) + others.map((f) => reason(f, LANG)).join(", ") + end, { now: now && !refer.includes(top) });
     // what to do on the way, out loud (first aid for bleeding, fits, a newborn in danger)
-    if (refer.includes(top) && isUrgent(top) && !top.quiet) {
-      const ow = top.onTheWaySay?.[LANG] || (LANG === "en" ? top.onTheWay : null);
-      if (ow) say(firstAidLine(ow));
+    // chosen from every referral, so fits keep "left side" even when another sign leads; said again only if it changes
+    const fa = R.firstAidFlag(all);
+    if (fa && !fa.quiet && all.some(isUrgent) && !spoken.has("way:" + fa.onTheWay)) {
+      const ow = fa.onTheWaySay?.[LANG] || (LANG === "en" ? fa.onTheWay : null);
+      if (ow) { spoken.add("way:" + fa.onTheWay); say(firstAidLine(ow)); }
     }
+    alertBusy = true; const mine = ++alertGen; chain.then(() => { if (mine === alertGen) alertBusy = false; });
   }
   // with a referral open, a watch sign is only named: "come back tomorrow" must never follow "go now"
   if (watch.length) say(anyRefer ? L(LINES.also) + watch.map((f) => reason(f, LANG)).join(", ") + end : watch.map((f) => sayOf(f) || f.title).join(" "), { now: now && !refer.length });
@@ -874,7 +928,7 @@ function applyCorrection(field, text, rest, via) {
   flags = check();
   if (JSON.stringify(record) === before) say(L(LINES.noRecent)); // nothing changed: say so, never silence
   else speakBack(changed.filter((c) => !c.startsWith("doubt") && !c.startsWith("symptoms") && c !== "unread").concat(field));
-  speakNewDangers(false);
+  speakNewDangers(false); speakCross();
   render();
 }
 
@@ -915,7 +969,7 @@ function take(text, via = "voice") {
   }
   if (cmd === "wait") return holdOn();
   if (cmd?.startsWith("type:")) { const t = cmd.slice(5); banner = null; switchType(t, { announce: false }); say(L(TYPE_SET[t]), { now: true }); return; }
-  if (cmd?.startsWith("lang:")) { const l = cmd.slice(5); setLang(l); say(LANG_SET[l], { now: true, lang: l }); if (session) restartSession(); return; }
+  if (cmd?.startsWith("lang:")) { const l = cmd.slice(5); setLang(l); say(LANG_SET[l], { now: true, lang: l }).then(() => { if (session) restartSession(); }); return; }
 
   const q = asking || (followUp ? nextQuestion() : null);
   let changed;
@@ -950,7 +1004,7 @@ function take(text, via = "voice") {
   if (via === "voice") logHeard("read", text, changed && changed.length ? `filled: ${changed.join(", ")}` : "nothing filled");
   flags = check();
   // a correction's value is said back first, then any new danger (queued, so neither cuts the other off)
-  const spokeDanger = speakNewDangers(!switchedNow && !backFields);
+  const spokeDanger = speakNewDangers(!switchedNow && !backFields); speakCross();
   if (backFields) speakBack(backFields);
   switchedNow = false;
   // did the reply answer the question?
@@ -993,10 +1047,11 @@ function maybeAsk(again = false) {
     return;
   }
   asking = q; render();
-  const n = asked.get(q.key) || 0;
+  const ak = q.askKey || q.key; // a partly answered danger question is a new, shorter question
+  const n = asked.get(ak) || 0;
   if (!again && !followUp) {
     if (n >= 1) { chain.then(() => openAnswerMic(q)); return; } // asked once already: no re-asking over her
-    asked.set(q.key, 1);
+    asked.set(ak, 1);
     say(L(q.q)).then(() => { if (asking?.key !== q.key || pending || saved) return; q.timed ? startCount(q) : openAnswerMic(q); });
   } else chain.then(() => openAnswerMic(q));
 }
@@ -1196,7 +1251,8 @@ function restartSession() {
   setTimeout(() => startListening(mode), 80);
 }
 $("#mic").addEventListener("click", () => {
-  if (banner?.draft && !utter.length && !banner.told) { banner.told = true; say(L(LINES.draftBack)); }
+  const tellDraft = banner?.draft && !utter.length && !banner.told;
+  if (tellDraft) { banner.told = true; startListening("visit"); setTimeout(() => say(L(LINES.draftBack), { now: true }), 60); return; }
   // a tap while the phone is talking means "stop, I'm speaking"
   if (spokenNow.speaking) { quiet(); if (session) { session.resume?.(); return; } return startListening(asking ? "answer" : "visit"); }
   startListening("visit");
@@ -1239,13 +1295,20 @@ function readBackText({ short = false } = {}) {
   const names = watch.map((f) => reason(f, LANG)).join(", ");
   const end = refer.some(isUrgent) ? { hi: "ख़तरे का लक्षण है, अभी अस्पताल ले जाइए, 108 बुलाइए।", mr: "धोक्याचं लक्षण आहे, आत्ताच दवाखान्यात न्या, 108 बोलवा.", en: "Danger sign: go now, call 108." }
     : refer.length ? { hi: "ख़तरे का लक्षण है, आज ही रेफर कीजिए।", mr: "धोक्याचं लक्षण आहे, आजच रेफर करायचं.", en: "Danger sign: refer today." }
+    : watch.length && (missing().some((r) => r[0] === "danger") || notChecked.has("danger")) ? { hi: `ख़तरे के लक्षण अभी नहीं पूछे। ध्यान रखें: ${names}।`, mr: `धोक्याची लक्षणे अजून विचारली नाहीत. लक्ष ठेवा: ${names}.`, en: `Danger signs not checked yet. Watch: ${names}.` }
     : watch.length ? { hi: `ख़तरा नहीं, पर ध्यान रखें: ${names}।`, mr: `धोका नाही, पण लक्ष ठेवा: ${names}.`, en: `No danger, but watch: ${names}.` }
     : missing().some((r) => r[0] === "danger")
       ? { hi: "अब तक बताए में ख़तरे का कोई लक्षण नहीं।", mr: "आतापर्यंत सांगितलेल्यात धोक्याचं लक्षण नाही.", en: "No danger sign in what was said so far." }
       : { hi: "ख़तरे का कोई लक्षण नहीं।", mr: "धोक्याचं लक्षण नाही.", en: "No danger signs." };
   const sep = LANG === "hi" ? "। " : ". ";
   const tail = refer.length && watch.length ? " " + watchTail() : "";
-  return (parts.length ? parts.join(sep) + sep : "") + L(end) + tail;
+  // the other patient's danger is read back too, so "no danger" never stands alone
+  const crossTail = cross.filter((c) => c.flags.some((f) => f.severity === "refer_now")).map((c) => {
+    const f = c.flags.find((x) => x.severity === "refer_now");
+    const pre = c.who === "mother" ? { hi: "माँ के लिए: ", mr: "आईसाठी: ", en: "For the mother: " } : { hi: "बच्चे के लिए: ", mr: "बाळासाठी: ", en: "For the baby: " };
+    return " " + L(pre) + reason(f, LANG) + (LANG === "hi" ? "।" : ".");
+  }).join("");
+  return (parts.length ? parts.join(sep) + sep : "") + L(end) + tail + crossTail;
 }
 function readBack() { if (!utter.length) return; say(readBackText(), { now: true }); }
 $("#readback").addEventListener("click", readBack);
@@ -1402,7 +1465,7 @@ async function save() {
   saving = true; pending = null;
   const btn = $("#save"); btn.disabled = true; $("#save [data-ui]").textContent = t("saving");
   record.type = TYPE;
-  const body = { type: TYPE, record: JSON.parse(JSON.stringify(record)), said: utter.map((u) => u.text), lang: LANG, via: utter.every((u) => u.via !== "voice" && u.via !== "dictated") ? "typed" : "voice" };
+  const body = { type: TYPE, record: JSON.parse(JSON.stringify(record)), others: cross.filter((c) => c.flags.length).map((c) => ({ who: c.who, text: c.text, codes: c.flags.map((f) => f.code) })), said: utter.map((u) => u.text), lang: LANG, via: utter.every((u) => u.via !== "voice" && u.via !== "dictated") ? "typed" : "voice" };
   if (personId) body.personId = personId;
   delete body.record.prev_weight_g; // the server sets the previous weight itself
   body.sid = sessionId(); // the demo board shows the sample village plus this browser's own saves
@@ -1472,10 +1535,10 @@ function speakBack(fields) {
   render();
   say(text).then(() => { if (pending?.kind === "confirmBack") openAnswerMic(null); });
 }
-function snapshot() { return JSON.parse(JSON.stringify({ TYPE, utter, record, evidence, doubts, unread, spoken: [...spoken], skipped: [...skipped], notChecked: [...notChecked] })); }
+function snapshot() { return JSON.parse(JSON.stringify({ TYPE, utter, record, evidence, doubts, unread, cross, spoken: [...spoken], skipped: [...skipped], notChecked: [...notChecked] })); }
 function resetVisit() {
   clearTimeout(turnTimer); stopCount();
-  utter = []; record = { type: TYPE }; evidence = {}; flags = []; doubts = {}; unread = []; spoken = new Set(); asked = new Map(); skipped = new Set(); notChecked = new Set();
+  utter = []; record = { type: TYPE }; evidence = {}; flags = []; doubts = {}; unread = []; cross = []; spoken = new Set(); asked = new Map(); skipped = new Set(); notChecked = new Set();
   asking = null; followUp = null; pending = null; retries = 0; lastFilled = new Set(); saved = null; offerSave = false; lastError = null; toldTapToAnswer = false;
   stopHold(); stopAsking = false; lastBas = 0; shownRefer = new Set();
   if (banner?.kind !== "person") banner = null;
@@ -1494,7 +1557,7 @@ function restoreCleared() {
   if (!lastCleared) return;
   const s = lastCleared; lastCleared = utter.length && !saved ? snapshot() : null;
   if (s.TYPE !== TYPE) { TYPE = s.TYPE; paintType(); }
-  utter = s.utter; record = s.record; evidence = s.evidence; doubts = s.doubts; unread = s.unread || []; spoken = new Set(s.spoken); skipped = new Set(s.skipped); notChecked = new Set(s.notChecked);
+  utter = s.utter; record = s.record; evidence = s.evidence; doubts = s.doubts; unread = s.unread || []; cross = s.cross || []; spoken = new Set(s.spoken); skipped = new Set(s.skipped); notChecked = new Set(s.notChecked);
   flags = check(); banner = lastCleared ? { kind: "cleared" } : null; asked = new Map();
   say(L(LINES.restored), { now: true });
   render();

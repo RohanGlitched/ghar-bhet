@@ -7,7 +7,7 @@ import { join, extname, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Store, levelOf, normSid, SHARED_BOARD } from "./store.js";
 import { RULE_TABLE, RULESET } from "../public/js/rules.js";
-import { synth, tts, isCached } from "./tts.js";
+import { synth, tts, isCached, stored as storedLine } from "./tts.js";
 
 const ROOT = fileURLToPath(new URL("../public/", import.meta.url));
 const PORT = Number(process.env.PORT) || 8080;
@@ -147,11 +147,13 @@ async function api(req, res, url) {
   if (p === "/api/tts" && req.method === "POST") {
     try {
       const b = await readBody(req, 4000);
-      if (!isCached(b.text, b.lang)) {
+      // a line already made (in memory or the bucket) costs nothing: only new synthesis is limited and counted
+      let mp3 = await storedLine(b.text, b.lang);
+      if (!mp3) {
         const why = allowSpeak(req); if (why) return limited(res, why, "spoken lines");
         if (!spendSpeech(req, String(b.text || "").length)) return send(res, 429, { error: "This device has used today's natural-voice allowance; the phone's own voice speaks instead." });
+        mp3 = await synth(b.text, b.lang, { persist: b.shared === true });
       }
-      const mp3 = await synth(b.text, b.lang, { persist: b.shared === true });
       res.writeHead(200, { "content-type": "audio/mpeg", "cache-control": "private, max-age=86400", ...SECURITY });
       return res.end(mp3);
     } catch (e) { return send(res, e.status || 500, { error: e.message }); }

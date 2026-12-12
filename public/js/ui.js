@@ -75,9 +75,20 @@ const PHONE = `<svg class="ic" width="22" height="22" viewBox="0 0 24 24" aria-h
  * print). Lower-level groups are context under the highest. `groups` comes
  * from groupAlerts() in ask.js.
  */
+/** Thoughts of self-harm lead the group: stay with her and call Tele-MANAS 14416, not the ambulance. */
+export const QUIET_WHERE = "Stay with her; nurse or doctor now; Tele-MANAS 14416";
+const QUIET_CODES = new Set(["anc_self_harm", "pnc_self_harm"]);
+/** True when the lead flag of a group (or the first of a flag list, or a list of codes) is a quiet one. */
+export function isQuiet(x) {
+  if (!x) return false;
+  if (Array.isArray(x)) { const f = x[0]; return typeof f === "string" ? QUIET_CODES.has(f) : !!f && (QUIET_CODES.has(f.code) || (f.quiet === true && f.urgent === true) || f.where === QUIET_WHERE); }
+  return x.where === QUIET_WHERE || isQuiet(x.flags || []);
+}
 export function referHTML(groups, { why = true, main = null, otw = null, open = false, hear = "", title = "", doLine = true, actions = true } = {}) {
   if (!groups || !groups.length) return "";
   const [top, ...rest] = groups;
+  // the visit page in English mode says "Why" alone
+  const english = typeof document !== "undefined" && !!document.querySelector('.lang-seg [data-lang="en"][aria-pressed="true"]');
   const cap = (x) => String(x).charAt(0).toUpperCase() + String(x).slice(1);
   // the reason without repeating the sign's own name ("Signs of sepsis: signs of sepsis: ...")
   const reasonText = (f) => { const w = String(f.why || ""), t = String(f.title || ""); return w.toLowerCase().startsWith(t.toLowerCase()) ? w.slice(t.length).replace(/^[\s:,.-]+/, "") : w; };
@@ -87,10 +98,12 @@ export function referHTML(groups, { why = true, main = null, otw = null, open = 
   const otwList = Array.isArray(otw) ? otw : otw ? String(otw).replace(/\.\s*$/, "").split(/,\s*/) : null;
   const otwHTML = otwList && otwList.length ? `<div class="otw"><b>Raste mein · On the way</b><ul>${otwList.map((x) => `<li>${esc(cap(x))}</li>`).join("")}</ul><small class="en-line">${esc(top.onTheWay.map(cap).join(". "))}</small></div>`
     : top.onTheWay && top.onTheWay.length ? `<div class="otw"><b>On the way</b><ul>${top.onTheWay.map((x) => `<li>${esc(cap(x))}</li>`).join("")}</ul></div>` : "";
-  const call = top.urgent ? `<a class="btn call" href="tel:108">${PHONE}<span>Call 108<small class="en-line">free ambulance</small></span></a>` : `<a class="btn call soft" href="tel:102">${PHONE}<span>Call 102<small class="en-line">free transport</small></span></a>`;
-  return (doLine ? `<p class="alert-do">${top.urgent ? AMBULANCE : HOSPITAL}<span>${main ? `${esc(main)}<small class="en-line">${esc(top.where)}</small>` : esc(top.where)}</span></p>` : "")
+  const quiet = isQuiet(top);
+  const call = quiet ? `<a class="btn call quiet" href="tel:14416">${PHONE}<span>Call 14416 (Tele-MANAS)<small class="en-line">free, 24 hours</small></span></a>`
+    : top.urgent ? `<a class="btn call" href="tel:108">${PHONE}<span>Call 108<small class="en-line">free ambulance</small></span></a>` : `<a class="btn call soft" href="tel:102">${PHONE}<span>Call 102<small class="en-line">free transport</small></span></a>`;
+  return (doLine ? `<p class="alert-do${quiet ? " quiet" : ""}">${top.urgent && !quiet ? AMBULANCE : HOSPITAL}<span>${main ? `${esc(main)}<small class="en-line">${esc(top.where)}</small>` : esc(top.where)}</span></p>` : "")
     + (actions ? `<div class="alert-acts">${call}${hear}</div>` : "")
-    + `<details class="kyun"${open ? " open" : ""}><summary>Kyun? · Why${title ? `<small class="en-line">${esc(title)}</small>` : ""}</summary>`
+    + `<details class="kyun"${open ? " open" : ""}><summary>${english ? "Why" : "Kyun? · Why"}${title ? `<small class="en-line">${esc(title)}</small>` : ""}</summary>`
     + (top.extra && top.extra.length ? `<p class="alert-extra">${esc(top.extra.join(" "))}</p>` : "")
     + otwHTML
     + `<ul class="signs">${top.flags.map(line).join("")}</ul>`

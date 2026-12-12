@@ -57,6 +57,17 @@ const MAX_CACHE = 800;
 let day = "", used = 0;
 export const tts = { on: ON, voice: VOICE };
 const keyOf = (text, lang) => createHash("sha1").update(`${VOICE}|${lang}|${String(text || "").replace(/\s+/g, " ").trim()}`).digest("hex");
+/** The line if it is already made (memory, then the bucket), else null. Serving it costs nothing. */
+export async function stored(text, lang) {
+  if (!ON) return null;
+  text = String(text || "").replace(/\s+/g, " ").trim();
+  if (!text || text.length > MAX_TEXT || !LANG[lang]) return null;
+  const key = keyOf(text, lang);
+  if (cache.has(key)) return cache.get(key);
+  const b = await bucketGet(key);
+  if (b) { cache.set(key, b); while (cache.size > MAX_CACHE) cache.delete(cache.keys().next().value); }
+  return b || null;
+}
 /** True when this line is already made: serving it costs nothing, so it isn't rate-limited. */
 export const isCached = (text, lang) => ON && cache.has(keyOf(text, lang));
 

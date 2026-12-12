@@ -728,6 +728,16 @@ export function mountBody(host, opts = {}) {
   const ringLayer = el("g", { class: "bv-rings" }, plate);
   const leadLayer = el("g", { class: "bv-leads" }, plate);
   const markLayer = el("g", { class: "bv-anchors" }, plate);
+  // narrow: a numbered pin on the body opens its value in the record (the one list of values)
+  markLayer.addEventListener("click", (e) => {
+    const k = e.target.closest?.(".bv-pin")?.dataset.key;
+    if (!k || !S.narrow) return;
+    const same = { bp_dia: "bp_sys", temp_f: "temp_c", month: "weeks" }[k] || k;
+    const t = document.querySelector(`#tiles [data-f="${CSS.escape(same)}"], #syms [data-f="symptoms.${CSS.escape(k)}"]`) || listEl.querySelector(`[data-key="${CSS.escape(k)}"]`);
+    if (!t) return;
+    t.scrollIntoView({ behavior: RM.matches ? "auto" : "smooth", block: "center" });
+    t.classList.add("hot"); setTimeout(() => t.classList.remove("hot"), 1400);
+  });
 
   const S = {
     kind: null, type: null, W: 0, H: 0, Hfig: 0, narrow: false, s: 1, cx: 0, cy: 0, cw: 200,
@@ -889,7 +899,7 @@ export function mountBody(host, opts = {}) {
     const cards = [...S.cards.values()].filter((c) => !c.leaving);
     for (const c of cards) c.a = toPlate(anchor(c.at));
     const order = [...cards].sort((a, b) => a.ord - b.ord);
-    order.forEach((c, i) => { if (c.n !== i + 1) { c.n = i + 1; c.pinT.textContent = c.n; c.el.dataset.n = c.n; c.el.dataset.key = c.key; c.pin.dataset.n = c.n; renderCard(c); } });
+    order.forEach((c, i) => { if (c.n !== i + 1) { c.n = i + 1; c.pinT.textContent = c.n; c.el.dataset.n = c.n; c.el.dataset.key = c.key; c.pin.dataset.n = c.n; c.pin.dataset.key = c.key; renderCard(c); } });
     update.order = order.map((c) => ({ n: c.n, key: c.key, label: c.label, said: !c.ghost, level: c.ghost ? null : c.level }));
     if (S.narrow) {
       // numbered dots on the body; the cards become a list under it
@@ -975,7 +985,7 @@ export function mountBody(host, opts = {}) {
       }
       return null;
     };
-    const why = (k) => { const f = by[k]; return f ? { why: f.why || f.threshold || f.title || "", cite: cite(f.source), chip: f.severity === "refer_now" ? (f.urgent ? "Go now" : "Refer today") : "Watch" } : {}; };
+    const why = (k) => { const f = by[k]; return f ? { why: f.why || f.threshold || f.title || "", cite: cite(f.source), chip: f.severity === "refer_now" ? (/_self_harm$/.test(f.code || "") || (f.quiet && f.urgent) ? "Stay with her" : f.urgent ? "Go now" : "Refer today") : "Watch" } : {}; };
 
     // the cards: every field of this visit, then every sign said
     const want = [];

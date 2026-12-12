@@ -644,3 +644,16 @@ test("writes from another website are refused (no form posts, no text/plain)", a
   const c = await post(base, "/api/visits", { type: "anc", record: { name: "Zed", weeks: 20 } });
   assert.equal(c.status, 200);
 });
+
+test("the mother's danger heard in a baby's visit becomes a referral for the mother (never dropped)", async () => {
+  const v = await (await post(BASE, "/api/visits", { type: "newborn", record: { name: "Othermom", day: 5, weight_g: 3000, feeding: "good" }, said: ["Othermom ka baby 5 din ka hai, Othermom ko bahut khoon aa raha hai"], lang: "hi" })).json();
+  const f = (v.visit?.flags || v.flags || []).find((x) => x.code === "pnc_heavy_bleeding");
+  assert.ok(f, JSON.stringify(v).slice(0, 400));
+  assert.equal(f.for, "mother");
+  assert.match(f.title, /For the mother/);
+});
+test("ID and phone numbers in what was said are not stored", async () => {
+  const v = await (await post(BASE, "/api/visits", { type: "newborn", record: { name: "Redact", day: 5 }, said: ["Redact ka baby 5 din, Aadhaar 1234 5678 9012, phone 9876543210"], lang: "hi" })).json();
+  const said = JSON.stringify(v.visit?.said || v.said || "");
+  assert.ok(!/9876543210|1234 5678 9012/.test(said), said);
+});

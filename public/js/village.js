@@ -125,7 +125,7 @@ export function mountVillage(root) {
   // the details drawer sits over the side column on wide screens (not over the map), and under the map on phones
 const stage = root.querySelector("#vmap-stage"), sheet = document.querySelector("#vmap-sheet"), key = root.querySelector("#vmap-key");
   const toasts = document.createElement("div");
-  toasts.className = "toasts"; toasts.setAttribute("aria-live", "polite"); toasts.setAttribute("aria-label", "New visits");
+  toasts.className = "toasts"; toasts.setAttribute("role", "status"); toasts.setAttribute("aria-live", "polite"); toasts.setAttribute("aria-label", "New visits");
   document.body.appendChild(toasts);
 
   let S = null, L = null, layoutKey = "", slots = [], houses = new Map(), selected = null, lastFocus = null;

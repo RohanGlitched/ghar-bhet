@@ -68,10 +68,16 @@ function decorate(d) {
     ticks.innerHTML = $$("#tiles .tile").map((t) => `<i class="${t.classList.contains("danger") ? "d" : t.classList.contains("watch") ? "wt" : t.classList.contains("filled") ? "f" : t.classList.contains("asking") ? "a" : ""}"></i>`).join("");
   }
   const refer = !!$("#alert-refer");
+  // thoughts of self-harm lead: "Stay with her" and Tele-MANAS 14416, never the ambulance
+  const quiet = !!$('#alert .btn.call[href="tel:14416"]');
+  alertBox?.classList.toggle("is-quiet", quiet);
+  // one word for the count everywhere: "3 danger signs" (the red bar and the tab badge say it the same way)
+  const nEl = $("#alert .alert-n"), nm = nEl?.textContent.match(/^(\d+) reasons?$/);
+  if (nm) nEl.textContent = `${nm[1]} danger sign${+nm[1] === 1 ? "" : "s"}`;
   const tag = $("#sheet-tag");
   if (tag) {
     const savedNow = !!d.saved;
-    tag.textContent = savedNow ? "Saved" : refer ? (document.querySelector("#alert-refer.urgent") ? "Go now" : "Refer today") : d.utter?.length ? "Draft" : "New";
+    tag.textContent = savedNow ? "Saved" : refer ? (quiet ? "Stay with her" : document.querySelector("#alert-refer.urgent") ? "Go now" : "Refer today") : d.utter?.length ? "Draft" : "New";
     tag.className = "tag" + (savedNow ? " ok" : refer ? " red" : "");
   }
   document.body.classList.toggle("is-danger", refer);
@@ -200,6 +206,22 @@ function paintSheet() {
 toggle?.addEventListener("click", () => { full = !full; try { localStorage.setItem("gb-sheet-full", full ? "1" : "0"); } catch {} paintSheet(); });
 roomy.addEventListener?.("change", paintSheet);
 paintSheet();
+
+/* ---------- phones: the rules found fold under a closed disclosure, so the values are not listed a third time ---------- */
+const phone = matchMedia("(max-width: 680px)");
+function foldRules() {
+  const col = $("#fired")?.closest(".note-col");
+  if (!col || col.querySelector(":scope > details.rules-d") || !phone.matches) return;
+  const h = col.querySelector(":scope > h2");
+  const d = document.createElement("details");
+  d.className = "side-d rules-d";
+  d.innerHTML = `<summary><h2>${h ? h.textContent : "What the rules found"}</h2></summary>`;
+  h?.remove();
+  while (col.firstChild) d.appendChild(col.firstChild);
+  col.appendChild(d);
+}
+foldRules();
+phone.addEventListener?.("change", foldRules);
 
 /* ---------- the first screen on a phone: "Try an example" and "Type it" next to the mic ---------- */
 for (const a of $$("[data-quick]")) {

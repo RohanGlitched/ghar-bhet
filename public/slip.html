@@ -52,7 +52,7 @@
   .nf .slip-head { padding-bottom: 4px; }
   .nf .stamp { background: var(--sunk); color: var(--ink-2); box-shadow: inset 0 0 0 1px var(--line); }
   @media print { .top, .bottom-bar, .actions, footer, .totop, .skip, .gloss-box, .why summary { display: none !important; } .why[open] p, .why p { display: block; } body { background: #fff; } .slip { border: 0; margin: 0; box-shadow: none; } }
-  @media (max-width: 560px) { .slip { margin: 12px auto 40px; } .slip > * { margin-left: 18px; margin-right: 18px; } .slip-band, .actions { padding-left: 18px; padding-right: 18px; } .kv { grid-template-columns: 1fr; } .kv > div:nth-child(2) { border-top: 1px solid var(--line-2); } .kv > div:nth-child(even) { border-left: 0; } .sign { grid-template-columns: 1fr; gap: 28px; } .actions .btn { flex: 1 1 auto; } }
+  @media (max-width: 560px) { .slip { margin: 12px auto 40px; } .slip > * { margin-left: 18px; margin-right: 18px; } .actions { padding-left: 18px; padding-right: 18px; } .slip > .slip-band { padding: 10px 18px; gap: 8px; } .slip-band .mk, .slip-band b { display: none; } .slip-band span, .slip-band .no { white-space: nowrap; } .slip-band .no { font-size: 11px; } .kv { grid-template-columns: 1fr; } .kv > div:nth-child(2) { border-top: 1px solid var(--line-2); } .kv > div:nth-child(even) { border-left: 0; } .sign { grid-template-columns: 1fr; gap: 28px; } .actions .btn { flex: 1 1 auto; } }
 </style>
 </head>
 <body>
@@ -60,7 +60,7 @@
 <main class="wrap" id="slip-main"><article class="slip" id="slip" aria-live="polite"><p class="muted">Loading the referral…</p></article></main>
 <footer id="foot"></footer>
 <script type="module">
-import { mountChrome, api, esc, glossaryHTML, referHTML, sessionId } from "/js/ui.js";
+import { mountChrome, api, esc, glossaryHTML, referHTML, sessionId, isQuiet } from "/js/ui.js";
 import { romanize } from "/js/understand.js";
 import { groupAlerts } from "/js/ask.js";
 import * as R from "/js/rules.js";
@@ -72,9 +72,10 @@ const MOVE = { normal: "moving well", reduced: "moving less", absent: "not movin
 const F = (r) => [
   [r.type === "anc" ? "Name" : "Mother's name", r.name], ["Baby's age", r.type === "newborn" && r.day != null ? `${r.day} days` : null], ["Days since birth", r.type === "pnc" && r.day != null ? `${r.day} days` : null],
   ["Pregnancy", r.weeks != null ? `${r.weeks} weeks` : r.month != null ? `month ${r.month}` : null], ["Blood pressure", r.bp_sys != null ? `${r.bp_sys}/${r.bp_dia ?? "?"}` : null], ["Hb (haemoglobin)", r.hb != null ? `${r.hb} g/dl` : null],
-  ["Urine albumin", r.albumin ? (/\d/.test(r.albumin) ? `${r.albumin}+` : r.albumin) : null], ["Weight", r.weight_g != null ? `${r.weight_g} g` : r.weight_kg != null ? `${r.weight_kg} kg` : null], ["Temperature", r.temp_c != null ? `${r.temp_c} °C` : null],
+  ["Urine albumin", r.albumin ? (/\d/.test(r.albumin) ? `${r.albumin}+` : r.albumin) : null], ["Weight", r.weight_g != null ? `${Number.isFinite(+r.weight_g) ? Math.round(+r.weight_g).toLocaleString("en-IN") : r.weight_g} g` : r.weight_kg != null ? `${r.weight_kg} kg` : null], ["Temperature", r.temp_c != null ? `${r.temp_c} °C` : null],
   ["Breaths a minute", r.resp_rate], ["Feeding", r.feeding ? FEED[r.feeding] || r.feeding : null], ["Pads a day", r.pads], ["Baby moving", r.fetal_movement ? MOVE[r.fetal_movement] || r.fetal_movement : null], ["Iron tablets", r.ifa_tablets],
 ].filter(([, v]) => v != null && v !== "");
+const cap = (s) => { s = String(s || "").trim(); return s.charAt(0).toUpperCase() + s.slice(1); };
 const SIGN = (type, k) => { let s = null; try { s = typeof R.symptomLabel === "function" ? R.symptomLabel(type, k) : null; } catch {} s = s || k.replace(/_/g, " "); return s.charAt(0).toUpperCase() + s.slice(1); };
 const slip = document.getElementById("slip");
 function notFound(msg) {
@@ -89,7 +90,9 @@ if (!id) notFound("This link has no referral in it.");
 else try {
   const v = await api(`/api/visits/${encodeURIComponent(id)}?sid=${encodeURIComponent(sessionId())}`);
   const refer = v.flags.filter((f) => f.severity === "refer_now"), watch = v.flags.filter((f) => f.severity === "watch");
-  const urgent = refer.some((f) => f.urgent === true);
+  // "go now" from the saved level, the referral, or the rule itself (older saves carry no urgent field)
+  const URG = new Set((R.RULE_TABLE || []).filter((r) => r.urgent).map((r) => r.code));
+  const urgent = v.level === "go_now" || v.referral?.urgent === true || refer.some((f) => f.urgent === true || (f.urgent == null && URG.has(f.code)));
   // one destination: the highest level wins; lower ones are context under it
   const groups = groupAlerts(v.flags, v.type, R.groupFlags);
   const doLine = groups[0]?.where || "";
@@ -101,8 +104,8 @@ else try {
   const slipNo = `<span class="no">No. ${esc(String(v.id).slice(0, 10).toUpperCase())}</span>`;
   slip.innerHTML = `<div class="slip-band"><span class="mk"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 5l8 6.5"/><path d="M9 19v-3.5a3 3 0 0 1 6 0V19"/><path d="M6.5 10v9h11v-9"/></svg></span><b>Ghar Bhet</b><span>Home visit referral</span>${slipNo}</div>
     <div class="slip-head"><div><h1>Referral slip</h1>
-    <p class="muted" style="margin:0">${v.type === "newborn" && v.record?.name ? `Baby of ${esc(v.record.name)} · ` : ""}${esc(T[v.type] || "Visit")} ·${new Date(v.at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })} · ${esc(v.village?.name || "")}${v.person?.sample || v.samplePerson ? " (made-up data)" : ""}</p></div>
-    ${refer.length ? (urgent ? `<span class="stamp urgent">GO NOW · 108</span>` : `<span class="stamp">REFER TODAY</span>`) : ""}</div>
+    <p class="muted" style="margin:0">${v.type === "newborn" && v.record?.name ? `Baby of ${esc(v.record.name)} · ` : ""}${esc(T[v.type] || "Visit")} · ${new Date(v.at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })} · ${esc(v.village?.name || "")}${v.person?.sample || v.samplePerson ? " (made-up data)" : ""}</p></div>
+    ${refer.length ? (isQuiet(groups[0]) ? `<span class="stamp urgent">STAY WITH HER</span>` : urgent ? `<span class="stamp urgent">GO NOW · 108</span>` : `<span class="stamp">REFER TODAY</span>`) : ""}</div>
     ${doLine ? `<p class="do ${urgent ? "urgent" : ""}">${esc(doLine)}</p>` : ""}
     ${heard.length ? `<p class="heard"><b>Heard in what was said, not in the record:</b> ${esc(heard.map((f) => f.title).join(", "))}. The server re-read the health worker's words and found ${heard.length > 1 ? "these signs" : "this sign"}; check with her.</p>` : ""}
     <p class="sec-t">The record, as the health worker said it</p><dl class="kv">${F(v.record).map(([k, x]) => `<div><dt>${esc(k)}</dt><dd>${esc(x)}</dd></div>`).join("")}${yes.length ? `<div><dt>Signs present</dt><dd>${esc(yes.join(", "))}</dd></div>` : ""}</dl>
@@ -111,7 +114,7 @@ else try {
       ${watch.length ? `<p class="faint" style="margin:4px 0">Also watch: ${watch.map((f) => esc(f.title)).join(", ")}.</p>` : ""}
       ${glossaryHTML({ only: text, open: false })}
     </section>
-    ${v.said?.length ? `<p class="sec-t said-h">What the village health worker (ASHA) said, in Roman letters</p>${v.said.map((s) => `<p class="said-q">${esc(romanize(s))}</p>`).join("")}` : ""}
+    ${v.said?.length ? `<p class="sec-t said-h">What the village health worker (ASHA) said, in Roman letters</p>${v.said.map((s) => `<p class="said-q">${esc(cap(romanize(s)))}</p>`).join("")}` : ""}
     <div class="sign" aria-hidden="true"><div>Referred by (ASHA)</div><div>Received at the facility: date and time</div></div>
     <p class="faint note">Flags come from fixed government rules (rule set ${esc(version || "unknown")}). They support the nurse's and doctor's judgement and never replace it. Free transport under the government's mother and child scheme (JSSK): call 108 or 102.</p>
     <div class="actions"><button class="btn" id="print">Print the slip</button><a class="btn ghost" href="tel:108">Call 108</a><a class="btn ghost" href="/anm">Nurse's board</a></div>`;

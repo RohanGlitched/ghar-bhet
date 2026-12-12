@@ -2,7 +2,7 @@
    UI colour comes from the page tokens (app.css); the fallbacks keep the bench standalone.
    The illustration itself (skin, cloth, saree) keeps the same natural colours in both themes. */
 .body-view {
-  --bv-ink: var(--ink, #15171B); --bv-ink-2: var(--ink-2, #464B55); --bv-ink-3: var(--ink-3, #737985); --bv-ink-4: var(--ink-4, #A3A8B1);
+  --bv-ink: var(--ink, #15171B); --bv-ink-2: var(--ink-2, #464B55); --bv-ink-3: var(--ink-3, #646A75); --bv-ink-4: var(--ink-4, #A3A8B1);
   --bv-line: var(--line, #E3E5E9); --bv-line-2: var(--line-2, #EDEFF2); --bv-surface: var(--surface, #FFFFFF); --bv-sunk: var(--sunk, #F8F9FA);
   --bv-accent: var(--accent, #0A6F78); --bv-accent-bg: var(--accent-bg, #E8F3F4);
   --bv-danger: var(--danger, #BE2A1D); --bv-danger-bg: var(--danger-bg, #FCF2F0); --bv-danger-line: var(--danger-line, #F0CFC9);
@@ -230,9 +230,8 @@
 @keyframes bv-asking { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--bv-accent) 30%, transparent); } 60% { box-shadow: 0 0 0 7px transparent; } }
 @keyframes bv-blink { 50% { opacity: .25; } }
 /* the rest of the record steps back while a danger or a question has the floor */
-.body-view .bv.bv-alarm .bv-card:not(.lv-danger):not(.is-asking) { opacity: .6; }
-.body-view .bv.bv-alarm .bv-card.lv-ghost:not(.is-asking) { opacity: .42; }
-.body-view .bv.bv-asking:not(.bv-alarm) .bv-card:not(.is-asking) { opacity: .72; }
+.body-view .bv.bv-alarm .bv-card.is-in:not(.lv-danger):not(.is-asking), .body-view .bv.bv-asking:not(.bv-alarm) .bv-card.is-in:not(.is-asking) { background: transparent; box-shadow: none; }
+.body-view .bv.bv-alarm .bv-card.is-in:not(.lv-danger):not(.lv-watch):not(.is-asking) .c-v b { color: var(--bv-ink-2); }
 .body-view .bv.bv-alarm .bv-lead:not(.lv-danger):not(.is-asking), .body-view .bv.bv-alarm .bv-dot:not(.lv-danger):not(.is-asking) { opacity: .45; }
 .body-view .bv .bv-card:hover { opacity: 1; }
 
@@ -365,3 +364,26 @@
 @media (prefers-reduced-motion: reduce) {
   .body-view *, .body-view *::before { animation: none !important; transition: none !important; }
 }
+
+/* =====================================================================
+   Best-UX pass R3 (Dec 12): readable at every level (no text dimmed by
+   opacity), text on a coloured chip uses the theme's "on" colour, and on
+   the visit page the body is a picture of the visit, not a second list.
+   ===================================================================== */
+.body-view .c-chip { color: var(--bv-ink-3); }
+.body-view .lv-danger .c-chip, .body-view .lv-danger .c-n, .body-view .bv-list .lv-danger .c-n { color: var(--on-danger, #fff); }
+.body-view .lv-watch .c-n, .body-view .bv-list .lv-watch .c-n { color: var(--bv-surface); }
+.body-view .is-asking .c-n, .body-view .bv-list .is-asking .c-n { color: var(--on-accent, #fff); }
+.bv-pin.lv-danger .bv-pin-t { fill: var(--on-danger, #fff); }
+.bv-pin.lv-watch .bv-pin-t { fill: var(--bv-surface); }
+.bv-pin.is-asking .bv-pin-t { fill: var(--on-accent, #fff); }
+/* a value not said yet: a quiet one-line placeholder that never stretches to its neighbour's height */
+.body-view .bv-list { align-items: start; }
+.body-view .bv-card.lv-ghost:not(.is-asking) { min-height: 0; padding-block: 8px; }
+/* the visit page: the record beside or under the body is the one list of values, so under the body
+   only what needs her attention stays (a danger, a watch, the question being asked); a pin opens its value */
+body[data-page="visit"] .body-view .bv.is-narrow .bv-list .bv-card:not(.lv-danger):not(.lv-watch):not(.is-asking) { display: none; }
+body[data-page="visit"] .bv.is-narrow .bv-pin { cursor: pointer; }
+/* instrument tiles: the "not said" tag and the danger tag read in both themes */
+.body-view .bv-tag { color: var(--bv-ink-3); }
+.body-view .bv-tile[data-level="danger"] .bv-tag { color: var(--on-danger, #fff); }

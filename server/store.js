@@ -124,6 +124,9 @@ export class Store {
     }
     if (!valid(db)) { db = seedVillage(Date.now()); this.source = "seed"; }
     this.db = db;
+    // a new rule set re-reads the sample village everywhere, not only on the hosted demo (tidy does it
+    // there), so a sample slip or card never shows an older rule set's id or wording; visitors' saves stay
+    if (db.seedRuleset !== RULESET.id) this.reseedSample(Date.now());
     this.dropJunkNames();
     this.prune();
     this.tidy(Date.now(), true);
@@ -263,7 +266,9 @@ export class Store {
     const record = sanitize({ ...rec, type });
     for (const k of SERVER_FIELDS) delete record[k]; // only the server fills these, from the register
     if (body.said != null && !Array.isArray(body.said)) throw badRequest("said must be a list of the sentences spoken.");
-    const said = (body.said || []).filter((s) => typeof s === "string").slice(0, 12).map((s) => s.slice(0, 600));
+    // ID and phone numbers are never kept: a run of 10+ digits, or 4-4-4 groups (Aadhaar), is masked before storing
+    const redact = (t) => t.replace(/\b\d{4}[\s-]\d{4}[\s-]\d{4}\b/g, "[number hidden]").replace(/(?:\+?91[\s-]?)?\b\d[\d\s-]{8,}\d\b/g, (m) => (m.replace(/\D/g, "").length >= 10 ? "[number hidden]" : m));
+    const said = (body.said || []).filter((s) => typeof s === "string").slice(0, 12).map((s) => redact(s.slice(0, 600)));
     const heard = readTranscript(type, said);
     const hasData = (r) => Object.keys(r).some((k) => k !== "type" && k !== "name");
     if (!hasData(record) && !hasData(heard.record)) throw badRequest("This visit has nothing in it yet. Say or type at least one reading or sign (for example the day, weight, BP or a danger sign) before saving.");
@@ -292,6 +297,19 @@ export class Store {
     // added marked as a conflict for the nurse to check. Nothing the record has is removed.
     const extra = transcriptFlags(record, heard.record, flags);
     flags = [...flags, ...extra.flags];
+    // The other patient's signs (the mother in a baby's visit, the baby after birth) are never dropped:
+    // the server re-reads those words as that patient's visit and adds its referral, labelled for whom.
+    const otherType = type === "newborn" ? "pnc" : type === "pnc" ? "newborn" : null;
+    const otherTexts = new Set();
+    if (otherType) {
+      for (const s of said) { try { for (const o of understand(s, type).others || []) if (o && o.text) otherTexts.add(String(o.text).slice(0, 300)); } catch {} }
+      for (const t of otherTexts) {
+        let of = [];
+        try { of = (checkRecord(understand(t, otherType).record || { type: otherType }) || []).filter((f) => f.severity === "refer_now"); } catch {}
+        const who = otherType === "pnc" ? "mother" : "baby";
+        for (const f of of) if (!flags.some((x) => x.code === f.code)) flags.push({ ...flagView(f), for: who, title: `For the ${who}: ${f.title}` });
+      }
+    }
 
     if (!person) ({ person, matched } = this.personFor(type, record, pid, now, sid));
     // keep the person's clock in step with the newest visit, so the board shows today's day.
@@ -391,6 +409,8 @@ export class Store {
   reseedSample(now) {
     const seed = seedVillage(now), db = this.db;
     db.people = [...seed.people, ...db.people.filter((p) => !p.sample)];
+    // each sample visit carries its level, like a saved one, so a slip reads "go now" without re-deriving it
+    for (const v of seed.visits) v.level = levelOf(v.flags);
     db.visits = [...seed.visits, ...db.visits.filter((v) => !isSampleVisit(v))].sort((a, b) => a.at - b.at);
     db.village = seed.village;
     db.seedAt = now; db.seedRuleset = RULESET.id;

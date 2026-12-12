@@ -58,20 +58,22 @@ SYMPTOMS = {
             "high_fever", "labour_pain",                                           # v3
             "pallor",                                                              # v4
             "jaundice", "epigastric_pain",                                         # v5
-            "self_harm"},                                                          # v6
+            "self_harm",                                                           # v6
+            "vision_dark", "palpitations", "breathless_rest"},                     # v7 (Dec 12)
     "pnc": {"heavy_bleeding", "fever", "foul_discharge", "convulsions", "blurred_vision",
             "abnormal_speech", "breathless", "abdominal_pain", "burning_urine",
             "swelling_face_hands", "breast_problem", "dizziness",
             "severe_headache", "jaundice", "incontinence", "pallor",               # v2
             "wound_infection", "calf_pain", "low_mood",                            # v3
             "self_harm",                                                           # v4
-            "high_fever", "epigastric_pain"},                                      # v5
+            "high_fever", "epigastric_pain",                                       # v5
+            "vision_dark", "palpitations", "breathless_rest"},                     # v7 (Dec 12)
     "newborn": {"convulsions", "chest_indrawing", "lethargy", "jaundice",
                 "jaundice_palms_soles", "blood_stool", "cord_pus", "skin_pustules",
                 "eye_discharge", "cold_to_touch", "hot_to_touch", "weak_cry", "vomiting",
                 "diarrhoea", "difficulty_breathing",                                # v2
                 "abdominal_distension",                                             # v3
-                "cyanosis"},                                                        # v4
+                "cyanosis", "cord_bleeding"},                                       # v4, v7
 }
 ALBUMIN = {"nil", "trace", "1", "2", "3", "4"}
 FETAL = {"normal", "reduced", "absent"}
@@ -83,14 +85,14 @@ R, W = "refer_now", "watch"
 SEVERITY = {
     "anc_imminent_eclampsia": R, "anc_severe_hypertension": R, "anc_preeclampsia": R,
     "anc_hypertension": R, "anc_headache_vision": R, "anc_severe_anaemia": R,
-    "anc_moderate_anaemia": W, "anc_mild_anaemia": W, "anc_bleeding": R, "anc_leaking": R,
+    "anc_moderate_anaemia": W, "anc_anaemia_near_term": R, "anc_mild_anaemia": W, "anc_bleeding": R, "anc_leaking": R,
     "anc_convulsions": R, "anc_fever": R, "anc_fetal_movement": R, "anc_swelling": R,
     "anc_breathless": R, "anc_abdominal_pain": R, "anc_burning_urine": R, "anc_discharge": R,
     "anc_labour_prolonged": R, "anc_multiple_pregnancy": R, "anc_vomiting": W,
     "anc_dizziness": W, "anc_high_risk": W,
     "anc_high_fever": R, "anc_low_fever": W, "anc_preterm_labour": R, "anc_labour": R,
     "anc_malpresentation": R, "anc_anaemia_breathless": R, "anc_pallor": R, "anc_jaundice": R, "anc_pulse": R, "anc_self_harm": R,
-    "pnc_heavy_bleeding": R, "pnc_severe_hypertension": R, "pnc_hypertension": R,
+    "pnc_heavy_bleeding": R, "anc_low_bp": R, "pnc_low_bp": R, "anc_vision_danger": R, "pnc_vision_danger": R, "anc_breathless_rest": R, "nb_cord_bleeding": R, "pnc_severe_hypertension": R, "pnc_hypertension": R,
     "pnc_severe_anaemia": R, "pnc_high_fever": R, "pnc_uti": R, "pnc_infection": R, "pnc_sepsis": R,
     "pnc_fever": R, "pnc_convulsions": R, "pnc_neuro": R, "pnc_headache": R,
     "pnc_breathless": R, "pnc_abdominal_pain": R, "pnc_swelling": R, "pnc_jaundice": R,
@@ -173,6 +175,16 @@ def compute_flags(r):
     sys_, dia = g("bp_sys"), g("bp_dia")
     high_bp = (sys_ is not None and sys_ >= 140) or (dia is not None and dia >= 90)
     severe_bp = (sys_ is not None and sys_ >= 160) or (dia is not None and dia >= 110)
+    # Dec 12: a systolic BP under 90 taken today (not read off the card) is shock until proven otherwise
+    if t in ("anc", "pnc") and sys_ is not None and sys_ < 90 and g("bp_source") != "card":
+        out.add(f"{t}_low_bp")
+    # Dec 12: darkness before the eyes with high BP, a severe headache or a swollen face is a visual danger sign
+    if t in ("anc", "pnc") and yes("vision_dark") and (high_bp or yes("severe_headache") or yes("swelling_face_hands")):
+        out.add(f"{t}_vision_danger")
+    if t == "anc" and (yes("breathless_rest") or (yes("breathless") and yes("palpitations"))):
+        out.add("anc_breathless_rest")
+    if t == "newborn" and yes("cord_bleeding"):
+        out.add("nb_cord_bleeding")
     if t == "anc":
         alb2 = g("albumin") in {"2", "3", "4"}
         imminent = dia is not None and dia > 110
@@ -200,6 +212,9 @@ def compute_flags(r):
                 out.add("anc_severe_anaemia")
             elif hb < 10:
                 out.add("anc_moderate_anaemia")
+                # Dec 12: anaemia close to delivery (34 weeks or more, or month 9) goes to the FRU this week
+                if (g("weeks") is not None and g("weeks") >= 34) or (g("month") is not None and g("month") >= 9):
+                    out.add("anc_anaemia_near_term")
             elif hb < 11:
                 out.add("anc_mild_anaemia")
         high_fever = above_f(r, 101) or yes("high_fever")

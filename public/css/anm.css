@@ -326,3 +326,8 @@
 .embed .b-intro { display: none; }
 .embed .b-wrap { padding-top: 18px; }
 .embed .b-head { margin-bottom: 16px; }
+
+/* Best-UX R3: a stuck referral's rail is the colour of its badge; one toast at a time inside the phone-width demo frame */
+.fu:has(.pill.urgent)::before, .fu:has(.pill.refer)::before { background: var(--danger); }
+@media (max-width: 680px) { .embed .toasts { display: none; } }
+.col > .col + .fu-wrap:not([hidden]) { margin-top: 16px; }

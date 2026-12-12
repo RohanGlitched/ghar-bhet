@@ -379,7 +379,7 @@ test("r2: a clause about the body that filled nothing is returned as unread", ()
 test("r2 copy: one name for the newborn unit, and every urgent newborn action says what to do on the way", () => {
   for (const r of RULE_TABLE.filter((x) => x.type === "newborn")) {
     if (/newborn unit/.test(r.action)) assert.match(r.action, /newborn unit \(SNCU\)/, r.code);
-    if (r.urgent) assert.match(r.action, /skin to skin and warm/, r.code);
+    if (r.urgent) assert.match(r.action, /skin to skin (and warm|with no extra blankets)/, r.code);
     assert.ok(!/NBSU or SNCU|the SNCU now/.test(r.action), r.code);
   }
   assert.equal(RULE_TABLE.find((r) => r.code === "nb_fast_breathing").threshold, "Breathing 60 or more a minute");

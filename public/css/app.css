@@ -1,7 +1,7 @@
 /* Ghar Bhet. Shared tokens and components (direction B: the form that fills itself). */
 :root {
   --bg:#F4F5F6; --surface:#FFFFFF; --sunk:#F8F9FA;
-  --ink:#15171B; --ink-2:#464B55; --ink-3:#737985; --ink-4:#A3A8B1;
+  --ink:#15171B; --ink-2:#464B55; --ink-3:#646A75; --ink-4:#A3A8B1;
   --line:#E3E5E9; --line-2:#EDEFF2;
   --accent:#0A6F78; --accent-2:#0C838D; --accent-bg:#E8F3F4; --accent-line:#B9DADD;
   --danger:#BE2A1D; --danger-ink:#9E2015; --danger-bg:#FCF2F0; --danger-line:#F0CFC9;
@@ -112,6 +112,8 @@ p { text-wrap: pretty; }
   body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
 }
 .bottom-bar .badge { position: absolute; top: 2px; left: calc(50% + 6px); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--danger); color: var(--on-danger); font-size: 11px; font-weight: 600; display: grid; place-items: center; line-height: 1; box-shadow: 0 0 0 2px var(--surface); font-family: var(--mono); }
+/* the badge points somewhere else: never on the tab of the page already open */
+.bottom-bar a[aria-current="page"] .badge { display: none; }
 
 /* ================= buttons ================= */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font: inherit; font-weight: 600; font-size: 14.5px; letter-spacing: -.005em; padding: 0 16px; min-height: 44px; border-radius: 10px; border: 1px solid transparent; cursor: pointer; background: var(--ink); color: var(--surface); text-decoration: none; white-space: nowrap; transition: background .15s, border-color .15s, opacity .15s, transform .1s; }

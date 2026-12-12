@@ -76,7 +76,7 @@
     <tr><td>60 everyday visits (our own spec)</td><td class="n">96.6%</td><td class="n">37 of 38</td><td class="n">1 of 22</td></tr>
     <tr><td>100 tricky visits by a separate writer that never saw the code</td><td class="n">88.3%</td><td class="n">50 of 59</td><td class="n">7 of 41</td></tr>
     <tr><td>60 English clinical-shorthand visits by another such writer</td><td class="n">80.3%</td><td class="n">36 of 39</td><td class="n">9 of 21</td></tr>
-    <tr><td>Final sealed set: 60 visits written after all fixes, run once at the end</td><td class="n">91.1%</td><td class="n">36 of 37</td><td class="n">1 of 23</td></tr>
+    <tr><td>Final sealed set: 60 visits written on 27 Nov, after the reader was frozen, run once</td><td class="n">91.1%</td><td class="n">36 of 37</td><td class="n">1 of 23</td></tr>
     <tr><td>40 sealed cases labelled from the guideline text (refer or not)</td><td class="n">n/a</td><td class="n">25 of 27</td><td class="n">3 of 13</td></tr>
   </tbody></table></div>
   <p class="faint">"Danger visits flagged" is measured against our own rule table. Against cases labelled from the guideline text alone, the first rule table caught 11 of 24 that should refer; see below.</p>
@@ -171,7 +171,7 @@ document.getElementById("vig").innerHTML = vig2Card + (vig ? `<div class="run"><
     ["60 everyday visits, sealed", "our own spec", r1, r2],
     ["100 tricky visits", "a separate writer", adv1, advNow],
     ["60 clinical-shorthand visits", "another separate writer", adv21, adv2Now],
-    ["60 visits written after all fixes", "the second sealed set, run once", h2, null],
+    ["60 visits written on 27 Nov", "the second sealed set, run once", h2, null],
   ].filter(([, , a]) => pct(a) != null);
   const bar = (cls, v, note = "") => v == null ? "" : `<div class="bar ${cls}" title="${v}%"><span class="trk"><i style="width:${v}%"></i></span><b>${v}%${note ? `<small>${note}</small>` : ""}</b></div>`;
   document.getElementById("pair").innerHTML = `<div class="pair-h"><h2 id="pair-h">Fields read right, first run and after fixes</h2><span class="pair-key"><span><i class="k1"></i>First run</span><span><i class="k2"></i>After fixes</span></span></div>`

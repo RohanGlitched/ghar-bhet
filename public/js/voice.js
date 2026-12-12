@@ -51,11 +51,14 @@ let clip = null;         // the <audio> playing now
 if (typeof window !== "undefined" && !window.__GB_TIMING && typeof fetch === "function") {
   fetch("/api/health").then((r) => r.json()).then((j) => { cloud.on = !!j.tts; }).catch(() => {}).finally(() => { cloud.checked = true; });
 }
+let cloudDownUntil = 0;
 async function cloudClip(text, lang, ms = 4000, shared = false) {
   const key = `${lang}|${text}`;
   if (clips.has(key)) return clips.get(key);
+  // after a failure the browser voice speaks at once for a minute, instead of waiting on every line
+  if (Date.now() < cloudDownUntil) throw new Error("cloud voice resting");
   const r = await fetch("/api/tts", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text, lang, ...(shared ? { shared: true } : {}) }), signal: AbortSignal.timeout(ms) });
-  if (!r.ok) throw new Error("cloud voice " + r.status);
+  if (!r.ok) { if (r.status >= 500 || r.status === 429) cloudDownUntil = Date.now() + 60000; throw new Error("cloud voice " + r.status); }
   const url = URL.createObjectURL(await r.blob());
   clips.set(key, url);
   return url;
@@ -89,12 +92,12 @@ export function speak(text, lang = "en", { rate = 0.9 } = {}) {
     };
     if (cloud.on) {
       t = setTimeout(fin, 20000 + text.length * 150);
-      cloudClip(String(text), lang).then((url) => {
+      cloudClip(String(text), lang, Math.max(4000, 1500 + String(text).length * 20)).then((url) => {
         if (done || my !== speakingToken) return fin();
         const a = new Audio(url); clip = a;
         a.onended = fin; a.onerror = () => { clip = null; browserVoice(); };
         a.play().catch(() => { clip = null; browserVoice(); });
-      }).catch(() => browserVoice());
+      }).catch((e) => { if ((e?.name === "TimeoutError" || e?.name === "AbortError" || e instanceof TypeError) && String(text).length < 160) cloudDownUntil = Date.now() + 60000; browserVoice(); });
       return;
     }
     if (!window.speechSynthesis) { t = setTimeout(fin, 400 + text.length * 50); return; }

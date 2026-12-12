@@ -12,7 +12,7 @@
 .cta { display: flex; gap: 10px; flex-wrap: wrap; }
 .hero .cta { justify-content: center; }
 .hero .stakes { margin: 18px auto 0; max-width: 58ch; font-size: 14px; line-height: 1.5; color: var(--ink-2); text-wrap: balance; }
-.hero .stakes .src { display: block; margin-top: 3px; font-size: 12px; color: var(--ink-3, var(--ink-2)); opacity: .8; }
+.hero .stakes .src { display: block; margin-top: 3px; font-size: 12px; color: var(--ink-3, var(--ink-2)); }
 .hero .cta .btn { min-height: 46px; padding: 0 18px; font-size: 15px; }
 
 /* the stage */
@@ -130,7 +130,7 @@
 .fld.typing .caret { display: block; }
 @keyframes caret { 50% { opacity: 0; } }
 .fld.empty .fv { min-width: 64px; border-bottom: 1px solid var(--line); }
-.fld.empty .fv .u { color: var(--ink-4); font-weight: 400; }
+.fld.empty .fv .u { color: var(--ink-3); font-weight: 400; }
 .fs { grid-area: fs; padding-left: 0; font-size: 12px; color: var(--ink-3); min-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fs:empty { min-height: 0; }
 .fs .miss { color: var(--ink-4); }

@@ -190,6 +190,51 @@ await run("bilkul nahi answers no", async () => {
   await ctx.close();
 });
 
+/* Dec 12 round 3: a partly answered danger question asks only for the signs still open */
+await run("danger re-ask names only the open signs", async () => {
+  const { ctx, page } = await open("/visit?type=anc&lang=hi");
+  await tapMic(page);
+  await say(page, "Meena aathva mahina BP 110 by 70 Hb 11 bachcha theek hil raha hai");
+  await until(page, () => window.__gb().asking === "danger", null, 15000);
+  await until(page, () => window.__gb().mode === "answer" && window.__sr.current?.running && !window.speechSynthesis.speaking);
+  await say(page, "khoon nahi jaa raha, sirdard bhi nahi");
+  const partial = await until(page, () => window.__spoken.some((x) => /^और /.test(x.text) && /झटके/.test(x.text) && !/खून/.test(x.text)), null, 12000);
+  { const g = await gb(page); ok("after 'no bleeding, no headache' the phone asks only the open signs", partial, JSON.stringify({ sp: (await spoken(page)).slice(-3), asking: g.asking, sym: g.record.symptoms, mode: g.mode, utter: g.utter })); }
+  await ctx.close();
+});
+
+/* Dec 12 round 3 voice P0: a short spoken danger sign with "nahi" is content, never the command "no" */
+await run("short negated danger signs are read, not taken as no", async () => {
+  const { ctx, page } = await open("/visit?type=newborn&lang=hi");
+  await tapMic(page);
+  await say(page, "बच्चा साँस नहीं ले रहा");
+  const flagged = await until(page, () => window.__gb().flags.some((f) => /breathing|cyanosis/.test(f)), null, 6000);
+  const s1 = await gb(page);
+  ok("'बच्चा साँस नहीं ले रहा' said first raises the alert", flagged, JSON.stringify({ flags: s1.flags, rec: s1.record }));
+  await ctx.close();
+  const b = await open("/visit?type=newborn&lang=hi");
+  await tapMic(b.page);
+  await say(b.page, "सुनीता का बेबी 7 दिन का है वजन 2 किलो 900 ग्राम तापमान 36.8 साँस 44 दूध ठीक पी रहा है");
+  await until(b.page, () => window.__gb().asking === "danger", null, 15000);
+  await until(b.page, () => window.__gb().mode === "answer" && window.__sr.current?.running && !window.speechSynthesis.speaking);
+  await say(b.page, "बच्चा हिल नहीं रहा");
+  const leth = await until(b.page, () => window.__gb().record.symptoms?.lethargy === true, null, 6000);
+  const s2 = await gb(b.page);
+  ok("'बच्चा हिल नहीं रहा' to the danger question records lethargy, not 'all no'", leth && s2.flags.includes("nb_lethargy"), JSON.stringify({ sym: s2.record.symptoms, flags: s2.flags }));
+  await b.ctx.close();
+});
+
+/* Dec 12 round 3 adversarial P0: the mother's danger in a baby's visit is spoken and shown, never dropped */
+await run("the other patient's danger is spoken", async () => {
+  const { ctx, page } = await open("/visit?type=newborn&lang=hi");
+  await tapMic(page);
+  await say(page, "सुनीता का बेबी 7 दिन का है वजन 3 किलो सुनीता को बहुत खून जा रहा है");
+  const spokenMom = await until(page, () => window.__spoken.some((x) => /^माँ के लिए:/.test(x.text)), null, 8000);
+  const card = await page.evaluate(() => /For the mother/.test(document.querySelector("#alert")?.innerText || ""));
+  ok("'सुनीता को बहुत खून जा रहा है' in a newborn visit: 'माँ के लिए: …' is spoken and a 'For the mother' card shows", spokenMom && card, JSON.stringify({ spokenMom, card, sp: (await spoken(page)).slice(-3) }));
+  await ctx.close();
+});
+
 await run("nahi cancels a voice save", async () => {
   const { ctx, page } = await open("/visit?type=newborn&lang=hi");
   await tapMic(page);
@@ -208,7 +253,7 @@ await run("nahi cancels a voice save", async () => {
   await until(page, () => window.__gb().pending === "save" && window.__sr.current?.running && !window.speechSynthesis.speaking);
   await say(page, "हाँ");
   await until(page, () => window.__gb().saved && window.__gb().saved !== "queued");
-  const notAsked = await page.evaluate(() => /Not asked/.test(document.querySelector("#saved").innerText) && /temperature/.test(document.querySelector("#saved").innerText));
+  const notAsked = await page.evaluate(() => /Not asked/.test(document.querySelector("#saved").innerText) && /temperature/i.test(document.querySelector("#saved").innerText));
   const st = await until(page, () => /Agli visit ke liye/.test(window.__gb().status), null, 5000);
   ok("a visit saved early lists 'Not asked' fields; after saving the mic panel shows the 'naya' line, not a question", notAsked && st, JSON.stringify({ notAsked, st, status: (await gb(page)).status }));
   await ctx.close();
@@ -494,8 +539,8 @@ await run("watch spoken", async () => {
   const watchSaid = (await gb(page)).flags.includes("nb_low_weight") && (await spoken(page)).length > 0;
   await page.waitForFunction(() => !window.speechSynthesis.speaking, null, { timeout: 8000 });
   await say(page, "padh ke sunao");
-  const rb = await until(page, () => window.__spoken.some((x) => /ख़तरा नहीं, पर ध्यान रखें/.test(x.text)));
-  ok("watch flags are spoken, and the read-back ends 'no danger, but watch: ...'", watchSaid && rb, await lastSpoken(page));
+  const rb = await until(page, () => window.__spoken.some((x) => /(ख़तरा नहीं, पर ध्यान रखें|ख़तरे के लक्षण अभी नहीं पूछे। ध्यान रखें)/.test(x.text)));
+  ok("watch flags are spoken, and the read-back names the watch signs (and says danger signs are not asked yet when they aren't)", watchSaid && rb, await lastSpoken(page));
   await ctx.close();
 });
 

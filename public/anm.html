@@ -51,8 +51,8 @@
   </div>
   <div class="b-grid">
     <section class="col" aria-label="Referrals">
-      <div class="fu-wrap" id="fu-wrap" hidden><h2 id="fu-h">Referrals stuck: visit again today</h2><p class="faint" style="margin:-6px 0 0">A referral shows here when the family refused, could not be reached, or no outcome was recorded 24 hours after it. Ask the health worker to visit again today.</p><div class="col" id="followups"></div></div>
       <h2 id="open-h">Open referrals</h2><div class="col" id="refs"></div>
+      <div class="fu-wrap" id="fu-wrap" hidden><h2 id="fu-h">Referrals stuck: visit again today</h2><p class="faint" style="margin:-6px 0 0">A referral shows here when the family refused, could not be reached, or no outcome was recorded 24 hours after it. Ask the health worker to visit again today.</p><div class="col" id="followups"></div></div>
       <h2 class="later" id="seen-h">Seen recently</h2><div class="col" id="seen"></div>
     </section>
     <section class="col" aria-label="Due today"><h2>Visits due today</h2>
@@ -70,7 +70,7 @@
 </main>
 <footer id="foot"></footer>
 <script type="module">
-import { mountChrome, api, esc, ago, glossaryHTML, referHTML, sessionId } from "/js/ui.js";
+import { mountChrome, api, esc, ago, glossaryHTML, referHTML, sessionId, isQuiet } from "/js/ui.js";
 import * as R from "/js/rules.js";
 import { answer, findPerson, toWatch, statusEn, reason, isUrgentRef, OUTCOME_LABEL, groupAlerts } from "/js/ask.js";
 import { dictate, speak, hush, support, micMeter } from "/js/voice.js";
@@ -97,6 +97,7 @@ $("#csv").href = `/api/export.csv?sid=${encodeURIComponent(sessionId())}`;
 const stuckWhy = (f) => f.outcome === "refused" ? "The family refused to go." : f.outcome === "not_reachable" ? "The family could not be reached." : "No outcome recorded yet.";
 const OUTCOMES = [["reached", "Reached hospital"], ["admitted", "Admitted"], ["refused", "Family refused"], ["not_reachable", "Could not reach family"]];
 const typeName = (t) => (t === "newborn" ? "Newborn visit" : t === "anc" ? "Pregnancy visit" : "Mother after birth");
+const quietRef = (r) => !!r && isQuiet((r.flags || []).map((f) => f.code));
 function refCard(r) {
   const open = r.status === "open", urgent = isUrgentRef(r);
   const flags = (r.flags || []).map((f) => ({ severity: "refer_now", ...f }));
@@ -104,7 +105,7 @@ function refCard(r) {
   const heard = flags.filter((f) => f.from === "transcript" || f.conflict);
   const out = r.outcome ? (typeof r.outcome === "string" ? r.outcome : r.outcome.outcome) : null;
   return `<article class="ref ${open ? "" : "seen"} ${urgent ? "urgent" : ""} ${!firstPaint && !seenIds.has(r.id) ? "arrive" : ""}" data-ref="${esc(r.id)}">
-    <div class="ref-head"><h3>${esc(refName(r))}</h3>${open ? (urgent ? `<span class="stamp urgent">GO NOW · 108</span>` : `<span class="stamp">REFER TODAY</span>`) : ""}</div>
+    <div class="ref-head"><h3>${esc(refName(r))}</h3>${open ? (isQuiet(groups[0]) ? `<span class="stamp urgent">STAY WITH HER</span>` : urgent ? `<span class="stamp urgent">GO NOW · 108</span>` : `<span class="stamp">REFER TODAY</span>`) : ""}</div>
     <p class="faint" style="margin:0">${typeName(r.type)} · ${ago(r.at)}${r.sample ? " · sample" : ""}</p>
     <p class="ref-do">${esc(groups[0]?.where || "")}</p>
     <p class="ref-signs">${esc(flags.map((f) => f.title).join(" · "))}</p>
@@ -125,7 +126,7 @@ function seenLines(seen) {
 }
 const levelPill = (p) => {
   const lv = p.last?.level || (p.last ? (p.last.refer ? "refer_today" : p.last.watch ? "watch" : "fine") : null);
-  return !lv ? `<span class="pill">No visit yet</span>` : lv === "go_now" ? `<span class="pill urgent">Go now</span>` : lv === "refer_today" ? `<span class="pill refer">Refer today</span>` : lv === "watch" ? `<span class="pill watch">Watch</span>` : `<span class="pill ok">Fine</span>`;
+  return !lv ? `<span class="pill">No visit yet</span>` : lv === "go_now" ? `<span class="pill urgent">${isQuiet(p.last?.flags) ? "Stay with her" : "Go now"}</span>` : lv === "refer_today" ? `<span class="pill refer">Refer today</span>` : lv === "watch" ? `<span class="pill watch">Watch</span>` : `<span class="pill ok">Fine</span>`;
 };
 function paint() {
   const t = S.totals, watch = toWatch(S.people);
@@ -144,10 +145,12 @@ function paint() {
   $("#seen").innerHTML = seenLines(seen);
   const dn = $("#demo-note"); dn.hidden = !S.demoNote; dn.textContent = S.demoNote || "";
   // follow up today: from the server's list when it has one
-  const fu = (S.followups || []).filter((f) => f.isDue !== false && (!f.due || f.due <= Date.now()));
+  // stuck: due again, and not already a card in Open referrals above (one person, one place)
+  const inOpen = new Set(open.flatMap((r) => [r.id, r.personId || `${r.type}:${r.name}`]));
+  const fu = (S.followups || []).filter((f) => f.isDue !== false && (!f.due || f.due <= Date.now()) && !inOpen.has(f.referralId) && !inOpen.has(f.personId || `${f.type}:${f.name}`));
   $("#fu-wrap").hidden = !fu.length;
   $("#fu-h").textContent = `Referrals stuck: visit again today (${fu.length})`;
-  $("#followups").innerHTML = fu.map((f) => `<div class="due fu"><div class="due-top"><b>${esc(f.type === "newborn" ? `${f.name}'s baby` : f.name || "")}</b>${f.urgent ? `<span class="pill urgent">Go now</span>` : `<span class="pill refer">Refer today</span>`}</div><p class="faint" style="margin:0">${esc(stuckWhy(f))}</p>${f.referralId ? `<a class="btn small ghost" href="/slip/${esc(f.referralId)}" style="justify-self:start">Referral slip</a>` : ""}</div>`).join("");
+  $("#followups").innerHTML = fu.map((f) => `<div class="due fu"><div class="due-top"><b>${esc(f.type === "newborn" ? `${f.name}'s baby` : f.name || "")}</b>${quietRef(S.referrals.find((r) => r.id === f.referralId)) ? `<span class="pill urgent">Stay with her</span>` : f.urgent ? `<span class="pill urgent">Go now</span>` : `<span class="pill refer">Refer today</span>`}</div><p class="faint" style="margin:0">${esc(stuckWhy(f))}</p>${f.referralId ? `<a class="btn small ghost" href="/slip/${esc(f.referralId)}" style="justify-self:start">Referral slip</a>` : ""}</div>`).join("");
   S.referrals.forEach((r) => seenIds.add(r.id));
   document.querySelectorAll("[data-seen]").forEach((b) => b.addEventListener("click", () => mark(b, b.dataset.seen, "seen")));
   document.querySelectorAll("[data-open]").forEach((b) => b.addEventListener("click", () => mark(b, b.dataset.open, "open")));

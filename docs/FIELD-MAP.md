@@ -1,6 +1,6 @@
 # Field map: official visit forms vs the Ghar Bhet record
 
-Ghar Bhet fills the **danger-sign and vital fields** of a home visit from what the ASHA says. It does not yet fill every item of the official forms. This table lists the items on the forms, the record field that holds each one, and whether the reader captures it today (rule set `mohfw-2026.7`, 12 Dec 2026).
+Ghar Bhet fills the **danger-sign and vital fields** of a home visit from what the ASHA says. It does not yet fill every item of the official forms. This table lists the items on the forms, the record field that holds each one, and whether the reader captures it today (rule set `mohfw-2026.8`, 12 Dec 2026).
 
 Sources: Mother and Child Protection (MCP) card, NHM-hosted English card (see `RESEARCH.md` section 3); SSBSK Operational Guidelines 2026, official final of 06-08-2026: Form 2B and Form 3 (newborn, ASHA) pp.112-114, Form 4 (mother after birth) p.115; RCH register PW-2 (pregnancy visit). Page numbers are the printed ones.
 

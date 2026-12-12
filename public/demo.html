@@ -145,11 +145,16 @@ playBtn.addEventListener("click", async () => {
     // the example arrives phrase by phrase, then the rules run
     const heard = await until(() => w().__gb && w().__gb().utter >= 3 && w().__gb().flags.length, 15000);
     if (!heard) throw new Error("no example");
-    await wait(1800);
+    // let the danger moment land: the chime, "Go now, call 108" and the first aid, before it saves
+    label.textContent = "Danger found: the phone says it out loud";
+    await wait(2500);
+    await until(() => !w().__gb().speaking, 25000); // the whole alert and first aid are heard before it saves
+    await wait(900);
+    label.textContent = "Saving the visit";
     const save = w().document.querySelector("#save");
     if (save && !save.disabled) save.click();
     const saved = await until(() => !!w().__gb().saved, 10000);
-    label.textContent = saved ? "Saved. Play again" : "Play a sample visit";
+    label.textContent = saved ? "On the nurse's board. Play again" : "Play a sample visit";
     if (saved && narrowNow()) setTimeout(() => show("board"), 1400);
   } catch { label.textContent = "Play a sample visit"; }
   playBtn.disabled = false;

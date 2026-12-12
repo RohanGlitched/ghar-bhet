@@ -11,7 +11,7 @@ import { dictate, support, speak, hush, LANGS } from "/js/voice.js";
 mountChrome("/judges");
 // counts come from the rule table: all rules, and the ones whose threshold or urgency is our choice
 {
-  const OUR_CHOICE = /not re-checked by us|gives no number|used here after delivery|used here$/i;
+  const OUR_CHOICE = /not re-checked by us|gives no number|used here after delivery|used here$|chosen by us/i;
   document.querySelectorAll("[data-rules]").forEach((e) => (e.textContent = RULE_TABLE.length));
   document.querySelectorAll("[data-choice]").forEach((e) => (e.textContent = RULE_TABLE.filter((r) => OUR_CHOICE.test(String(r.source || "").trim())).length));
 }

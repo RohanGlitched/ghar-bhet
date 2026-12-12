@@ -34,6 +34,25 @@ async function accessToken() {
 }
 
 const cache = new Map(); // key -> Buffer; Map order = least recently used first
+// Lines made once are also kept in the register's Cloud Storage bucket, so a restart (or a new
+// Cloud Run instance) reuses them instead of paying for them again. Best effort: any error here
+// just means the line is made again.
+const BUCKET = process.env.GCS_BUCKET || "";
+const objectOf = (key) => `tts/${VOICE}/${key}.mp3`;
+async function bucketGet(key) {
+  if (!BUCKET) return null;
+  try {
+    const r = await fetch(`https://storage.googleapis.com/storage/v1/b/${encodeURIComponent(BUCKET)}/o/${encodeURIComponent(objectOf(key))}?alt=media`, { headers: { authorization: `Bearer ${await accessToken()}` }, signal: AbortSignal.timeout(3000) });
+    return r.ok ? Buffer.from(await r.arrayBuffer()) : null;
+  } catch { return null; }
+}
+function bucketPut(key, buf) {
+  if (!BUCKET) return;
+  (async () => {
+    const q = new URLSearchParams({ uploadType: "media", name: objectOf(key), ifGenerationMatch: "0" });
+    await fetch(`https://storage.googleapis.com/upload/storage/v1/b/${encodeURIComponent(BUCKET)}/o?${q}`, { method: "POST", headers: { authorization: `Bearer ${await accessToken()}`, "content-type": "audio/mpeg" }, body: buf, signal: AbortSignal.timeout(8000) });
+  })().catch(() => {});
+}
 const MAX_CACHE = 800;
 let day = "", used = 0;
 export const tts = { on: ON, voice: VOICE };
@@ -48,6 +67,8 @@ export async function synth(text, lang) {
   if (!text || text.length > MAX_TEXT || !LANG[lang]) throw Object.assign(new Error("Send text (at most 600 characters) and lang hi, mr or en."), { status: 400 });
   const key = keyOf(text, lang);
   if (cache.has(key)) { const b = cache.get(key); cache.delete(key); cache.set(key, b); return b; }
+  const stored = await bucketGet(key);
+  if (stored) { cache.set(key, stored); while (cache.size > MAX_CACHE) cache.delete(cache.keys().next().value); return stored; }
   const today = new Date().toISOString().slice(0, 10);
   if (today !== day) { day = today; used = 0; }
   if (used + text.length > DAILY_CHARS) throw Object.assign(new Error("Today's cloud voice allowance is used up; the phone's own voice speaks instead."), { status: 429 });
@@ -64,5 +85,6 @@ export async function synth(text, lang) {
   const buf = Buffer.from(j.audioContent, "base64");
   cache.set(key, buf);
   while (cache.size > MAX_CACHE) cache.delete(cache.keys().next().value);
+  bucketPut(key, buf);
   return buf;
 }

@@ -1,5 +1,5 @@
-// Ghar Bhet: speaking and listening in the browser. No keys and no servers of
-// our own: the browser's own voices and speech recognition do the work.
+// Ghar Bhet: speaking and listening. The browser's speech recognition hears her; the phone
+// speaks in Google Cloud's natural voice (through our server) or, as a fallback, the browser's own.
 export const LANGS = {
   hi: { label: "Hindi", speech: "hi-IN" },
   mr: { label: "Marathi", speech: "mr-IN" },
@@ -51,7 +51,7 @@ let clip = null;         // the <audio> playing now
 if (typeof window !== "undefined" && !window.__GB_TIMING && typeof fetch === "function") {
   fetch("/api/health").then((r) => r.json()).then((j) => { cloud.on = !!j.tts; }).catch(() => {}).finally(() => { cloud.checked = true; });
 }
-async function cloudClip(text, lang, ms = 2500) {
+async function cloudClip(text, lang, ms = 4000) {
   const key = `${lang}|${text}`;
   if (clips.has(key)) return clips.get(key);
   const r = await fetch("/api/tts", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text, lang }), signal: AbortSignal.timeout(ms) });
@@ -122,10 +122,13 @@ export function isEcho(text, { windowMs = 800 } = {}) {
   if (said.speaking) return true;
   if (!said.text || Date.now() - said.endedAt > windowMs) return false;
   const a = plainWords(text), s = plainWords(said.text);
-  if (a.length < 2 || !s.length || KEEP_WORDS.test(" " + a.join(" ") + " ")) return false;
+  if (a.length < 2 || !s.length) return false;
   // the heard words must appear in the spoken line in the same order
   let j = 0, hits = 0;
   for (const w of a) { const k = s.indexOf(w, j); if (k >= 0) { hits++; j = k + 1; } }
+  // a near-exact copy of what the phone just said is its own voice, even if it holds a meaning word ("कम")
+  if (hits / a.length >= 0.95 && hits / s.length >= 0.9) return true;
+  if (KEEP_WORDS.test(" " + a.join(" ") + " ")) return false;
   return hits / a.length >= 0.85 && hits / s.length >= 0.6;
 }
 export function hush() { speakingToken++; if (window.speechSynthesis) speechSynthesis.cancel(); if (clip) { const a = clip; clip = null; try { a.pause(); } catch {} a.onended && a.onended(); } }

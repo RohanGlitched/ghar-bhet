@@ -187,7 +187,8 @@
 .evid li { display: grid; grid-template-columns: 120px minmax(0, 1fr) auto; gap: 4px 20px; align-items: baseline; padding: 18px 0; border-bottom: 1px solid var(--line); }
 .evid b { font-size: 22px; font-weight: 600; letter-spacing: -.025em; font-variant-numeric: tabular-nums; }
 .evid span { color: var(--ink-2); font-size: 15.5px; line-height: 1.5; }
-#problem .who { grid-template-columns: 1fr; margin-top: 8px; }
+#problem .who { display: grid; grid-template-columns: 1fr; margin-top: 8px; }
+#problem .who > div { display: grid; }
 #problem .who > div + div { border-left: 0; border-top: 1px solid var(--line); }
 #problem .who > div { grid-template-columns: 56px minmax(0, 1fr); column-gap: 14px; padding: 16px 20px; }
 #problem .who-n { grid-column: 1; grid-row: 1 / span 2; margin: 2px 0 0; text-align: center; align-self: start; }
@@ -286,3 +287,6 @@
   .end-cta { padding: 72px 0; }
   .end-cta .btn { flex: 1 1 auto; }
 }
+
+/* sources sit quieter than the argument they support */
+#business .sources, #problem .sources { font-size: 12.5px; color: var(--ink-3); }

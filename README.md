@@ -3,7 +3,7 @@
 <p align="center">
 <img alt="tests" src="https://img.shields.io/badge/unit%20tests-passing-1d7347">
 <img alt="voice scenarios" src="https://img.shields.io/badge/browser%20voice%20scenarios-99%20passing-1d7347">
-<img alt="keys" src="https://img.shields.io/badge/API%20keys-none-16191d">
+<img alt="danger decided by" src="https://img.shields.io/badge/danger%20decided%20by-cited%20rules%2C%20no%20AI-16191d">
 <img alt="dependencies" src="https://img.shields.io/badge/npm%20dependencies-0-16191d">
 <img alt="languages" src="https://img.shields.io/badge/speaks-Hindi%20%C2%B7%20Marathi%20%C2%B7%20English-f2b705">
 <img alt="license" src="https://img.shields.io/badge/license-MIT-6f6a5d">
@@ -18,7 +18,7 @@
 - **Measured accuracy, first run on 60 visit transcripts it had never seen** (written the way ASHAs speak, not recorded): **96.6%** of record fields read correctly (281 of 291), **98.6%** precision, **37 of 38** danger visits flagged (against our own rule table), **1 of 22** normal visits wrongly flagged. On a harder independent set of 100 tricky visits, written by a separate writer that never saw the code, the first run read 88.3% of fields and caught 50 of 59 danger visits (7 of 41 false alarms); on a second independent set of 60 in mostly English clinical shorthand it read 80.3% of fields and caught 36 of 39 danger visits, but raised 9 false alarms in 21 normal visits. [Every result and every miss](https://ghar-bhet-194851097912.us-central1.run.app/evidence).
 - **Final sealed test, run once:** 60 visits written after all the fixes and kept unopened until the end: 91.1% of fields, 36 of 37 danger visits flagged, 1 of 23 normal visits wrongly flagged.
 - **Real speech (12 visits read aloud through Wispr Flow):** 8 of 8 danger visits flagged, 70.2% of fields read right.
-- **Run it in one command:** `docker compose up`, then open http://localhost:8080. No API keys, no accounts, and no AI model reads the visit or decides danger. Every setting is optional; see [.env.example](.env.example). The natural cloud voice is optional too: set `GB_TTS=google` (Google Cloud Text-to-Speech, Chirp 3 HD, signed in with `gcloud auth login` locally or the service's own identity on Cloud Run, no key file). Without it, the phone's own voice speaks.
+- **Run it in one command:** `docker compose up`, then open http://localhost:8080. No API keys needed to run it, no accounts, and no AI model reads the visit or decides danger. Every setting is optional; see [.env.example](.env.example). The natural cloud voice is optional too: set `GB_TTS=google` (Google Cloud Text-to-Speech, Chirp 3 HD, signed in with `gcloud auth login` locally or the service's own identity on Cloud Run, no key file). Without it, the phone's own voice speaks.
 - **Demo video (2:49):** https://youtu.be/vGSeAeO3o6s
 - **Live demo:** https://ghar-bhet-194851097912.us-central1.run.app (no login). Without a microphone: https://ghar-bhet-194851097912.us-central1.run.app/visit?example=1
 
@@ -75,7 +75,7 @@ The mic pauses while the phone speaks, so it never hears itself, and tones mark 
 |---|---|---|
 | Hearing her voice | The browser's speech recognition: Google's online service in Chrome, Microsoft's in Edge (hi-IN, mr-IN, en-IN). Free, needs a connection; we store no audio. | Typing always works. Any dictation tool that types text works, such as Wispr Flow. India's own speech services (Bhashini; IIT Madras's ASR lists Hindi and Marathi) or open models such as AI4Bharat IndicConformer can be swapped in. Chrome is adding on-device recognition. |
 | Reading the visit | Our rule-based reader, `public/js/understand.js` | Nothing to stop: no AI API, no key, no fee per visit |
-| Danger rules | A fixed table where each rule names its source, `public/js/rules.js` (90 rules, rule set mohfw-2026.7) | Versioned in code; an update is a reviewed change, not a model retrain |
+| Danger rules | A fixed table where each rule names its source, `public/js/rules.js` (92 rules, rule set mohfw-2026.7) | Versioned in code; an update is a reviewed change, not a model retrain |
 | Speaking alerts | Google Cloud Text-to-Speech, Chirp 3 HD voices (Hindi, Marathi, English), via our server with no key on the phone (`GB_TTS=google`); cached, with a daily character cap inside the free tier | The phone's own voice takes over offline or if the cloud is slow; every alert is also on screen as text |
 | No signal | Once opened, the visit page works without signal; typing and saving keep working | Saves wait in the outbox on the phone and are sent when signal returns |
 | The register | A small Node server; on the live demo it is backed up to the app's own Cloud Storage bucket (free tier) | Runs on any server or a PHC laptop with `docker compose up` (a local JSON file) |
@@ -97,7 +97,7 @@ flowchart LR
 ```
 
 - `public/js/understand.js`: the reader. Number words in Hindi, Marathi and English (dedh sau = 150, saadhe aath = 8.5, deedshe = 150, "one forty" = 140, "ek kilo saat sau gram" = 1700 g, "2,400 grams"), Fahrenheit to Celsius, BP said as "by", "bata" or "upar/neeche", negation ("sujan nahin hai", "taap naahi", "no fits", "jhatke? nahi"), self-corrections, past values ("pichli baar") losing to today's, other people's symptoms (the mother-in-law's) left out, and odd values ("400 grams") asked back. Roman letters for display.
-- `public/js/rules.js`: 90 rules (rule set mohfw-2026.7), each with its threshold, source document and page or table, and spoken lines in Hindi, Marathi and English. `noted()` lists any sign she said that no rule covers, so nothing she says is silent.
+- `public/js/rules.js`: 92 rules (rule set mohfw-2026.7), each with its threshold, source document and page or table, and spoken lines in Hindi, Marathi and English. `noted()` lists any sign she said that no rule covers, so nothing she says is silent.
 - `public/js/visit.js`, `voice.js`, `ask.js`: the voice loop on the phone and the nurse's spoken questions.
 - `server/`: a zero-dependency Node server. It keeps the village register, re-checks every saved visit with the same rules (a client can't send its own flags), rate-limits writes, and streams referrals to the nurse's board with server-sent events.
 - `eval/`: the record spec, the test sets, the checker that re-computes every right answer from the spec, and `run.js`. [eval/README.md](eval/README.md) says which command gives which published number.
@@ -114,7 +114,7 @@ npm run e2e -- http://localhost:8091
 
 ## Honest limits
 
-- **"Not a medical device" is our design intent, not a classification.** We would confirm with the regulator (CDSCO) before a pilot. The rules support the nurse's and doctor's judgement and never replace it. Each rule names its source; 6 say where the threshold or urgency is our choice (marked on the rules page). No clinician has reviewed the table yet; a PHC medical officer's review and sign-off is the first step of the pilot.
+- **"Not a medical device" is our design intent, not a classification.** We would confirm with the regulator (CDSCO) before a pilot. The rules support the nurse's and doctor's judgement and never replace it. Each rule names its source; 8 say where the threshold or urgency is our choice (marked on the rules page). No clinician has reviewed the table yet; a PHC medical officer's review and sign-off is the first step of the pilot.
 - **The main test sentences are written, not recorded.** They are in the style ASHAs speak. Real speech is measured on a small set (Wispr Flow and the browser mic); a pilot must measure it at scale.
 - **Speech recognition depends on the browser** and needs a connection. Chrome and Edge listen in Hindi, Marathi and English; other browsers can type.
 - **The village on the nurse's board is a made-up sample.** Each browser sees the sample village plus its own saves. A pilot adds a nurse login.

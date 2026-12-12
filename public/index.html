@@ -61,7 +61,7 @@
           </article>
         </div>
       </div>
-      <figcaption>A live replay: the real reader and rules, running in your browser on one sample visit. Hover a field to see the words it came from.</figcaption>
+      <figcaption>A live replay: the real reader and rules, running in your browser on one sample visit. Point at or tap a field to see the words it came from.</figcaption>
     </figure>
 
     <ul class="facts wrap" aria-label="Key numbers">
@@ -153,7 +153,7 @@
       <div class="sec-head">
         <p class="eyebrow">The business</p>
         <h2 class="h2">Who pays, and how it grows</h2>
-        <p class="lead">The state health mission already pays for this record. Ghar Bhet is the voice layer that fills it.</p>
+        <p class="lead">States already pay ASHAs to keep these records, and the 2026 guidelines move them into a government app. Ghar Bhet makes that record fast, by voice.</p>
       </div>
       <div class="biz">
         <div class="biz-c">
@@ -162,23 +162,23 @@
           <p>Keeping records is already a paid ASHA task: Rs 500 a month in the 2013-14 incentive list.<sup class="cite">1</sup> The 2026 newborn guidelines move home-visit recording into a government app, Shaishav, which feeds the JANANI portal.<sup class="cite">2</sup> We fill that record by voice.</p>
         </div>
         <div class="biz-c">
-          <span class="biz-k">Price</span>
-          <b>Per ASHA, per year</b>
-          <p>The figure is set with the state during the pilot. We don't quote one before that.</p>
+          <span class="biz-k">How it's bought</span>
+          <b>A line in the state's yearly health plan</b>
+          <p>States fund new tools through the health mission's yearly plan, approved by the Health Ministry. Before that: a pilot funded by a foundation or CSR. The price per ASHA per year is set in the pilot, against the time it saves.</p>
         </div>
         <div class="biz-c">
           <span class="biz-k">Cost to run</span>
           <b>No model fee to read a visit; the voice is cached</b>
-          <p>Reading and the rules run in the phone's browser. The voice is a set of shared lines, made once and cached, plus a short read-back for each visit.</p>
+          <p>Reading and the rules run in the phone's browser. The voice is a set of shared lines, made once and stored, plus a short read-back for each visit (about 200 characters, about $0.006 a visit at Google's listed price).</p>
           <p class="biz-est"><span class="mono">Estimate</span> All fixed spoken lines in three languages come to under 24,000 characters, counted from the code. Made once, that is under 3% of the 1 million characters a month in Google's free tier; beyond it, Google lists $30 per million.<sup class="cite">3</sup></p>
         </div>
       </div>
       <div class="plan90">
         <h3>The next 90 days</h3>
         <ol>
-          <li><span class="mono">Weeks 1–2</span><b>A doctor reviews the rules</b><p>A PHC medical officer reviews the rule table, rule by rule.</p></li>
-          <li><span class="mono">Weeks 3–4</span><b>5 ASHAs try it unaided</b><p>They run the user test written in <a href="https://github.com/RohanGlitched/ghar-bhet/blob/main/docs/USER-TEST.md">docs/USER-TEST.md</a>.</p></li>
-          <li><span class="mono">Month 2</span><b>An Indian speech engine, measured</b><p>Bhashini or AI4Bharat IndicConformer, scored on the same test sets.</p></li>
+          <li><span class="mono">Weeks 1–2</span><b>A doctor reviews the rules</b><p>A PHC medical officer reviews the rule table, rule by rule. Done when every rule is signed off or changed.</p></li>
+          <li><span class="mono">Weeks 3–4</span><b>5 ASHAs try it unaided</b><p>They run the user test written in <a href="https://github.com/RohanGlitched/ghar-bhet/blob/main/docs/USER-TEST.md">docs/USER-TEST.md</a>. Measured: time per visit, spoken vs written, and whether each finishes unaided.</p></li>
+          <li><span class="mono">Month 2</span><b>An Indian speech engine, measured</b><p>Bhashini or AI4Bharat IndicConformer, scored on the same test sets. The bar: more fields right than Chrome's mic, and every danger visit caught.</p></li>
           <li><span class="mono">Month 3</span><b>A one-block pilot</b><p>With export to the official schema mapped in <a href="https://github.com/RohanGlitched/ghar-bhet/blob/main/docs/FIELD-MAP.md">docs/FIELD-MAP.md</a>.</p></li>
         </ol>
       </div>
@@ -193,7 +193,7 @@
       <div class="sec-head">
         <p class="eyebrow">The road</p>
         <h2 class="h2">From one village to 10 lakh ASHAs</h2>
-        <p class="lead">What is built today, what comes next, and what comes after.</p>
+        <p class="lead">At full scale: over 6 crore newborn visits a year spoken into the official record, and every danger sign on the nurse's board the hour it is found.</p>
       </div>
       <ul class="road">
         <li><span class="tag built">Built</span><b>The voice loop</b><p>She speaks, it asks for what's missing, she corrects herself and saves, all by voice.</p></li>
@@ -204,7 +204,7 @@
         <li><span class="tag next">Next</span><b>An Indian speech engine</b><p>Bhashini or IndicConformer, so speech stays in India.</p></li>
         <li><span class="tag next">Next</span><b>Export to the official record</b><p>The RCH and Shaishav fields, as mapped in the field map.</p></li>
         <li><span class="tag later">Later</span><b>District, then Maharashtra, then India</b><p>About 70,000 ASHAs in Maharashtra; 10.29 lakh across India.</p></li>
-        <li><span class="tag later">Later</span><b>More languages, as language packs</b><p>Word lists drafted offline and reviewed by a native speaker. Each pack must pass the same sealed test sets before release. No model at runtime.</p></li>
+        <li><span class="tag later">Later</span><b>More languages, as language packs</b><p>Word lists drafted offline and reviewed by a native speaker. Each pack must pass the same sealed test sets before release. No model reads the visit or decides danger.</p></li>
         <li><span class="tag later">Later</span><b>The same engine for other forms</b><p>The nurse's (ANM's) and the community health officer's (CHO's) forms.</p></li>
         <li><span class="tag later">Later</span><b>Speech on the phone itself</b><p>On-device recognition, so a visit works with no signal at all.</p></li>
       </ul>

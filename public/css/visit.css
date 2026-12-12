@@ -643,3 +643,6 @@ details[open] > summary .chev { transform: rotate(180deg); }
   .vcap[data-mode="idle"]:not([data-err="true"]) .v-status .en-gloss { display: none; }
   .vcap[data-mode="idle"]:not([data-err="true"]) .v-status > span:first-child { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 }
+
+/* the save confirmation never lands under the sticky header (or the red bar) */
+#saved { scroll-margin-top: 132px; scroll-margin-bottom: calc(var(--cap-h, 120px) + 32px); }

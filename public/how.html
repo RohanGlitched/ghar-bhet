@@ -93,7 +93,7 @@
   <p class="muted">Rule set <code id="rs"></code>. <span class="lvl go">Go now</span> means go to the hospital immediately and call 108. <span class="lvl refer">Refer today</span> means she must be seen by a doctor or the PHC today. <span class="lvl watch">Watch</span> means advise her, check again, and tell the nurse. Newborn rules follow SSBSK 2026, where any single danger sign refers. A sign she mentions that no rule covers is still shown as "Noted: tell the nurse". Each rule names its source; <span id="n-ours">6</span> are marked <span class="ours">Our choice, pending review</span> where the threshold or urgency is ours, not the source's. A PHC doctor reviews the whole table before any pilot.</p>
   <div id="rules"><p class="faint">Loading the rules…</p></div>
 
-  <h2 class="s">Data and privacy</h2>
+  <h2 class="s" id="privacy">Data and privacy</h2>
   <ul class="muted" style="max-width:72ch">
     <li><b>Her voice:</b> Chrome and Edge send her audio to Google's or Microsoft's speech service to turn it into text. The text, not the audio, reaches Ghar Bhet, and we store no audio.</li>
     <li><b>The phone's voice:</b> spoken lines, including the first name and danger signs, go to Google Cloud Text-to-Speech to make the voice. They are cached in memory only.</li>
@@ -121,7 +121,7 @@ const T = { anc: "Pregnancy", pnc: "Mother after birth", newborn: "Newborn" };
 const nRef = RULE_TABLE.filter((r) => r.severity === "refer_now").length, nNow = RULE_TABLE.filter((r) => r.severity === "refer_now" && r.urgent).length;
 document.getElementById("rules-title").textContent = `All ${RULE_TABLE.length} rules (${nNow} go now, ${nRef - nNow} refer today, ${RULE_TABLE.length - nRef} watch), with their thresholds and sources`;
 // rules whose threshold or urgency is our choice say so in their source text
-const OURS = /not re-checked by us|gives no number|used here after delivery|used here$/i;
+const OURS = /not re-checked by us|gives no number|used here after delivery|used here$|chosen by us/i;
 const ours = (r) => OURS.test(String(r.source || "").trim());
 document.getElementById("n-ours").textContent = RULE_TABLE.filter(ours).length;
 const LV = (r) => r.severity !== "refer_now" ? '<span class="lvl watch">Watch</span>' : r.urgent ? '<span class="lvl go">Go now</span>' : '<span class="lvl refer">Refer today</span>';

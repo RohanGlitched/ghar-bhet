@@ -96,7 +96,7 @@ function levels(flags) {
 }
 const LABEL = {
   chest_indrawing: "Chest indrawing", difficulty_breathing: "Hard breathing", cyanosis: "Blue lips", weak_cry: "Weak cry", vomiting: "Vomiting",
-  convulsions: "Fits", lethargy: "Moves only when touched", jaundice: "Yellow skin", jaundice_palms_soles: "Yellow palms and soles", skin_pustules: "Skin pustules",
+  convulsions: "Fits", lethargy: "Moves only when touched", jaundice: "Yellow eyes or skin", jaundice_palms_soles: "Yellow palms and soles", skin_pustules: "Skin pustules",
   eye_discharge: "Eye discharge", cord_pus: "Pus at the cord", abdominal_distension: "Swollen belly", blood_stool: "Blood in stool", diarrhoea: "Loose stools",
   hot_to_touch: "Hot to touch", cold_to_touch: "Cold to touch", severe_headache: "Severe headache", blurred_vision: "Blurred vision", abnormal_speech: "Strange speech",
   swelling_face_hands: "Swollen face and hands", swelling_feet: "Swollen feet", fever: "Fever", high_fever: "High fever", breathless: "Breathless", bleeding: "Bleeding",
@@ -371,7 +371,7 @@ function tile(parent, key, label, foot, vb = "0 0 200 118") {
 function tileState(T, on, level, numText, unit) {
   T.t.classList.toggle("is-on", on);
   if (T.t.dataset.level !== (level || "")) T.t.dataset.level = level || "";
-  const tag = level === "danger" ? "Refer" : level === "watch" ? "Watch" : on ? "" : "Not said";
+  const tag = level === "danger" ? "Go now" : level === "watch" ? "Watch" : on ? "" : "Not said";
   if (T.tag.textContent !== tag) T.tag.textContent = tag;
   if (T.num.textContent !== numText) T.num.textContent = numText;
   if (T.unit.textContent !== unit) T.unit.textContent = unit;
@@ -1080,7 +1080,7 @@ export function mountBody(host, opts = {}) {
       S.fitsT = on.has("convulsions") ? 1 : 0;
       S.indrawT = on.has("chest_indrawing") ? 1 : 0;
       S.distendT = on.has("abdominal_distension") ? 1 : 0;
-      const jz = on.has("jaundice_palms_soles") ? [1, 1, 1, 1, 1] : on.has("jaundice") ? [0.95, 0.8, 0.45, 0, 0] : [0, 0, 0, 0, 0];
+      const jz = on.has("jaundice_palms_soles") ? [1, 1, 1, 1, 1] : on.has("jaundice") ? [0.9, 0.25, 0, 0, 0] : [0, 0, 0, 0, 0]; // only the face unless she says how far it goes (zone 5 = palms and soles)
       ["z1", "z2", "z3", "z4", "z5"].forEach((z, i) => (S.zonesT[z] = jz[i]));
       S.blueT = on.has("cyanosis") ? 1 : 0;
       S.coldT = T != null && T < 36 ? clamp((36.3 - T) / 1.4, 0.3, 1) : on.has("cold_to_touch") ? 0.6 : 0;

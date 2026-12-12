@@ -5,7 +5,9 @@ export const store = {
 };
 export const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 export async function api(path, body) {
-  const r = await fetch(path, body ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) } : {});
+  // a stalled 2G link never leaves "Saving…" on screen: after 12 s the call fails and the visit goes to the outbox
+  const signal = typeof AbortSignal !== "undefined" && AbortSignal.timeout ? AbortSignal.timeout(body ? 12000 : 15000) : undefined;
+  const r = await fetch(path, body ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal } : { signal });
   const data = await r.json().catch(() => ({}));
   if (!r.ok) throw Object.assign(new Error(data.error || "The server didn't answer. Check the connection and try again."), { status: r.status });
   return data;
@@ -145,7 +147,7 @@ export function mountChrome(active) {
     foot.innerHTML = `<div class="wrap"><div class="foot-grid">
       <div><a class="mark foot-brand" href="/" aria-label="Ghar Bhet home">${LOGO}<span>Ghar Bhet</span></a>
       <p>An ASHA speaks a home visit in Hindi, Marathi or English. The official record fills itself, and fixed government rules flag danger signs for mothers and newborns.</p>
-      <p class="faint">Ghar Bhet means "home visit" in Hindi and Marathi. The village on the nurse's board is a made-up sample. The rules support, and never replace, the nurse's and doctor's judgement. Built as decision support, not a medical device; that will be confirmed with the regulator before any pilot.</p></div>
+      <p class="faint">Ghar Bhet means "home visit" in Hindi and Marathi. The village on the nurse's board is a made-up sample. The rules support, and never replace, the nurse's and doctor's judgement. Built as decision support, not a medical device; that will be confirmed with the regulator before any pilot. Her audio is turned into text by the browser's speech service; spoken lines use Google Cloud's voice. <a href="/how#privacy">Privacy</a>.</p></div>
       <div><h4>Use it</h4><ul><li><a href="/visit">Speak a visit</a></li><li><a href="/visit?example=1">Try an example</a></li><li><a href="/anm">Nurse's board</a></li><li><a href="/demo">Live demo</a></li></ul></div>
       <div><h4>Proof</h4><ul><li><a href="/evidence">Test results</a></li><li><a href="/how">Rules and method</a></li><li><a href="https://github.com/RohanGlitched/ghar-bhet">Source code</a></li></ul></div>
       <div><h4>Sources</h4><ul><li><a href="https://nhm.gov.in/New-Update-2025-26/Guidelines/SSBSK/SSBSK_Operational%20Guidline_Final_06-08-2026.pdf">SSBSK guidelines 2026</a></li><li><a href="https://nhsrcindia.org/sites/default/files/2021-12/Care%20During%20Pregnancy%20and%20Childbirth%20Training%20Manual%20for%20CHO%20at%20AB-HWC.pdf">CHO pregnancy manual</a></li><li><a href="https://pib.gov.in/PressReleasePage.aspx?PRID=2096075">10.29 lakh ASHAs (PIB)</a></li></ul></div>

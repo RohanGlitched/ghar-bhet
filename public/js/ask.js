@@ -77,6 +77,7 @@ const WHY = {
   nb_at_risk_birth_weight: ["जन्म का वज़न कम", "जन्माचं वजन कमी"], nb_preterm: ["समय से पहले जन्म", "वेळेआधी जन्म"], nb_abdominal_distension: ["पेट फूला हुआ", "पोट फुगलेलं"],
   nb_eye_discharge: ["आँख से पानी या मवाद", "डोळ्यातून स्राव"], nb_sepsis_signs: ["इन्फ़ेक्शन के लक्षण", "संसर्गाची लक्षणं"], nb_weak_cry: ["कमज़ोर रोना", "क्षीण रडणे"],
   nb_vomiting: ["उल्टी", "उलटी"], nb_diarrhoea: ["दस्त", "जुलाब"],
+  anc_unconscious: ["बेहोशी", "बेशुद्धी"], pnc_unconscious: ["बेहोशी", "बेशुद्धी"],
 };
 /** A flag's reason in a language; English falls back to the rule's own title. */
 /** The one big line a refer alert leads with, from the rule's own urgent field (never from its wording). */

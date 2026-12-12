@@ -369,7 +369,8 @@ export class Store {
     this.lastTidy = now;
     const db = this.db, before = stable({ p: db.people, v: db.visits });
     // 1. sample data: fresh once a day, and back to the seed wherever a visitor changed it
-    if (!db.seedAt || now - db.seedAt > SEED_REFRESH) this.reseedSample(now);
+    // a new rule set re-reads the sample village too, so its cards never show an older rule's wording
+    if (!db.seedAt || now - db.seedAt > SEED_REFRESH || db.seedRuleset !== RULESET.id) this.reseedSample(now);
     else {
       const seed = seedVillage(db.seedAt);
       const old = (t) => t && t > db.seedAt && now - t > DEMO_TTL;
@@ -392,7 +393,7 @@ export class Store {
     db.people = [...seed.people, ...db.people.filter((p) => !p.sample)];
     db.visits = [...seed.visits, ...db.visits.filter((v) => !isSampleVisit(v))].sort((a, b) => a.at - b.at);
     db.village = seed.village;
-    db.seedAt = now;
+    db.seedAt = now; db.seedRuleset = RULESET.id;
   }
 
   /** Drop the oldest entries that are not sample data once the register passes LIMITS. */

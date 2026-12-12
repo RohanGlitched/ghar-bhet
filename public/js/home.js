@@ -11,7 +11,7 @@ mountChrome("/");
 const $ = (id) => document.getElementById(id);
 
 // counts on the page come from the rule table itself
-const OUR_CHOICE = /not re-checked by us|gives no number|used here after delivery|used here$/i;
+const OUR_CHOICE = /not re-checked by us|gives no number|used here after delivery|used here$|chosen by us/i;
 document.querySelectorAll("[data-rules]").forEach((e) => (e.textContent = RULE_TABLE.length));
 document.querySelectorAll("[data-choice]").forEach((e) => (e.textContent = RULE_TABLE.filter((r) => OUR_CHOICE.test(String(r.source || "").trim())).length));
 
@@ -128,7 +128,7 @@ function render() {
   }
   $("d-count").textContent = `${filled}/${FIELDS.length}`;
   const tag = $("d-tag");
-  if (S.banner) { tag.textContent = "Referral"; tag.className = "d-tag red"; }
+  if (S.banner) { tag.textContent = "Go now"; tag.className = "d-tag red"; }
   else { tag.textContent = S.done ? `${missing} missing` : "Draft"; tag.className = "d-tag"; }
   $("d-ref").classList.toggle("on", S.banner);
   $("d-board").classList.toggle("on", S.banner);
@@ -189,6 +189,7 @@ async function blank(run) {
   render();
   await sleep(380); // the body's pins finish leaving while the stage is hidden
   stage.classList.remove("snap");
+  requestAnimationFrame(() => stage.classList.remove("blank")); // fade back in (it was never removed: the hero vanished after one loop)
   return run === alive;
 }
 async function story() {

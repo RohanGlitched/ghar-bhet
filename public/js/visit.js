@@ -177,8 +177,13 @@ function command(text) {
       for (let i = 1; i < words.length; i++) if (CORE[name].test(words.slice(i).join(" "))) return name;
     }
   }
+  // "I did not check the danger signs" / "lakshan check nahi kiye": not checked, never "no"
+  if (k0.split(" ").length <= 8 && /(did ?n.?t|did not|not|nahi|nahin|नहीं|नही|नाही)\s+(check|checked|dekh|dekha|dekhe|jaanch|jaancha|tapas|देख|जांच|जाँच|तपास|चेक)|(check|checked|dekha|dekhe|jaancha|tapasle|tapasli|देखा|देखे|जांचा|जाँचा|तपासल|चेक)\w*\s*(nahi|nahin|नहीं|नही|नाही|kiye nahi|kiya nahi|not)/i.test(k0)) return "unchecked";
   if (is("yes") || (!k && /^(ji|jee|जी|ok|okay|theek hai|thik hai|ठीक है)$/.test(k0))) return "yes";
   if (is("no")) return "no";
+  // "बिल्कुल नहीं", "not at all", "absolutely not", "nahi bilkul bhi nahi": a short reply with a negation and no yes word is a no
+  { const w = k0.split(/\s+/).filter(Boolean);
+    if (w.length <= 5 && !/\d/.test(k0) && !CORRECTION.test(k0) && !numbersIn(k0).length && w.some((x) => /^(nahi|nahin|nai|नहीं|नही|नाही|no|not|nope|ajibat|अजिबात|never)$/.test(x)) && !w.some((x) => /^(haan|han|हां|हा|yes|ho|होय|ji)$/.test(x))) return "no"; }
   for (const [t, re] of Object.entries(TYPE_CMD)) if (re.test(k)) return "type:" + t;
   for (const [l, re] of LANG_CMD) if (re.test(k)) return "lang:" + l;
   return null;
@@ -323,6 +328,7 @@ const ASK = {
     ["weeks", "", { en: "How many weeks, or which month?", hi: "कितने हफ्ते, या कौन सा महीना?", mr: "किती आठवडे, किंवा कितवा महिना?" }, null, ["weeks", "month"]],
     ["fetal_movement", "", { en: "Is the baby moving well?", hi: "पेट में बच्चा ठीक हिल रहा है?", mr: "पोटातलं बाळ नीट हलतं का?" }, null, null, true],
     ["danger", "", { en: "Any bleeding, fits, severe headache, or blurred vision?", hi: "कोई खून जाना, झटके, तेज़ सिरदर्द, या धुंधला दिखना?", mr: "रक्तस्राव, झटके, खूप डोकेदुखी, किंवा धूसर दिसणे?" }, ["bleeding", "severe_headache", "blurred_vision", "convulsions"], null, true],
+    ["danger", "", { en: "Any water leaking, fever, swelling of the face or hands, stomach pain, or breathlessness?", hi: "कोई पानी जाना, बुखार, चेहरे या हाथ पर सूजन, पेट दर्द, या साँस फूलना?", mr: "पाणी जाणे, ताप, चेहऱ्यावर किंवा हातावर सूज, पोटदुखी, किंवा धाप लागणे?" }, ["leaking_fluid", "fever", "swelling_face_hands", "abdominal_pain", "breathless"], null, true, 0, "danger:2"],
   ],
   pnc: [
     ["name", "", NAME_Q.pnc],
@@ -332,6 +338,7 @@ const ASK = {
     ["bp_sys", "बीपी", { en: "What is her blood pressure?", hi: "बीपी कितना है?", mr: "बीपी किती आहे?" }],
     ["hb", "हीमोग्लोबिन", { en: "Did you check her Hb (haemoglobin)?", hi: "हीमोग्लोबिन कितना है?", mr: "हिमोग्लोबिन किती आहे?" }],
     ["danger", "", { en: "Any heavy bleeding, fits, blurred vision, severe headache, or foul discharge?", hi: "कोई बहुत खून जाना, झटके, धुंधला दिखना, तेज़ सिरदर्द, या बदबूदार पानी?", mr: "जास्त रक्तस्राव, झटके, धूसर दिसणे, खूप डोकेदुखी, किंवा दुर्गंधी स्राव?" }, ["convulsions", "blurred_vision", "severe_headache", "foul_discharge", "heavy_bleeding"], null, true],
+    ["danger", "", { en: "Any breathlessness, stomach pain, or pain in the calf?", hi: "कोई साँस फूलना, पेट दर्द, या पिंडली में दर्द?", mr: "धाप लागणे, पोटदुखी, किंवा पोटरीत दुखणे?" }, ["breathless", "abdominal_pain", "calf_pain"], null, true, 0, "danger:2"],
   ],
 };
 const ANCHOR = { birth_weight_g: "janam ke samay wajan", temp: "तापमान", bp: "बीपी", weight_g: "वजन", weight_kg: "वजन", temp_c: "तापमान", temp_f: "तापमान", resp_rate: "साँस", bp_sys: "बीपी", bp_dia: "बीपी", hb: "हीमोग्लोबिन", pads: "पैड" };
@@ -554,7 +561,7 @@ function render() {
       ${referHTML(groups, { ...alertRoman(groups), title, hear: hearBtn("refer", t("hearAgain"), LANG === "en" ? null : tEn("hearAgain")) })}<div class="alert-why">${reasons.map((r) => `<span>${esc(r)}</span>`).join("")}${src ? `<em class="alert-src">Source <b>${esc(src)}</b></em>` : ""}</div></div>`;
   }
   if (watch.length) {
-    html += `<div class="alert watch"><h3>${refer.length ? "Also watch" : "No danger sign, but watch"}</h3><ul>${watch.map((f) => `<li><b>${esc(f.title)}.</b> ${esc(f.action)}${whyBox(f)}</li>`).join("")}</ul>${hearBtn("watch", t("hearAgain"))}</div>`;
+    html += `<div class="alert watch"><h3>${refer.length ? "Also watch" : "No danger sign, but watch"}</h3><ul>${watch.map((f) => `<li><b>${esc(f.title)}.</b> ${refer.length ? "Tell the hospital team too, and follow it up after the hospital visit." : esc(f.action)}${whyBox(f)}</li>`).join("")}</ul>${hearBtn("watch", t("hearAgain"))}</div>`;
   }
   if (noted.length || unread.length) {
     html += `<div class="alert noted"><h3>Noted, tell the nurse</h3>${noted.length ? `<p>${esc(noted.map((n) => n.label_en).join(", "))}. No rule here covers ${noted.length > 1 ? "these signs" : "this sign"}, so the phone can't judge ${noted.length > 1 ? "them" : "it"}. Tell the nurse (ANM) today.</p>` : ""}${unread.length ? `<p class="unread"><b>Words not understood:</b> ${unread.map((x) => `"${esc(romanize(x.text))}"`).join(", ")}. The phone could not place ${unread.length > 1 ? "these" : "this"}; tell the nurse.</p>` : ""}${hearBtn("noted")}</div>`;
@@ -600,7 +607,7 @@ function render() {
     const timer = count && count.key === q.key ? `<span class="count" id="count" role="timer">${ICON.timer}<span id="count-s">${countLeft()}</span></span>` : "";
     const qEn = followUp ? "Which one? Say the sign." : q.q.en;
     const qRo = LANG === "en" ? qEn : followUp ? (LANG === "hi" ? "Kaun sa? Lakshan boliye." : "Konta? Lakshan sanga.")
-      : String((typeof q.roman === "string" ? q.roman : q.roman?.[LANG]) || (!q.doubt && ROQ[`${TYPE}:${q.field}`]?.[LANG]) || romanize(q.q[LANG] || q.q.en)).replace(/(^|[.!?]\s+)([a-z])/g, (m, a, b) => a + b.toUpperCase());
+      : String((typeof q.roman === "string" ? q.roman : q.roman?.[LANG]) || (!q.doubt && (ROQ[`${TYPE}:${q.key}`] || ROQ[`${TYPE}:${q.field}`])?.[LANG]) || romanize(q.q[LANG] || q.q.en)).replace(/(^|[.!?]\s+)([a-z])/g, (m, a, b) => a + b.toUpperCase());
     ask.innerHTML = `<div class="v-ask-q"><span class="faint">${q.doubt ? t("check") : q.extra ? (LANG === "hi" ? "Ek aur sawaal (one more question)" : LANG === "mr" ? "Aankhi ek prashna (one more question)" : "One more question") : `${esc(missingText(left.length, rows.length))}: ${esc([...new Set(left.map(missLabel))].join(", "))}`}</span><b${LANG === "en" ? "" : ` lang="${LANG}-Latn"`}>${esc(qRo)}</b>${LANG === "en" ? "" : `<span class="q-en">${esc(qEn)}</span>`}${timer}<span class="hint">${esc(hint)}</span></div>
       <div class="v-ask-btns"><button class="btn small voice" id="answer">${ICON.mic}<span>${lab("answer")}</span></button><button class="btn small ghost" id="skip">${ICON.skip}<span>${lab("skip")}<small class="cmd">or say "${esc(t("skipCmd"))}"</small></span></button>${q.field !== "danger" && q.field !== "severity" ? `<button class="btn small ghost" id="unchecked">${ICON.question}<span>${lab("unchecked")}<small class="cmd">or say "${esc(t("uncheckedCmd"))}"</small></span></button>` : ""}${hearBtn("ask", t("hearQ"), LANG === "en" ? null : tEn("hearQ"))}</div>`;
     $("#answer").onclick = () => { asking = q; startListening("answer"); };
@@ -704,7 +711,7 @@ function apply(text, via, prefix = "", set = null, display = null) {
     record.symptoms = { ...(record.symptoms || {}), ...nr.symptoms };
   }
   // "no danger signs" / "koi khatre ka lakshan nahi": the danger question's signs are answered no (never over a yes)
-  if (res.cleared?.codes?.length) {
+  if (res.cleared?.codes?.length && (asking?.field === "danger" || /danger|khatre|khatra|ख़तर|खतर|धोक्या|dhokya/i.test(text))) {
     record.symptoms = { ...(record.symptoms || {}) };
     for (const c of res.cleared.codes) if (!(c in record.symptoms)) { record.symptoms[c] = false; changed.push("symptoms." + c); }
   }
@@ -735,9 +742,11 @@ function betterType(text) {
   return countFields(understand(text, guess).record || {}) > countFields(understand(text, TYPE).record || {}) ? guess : null;
 }
 /** Say each new danger once: refer-today and go-now first, then the watch ones. */
+const firstAidLine = (ow) => (LANG === "hi" ? "रास्ते में: " : LANG === "mr" ? "वाटेत: " : "On the way: ") + ow;
 function dangerChime() { try { tone([880, 660], 0.18, 0, 0.09); tone([880, 660], 0.18, 0.26, 0.09); navigator.vibrate?.([250, 100, 250]); } catch {} }
 function speakNewDangers(now = true) {
-  const fresh = flags.filter((f) => !spoken.has(f.code));
+  const holdFeed = !!doubts["severity:feeding_none_check"];
+  const fresh = flags.filter((f) => !spoken.has(f.code) && !(holdFeed && f.code === "nb_poor_feeding"));
   const refer = fresh.filter((f) => f.severity === "refer_now"), watch = fresh.filter((f) => f.severity === "watch");
   for (const f of fresh) spoken.add(f.code);
   const anyRefer = flags.some((f) => f.severity === "refer_now");
@@ -752,8 +761,8 @@ function speakNewDangers(now = true) {
     if (others.length) say(L(LINES.also) + others.map((f) => reason(f, LANG)).join(", ") + end, { now: now && !refer.includes(top) });
     // what to do on the way, out loud (first aid for bleeding, fits, a newborn in danger)
     if (refer.includes(top) && isUrgent(top) && !top.quiet) {
-      const ow = LANG === "en" ? top.onTheWay : top.onTheWayTts?.[LANG];
-      if (ow) say((LANG === "hi" ? "रास्ते में: " : LANG === "mr" ? "वाटेत: " : "On the way: ") + ow);
+      const ow = top.onTheWaySay?.[LANG] || (LANG === "en" ? top.onTheWay : null);
+      if (ow) say(firstAidLine(ow));
     }
   }
   // with a referral open, a watch sign is only named: "come back tomorrow" must never follow "go now"
@@ -1083,7 +1092,7 @@ function listeningStatus(state) {
 function questionLine(q) {
   const en = `${followUp ? "Which one? Say the sign." : q.q.en} Say the answer${q.yesno ? ' ("yes" or "no")' : ""}, "skip", "not checked" or "wait".`;
   if (LANG === "en") return [en, null];
-  const ro = followUp ? (LANG === "hi" ? "Kaun sa? Lakshan boliye." : "Konta? Lakshan sanga.") : ((typeof q.roman === "string" ? q.roman : q.roman?.[LANG]) ? String(typeof q.roman === "string" ? q.roman : q.roman[LANG]).replace(/(^|[.!?]\s+)([a-z])/g, (m, a, b) => a + b.toUpperCase()) : null) || (ROQ[`${TYPE}:${q.field}`]?.[LANG] || (q.roman?.[LANG] ? String(q.roman[LANG]).replace(/(^|[.!?]\s+)([a-z])/g, (m, a, b) => a + b.toUpperCase()) : null) || romanize(q.q[LANG] || "").replace(/^./, (c) => c.toUpperCase()));
+  const ro = followUp ? (LANG === "hi" ? "Kaun sa? Lakshan boliye." : "Konta? Lakshan sanga.") : ((typeof q.roman === "string" ? q.roman : q.roman?.[LANG]) ? String(typeof q.roman === "string" ? q.roman : q.roman[LANG]).replace(/(^|[.!?]\s+)([a-z])/g, (m, a, b) => a + b.toUpperCase()) : null) || ((ROQ[`${TYPE}:${q.key}`] || ROQ[`${TYPE}:${q.field}`])?.[LANG] || (q.roman?.[LANG] ? String(q.roman[LANG]).replace(/(^|[.!?]\s+)([a-z])/g, (m, a, b) => a + b.toUpperCase()) : null) || romanize(q.q[LANG] || "").replace(/^./, (c) => c.toUpperCase()));
   const say = LANG === "hi" ? `Boliye: jawab${q.yesno ? ' ("haan" ya "nahi")' : ""}, "chhodo", "pata nahi" ya "ruko".` : `Sanga: uttar${q.yesno ? ' ("ho" kiva "nahi")' : ""}, "soda", "mahit nahi" kiva "thamba".`;
   return [`${ro} ${say}`, en];
 }
@@ -1100,11 +1109,11 @@ function pendingLine() {
 // the phone's questions in Roman letters, for the screen
 const ROQ = {
   "newborn:name": { hi: "Maa ka naam kya hai?", mr: "Aaiche naav kay aahe?" }, "newborn:weight_g": { hi: "Bachche ka wajan kitna hai?", mr: "Balache vajan kiti aahe?" }, "newborn:temp_c": { hi: "Bachche ka taapmaan kitna hai?", mr: "Balache taapmaan kiti aahe?" },
-  "newborn:resp_rate": { hi: "Ek minute bachche ki saansein giniye.", mr: "Ek minit balache shwas moja." }, "newborn:feeding": { hi: "Kya bachcha doodh theek se pee raha hai?", mr: "Bal doodh neet pita ka?" }, "newborn:danger": { hi: "Koi jhatke, pasli chalna, ya hatheli peeli?", mr: "Jhatke, chhati aat odhne, kiva talve pivle?" },
+  "newborn:resp_rate": { hi: "Ek minute bachche ki saansein giniye.", mr: "Ek minit balache shwas moja." }, "newborn:feeding": { hi: "Kya bachcha doodh theek se pee raha hai?", mr: "Bal doodh neet pita ka?" }, "newborn:danger": { hi: "Koi jhatke, pasli chalna, hatheli peeli, ya bachcha chhoone par hi hilta hai?", mr: "Jhatke, chhati aat odhne, talve pivle, kiva bal sparsh kelyavarach halta?" },
   "anc:name": { hi: "Unka naam kya hai?", mr: "Tyancha naav kay aahe?" }, "anc:bp_sys": { hi: "BP kitna hai?", mr: "BP kiti aahe?" }, "anc:hb": { hi: "Hemoglobin kitna hai?", mr: "Hemoglobin kiti aahe?" }, "anc:weeks": { hi: "Kitne hafte, ya kaun sa mahina?", mr: "Kiti aathavde, kiva kitva mahina?" },
-  "anc:fetal_movement": { hi: "Pet mein bachcha theek hil raha hai?", mr: "Potatla bal neet halta ka?" }, "anc:danger": { hi: "Koi khoon jaana, tez sirdard, ya dhundhla dikhna?", mr: "Raktasrav, khup dokedukhi, kiva dhusar disne?" },
+  "anc:fetal_movement": { hi: "Pet mein bachcha theek hil raha hai?", mr: "Potatla bal neet halta ka?" }, "anc:danger": { hi: "Koi khoon jaana, jhatke, tez sirdard, ya dhundhla dikhna?", mr: "Raktasrav, jhatke, khup dokedukhi, kiva dhusar disne?" }, "anc:danger:2": { hi: "Koi paani jaana, bukhar, chehre ya haath par soojan, pet dard, ya saans phoolna?", mr: "Paani jaane, taap, chehryavar kiva haatavar sooj, potdukhi, kiva dhaap laagne?" },
   "pnc:name": { hi: "Unka naam kya hai?", mr: "Tyancha naav kay aahe?" }, "pnc:day": { hi: "Delivery ko kitne din hue?", mr: "Prasutila kiti divas zale?" }, "pnc:pads": { hi: "Din mein kitne pad?", mr: "Divasala kiti pad?" }, "pnc:temp_c": { hi: "Taapmaan kitna hai?", mr: "Taapmaan kiti aahe?" },
-  "pnc:bp_sys": { hi: "BP kitna hai?", mr: "BP kiti aahe?" }, "pnc:hb": { hi: "Hemoglobin kitna hai?", mr: "Hemoglobin kiti aahe?" }, "pnc:danger": { hi: "Koi jhatke, dhundhla dikhna, tez sirdard, ya badbudaar paani?", mr: "Jhatke, dhusar disne, khup dokedukhi, kiva durgandhi srav?" },
+  "pnc:bp_sys": { hi: "BP kitna hai?", mr: "BP kiti aahe?" }, "pnc:hb": { hi: "Hemoglobin kitna hai?", mr: "Hemoglobin kiti aahe?" }, "pnc:danger": { hi: "Koi bahut khoon jaana, jhatke, dhundhla dikhna, tez sirdard, ya badbudaar paani?", mr: "Jaast raktasrav, jhatke, dhusar disne, khup dokedukhi, kiva durgandhi srav?" }, "pnc:danger:2": { hi: "Koi saans phoolna, pet dard, ya pindli mein dard?", mr: "Dhaap laagne, potdukhi, kiva potrit dukhne?" },
 };
 // the error lines in Roman letters (English stays under them)
 const ERR_RO = {
@@ -1227,7 +1236,9 @@ function readBackText({ short = false } = {}) {
   const end = refer.some(isUrgent) ? { hi: "ख़तरे का लक्षण है, अभी अस्पताल ले जाइए, 108 बुलाइए।", mr: "धोक्याचं लक्षण आहे, आत्ताच दवाखान्यात न्या, 108 बोलवा.", en: "Danger sign: go now, call 108." }
     : refer.length ? { hi: "ख़तरे का लक्षण है, आज ही रेफर कीजिए।", mr: "धोक्याचं लक्षण आहे, आजच रेफर करायचं.", en: "Danger sign: refer today." }
     : watch.length ? { hi: `ख़तरा नहीं, पर ध्यान रखें: ${names}।`, mr: `धोका नाही, पण लक्ष ठेवा: ${names}.`, en: `No danger, but watch: ${names}.` }
-    : { hi: "ख़तरे का कोई लक्षण नहीं।", mr: "धोक्याचं लक्षण नाही.", en: "No danger signs." };
+    : missing().some((r) => r[0] === "danger")
+      ? { hi: "अब तक बताए में ख़तरे का कोई लक्षण नहीं।", mr: "आतापर्यंत सांगितलेल्यात धोक्याचं लक्षण नाही.", en: "No danger sign in what was said so far." }
+      : { hi: "ख़तरे का कोई लक्षण नहीं।", mr: "धोक्याचं लक्षण नाही.", en: "No danger signs." };
   const sep = LANG === "hi" ? "। " : ". ";
   const tail = refer.length && watch.length ? " " + watchTail() : "";
   return (parts.length ? parts.join(sep) + sep : "") + L(end) + tail;
@@ -1361,6 +1372,7 @@ async function flushOutbox() {
   if (sent) { setStatus(`Sent ${sent} waiting visit${sent > 1 ? "s" : ""} to the nurse.`); if (saved?.queued) $("#saved-note").textContent = "Sent to the nurse's board."; loadVillage(); }
 }
 addEventListener("online", flushOutbox);
+setInterval(() => { if (outbox.get().length && navigator.onLine) flushOutbox(); }, 60_000); // a server that was busy gets another try
 
 function savedBox(v, { queued = false } = {}) {
   const refer = v.flags.filter((f) => f.severity === "refer_now");
@@ -1372,11 +1384,11 @@ function savedBox(v, { queued = false } = {}) {
   const notAsked = Array.isArray(v.notAsked) && v.notAsked.length ? v.notAsked : lastNotAsked;
   const heard = v.flags.filter((f) => f.from === "transcript" || f.conflict);
   return `<div class="saved-box${refer.length ? " is-refer" : ""}">
-    <div class="register"><div class="reg-head"><span>Saved to the village register<small>${esc(TITLES[v.type])}</small></span><span>${new Date(v.at).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span></div>
-    <table>${rows.map(([l, x]) => `<tr><th>${esc(l)}</th><td>${esc(x)}</td></tr>`).join("")}${yes.length ? `<tr><th>Signs present</th><td>${esc(yes.join(", "))}</td></tr>` : ""}${no.length ? `<tr><th>Checked, not present</th><td>${esc(no.join(", "))}</td></tr>` : ""}${unchecked.length ? `<tr><th>Not checked</th><td>${esc(unchecked.join(", "))}</td></tr>` : ""}${notAsked.length ? `<tr><th>Not asked</th><td>${esc(notAsked.join(", "))}</td></tr>` : ""}<tr><th>Result</th><td>${refer.length ? stampHTML(refer, false).replace('class="stamp', 'class="stamp small-stamp') : v.flags.length ? "Watch" : "No danger signs"}</td></tr></table></div>
+    <div class="register"><div class="reg-head"><span>${queued ? "Saved on this phone, waiting for signal" : "Saved to the village register"}<small>${esc(TITLES[v.type])}</small></span><span>${new Date(v.at).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span></div>
+    <table>${rows.map(([l, x]) => `<tr><th>${esc(l)}</th><td>${esc(x)}</td></tr>`).join("")}${yes.length ? `<tr><th>Signs present</th><td>${esc(yes.join(", "))}</td></tr>` : ""}${no.length ? `<tr><th>Checked, not present</th><td>${esc(no.join(", "))}</td></tr>` : ""}${unchecked.length ? `<tr><th>Not checked</th><td>${esc(unchecked.join(", "))}</td></tr>` : ""}${notAsked.length ? `<tr><th>Not asked</th><td>${esc(notAsked.join(", "))}</td></tr>` : ""}<tr><th>Result</th><td>${refer.length ? stampHTML(refer, false).replace('class="stamp', 'class="stamp small-stamp') : v.flags.length ? "Watch" : missing().some((r) => r[0] === "danger") || notChecked.has("danger") ? "Danger signs not checked" : "No danger signs"}</td></tr></table></div>
     ${heard.length ? `<p class="alert watch" style="margin:0"><b>${heard.some((f) => f.conflict) ? "Said in the visit, but the record disagrees (the nurse will check):" : "Also heard in what was said:"}</b> ${esc(heard.map((f) => f.title).join(", "))}. The nurse will see this on the slip.</p>` : ""}
     <div class="saved-links">${refer.length && !queued ? `<a class="btn refer" href="/slip/${esc(v.id)}">Open the referral slip</a>` : ""}${refer.length ? `<a class="btn ghost call" href="tel:108">Call 108</a>` : ""}${queued ? "" : `<a class="btn ghost" href="/anm">See it on the nurse's board</a>`}</div>
-    <p class="faint" id="saved-note" style="margin:0">${queued ? "Saved on this phone. It will be sent to the nurse when there is signal." : `Saved to the register${refer.length ? " and sent to the nurse's board as an open referral" : ""}. ${v.via === "voice" ? (utter.some((u) => u.via === "dictated") ? "Dictated (Wispr Flow or the keyboard's mic)." : "Recorded by voice.") : "Typed."}`}</p></div>`;
+    <p class="faint" id="saved-note" style="margin:0">${queued ? "Saved on this phone. It will be sent to the nurse when there is signal." : `Saved to the register${refer.length ? " and sent to the nurse's board as an open referral" : ""}. ${v.via === "voice" ? (utter.some((u) => u.via === "dictated") ? "Dictated (Wispr Flow or the keyboard's mic)." : "Recorded by voice.") : utter.some((u) => u.via === "example") ? "From a sample visit." : "Typed."}`}</p></div>`;
 }
 async function save() {
   if (!utter.length || saving || saved) return;
@@ -1495,7 +1507,7 @@ $("#typed").addEventListener("input", (e) => {
   clearTimeout(typedTimer);
   const burst = (e.inputType === "insertFromPaste" || e.inputType === "insertText" || e.inputType === "insertReplacementText") && (e.data || "").length >= 8;
   if (burst && keysSince === 0) dictating = true;
-  const v = $("#typed").value.trimEnd(), unfinished = /(\d|kilo|kg|gram|wajan|vajan|weight|temp|taapmaan|bp|saans|by|ka|ki|ke|aur|and|,)$/i.test(v);
+  const v = $("#typed").value.trimEnd(), unfinished = /(\d|kilo|kg|gram|wajan|vajan|weight|temp|temperature|taapmaan|breathing|breaths|bp|saans|by|ka|ki|ke|aur|and|,|किलो|ग्राम|वजन|वज़न|तापमान|बीपी|बटा|साँस|सांस|का|की|के|और)$/i.test(v);
   typedTimer = setTimeout(readTyped, unfinished ? Math.max(T.typed, 3000) : dictating ? Math.min(T.typed, 500) : T.typed);
 });
 
@@ -1579,7 +1591,7 @@ paintType();
 render(); loadVillage(); flushOutbox();
 if (!support().stt) { setStatus("This browser can't listen for speech. Type the visit below, or open this page in Chrome or Edge."); $("#type-box").open = true; }
 // the cloud voice: fetch this visit's questions and the usual lines ahead, so they play at once
-function warmLines() { try { warmVoice([L(GUIDE[TYPE]), ...ASK[TYPE].map((r) => L(r[2])), ...(R.urgentLines ? R.urgentLines(TYPE, LANG) : []), L(LINES.reprompt), L(LINES.confirmSave), L(LINES.saved), L(LINES.savedRefer), L(LINES.allDone)], LANG); } catch {} }
+function warmLines() { try { warmVoice([...(R.urgentLines ? R.urgentLines(TYPE, LANG) : []), ...(R.firstAidLines ? R.firstAidLines(LANG) : []), L(GUIDE[TYPE]), ...ASK[TYPE].map((r) => L(r[2])), L(LINES.reprompt), L(LINES.confirmSave), L(LINES.saved), L(LINES.savedRefer), L(LINES.allDone)], LANG); } catch {} }
 (function waitCloud(n = 0) { if (cloud.checked) { if (cloud.on) warmLines(); } else if (n < 40) setTimeout(() => waitCloud(n + 1), 250); })();
 document.querySelectorAll("[data-lang], [data-type]").forEach((b) => b.addEventListener("click", () => setTimeout(warmLines, 50)));
 // a visit left unsaved by a reload or a closed tab (within 3 hours) can be brought back with "wapas" or Undo
@@ -1598,5 +1610,5 @@ if (params.get("example") === "1") setTimeout(() => $("#examples .ex")?.click(),
 // /visit?say=...: a sentence handed over from the judges' page, read as if typed
 else if (params.get("say")) setTimeout(() => take(String(params.get("say")).slice(0, 1200), "typed"), 400);
 // Read-only view for automated checks
-window.__gb = () => ({ recMode: REC_MODE, deadlineIn: session?.deadline ? session.deadline - Date.now() : null, TYPE, LANG, record, flags: flags.map((f) => f.code), utter: utter.length, session: !!session, mode: session?.mode || null, asking: asking?.key || null, pending: pending?.kind || null, doubts: Object.keys(doubts), notChecked: [...notChecked], skipped: [...skipped], saved: saved ? (saved.queued ? "queued" : saved.id) : null, outbox: outbox.get().length, lastError, status: $("#status").textContent, banner: banner?.kind || null, counting: !!count, said: utter.map((u) => u.text) });
+window.__gb = () => ({ speaking: !!spokenNow.speaking, recMode: REC_MODE, deadlineIn: session?.deadline ? session.deadline - Date.now() : null, TYPE, LANG, record, flags: flags.map((f) => f.code), utter: utter.length, session: !!session, mode: session?.mode || null, asking: asking?.key || null, pending: pending?.kind || null, doubts: Object.keys(doubts), notChecked: [...notChecked], skipped: [...skipped], saved: saved ? (saved.queued ? "queued" : saved.id) : null, outbox: outbox.get().length, lastError, status: $("#status").textContent, banner: banner?.kind || null, counting: !!count, said: utter.map((u) => u.text) });
 window.__cmd = command;

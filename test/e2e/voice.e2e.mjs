@@ -173,6 +173,23 @@ await run("real Chrome Hindi forms (se karo, aisa kuch nahi)", async () => {
   await ctx.close();
 });
 
+/* Dec 12 round 2: "बिल्कुल नहीं" is the most natural Hindi "no": it must answer the suck check */
+await run("bilkul nahi answers no", async () => {
+  const { ctx, page } = await open("/visit?type=newborn&lang=hi");
+  await tapMic(page);
+  await say(page, "सुनीता का बेबी 7 दिन का है वजन 2 किलो 700 ग्राम तापमान 36.8 साँस 48");
+  const onFeed = await until(page, () => window.__gb().asking === "feeding", null, 15000);
+  await until(page, () => window.__gb().mode === "answer" && window.__sr.current?.running && !window.speechSynthesis.speaking);
+  await say(page, "नहीं");
+  const onSuck = await until(page, () => /feeding_none_check/.test(String(window.__gb().asking || "")), null, 10000);
+  await until(page, () => window.__sr.current?.running && !window.speechSynthesis.speaking);
+  await say(page, "बिल्कुल नहीं");
+  const none = await until(page, () => window.__gb().record.feeding === "none", null, 8000);
+  const s = await gb(page);
+  ok("'बिल्कुल नहीं' to 'can the baby suck at all?' means not feeding (go now)", onFeed && onSuck && none && s.flags.includes("nb_not_feeding"), JSON.stringify({ onFeed, onSuck, feeding: s.record.feeding, flags: s.flags }));
+  await ctx.close();
+});
+
 await run("nahi cancels a voice save", async () => {
   const { ctx, page } = await open("/visit?type=newborn&lang=hi");
   await tapMic(page);

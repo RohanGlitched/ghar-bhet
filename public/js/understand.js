@@ -34,7 +34,7 @@ for (const [d, e] of Object.entries({
   "डिस्चार्ज": "discharge", "स्वेलिंग": "swelling", "हेडेक": "headache", "हेडेच": "headache", "यूरिन": "urine", "बर्निंग": "burning", "कन्वल्शन": "convulsion", "कन्वल्शंस": "convulsions",
   "सीज़र": "seizure", "जर्किंग": "jerking", "लिप्स": "lips", "स्किन": "skin", "क्राई": "cry", "क्राइंग": "crying", "स्लीपी": "sleepy", "लेथार्जिक": "lethargic", "फ्लॉपी": "floppy",
   "एक्टिव": "active", "इनएक्टिव": "inactive", "प्रॉपरली": "properly", "प्रोपरली": "properly", "वेल": "well", "गुड": "good", "फाइन": "fine", "ओके": "ok", "प्रेग्नेंट": "pregnant",
-  "स्टूल": "stool", "पस": "pus", "कॉर्ड": "cord", "डिस्ट्रेस": "distress",
+  "स्टूल": "stool", "पस": "pus", "हैवी": "heavy", "हेवी": "heavy", "कॉर्ड": "cord", "डिस्ट्रेस": "distress",
 })) DEV_EN[normalise(d)] = e;
 // a word list keeps both the Devanagari spelling and the English word it is read as
 const devEn = (w) => DEV_EN[w];
@@ -118,8 +118,24 @@ function sheWord(lo) {
   return v != null && v > 0 && v < 20 ? v * 100 : null; // "अठराशे" = 1800
 }
 
+// "two and a half kilo", "2 and a quarter kg", "1 and three quarters": English fractions after a whole number
+function andFraction(tok, n) {
+  if (!n || !Number.isInteger(n.value)) return n;
+  const t = (k) => tok[k]?.lo;
+  let j = n.i1;
+  if (t(j) !== "and" && t(j) !== "aur") return n;
+  j++;
+  if (t(j) === "a" || t(j) === "one" || t(j) === "ek") j++;
+  let f = null;
+  if (/^(half|aadha|aadhaa|adha)$/.test(t(j) || "")) f = 0.5;
+  else if (/^(quarter|pav|paav)$/.test(t(j) || "")) f = 0.25;
+  else if (t(j) === "three" && /^quarters?$/.test(t(j + 1) || "")) { f = 0.75; j++; }
+  if (f == null) return n;
+  return { value: n.value + f, i0: n.i0, i1: j + 1 };
+}
 /** Try to read a number starting at token i. Returns { value, i0, i1 } (i1 exclusive) or null. */
-export function readNumber(tok, i) {
+export function readNumber(tok, i) { return andFraction(tok, readNumber0(tok, i)); }
+function readNumber0(tok, i) {
   const start = i;
   let total = 0, cur = null, mod = 0, seen = false, decimals = null;
   const t = (k) => tok[k]?.lo;
@@ -220,7 +236,7 @@ const CORRECTION = KS(["sorry", "गलत", "galat", "माफ", "chuk", "च�
 
 const SYMPTOMS = {
   anc: {
-    bleeding: P(["passing clots", "clots", "thakke", "थक्के", "raktasrav", "raktsrav", "raktasrao", "raktsrao", "lal daag", "laal daag", "खून गया", "खून गई", "खून नहीं गया", "khoon gaya", "रक्त गेले", "रक्त गेलं", "bleeding", "bleed", "खून जा", "खून आ", "खून गिर", "ब्लीडिंग", "रक्तस्राव", "रक्त जा", "रक्त येत", "khoon ja", "khoon aa", "khoon gir", "spotting", "स्पॉटिंग", "रक्तस्त्राव"]),
+    bleeding: P(["passing clots", "clots", "thakke", "थक्के", "raktasrav", "raktsrav", "raktasrao", "raktsrao", "lal daag", "laal daag", "खून गया", "खून गई", "खून नहीं गया", "khoon gaya", "रक्त गेले", "रक्त गेलं", "bleeding", "bleed", "खून जा", "खून आ", "खून गिर", "ब्लीडिंग", "रक्तस्राव", "रक्त जा", "रक्त येत", "khoon ja", "khoon aa", "khoon gir", "spotting", "स्पॉटिंग", "रक्तस्त्राव", "khoon ke dhabbe", "khoon ke daag", "खून के धब्बे", "खून के दाग", "रक्ताचे डाग"]),
     leaking_fluid: P(["paani gir", "pani gir", "पानी गिर", "पाणी पडल", "pani padla", "paani toot", "pani toot", "पानी टूट", "पानी जा", "पानी निकल", "पानी आ रहा", "थैली फट", "पानी की थैली", "पाणी जा", "पाणी येत", "पाणी गेल", "पाण्याची पिशवी", "पिशवी फुट", "paani ja", "pani ja", "paani gel", "pani gel", "paani nikal", "pani nikal", "water leaking", "leaking", "waters broke", "water broke", "water bag", "bag burst", "thaili fat", "thaili phat", "thaili phut", "paani ki thaili", "pani ki thaili"]),
     convulsions: P(["akad gaye", "akad gayi", "akad jaata", "haath pair akad", "aankhen upar chadh", "aankh upar chadh", "aankhen palat", "आँखें ऊपर चढ़", "दाँत भींच", "dant bheench", "झटके", "झटका", "दौरा", "दौरे", "मिर्गी", "आकडी", "फिट", "jhatke", "jhatka", "daura", "daure", "fits", "fit", "convulsion", "convulsions", "seizure", "aakdi"]),
     severe_headache: P(["सिरदर्द", "सिर दर्द", "सर दर्द", "सिर में दर्द", "सर में दर्द", "डोकेदुखी", "डोकं दुख", "डोके दुख", "sirdard", "sir dard", "sar dard", "sar mein dard", "sir mein dard", "sir me dard", "sar me dard", "sir mein tez dard", "headache", "head ache", "dokedukhi"]),
@@ -234,7 +250,7 @@ const SYMPTOMS = {
     breathless: P(["breathing problem", "breathing difficulty", "difficulty in breathing", "साँस की तकलीफ", "साँस फूल", "सांस फूल", "साँस लेने में", "सांस लेने में", "दम लाग", "धाप लाग", "श्वास घ्यायला", "saans phool", "sans phool", "saans lene mein", "breathless", "breathlessness", "short of breath", "difficulty breathing", "dum lag"]),
     abdominal_pain: P(["पोटदुखी", "पेट में तेज़ दर्द", "पेट में तेज दर्द", "पेट में बहुत दर्द", "पेट दर्द", "पोटात दुख", "पोटदुखी", "पोटात खूप दुख", "pet mein dard", "pet me dard", "pet dard", "abdominal pain", "stomach pain", "tummy pain", "pain in abdomen", "pottat dukh"]),
     vomiting: P(["उल्टी", "उलटी", "ulti", "vomiting", "vomit", "omit", "उलट्या"]),
-    dizziness: P(["fainted", "faint", "fainting", "fainted twice", "behosh", "बेहोश", "बेशुद्ध", "beshuddh", "unconscious", "gir gayi", "gir padi", "गिर गई", "गिर पड़ी", "giddy", "feels giddy", "डोळ्यासमोर अंधारी", "डोळ्यांसमोर अंधार", "dolyasamor andhari", "चक्कर", "आँखों के आगे अंधेरा", "आंखों के आगे अंधेरा", "आँखों के सामने अंधेरा", "आंखों के सामने अंधेरा", "कमज़ोरी", "कमजोरी", "अशक्तपणा", "डोळ्यांसमोर अंधारी", "chakkar", "kamzori", "kamjori", "dizzy", "dizziness", "giddiness", "weakness", "aankh ke aage andhera", "aankhon ke aage andhera", "ankhon ke aage andhera", "aankh ke saamne andhera", "aankhon ke saamne andhera", "andhera chha", "andhera aa"]),
+    dizziness: P(["fainted", "faint", "fainting", "fainted twice", "gir gayi", "gir padi", "गिर गई", "गिर पड़ी", "giddy", "feels giddy", "डोळ्यासमोर अंधारी", "डोळ्यांसमोर अंधार", "dolyasamor andhari", "चक्कर", "आँखों के आगे अंधेरा", "आंखों के आगे अंधेरा", "आँखों के सामने अंधेरा", "आंखों के सामने अंधेरा", "कमज़ोरी", "कमजोरी", "अशक्तपणा", "डोळ्यांसमोर अंधारी", "chakkar", "kamzori", "kamjori", "dizzy", "dizziness", "giddiness", "weakness", "aankh ke aage andhera", "aankhon ke aage andhera", "ankhon ke aage andhera", "aankh ke saamne andhera", "aankhon ke saamne andhera", "andhera chha", "andhera aa"]),
     burning_urine: P(["laghvila jaljal", "laghvi la jaljal", "laghvi kartana jal", "peshab me jalan", "peshab karte jalan", "jalan peshab", "पेशाब में जलन", "पेशाब करते समय जलन", "लघवीला जळजळ", "लघवी करताना जळ", "peshab mein jalan", "burning urine", "burning urination", "burning while urinating"]),
     foul_discharge: P(["badbu wala", "badbu", "badbuwala", "badbudaar", "badbudar", "badboodar", "bad smelling", "smelly", "वास येणारा", "वास येणारा स्राव", "vas yenara", "vaas yenara", "foul smell", "बदबू", "बदबूदार", "दुर्गंध", "वास येत", "badboo", "foul", "smelly discharge", "bad smell"]),
   },
@@ -243,23 +259,23 @@ const SYMPTOMS = {
     convulsions: P(["झटके", "झटका", "दौरा", "दौरे", "आकडी", "फिट", "jhatke", "jhatka", "daura", "daure", "dore", "fits", "fit", "convulsion", "convulsions", "seizure", "aakdi",
       // a fit described in words: "akad jaata hai, aankhen upar chadh jaati hain"
       "akad", "akadta", "akadti", "akad jaata", "अकड़", "अकड", "aankhen upar", "aankh upar", "ankhen upar", "ankh upar", "aankhen palat", "aankh palat", "आँखें ऊपर", "आंखें ऊपर", "आँख ऊपर", "आँख पलट", "डोळे वर", "dole var", "eyes roll", "eyes rolling", "body stiff", "jerking"]),
-    chest_indrawing: P(["chest andar", "chest ander", "chhati aat", "chati aat", "chhati andar", "chhaati andar", "chhati dhans", "pasli andar", "छाती आत", "पसली चल", "पसलियां चल", "पसली धंस", "छाती अंदर", "छाती आत", "छाती आत ओढ", "pasli chal", "pasliyan chal", "pasli dhans", "chest indrawing", "chest in-drawing", "chest going in", "chest goes in", "chest pulling in", "chhati andar"]),
-    lethargy: P(["khup zopte", "khup zopto", "zopun rahte", "dheela pad", "dhila pad", "sleepy", "very sleepy", "drowsy", "sleeping a lot", "sleeps a lot", "sleeping all the time", "hard to wake", "difficult to wake", "unconscious", "behosh", "बेहोश", "बेशुद्ध", "bahut so raha", "bahut soti", "bahut sota", "सुस्त", "ढीला", "हिल नहीं रहा", "हिलता नहीं", "हलचल नहीं", "छूने पर ही", "शिथिल", "हालचाल करत नाही", "हलत नाही", "सुस्तावले", "sust", "dheela", "dhila", "lethargic", "limp", "floppy", "not moving", "moves only when", "only when touched", "hil nahi raha", "hilta nahi", "halchal karat nahi", "halchal nahi karat", "halchal nahi", "halat nahi", "hall nahi"]),
+    chest_indrawing: P(["chest andar", "chest ander", "chhati aat", "chati aat", "chhati andar", "chhaati andar", "chhati dhans", "pasli andar", "छाती आत", "पसली चल", "पसलियां चल", "पसली धंस", "छाती अंदर", "छाती आत", "छाती आत ओढ", "pasli chal", "pasliyan chal", "pasli dhans", "छाती धंस", "छाती अंदर धंस", "छाती आत जा", "chhaati dhans", "chati dhans", "chest indrawing", "chest in-drawing", "chest going in", "chest goes in", "chest pulling in", "chhati andar"]),
+    lethargy: P(["dheela pad", "dhila pad", "sleepy", "very sleepy", "drowsy", "hard to wake", "difficult to wake", "unconscious", "behosh", "बेहोश", "बेशुद्ध", "सुस्त", "ढीला", "हिल नहीं रहा", "हिलता नहीं", "हलचल नहीं", "छूने पर ही", "शिथिल", "हालचाल करत नाही", "हलत नाही", "सुस्तावले", "sust", "dheela", "dhila", "lethargic", "limp", "floppy", "not moving", "moves only when", "only when touched", "hil nahi raha", "hilta nahi", "halchal karat nahi", "halchal nahi karat", "halchal nahi", "halat nahi", "hall nahi"]),
     jaundice_palms_soles: P(["हात पाय पिवळे", "हातपाय पिवळे", "हात पिवळे", "पाय पिवळे", "तळपाय पिवळे", "हाताचे तळवे", "पायाचे तळवे", "हाथ पैर पीले", "हाथ-पैर पीले", "hath pay pivle", "haat paay pivle", "hat pay pivle", "haath pair peele", "hath pair peele", "talpay pivle", "हथेली पीली", "हथेलियां पीली", "तलवे पीले", "तलवे भी पीले", "पैर के तलवे", "तळवे पिवळे", "तळहात पिवळे", "hatheli peeli", "hatheliyan peeli", "talve peele", "palms yellow", "yellow palms", "soles yellow", "yellow soles", "palms and soles", "talve pivle"]),
     jaundice: P(["pivl", "pivale", "pivlepana", "पिवळेपणा", "पीलिया", "पीला", "पीली", "पीले", "कावीळ", "पिवळ", "peeliya", "piliya", "peela", "peeli", "jaundice", "yellow", "kavil", "pivla"]),
     blood_stool: P(["शौचात रक्त", "शीमध्ये रक्त", "शी मध्ये रक्त", "संडासमध्ये रक्त", "पॉटी में खून", "potty mein khoon", "मल में खून", "टट्टी में खून", "पॉटी में खून", "शौच में खून", "संडास में रक्त", "शी मध्ये रक्त", "mal mein khoon", "tatti mein khoon", "potty mein khoon", "blood in stool", "blood in potty", "bloody stool"]),
     cord_pus: P(["naabhi lal", "nabhi lal", "naabhi laal", "nabhi laal", "naabhi se pus", "nabhi se pus", "naabhi mein pus", "naabhi se mawad", "naal lal", "naal laal", "नाभि से पस", "नाभी लाल", "नाभी से मवाद", "नाभि से मवाद", "नाभि में मवाद", "नाभि से पानी", "नाभि लाल", "नाल से", "नाल में", "नाळेतून पू", "नाळ लाल", "नाळेला पू", "नाळेतून", "nabhi se mawad", "nabhi mein mawad", "naal se", "naal mein", "cord pus", "pus from cord", "cord red", "cord bleeding", "umbilical"]),
     skin_pustules: P(["daane", "dane", "pus wale daane", "phunsiyan", "funsiyan", "फुंसी", "फुंसियां", "दाने", "पुटकुळ्या", "फोड", "funsi", "phunsi", "pustules", "boils", "pus spots", "skin spots"]),
-    eye_discharge: P(["dolyatun pu", "dolyatun pani", "dolyat pu", "dolyatun ghaan", "aankh se pus", "aankh mein keechad", "aankh se paani", "ankh se pani", "aankh se pani", "आंख से पानी", "डोळ्यांतून पाणी", "डोळ्यातून", "आँख से कीचड़", "आंख से कीचड़", "आँख से पानी", "आंख से मवाद", "डोळ्यातून पाणी", "डोळ्यातून पू", "aankh se keechad", "eye discharge", "sticky eyes", "pus from eyes", "eyes swollen"]),
-    cold_to_touch: P(["ang thand", "thand", "cold", "ठंड", "थंड", "बदन ठंडा", "शरीर ठंडा", "ठंडा है", "ठंडा लग", "अंग थंड", "थंड लाग", "badan thanda", "thanda", "cold to touch", "feels cold", "body cold"]),
-    hot_to_touch: P(["गरम", "garam", "hot", "बदन गरम", "शरीर गरम", "बुखार", "अंग गरम", "ताप", "badan garam", "bukhar", "fever", "hot to touch", "feels hot", "taap", "garam"]),
+    eye_discharge: P(["dolyatun pu", "dolyatun pani", "dolyat pu", "dolyatun ghaan", "aankh se pus", "aankh mein keechad", "aankh se paani", "ankh se pani", "aankh se pani", "आंख से पानी", "डोळ्यांतून पाणी", "डोळ्यातून", "आँख से कीचड़", "आंख से कीचड़", "आँख से पानी", "आंख से मवाद", "आंख से पीप", "आंखों से पीप", "aankh se peep", "ankh se peep", "डोळ्यातून पाणी", "डोळ्यातून पू", "aankh se keechad", "eye discharge", "sticky eyes", "pus from eyes", "eyes swollen"]),
+    cold_to_touch: P(["ang thand", "thand", "cold", "ठंड", "थंड", "बदन ठंडा", "शरीर ठंडा", "ठंडा है", "ठंडा लग", "ठंडे", "ठंडा", "हाथ पैर ठंडे", "अंग थंड", "थंड लाग", "badan thanda", "thanda", "thande", "haath pair thande", "cold to touch", "feels cold", "body cold"]),
+    hot_to_touch: P(["गरम", "गर्म", "garam", "garm", "hot", "बदन गरम", "बदन गर्म", "शरीर गरम", "शरीर गर्म", "बुखार", "अंग गरम", "ताप", "badan garam", "bukhar", "fever", "hot to touch", "feels hot", "taap", "garam"]),
     weak_cry: P(["cry weak", "cry is weak", "rona weak", "रडणे कमी", "कमी रडत", "रडत नाही", "रोना कमज़ोर", "रोना कमजोर", "कम रो", "धीरे रो", "रडणे कमी", "कमी रडत", "rona kamzor", "weak cry", "cry is weak", "cries weakly"]),
     vomiting: P(["उल्टी", "उलटी", "ulti", "vomiting", "vomit", "उलट्या"]),
     diarrhoea: P(["patli potty", "patli tatti", "patli latrine", "पतली पॉटी", "loose stool", "loose stools", "watery stool", "julab", "julaab", "patle dast", "दस्त", "जुलाब", "पतली टट्टी", "जुलाब होत", "dast", "loose motion", "loose motions", "diarrhoea", "diarrhea"]),
     // SSBSK Table 3.3 "difficulty in breathing" (fast breathing and chest indrawing have their own codes)
     difficulty_breathing: P(["fast breathing", "breathing fast", "breathes fast", "rapid breathing", "breathing rapidly", "saans tez", "tez saans", "tez tez saans", "saans jaldi", "grunting", "grunts", "grunt", "ghurghur", "घुरघुर", "kharkhar", "nostrils flaring", "nose flaring", "saans lene takl", "saans lene taql", "saans lene dikk", "saans lene pare", "sans lene takl", "sans lene dikk", "sans lene pare", "saans takl", "saans dikk", "saans lene mein takleef", "saans lene me takleef", "saans lene mein dikkat", "saans lene me dikkat", "sans lene mein takleef", "sans lene me takleef", "saans lene mein pareshani", "saans mein takleef", "saans ki takleef", "साँस लेने में तकलीफ", "सांस लेने में तकलीफ", "साँस लेने में दिक्कत", "सांस लेने में दिक्कत", "साँस लेने में परेशानी", "साँस में तकलीफ", "सांस में तकलीफ", "साँस की तकलीफ", "श्वास घ्यायला त्रास", "श्वास घेताना त्रास", "श्वास घेण्यास त्रास", "श्वासाचा त्रास", "shwas ghyayla tras", "shvas ghyayla tras", "shwas ghetana tras", "difficulty breathing", "difficulty in breathing", "trouble breathing", "breathing difficulty", "breathing problem", "struggling to breathe", "hard to breathe"]),
     // SBA 2010 p.64: central cyanosis (blue tongue and lips)
-    cyanosis: P(["lips blue", "lips are blue", "blue lips", "lips turning blue", "tongue blue", "blue tongue", "neele honth", "honth neele", "neele hont", "होंठ नीले", "नीले होंठ", "ओठ निळे", "निळे ओठ", "neela pad", "neela pada", "neela ho", "नीला पड़", "नीला हो", "bluish", "cyanosis", "cyanosed"]),
+    cyanosis: P(["lips blue", "lips are blue", "blue lips", "lips turning blue", "tongue blue", "blue tongue", "neele honth", "honth neele", "neele hont", "होंठ नीले", "नीले होंठ", "ओठ निळे", "निळे ओठ", "neela pad", "neela pada", "neela ho", "नीला पड़", "नीला हो", "bluish", "cyanosis", "cyanosed", "turned blue", "turning blue", "turns blue", "gone blue", "went blue", "is blue", "looks blue", "body blue", "blue ho", "neela ho gaya", "नीला हो गया", "निळा पड", "निळी पड", "निळे पड", "निळं पड", "nila padla", "nila pad", "nilu pad"]),
     // HBNC 2014 sepsis checklist "distended abdomen"
     abdominal_distension: P(["pot phugl", "pot fugl", "pot phug", "पोट फुग", "pet phula", "pet phool", "pet fula", "pet ful", "pet phul", "pet tight", "पेट फूला", "पेट फूल", "पेट फुला", "पेट कड़ा", "पोट फुगल", "पोट फुगलं", "पोट फुगले", "pot fugla", "pot fuglay", "swollen belly", "belly swollen", "belly is swollen", "tummy swollen", "abdomen swollen", "distended"]),
   },
@@ -274,14 +290,17 @@ SYMPTOMS.pnc = {
   // both word orders: "bahut khoon ja raha", "khoon zyada ja raha", "रक्त जास्त जातंय"
   heavy_bleeding: P(["thakke", "khoon ke thakke", "थक्के", "खून के थक्के", "clots", "blood clots", "गुठळ्या", "गाठी पडत", "khup raktasrav", "jast raktasrav", "jaast raktasrav", "raktasrav khup", "raktasrav jast", "बहुत खून", "ज़्यादा खून", "ज्यादा खून", "खूब खून", "खूप रक्तस्राव", "जास्त रक्तस्राव", "खूप रक्त", "जास्त रक्त", "bahut khoon", "zyada khoon", "jyada khoon", "khoob khoon", "khub khoon",
     "खून ज़्यादा", "खून ज्यादा", "खून बहुत", "खून खूब", "रक्त जास्त", "रक्त खूप", "रक्तस्राव जास्त", "रक्तस्त्राव जास्त", "रक्तस्राव खूप", "khoon zyada", "khoon jyada", "khoon bahut", "khoon khoob", "khoon khub", "rakt jaast", "rakt khup", "raktasrav jaast",
-    "heavy bleeding", "excessive bleeding", "lot of bleeding", "too much bleeding", "bleeding a lot", "bleeding heavily", "bleeding is heavy"]),
+    "heavy bleeding", "excessive bleeding", "lot of bleeding", "too much bleeding", "bleeding a lot", "bleeding heavily", "bleeding is heavy",
+    // English "bleeding" with a Hindi or Marathi intensity word: "bahut bleeding", "bleeding zyada hai", "खूप ब्लीडिंग"
+    "bahut bleeding", "zyada bleeding", "jyada bleeding", "jaada bleeding", "khoob bleeding", "khup bleeding", "jast bleeding", "jaast bleeding", "more bleeding", "bleeding more", "bleeding bahut", "bleeding zyada", "bleeding jyada", "bleeding khup", "bleeding jast", "bleeding jaast",
+    "बहुत ब्लीडिंग", "ज़्यादा ब्लीडिंग", "ज्यादा ब्लीडिंग", "खूब ब्लीडिंग", "खूप ब्लीडिंग", "जास्त ब्लीडिंग", "ब्लीडिंग बहुत", "ब्लीडिंग ज़्यादा", "ब्लीडिंग ज्यादा", "ब्लीडिंग खूप", "ब्लीडिंग जास्त", "हैवी ब्लीडिंग"]),
   severe_headache: SYMPTOMS.anc.severe_headache,
   high_fever: SYMPTOMS.anc.high_fever,
   epigastric_pain: P(EPIGASTRIC_WORDS),
   jaundice: P(["पीलिया", "कावीळ", "आँखें पीली", "आंखें पीली", "आँख पीली", "डोळे पिवळे", "त्वचा पिवळी", "peeliya", "piliya", "pilia", "jaundice", "kavil", "kaavil", "aankhein peeli", "ankhen peeli", "aankh peeli", "dole pivle", "yellow eyes", "eyes yellow", "eyes are yellow", "skin yellow", "skin is yellow"]),
   incontinence: P(["पेशाब अपने आप", "पेशाब अपने-आप", "पेशाब निकल जा", "मल अपने आप", "लघवी आपोआप", "शौच आपोआप", "peshab apne aap", "peshab apne-aap", "laghvi aapoaap", "laghvi apoaap", "laghvi aapoap", "urine leaks", "leaking urine", "urine leaking", "incontinence", "wets herself", "passes urine without", "cannot hold urine", "can't hold urine", "cannot hold her urine", "cannot control urine"]),
   // thoughts of harming herself or the baby (SSBSK Form 4 distress; Tele-MANAS 14416)
-  self_harm: P(["end her life", "end my life", "end her own life", "take her life", "take her own life", "wants to die", "want to die", "wish to die", "kill myself", "khud ko khatam", "khud ko maar", "khud ko mar", "apne aap ko khatam", "apne aap ko maar", "khudkushi", "khudkhushi", "khud khushi", "aatmahatya", "aatmhatya", "aatmahatye", "atmahatye", "आत्महत्य", "marne ki baat", "marne ki baatein", "marne ka", "mar jaun", "mar jaaun", "mar jaungi", "mar jaaungi", "mar jau", "jaan de", "jaan dene", "jaan degi", "jaan deni", "फाशी", "fashi", "faashi", "जीव देण", "जीव दे", "jeev den", "jeev de", "khud ko nuksan", "khud ko nukasan", "apne aap ko nuksan", "apne ko nuksan", "marna chahti", "mar jaana chahti", "mar jana chahti", "jaan dena chahti", "jeev dyaycha", "jeev dyayacha", "जीव द्यायचा", "मरना चाहती", "मर जाना चाहती", "जान देना चाहती", "खुद को नुकसान", "baby ko nuksan", "bachche ko nuksan", "बच्चे को नुकसान", "बाळाला इजा", "suicide", "suicidal", "self harm", "self-harm", "संपवून टाक", "sampavun tak", "sab khatam kar", "sab khatm kar", "सब खत्म कर", "सब ख़त्म कर", "jeev sampav", "जीव संपव", "kill herself", "hurt herself", "harm herself", "hurt the baby", "harm the baby", "aatmhatya", "atmahatya", "आत्महत्या"]),
+  self_harm: P(["end her life", "end my life", "end her own life", "take her life", "take her own life", "wants to die", "want to die", "wish to die", "kill myself", "khud ko khatam", "khud ko maar", "khud ko mar", "apne aap ko khatam", "apne aap ko maar", "khudkushi", "khudkhushi", "khud khushi", "aatmahatya", "aatmhatya", "aatmahatye", "atmahatye", "आत्महत्य", "marne ki baat", "marne ki baatein", "marne ka", "mar jaun", "mar jaaun", "mar jaungi", "mar jaaungi", "mar jau", "jaan de", "jaan dene", "jaan degi", "jaan deni", "फाशी", "fashi", "faashi", "जीव देण", "जीव दे", "jeev den", "jeev de", "khud ko nuksan", "khud ko nukasan", "apne aap ko nuksan", "apne ko nuksan", "marna chahti", "mar jaana chahti", "mar jana chahti", "jaan dena chahti", "jeev dyaycha", "jeev dyayacha", "जीव द्यायचा", "मरना चाहती", "मर जाना चाहती", "जान देना चाहती", "खुद को नुकसान", "baby ko nuksan", "bachche ko nuksan", "बच्चे को नुकसान", "बाळाला इजा", "suicide", "suicidal", "self harm", "self-harm", "संपवून टाक", "sampavun tak", "sab khatam kar", "sab khatm kar", "सब खत्म कर", "सब ख़त्म कर", "jeev sampav", "जीव संपव", "खुद को खत्म", "खुद को ख़त्म", "खुद को मार", "अपने आप को खत्म", "अपने आप को ख़त्म", "अपने आप को मार", "khud ko khatm", "khud ko khtam", "apne aap ko khatm", "apne ko khatam", "स्वतःला संपव", "स्वतः ला संपव", "स्वतःचा जीव", "swatahla sampav", "svatahla sampav", "swatah la sampav", "जीव द्या", "jeev dya", "jeev dyava", "jiv dya", "जान दे", "जान देने", "kill herself", "hurt herself", "harm herself", "hurt the baby", "harm the baby", "aatmhatya", "atmahatya", "आत्महत्या"]),
   // stitches: "tanke mein pus"
   wound_infection: P(["tanke mein pus", "tanke me pus", "taanke mein pus", "tanke pak", "taanke pak", "tanko mein pus", "टांके में मवाद", "टाँके में मवाद", "टांके पक", "टाक्यांना पू", "टाके पिकले", "stitches pus", "pus from stitches", "stitch infection", "wound infection", "wound pus"]),
   // calf pain or swelling (SSBSK Form 4 oedema of legs; a clot needs a doctor)
@@ -302,7 +321,11 @@ SYMPTOMS.pnc = {
   dizziness: SYMPTOMS.anc.dizziness,
 };
 SYMPTOMS.anc.self_harm = SYMPTOMS.pnc.self_harm;
+// unconsciousness in the mother ("Fits or unconsciousness"); a faint alone stays dizziness
+SYMPTOMS.anc.unconscious = SYMPTOMS.pnc.unconscious = P(["behosh", "बेहोश", "बेशुद्ध", "beshuddh", "beshudh", "unconscious", "unconsciousness", "passed out", "hosh kho", "होश खो", "शुद्ध हरप", "shuddh harap"]);
 
+// "not waking up", "hosh nahi", "शुद्ध नाही": the negation is the sign (the mother is unconscious)
+const UNCONSCIOUS_NEG = P(["not waking up", "not waking", "is not waking", "does not wake", "doesnt wake", "not responding", "not conscious", "not responsive", "unresponsive", "hosh nahi", "hosh nahin", "hosh mein nahi", "hosh me nahi", "होश नहीं", "होश में नहीं", "होश नही", "uth nahi rahi", "uth nahin rahi", "utth nahi rahi", "jaag nahi rahi", "उठ नहीं रही", "जाग नहीं रही", "shuddh nahi", "shudh nahi", "shuddhivar nahi", "शुद्ध नाही", "शुद्धीवर नाही", "शुद्धीवर येत नाही", "उठत नाही", "uthat nahi"]);
 // Phrases whose meaning is fixed: [code, phrases, value]
 const ABSENT = {
   newborn: [
@@ -329,6 +352,7 @@ const ABSENT = {
     ["eye_discharge", P(["डोळे स्वच्छ", "आँखें साफ़", "आँखें साफ", "आंखें साफ", "eyes clean", "eyes are clean"]), false],
   ],
   anc: [
+    ["unconscious", UNCONSCIOUS_NEG, true],
     ["blurred_vision", P(["saaf dikhta", "saaf dikh", "साफ़ दिखता", "साफ दिखता", "clear vision", "vision is clear", "vision clear", "स्पष्ट दिसत", "नीट दिसत"]), false],
     ["breathless", P(["saans theek", "saans normal", "sans theek", "साँस ठीक", "सांस ठीक", "breathing normal", "breathing is normal", "breathing fine", "श्वास नीट"]), false],
   ],
@@ -342,6 +366,7 @@ const ABSENT = {
     // the negation word is part of the sign: "she cannot hold her urine"
     ["abnormal_speech", P(["bol nahi pa rahi", "bol nahin pa rahi", "बोल नहीं पा रही", "बोलता येत नाही", "bolta yet nahi"]), true],
     ["low_mood", P(["no interest", "lost interest", "koi dilchaspi nahi", "dil nahi lagta", "man nahi lagta", "मन नहीं लगता"]), true],
+    ["unconscious", UNCONSCIOUS_NEG, true],
     ["self_harm", P(["jagaycha nahi", "जगायचं नाही", "jeena nahi chahti", "jina nahi chahti", "जीना नहीं चाहती", "jagaycha nahi", "जगायचं नाही"]), true],
     ["incontinence", P(["पेशाब रुकता नहीं", "पेशाब रुक नहीं", "पेशाब पर कंट्रोल नहीं", "लघवी थांबत नाही", "लघवी आवरत नाही", "लघवीवर ताबा नाही", "peshab rukta nahi", "peshab ruk nahi", "laghvi thambat nahi", "laghvi aavrat nahi", "can not hold urine", "cannot hold her urine", "no control over urine", "peshab rok nahi", "peshab rok nahin", "peshab rok na", "laghvi thambavta yet nahi", "laghvi thambavta", "लघवी थांबवता येत नाही", "thambavta yet nahi", "पेशाब रोक नहीं", "पेशाब रोक न", "latrine rok nahi", "potty rok nahi", "लघवी रोखता येत नाही", "laghvi rokhta yet nahi"]), true],
   ],
@@ -517,6 +542,8 @@ function negated(tok, hit, keep) {
   const [a, b] = clauseOf(tok, hit.i0);
   for (let k = hit.i1; k <= Math.min(b, hit.i1 + 4); k++) {
     if (/^(denies|denied|deny|denying|without)$/.test(tok[k].lo)) break; // "denies" negates what follows it
+    // "pallor present hb not done", "jaundice hai weight nahi liya": present / hai / aahe closes the sign; a later "not" is another item's
+    if (/^(present|yes|positive|seen|hai|है|hain|हैं|aahe|आहे|aahet|आहेत|ahe)$/.test(tok[k].lo) && tok[k + 1] && !NEG.has(tok[k + 1].lo) && !BREAK.has(tok[k + 1].t) && !/^(kya|क्या|ka|का|ki|ya|या|to|तो|na|ना|kay|काय)$/.test(tok[k + 1].lo)) break;
     if (tok[k].lo === "no" && tok[k + 1] && !BREAK.has(tok[k + 1].t) && !NEG.has(tok[k + 1].lo) && k >= hit.i1) break; // English "no X" starts the next item
     if (k > hit.i1 + 1 && SIGN_START.has(tok[k].lo) && !/^(ya|or|nor|na|aur|और|या|kinva|किंवा|ani|आणि|,)$/.test(tok[k - 1].lo)) break;
     if (NEG.has(tok[k].lo) && /^(taking|feeding|sucking|drinking|breathing|moving|passing|eating|sleeping|waking|crying)$/.test(tok[k + 1]?.lo || "")) continue; // "not taking the breast" is about feeding
@@ -529,6 +556,8 @@ function negated(tok, hit, keep) {
   }
   // up to three words before the sign; "h/o", "c/o", "history of", "complaints of" do not count as words
   for (let k = hit.i0 - 1, n = 0; k >= a && n < 3; k--) {
+    // English "no"/"not" negates only the next word or phrase: "baby not crying cold" is cold, not "not cold"
+    if (/^(no|not)$/.test(tok[k].lo) && tok.slice(k + 1, hit.i0).some((x) => /[a-z]{3,}ing$/.test(x.lo) || (SIGN_START.has(x.lo) && !FILLER.has(x.lo)))) { n++; continue; }
     if ((NEG_BEFORE.has(tok[k].lo) || tok[k].lo === "no" || tok[k].lo === "not") && !keep?.has(k)) return true;
     if (!/^(h|o|\/|of|history|complaints?|any|c|the|a)$/.test(tok[k].lo)) n++;
   }
@@ -536,7 +565,7 @@ function negated(tok, hit, keep) {
   if (b - a + 1 <= 3 && b + 2 < tok.length && JOIN.has(tok[b + 1]?.lo)) {
     const [a2, b2] = clauseOf(tok, b + 2);
     const tail = tok.slice(a2, b2 + 1).map((x) => x.lo);
-    if (tail.length <= 5 && tail.some((w) => NEG.has(w))) return true;
+    if (tail.length <= 5 && tail.some((w, q) => NEG.has(w) && !keep?.has(a2 + q))) return true;
   }
   // "she denies bleeding", "no complaints of headache or blurring of vision": the whole list is negated
   for (let k = hit.i0 - 1, n = 0; k >= 0 && n < 14; k--, n++) {
@@ -639,7 +668,7 @@ export function romanize(s) {
   return out.join("");
 }
 
-const NOT_NAMES = KS(["saasu", "saas", "sasur", "nani", "naani", "dadi", "daadi", "behen", "bahen", "pati", "सासू", "ससुर", "नानी", "दादी", "बहन", "feels", "looks", "seems", "sorry", "that", "this", "karanya", "करण्या", "atmahatye", "aatmahatye", "आत्महत्येचे", "आत्महत्या", "khudkushi", "pulse", "nadi", "sole", "soles", "palm", "palms", "hands", "feet", "eyes", "lips", "nails", "दुखते", "दुखतंय", "दुखतं", "dukhte", "dukhtay", "registration", "called", "from", "home", "says", "said", "told", "reports", "asks", "mahila", "वर्षे", "वर्ष", "varshe", "varsh", "झाग", "jhag", "td", "tt", "rh", "hiv", "vdrl", "gdm", "lscs", "pph", "aph", "sugar", "धुंधला", "धुंध", "dhundhla", "dhundla", "हाताला", "हाता", "हात", "हाथ", "haat", "haath", "hath", "पायाला", "पाया", "डोक्याला", "पोटाला", "pindli", "tanke", "taanke", "daure", "akad", "navel", "umbilicus", "ulta", "judwa", "in", "law", "of", "on", "at", "to", "for", "with", "आहेत", "आहे", "आहेस", "नाहीत", "होऊन", "झाले", "झाली", "झाला", "होते", "होती", "होता", "आता", "आणि", "पण", "तर", "मग", "काय", "ahet", "aahet", "aahe", "ahe", "hoon", "houn", "zale", "jhale", "hote", "hoti", "hota", "ata", "aata", "ani", "aani", "kay", "takleef", "taklif", "dikkat", "pareshani", "tras", "judwa", "jule", "twins", "operation", "umar", "umra", "age", "saal", "varsh", "ghante", "taas", "kal", "kaal", "pichli", "pehle", "janam", "baar", "lekin", "magar", "saas", "sasur", "pati", "devar", "jethani", "nanad", "padosan", "sasu", "navra", "सासू", "सासरे", "देवर", "ननद", "जेठानी", "पड़ोसन", "घंटे", "तास", "उम्र", "वय", "साल", "वर्ष", "जुड़वा", "जुळी", "ऑपरेशन", "पिछली", "मागच्या", "जन्म", "तकलीफ", "त्रास", "दिक्कत", "paani", "pani", "thaili", "chest", "stan", "stanpan", "naabhi", "laghvi", "peshab", "taapmaan", "tapmaan", "thanda", "garam", "doodh", "dudh", "wajan", "vajan", "wazan", "pasli", "saans", "sans", "shwas", "bukhar", "taap", "tapman", "temperature", "naal", "nabhi", "aaj", "kal", "abhi", "bacha", "baccha", "bachha", "bilkul", "thoda", "bahut", "khoon", "sar", "sir", "pet", "pair", "chehra", "albumin", "hemoglobin", "breathing", "weight", "cord", "eyes", "aankh", "umm", "um", "uh", "hmm", "haan", "han", "achha", "accha", "okay", "ok", "arre", "अं", "हम्म", "है", "हैं", "था", "थी", "थे", "हुए", "हुई", "हुआ", "आहे", "होते", "झाले", "आली", "आला", "hai", "hain", "tha", "thi", "hue", "hua", "ahe", "aahe", "ला", "ने", "को", "से", "में", "पर", "plus", "प्लस", "plas", "बाद", "baad", "uska", "uski", "unka", "उसका", "उसकी", "इनका", "तिला", "त्याला", "heavy", "water", "seventh", "sixth", "eighth", "ninth", "fifth", "hemoglobin", "baaki", "बाकी", "sab", "सब", "सब नॉर्मल", "normal", "नॉर्मल", "बच्चा", "बच्चे", "बच्ची", "बच्चों", "बेटा", "बेटी", "बेटे", "बाळ", "बाळा", "बाळाचं", "बाळाचे", "बाळाची", "बाळाचा", "बाळाला", "बेबी", "मुलगा", "मुलगी", "आँखों", "आंखों", "पानी", "वजन", "वज़न", "तापमान", "टेम्परेचर", "माँ", "मां", "आई", "सास", "पति", "नवरा", "नाभि", "नाळ", "नाल", "बदन", "शरीर", "दूध", "पेट", "सिर", "पैर", "पैरों", "हाथ", "चेहरे", "हीमोग्लोबिन", "बीपी", "साँस", "सांस", "श्वास", "पॉटी", "मल", "शौच", "उल्टी", "दीदी", "ताई", "हो", "हाँ", "हां", "अरे", "अच्छा", "डिलीवरी", "प्रसूती", "भाभी", "बहू", "सून", "बहन", "दवाई", "गोली", "मैडम", "baby", "bachcha", "bachche", "bacche", "beta", "beti", "bal", "bala", "balacha", "balachi", "mother", "mummy", "maa", "aai", "bebi", "ho", "arre", "are", "okay", "so", "delivery", "pregnancy", "pregnant", "temperature", "weight", "fever", "bleeding", "yesterday", "tomorrow", "morning", "evening", "breathing", "feeding", "child", "kid", "girl", "boy", "beta", "beti", "bhabhi", "aunty", "anc", "pnc", "visit", "checkup", "check", "please", "note", "write", "record", "first", "second", "third", "day", "week", "month", "blood", "urine", "albumin", "iron", "hemoglobin", "haemoglobin", "swelling", "headache", "pain", "jaundice", "cord", "skin", "eyes", "she's", "it's", "there", "they", "we", "i", "my", "our", "your", "his", "doctor", "anm", "asha", "nurse", "village", "baby", "bachcha", "bachha", "aaj", "today", "didi", "ji", "haan", "han", "ha", "accha", "achha", "matlab", "the", "she", "her", "mother", "mummy", "maa", "bp", "hb", "and", "aur", "visit", "pregnant", "patient", "woman", "lady", "bai", "tai", "ka", "ki", "ke", "ko", "is", "has", "ok", "okay", "sir", "madam", "hello", "namaste", "now", "baby's", "new", "this", "here", "so", "yes", "no", "दीदी", "आज", "हाँ", "हां", "अच्छा", "मतलब", "जी", "ताई", "बाई", "ये", "यह", "इनका", "इसका", "हे", "ही", "आता", "मग", "तर", "बाळ", "बच्चा", "बच्चे", "माँ", "मां", "आई", "नमस्ते", "नमस्कार", "मैडम", "ठीक", "तो", "ओके", "हा", "नंतर", "पेशंट", "गर्भवती", "गरोदर", "महिला"]);
+const NOT_NAMES = KS(["fine", "good", "tired", "had", "sick", "better", "worse", "danger", "dangerous", "signs", "sign", "symptoms", "symptom", "lakshan", "khatre", "khatra", "unconscious", "fainted", "हैवी", "त्वचा", "tvacha", "twacha", "मदर", "मम्मी", "भाई", "bhai", "भैया", "bhaiya", "भाऊ", "bhau", "खुद", "ख़ुद", "khud", "स्वतः", "स्वतःला", "swatah", "svatah", "देवरानी", "devrani", "जेठानी", "दीर", "bahan", "बेटे", "bete", "मोठा", "मोठी", "बड़ा", "बड़े", "बड़ी", "bada", "bade", "badi", "chhota", "chhoti", "छोटा", "छोटी", "saasu", "saas", "sasur", "nani", "naani", "dadi", "daadi", "behen", "bahen", "pati", "सासू", "ससुर", "नानी", "दादी", "बहन", "feels", "looks", "seems", "sorry", "that", "this", "karanya", "करण्या", "atmahatye", "aatmahatye", "आत्महत्येचे", "आत्महत्या", "khudkushi", "pulse", "nadi", "sole", "soles", "palm", "palms", "hands", "feet", "eyes", "lips", "nails", "दुखते", "दुखतंय", "दुखतं", "dukhte", "dukhtay", "registration", "called", "from", "home", "says", "said", "told", "reports", "asks", "mahila", "वर्षे", "वर्ष", "varshe", "varsh", "झाग", "jhag", "td", "tt", "rh", "hiv", "vdrl", "gdm", "lscs", "pph", "aph", "sugar", "धुंधला", "धुंध", "dhundhla", "dhundla", "हाताला", "हाता", "हात", "हाथ", "haat", "haath", "hath", "पायाला", "पाया", "डोक्याला", "पोटाला", "pindli", "tanke", "taanke", "daure", "akad", "navel", "umbilicus", "ulta", "judwa", "in", "law", "of", "on", "at", "to", "for", "with", "आहेत", "आहे", "आहेस", "नाहीत", "होऊन", "झाले", "झाली", "झाला", "होते", "होती", "होता", "आता", "आणि", "पण", "तर", "मग", "काय", "ahet", "aahet", "aahe", "ahe", "hoon", "houn", "zale", "jhale", "hote", "hoti", "hota", "ata", "aata", "ani", "aani", "kay", "takleef", "taklif", "dikkat", "pareshani", "tras", "judwa", "jule", "twins", "operation", "umar", "umra", "age", "saal", "varsh", "ghante", "taas", "kal", "kaal", "pichli", "pehle", "janam", "baar", "lekin", "magar", "saas", "sasur", "pati", "devar", "jethani", "nanad", "padosan", "sasu", "navra", "सासू", "सासरे", "देवर", "ननद", "जेठानी", "पड़ोसन", "घंटे", "तास", "उम्र", "वय", "साल", "वर्ष", "जुड़वा", "जुळी", "ऑपरेशन", "पिछली", "मागच्या", "जन्म", "तकलीफ", "त्रास", "दिक्कत", "paani", "pani", "thaili", "chest", "stan", "stanpan", "naabhi", "laghvi", "peshab", "taapmaan", "tapmaan", "thanda", "garam", "doodh", "dudh", "wajan", "vajan", "wazan", "pasli", "saans", "sans", "shwas", "bukhar", "taap", "tapman", "temperature", "naal", "nabhi", "aaj", "kal", "abhi", "bacha", "baccha", "bachha", "bilkul", "thoda", "bahut", "khoon", "sar", "sir", "pet", "pair", "chehra", "albumin", "hemoglobin", "breathing", "weight", "cord", "eyes", "aankh", "umm", "um", "uh", "hmm", "haan", "han", "achha", "accha", "okay", "ok", "arre", "अं", "हम्म", "है", "हैं", "था", "थी", "थे", "हुए", "हुई", "हुआ", "आहे", "होते", "झाले", "आली", "आला", "hai", "hain", "tha", "thi", "hue", "hua", "ahe", "aahe", "ला", "ने", "को", "से", "में", "पर", "plus", "प्लस", "plas", "बाद", "baad", "uska", "uski", "unka", "उसका", "उसकी", "इनका", "तिला", "त्याला", "heavy", "water", "seventh", "sixth", "eighth", "ninth", "fifth", "hemoglobin", "baaki", "बाकी", "sab", "सब", "सब नॉर्मल", "normal", "नॉर्मल", "बच्चा", "बच्चे", "बच्ची", "बच्चों", "बेटा", "बेटी", "बेटे", "बाळ", "बाळा", "बाळाचं", "बाळाचे", "बाळाची", "बाळाचा", "बाळाला", "बेबी", "मुलगा", "मुलगी", "आँखों", "आंखों", "पानी", "वजन", "वज़न", "तापमान", "टेम्परेचर", "माँ", "मां", "आई", "सास", "पति", "नवरा", "नाभि", "नाळ", "नाल", "बदन", "शरीर", "दूध", "पेट", "सिर", "पैर", "पैरों", "हाथ", "चेहरे", "हीमोग्लोबिन", "बीपी", "साँस", "सांस", "श्वास", "पॉटी", "मल", "शौच", "उल्टी", "दीदी", "ताई", "हो", "हाँ", "हां", "अरे", "अच्छा", "डिलीवरी", "प्रसूती", "भाभी", "बहू", "सून", "बहन", "दवाई", "गोली", "मैडम", "baby", "bachcha", "bachche", "bacche", "beta", "beti", "bal", "bala", "balacha", "balachi", "mother", "mummy", "maa", "aai", "bebi", "ho", "arre", "are", "okay", "so", "delivery", "pregnancy", "pregnant", "temperature", "weight", "fever", "bleeding", "yesterday", "tomorrow", "morning", "evening", "breathing", "feeding", "child", "kid", "girl", "boy", "beta", "beti", "bhabhi", "aunty", "anc", "pnc", "visit", "checkup", "check", "please", "note", "write", "record", "first", "second", "third", "day", "week", "month", "blood", "urine", "albumin", "iron", "hemoglobin", "haemoglobin", "swelling", "headache", "pain", "jaundice", "cord", "skin", "eyes", "she's", "it's", "there", "they", "we", "i", "my", "our", "your", "his", "doctor", "anm", "asha", "nurse", "village", "baby", "bachcha", "bachha", "aaj", "today", "didi", "ji", "haan", "han", "ha", "accha", "achha", "matlab", "the", "she", "her", "mother", "mummy", "maa", "bp", "hb", "and", "aur", "visit", "pregnant", "patient", "woman", "lady", "bai", "tai", "ka", "ki", "ke", "ko", "is", "has", "ok", "okay", "sir", "madam", "hello", "namaste", "now", "baby's", "new", "this", "here", "so", "yes", "no", "दीदी", "आज", "हाँ", "हां", "अच्छा", "मतलब", "जी", "ताई", "बाई", "ये", "यह", "इनका", "इसका", "हे", "ही", "आता", "मग", "तर", "बाळ", "बच्चा", "बच्चे", "माँ", "मां", "आई", "नमस्ते", "नमस्कार", "मैडम", "ठीक", "तो", "ओके", "हा", "नंतर", "पेशंट", "गर्भवती", "गरोदर", "महिला"]);
 const POSS = KS(["wala", "wali", "vala", "vali", "वाला", "वाली", "वाले", "ka", "ki", "ke", "ko", "chi", "che", "cha", "chya", "chi", "का", "की", "के", "को", "ची", "चे", "चा", "च्या", "चं", "s", "ji", "जी", "tai", "ताई", "bai", "बाई", "बेन", "devi", "देवी", "ला", "ला.", "ना", "ने", "ne"]);
 const BABY_WORDS = KS(["लड़का", "लड़की", "लडका", "लडकी", "ladka", "ladki", "larka", "larki", "baccha", "baby", "bachcha", "bachha", "bacha", "bachche", "bacche", "बच्चा", "बच्चे", "बच्ची", "बेटा", "बेटी", "बेटे", "बाळ", "बाळाचं", "बेबी", "beta", "beti", "bal", "balacha", "मुलगा", "मुलगी", "son", "daughter", "newborn"]);
 const NAME_CUE = KS(["naam", "nam", "नाम", "नाव", "naav", "naw", "name", "named", "called", "mrs", "smt", "श्रीमती", "mother"]);
@@ -721,6 +750,8 @@ function findName(tok) {
     const w = tok[i].t;
     if (/^[A-Z][a-z]{2,}$/.test(w) && okName(w) && !(K(w) in ROMAN) && !(K(w) in EN_TENS)) { cands.push({ i, score: 1 }); break; }
   }
+  // "Danger signs not checked": a word before "sign(s)" / "lakshan" is never a name
+  for (let q = cands.length - 1; q >= 0; q--) if (/^(signs?|symptoms?|lakshan|लक्षण|लक्षणं|लक्षणे)$/.test(tok[cands[q].i + 1]?.lo || "")) cands.splice(q, 1);
   if (!cands.length) return null;
   cands.sort((a, b) => b.score - a.score || a.i - b.i);
   const c = cands[0];
@@ -772,6 +803,7 @@ export function understand(text, hint) {
   let nameScore = 0;
   const ev = {};
   const doubts = [];
+  const newAfterPast = {}; // "pehle 150/100 tha ... bp 120 by 80": a plain reading after an earlier one is today's
   const past = {}; // fields whose chosen value was said for the past (merge() keeps an earlier present value)
   const set = (k, v, sp) => { rec[k] = v; ev[k] = sp; };
   const doubt = (field, heard, say) => { if (!doubts.some((d) => d.field === field && d.code === say.code)) doubts.push({ field, heard: heard == null ? null : String(heard), ...say }); };
@@ -805,13 +837,13 @@ export function understand(text, hint) {
   // Whose words are these? The person said right before ko/ki/-ला/has is the subject of the clause.
   // A newborn visit drops the mother's and relatives' complaints; a pregnancy or after-birth visit
   // drops the baby's and relatives' ("bachche ko bukhar hai", "uski behen ko jhatke").
-  const RELATIVE = /^(saas|sas|sasu|sasur|pati|navra|navryala|devar|jeth|jethani|nanad|padosan|dadi|daadi|nani|naani|aaji|behen|bahen|behan|bahan|sister|brother|bhai|papa|father|सास|सासू|सासूला|सासूबाई|सासूबाईंना|ससुर|सासरे|सासऱ्यांना|पति|नवरा|नवऱ्याला|देवर|जेठ|जेठानी|ननद|पड़ोसन|पडोसन|शेजारी|शेजारणीला|दादी|नानी|आजी|आजीला|बहन|बहीण|बहिणीला|भाई|भाऊ|पापा|husband|neighbour|neighbor|padosi|padosan|padoshi|padosin|padoson|padosiyon|padosiyo|padosi.|pados|पड़ोसी|पड़ोसन|पड़ोसिन|पड़ोसियों|पड़ोस|पडोसी|पडोसन|पडोसिन|shejari|shejarin|shejarchya|shejarcha|shejarchi|शेजारी|शेजारच्या|शेजारचा|शेजारची|शेजारचे|शेजारीण|neighbours|neighbors)$/;
-  const MOTHERW = /^(maa|mummy|mother|mom|aai|aaila|aaichya|aaiche|aaichi|माँ|मां|मम्मी|आई|आईला|आईच्या|आईचे|आईची|आईचं)$/;
-  const BABYP = /^(baby|babies|bachhe|bachha|bachhi|bache|bachcha|bachche|bachchi|bacche|bacha|beta|beti|बच्चा|बच्चे|बच्ची|बेबी|बेटा|बेटी|बाळ|बाळाला|बाळाचा|बाळाचं|बाळाचे|बाळाची|बाळाच्या|balala|balacha|balache|bal|bebi|infant|newborn)$/;
+  const RELATIVE = /^(devrani|devraani|dewrani|देवरानी|दीर|दिराला|bhau|भाऊ|भावाला|bhaiya|भैया|sister|bhai|भाई|बहन|bahan|saas|sas|sasu|sasur|pati|navra|navryala|devar|jeth|jethani|nanad|padosan|dadi|daadi|nani|naani|aaji|behen|bahen|behan|bahan|sister|brother|bhai|papa|father|सास|सासू|सासूला|सासूबाई|सासूबाईंना|ससुर|सासरे|सासऱ्यांना|पति|नवरा|नवऱ्याला|देवर|जेठ|जेठानी|ननद|पड़ोसन|पडोसन|शेजारी|शेजारणीला|दादी|नानी|आजी|आजीला|बहन|बहीण|बहिणीला|भाई|भाऊ|पापा|husband|neighbour|neighbor|padosi|padosan|padoshi|padosin|padoson|padosiyon|padosiyo|padosi.|pados|पड़ोसी|पड़ोसन|पड़ोसिन|पड़ोसियों|पड़ोस|पडोसी|पडोसन|पडोसिन|shejari|shejarin|shejarchya|shejarcha|shejarchi|शेजारी|शेजारच्या|शेजारचा|शेजारची|शेजारचे|शेजारीण|neighbours|neighbors)$/;
+  const MOTHERW = /^(मदर|madar|maa|mummy|mother|mom|aai|aaila|aaichya|aaiche|aaichi|माँ|मां|मम्मी|आई|आईला|आईच्या|आईचे|आईची|आईचं)$/;
+  const BABYP = /^(bete|बेटे|मुलगा|मुलाला|mulga|mulala|baby|babies|bachhe|bachha|bachhi|bache|bachcha|bachche|bachchi|bacche|bacha|beta|beti|बच्चा|बच्चे|बच्ची|बेबी|बेटा|बेटी|बाळ|बाळाला|बाळाचा|बाळाचं|बाळाचे|बाळाची|बाळाच्या|balala|balacha|balache|bal|bebi|infant|newborn)$/;
   const EXP_W = new Set(["ko", "को", "la", "ला", "ना", "has", "had", "is", "ne"]);
   const POSS_W = new Set(["ka", "ki", "ke", "का", "की", "के", "chi", "ची", "चा", "चे", "cha", "che", "'s", "s"]);
   const isOtherPerson = (lo) => RELATIVE.test(lo) || (type === "newborn" && MOTHERW.test(lo)) || (type !== "newborn" && BABYP.test(lo));
-  const SIBLING = /^(badi|bada|bade|badey|elder|older|बड़ी|बड़ा|बडी|बडा|मोठी|मोठा|पहली|pehli)$/;
+  const SIBLING = /^(badi|bada|bade|badey|bde|elder|older|बड़ी|बड़ा|बड़े|बडी|बडा|बडे|मोठी|मोठा|मोठ्या|पहली|pehli)$/;
   const nameStem = (lo) => lo.replace(/(ला|ना|la|ko)$/, "");
   const isPatientName = (k) => rec.name && (nameCase(tok[k].t) === rec.name || nameCase(nameStem(tok[k].t)) === rec.name || nameCase(tok[k].t.replace(/(la|ला)$/, "")) === rec.name);
   // "bagal wale", "bagal wali" (the people next door); a bare "bagal" is the armpit
@@ -904,12 +936,16 @@ export function understand(text, hint) {
       if (s && d && s !== d && okSys(s) && okDia(d) && s.value > d.value) { ud = { a: s, b: d, i0: Math.min(s.i0, d.i0), end: Math.max(s.i1, d.i1) }; break; }
     }
     // later mentions correct earlier ones ("140 by 90, nahi nahi, 150 by 100"); past ones lose
-    const pick = preferNow((ud ? [...pairs, ud].sort((x, y) => x.i0 - y.i0) : pairs).filter((x) => !otherAt(x.a.i0)));
+    const bpCands = (ud ? [...pairs, ud].sort((x, y) => x.i0 - y.i0) : pairs).filter((x) => !otherAt(x.a.i0));
+    const pick = preferNow(bpCands);
     if (pick && pastAt(pick.i0, pick.end)) past.bp = true;
+    else if (pick && bpCands.some((x) => x !== pick && x.i0 < pick.i0 && pastAt(x.i0, x.end) && tok.slice(x.end, pick.i0).some((y) => SENT_END.has(y.t)))) newAfterPast.bp = true;
     if (pick) { set("bp_sys", Math.round(pick.a.value), span(tok, pick.a.i0, pick.a.i1)); set("bp_dia", Math.round(pick.b.value), span(tok, pick.b.i0, pick.b.i1)); }
     else if (anchors.length && !pairs.length && !ud) {
       const [a, b] = clauseOf(tok, anchors[0].i0);
-      const fine = tok.slice(a, b + 1).some((x) => /^(normal|नॉर्मल|नार्मल|theek|thik|ठीक|sahi|सही|fine|ok|okay|चांगला|चांगलं|barobar|बरोबर|goli|गोली|गोळी|tablet)/.test(x.lo));
+      const cw = tok.slice(a, b + 1);
+      // "bp not taken", "BP nahi liya": nothing was measured, so nothing to say again
+      const fine = cw.some((x) => /^(normal|नॉर्मल|नार्मल|theek|thik|ठीक|sahi|सही|fine|ok|okay|चांगला|चांगलं|barobar|बरोबर|goli|गोली|गोळी|tablet)/.test(x.lo)) || (cw.some((x) => NEG.has(x.lo)) && cw.some((x) => /^(taken|done|checked|measured|liya|लिया|naapa|napa|नापा|kiya|किया|ghetla|घेतला|ghetle|घेतले|mapla|मापला)$/.test(x.lo)));
       if (!fine) doubt("bp", null, { say_en: "I heard BP but not the numbers. Say it again.", say_hi: "बीपी सुना, पर नंबर नहीं। फिर से बताइए।", say_mr: "बीपी ऐकलं, पण आकडे नाही. पुन्हा सांगा." });
     }
   }
@@ -988,7 +1024,9 @@ export function understand(text, hint) {
     cands.sort((a, b) => a.i0 - b.i0);
     if (type === "newborn") {
       // "janam ke samay vajan 1700 tha, ab 2600 hai": birth weight and weight now
-      const atBirth = cands.filter((c) => tok.slice(Math.max(0, c.i0 - 4), c.i0).some((x) => BIRTH.has(x.lo)) || (birthAt(c.i0) && pastAt(c.i0)));
+      // "birth weight 2.8 today 2.5": a now-word or another number after the birth word starts today's weight
+      const birthBefore = (c) => { const from = Math.max(0, c.i0 - 4); const at = tok.slice(from, c.i0).map((x) => BIRTH.has(x.lo)).lastIndexOf(true); return at >= 0 && !tok.slice(from + at + 1, c.i0).some((x, q) => NOW.has(x.lo) || readNumber(tok, from + at + 1 + q)); };
+      const atBirth = cands.filter((c) => birthBefore(c) || (birthAt(c.i0) && pastAt(c.i0) && !NOW.has(tok[c.i0 - 1]?.lo)));
       const now = cands.filter((c) => !atBirth.includes(c));
       // twins ("judwa", "जुड़वा", "जुळी", "twins"): one record holds one baby; keep the lower weight
       // (the dangerous end, as with a range) and ask for a separate visit for each baby
@@ -1018,10 +1056,27 @@ export function understand(text, hint) {
   {
     const okT = (n) => (n.value >= 30 && n.value <= 45) || (n.value >= 86 && n.value <= 110);
     const anchors = findAll(tok, ANCHOR.temp);
+    // "bukhar nahi", "no fever", "temp normal": a fever word that says there is none is no place for a reading
+    // ("bukhar nahi saans 40" is no fever and 40 breaths, never 40 °C)
+    const TEMP_OK = /^(normal|नॉर्मल|नार्मल|theek|thik|ठीक|sahi|सही|ok|okay|fine|नीट|neet|barobar|बरोबर|achha|accha|अच्छा|changla|चांगला|चांगलं)$/;
+    const noValue = (an) => {
+      let k = an.i1; while (tok[k] && /^(hai|है|hain|हैं|aahe|आहे|is|bhi|भी|to|तो|koi|कोई|ekdam|एकदम|bilkul|बिल्कुल)$/.test(tok[k].lo)) k++;
+      if (tok[k] && (NEG.has(tok[k].lo) || TEMP_OK.test(tok[k].lo))) return true;
+      return /^(no|not|na|न|without|bina|बिना|nil)$/.test(tok[an.i0 - 1]?.lo || "");
+    };
+    // the reading's search stops at the next field's word ("bukhar nahi saans 40", "no fever pulse 88", "bukhar nahi din 38")
+    const FIELD_W = /^(saans|sans|साँस|सांस|श्वास|shwas|shvas|swas|breath|breaths|breathing|rr|resp|respiratory|pulse|nadi|naadi|नाड़ी|नाडी|din|दिन|दिवस|day|days|wajan|wazan|vajan|vazan|wt|वजन|वज़न|weight|bp|बीपी|pressure|प्रेशर|hb|एचबी|hemoglobin|haemoglobin|pad|pads|पैड|पॅड|albumin|wks?|weeks?|hafte|हफ्ते|mahina|mahine|महीना|महीने|महिना)$/;
+    const fieldBetween = (a, b) => tok.slice(a, b).some((x) => FIELD_W.test(x.lo));
+    const tempNear = (an) => {
+      const after = nums.find((n) => n.i0 >= an.i1 && n.i0 - an.i1 <= 4 && !crossesBreak(tok, an.i1, n.i0) && !fieldBetween(an.i1, n.i0));
+      if (after) return after;
+      return [...nums].reverse().find((n) => n.i1 <= an.i0 && an.i0 - n.i1 <= 3 && !crossesBreak(tok, n.i1, an.i0) && !fieldBetween(n.i1, an.i0) && !fieldBetween(Math.max(0, n.i0 - 2), n.i0)) || null;
+    };
     const cands = [];
     for (const an of anchors) {
       if (otherAt(an.i0)) continue; // "baby ka temperature 38" in a mother's visit
-      const n = numberNear(tok, nums, an, { ahead: 4, behind: 3 });
+      if (noValue(an)) continue;
+      const n = tempNear(an);
       if (n && okT(n) && !cands.includes(n)) cands.push(n);
       // a number after "temperature/bukhar/taap" that is not a temperature is asked back, never dropped
       else if (n && !okT(n) && n.i0 >= an.i1 && !DAY.has(tok[n.i1]?.lo) && !WEEKS.has(tok[n.i1]?.lo) && !MONTH.has(tok[n.i1]?.lo) && !/^(ghant|घंट|hour|din|दिन|दिवस|pad|पैड|पॅड|minute|मिनट|saal|साल|tablet|goli|गोली)/.test(tok[n.i1]?.lo || "") && !SINCE.has(tok[n.i1]?.lo)) doubt("temp", n.value, { say_en: `Did you say temperature ${n.value}?`, say_hi: `क्या तापमान ${n.value} है?`, say_mr: `तापमान ${n.value} आहे का?` });
@@ -1031,7 +1086,8 @@ export function understand(text, hint) {
     cands.sort((a, b) => a.i0 - b.i0);
     // "kal raat se tez bukhar, 103": a 95-107 number right after the fever word, even across a comma
     for (const an of anchors) {
-      const n = nums.find((x) => x.i0 >= an.i1 && x.i0 - an.i1 <= 3 && x.value >= 95 && x.value <= 107);
+      if (noValue(an)) continue;
+      const n = nums.find((x) => x.i0 >= an.i1 && x.i0 - an.i1 <= 3 && x.value >= 95 && x.value <= 107 && !fieldBetween(an.i1, x.i0));
       if (n && !cands.includes(n) && !otherAt(an.i0)) cands.push(n);
     }
     // "bukhar hai kya? haan, 101": the answer to the question
@@ -1072,6 +1128,7 @@ export function understand(text, hint) {
   // "do din se dast" is how long, not which day.
   if (type === "newborn" || type === "pnc") {
     let d = null;
+    const GOOD_W = /^(theek|thik|ठीक|achha|accha|अच्छा|normal|नॉर्मल|good|well|fine|ok|okay|नीट|neet|barobar|बरोबर|changla|चांगलं|चांगला)$/;
     const isDay = (lo) => lo != null && (DAY.has(lo) || /^(दिवस|दिन)/.test(lo) || /^(din|dinon|divas\w*|diwas\w*|divs\w*|days?)$/.test(lo));
     for (const n of nums) if (/^(va|vaa|vi|ve|vaan|th|st|nd|rd|वां|वा|वें|वी)$/.test(tok[n.i1]?.lo || "") && isDay(tok[n.i1 + 1]?.lo) && n.value <= 60 && Number.isInteger(n.value)) d = { v: n.value, i0: n.i0, i1: n.i1 + 2 };
     for (const n of nums) if (isDay(tok[n.i1]?.lo) && n.value <= 60 && Number.isInteger(n.value) && !/^(divsatun|dinbhar|daily)/.test(tok[n.i1]?.lo || "") && !SINCE.has(tok[n.i1 + 1]?.lo) && !/^(since|for|past|last|pichle|pichhle|पिछले)$/.test(tok[n.i0 - 1]?.lo || "") && !/^(mein|me|में|madhe|मध्ये|per|a)$/.test(tok[n.i1 + 1]?.lo || "") && !/(पासून|पासून)$/.test(tok[n.i1]?.lo || "") && !(tok[n.i1]?.lo === "days" && ["after", "ago", "since", "from", "पहले", "बाद"].includes(tok[n.i1 + 1]?.lo) && !(type === "pnc" && tok.slice(Math.max(0, n.i0 - 3), n.i0).some((x) => /^(delivery|deliveri|डिलीवरी|डिलिवरी|प्रसूत|prasav|birth)/.test(x.lo))))) d = { v: n.value, i0: n.i0, i1: n.i1 + 1 };
@@ -1080,11 +1137,24 @@ export function understand(text, hint) {
       if (o && isDay(tok[i + 1]?.lo)) d = d || { v: o, i0: i, i1: i + 2 };
       if (tok[i].lo === "day" || tok[i].lo === "pnc") { const n = readNumber(tok, i + 1 + (tok[i].lo === "pnc" && tok[i + 1]?.lo === "day" ? 1 : 0)); if (n && n.value >= 0 && n.value <= 60 && Number.isInteger(n.value)) d = d || { v: n.value, i0: i, i1: n.i1 }; else { const o2 = ordinalOf(tok[i + 1]?.lo); if (o2) d = d || { v: o2, i0: i, i1: i + 2 }; } }
       // "din paanch nahi chhe": the day word first, then the number (the correction is read below)
-      if (/^(din|दिन|divas|दिवस)$/.test(tok[i].lo) && (i === 0 || BREAK.has(tok[i - 1].t) || BABY_WORDS.has(tok[i - 1].lo) || /^(ka|ki|ke|का|की|के|aaj|आज|chi|cha|che|ची|चा|चे|hai|है)$/.test(tok[i - 1].lo))) {
+      // also after another field's words with no punctuation: "bukhar nahi din 38", "doodh theek din 5"
+      if (/^(din|दिन|divas|दिवस)$/.test(tok[i].lo) && (i === 0 || BREAK.has(tok[i - 1].t) || BABY_WORDS.has(tok[i - 1].lo) || /^(ka|ki|ke|का|की|के|aaj|आज|chi|cha|che|ची|चा|चे|hai|है)$/.test(tok[i - 1].lo) || ((NEG.has(tok[i - 1].lo) || GOOD_W.test(tok[i - 1].lo)) && !NEG.has(tok[i + 2]?.lo || "")))) {
         const n = readNumber(tok, i + 1), u = n && tok[n.i1]?.lo;
         if (n && n.i0 === i + 1 && Number.isInteger(n.value) && n.value >= 0 && n.value <= 60 && (u == null || BREAK.has(tok[n.i1].t) || NEG.has(u) || /^(hai|है|आहे|ahe|ka|ki|का|की|chi|ची|cha|चा)$/.test(u))) d = d || { v: n.value, i0: i, i1: n.i1 };
       }
       // "7th day", "ikkisva din" handled above; "day one visit" too
+    }
+    // "baby 2 hafte ka hai" (14), "teen hafte ka bachcha" (21), "1 mahine ka" (30), "delivery ko ek hafta hua" (7)
+    if (!d) for (const n of nums) {
+      const u = tok[n.i1]?.lo, after = tok[n.i1 + 1]?.lo || "";
+      const wk = WEEKS.has(u) || /^(haft|हफ|आठवड|week)/.test(u || ""), mo = MONTH.has(u) || /^(mahin|महीन|महिन|month)/.test(u || "");
+      if ((!wk && !mo) || !Number.isInteger(n.value) || n.value < 1 || n.value > (wk ? 8 : 2)) continue;
+      const old = /^(ka|ki|ke|का|की|के|chi|cha|che|ची|चा|चे|चं|old|hua|hui|huye|हुआ|हुई|हुए|ho|हो|gaya|gaye|गया|गए|zala|jhala|झाला|झाले|zale)$/.test(after) || /^(चा|ची|चे|चं)$/.test(after) || /(ांचे|ांचा|ांची|ाचे|ाचा|ाची)$/.test(u || "");
+      const sinceDelivery = type === "pnc" && tok.slice(Math.max(0, n.i0 - 4), n.i0).some((x) => /^(delivery|deliveri|डिलीवरी|डिलिवरी|प्रसूत|बाळंत|prasav|प्रसव|jachgi|जचगी)/.test(x.lo));
+      if (!old && !sinceDelivery) continue;
+      if (/^(pehle|पहले|ago|back|se|से|पासून)$/.test(after)) continue;
+      d = { v: n.value * (wk ? 7 : 30), i0: n.i0, i1: n.i1 + 1 };
+      break;
     }
     if (d) set("day", Math.round(d.v), span(tok, d.i0, d.i1));
   }
@@ -1121,6 +1191,8 @@ export function understand(text, hint) {
     // "teen mahine pehle caesarean hua tha": how long ago, not the month of pregnancy
     const AGO = /^(pehle|pahle|पहले|pehele|ago|back|before|पूर्वी|आधी|aadhi|adhi|purvi|pichhe|पीछे)$/;
     for (const n of nums) if (MONTH.has(tok[n.i1]?.lo) && n.value >= 1 && n.value <= 10 && rec.month == null && !AGO.test(tok[n.i1 + 1]?.lo || "")) set("month", Math.round(n.value), span(tok, n.i0, n.i1 + 1));
+    // "month 7", "mahina 8": the month word first
+    for (const n of nums) if (rec.month == null && /^(month|mahina|महीना|महिना)$/.test(tok[n.i0 - 1]?.lo || "") && Number.isInteger(n.value) && n.value >= 1 && n.value <= 10 && !readNumber(tok, n.i0 - 2) && !AGO.test(tok[n.i1]?.lo || "")) set("month", n.value, span(tok, n.i0 - 1, n.i1));
   }
 
   // Pads per day after delivery
@@ -1200,7 +1272,7 @@ export function understand(text, hint) {
       if (dk > 0) date = w.slice(Math.max(0, dk - 1), dk + 1).map((x) => x.t).join(" ");
       else { const m = normalise(raw.slice(tok[a].start, tok[b].end)).match(/(pichl[ie] (?:vhsnd|vhnd|hafte|mahine)|last (?:week|month|vhsnd)|पिछले (?:हफ्ते|महीने)|[0-9]{1,2} (?:nov|november|oct|october|dec|december|नवंबर|अक्टूबर))/i); if (m) date = m[1]; }
       if (date) set(kind + "_date", date, span(tok, a, b + 1));
-    } else if (today) set(kind + "_source", "today", span(tok, a, b + 1));
+    } else if (today || newAfterPast[kind]) set(kind + "_source", "today", span(tok, a, b + 1));
   }
   // Pulse (CHO manual p.27 limits): "pulse 96", "nadi 96"
   if (type === "anc") for (let i = 0; i < tok.length; i++) {
@@ -1411,14 +1483,25 @@ export function understand(text, hint) {
     if (pick) { set("feeding", pick.v, span(tok, pick.i0, pick.i1)); if (pick.past) past.feeding = true; }
   }
   if (type === "anc") {
-    const MOVE = /^(fm|ghoom|ghum|घूम|घुम|फिर रहा|हिल|हलचल|हालचाल|हलत|हलतं|हलते|hil|halchal|movement|movements|moving|moves|kick|kicks|kicking|फड़क|halat|haltay)/;
+    const MOVE = /^(fm|ghoom|ghum|घूम|घुम|फिर रहा|हिल|हलचल|हालचाल|हलत|हलतं|हलते|hil|halchal|movement|movements|moving|moves|kick|kicks|kicking|फड़क|halat|haltay|harkat|हरकत|harakat)/;
+    // "pehle se kam", "pehle jaisa nahi hil raha", "पहिल्यापेक्षा कमी": less than before is reduced
+    const lessThanBefore = (i) => {
+      const [a, b] = nearOf(tok, i, 4, 8);
+      for (let k = a; k <= b; k++) {
+        const lo = tok[k].lo, nx = tok[k + 1]?.lo || "";
+        const cmp = (/^(pehle|pahle|पहले|earlier|usual|pehele)$/.test(lo) && /^(se|से|jaisa|jaisi|jaise|जैसा|जैसी|जैसे|than)$/.test(nx)) || /^(पहिल्यापेक्षा|पूर्वीपेक्षा|आधीपेक्षा|pahilyapeksha|purvipeksha)$/.test(lo) || (lo === "than" && /^(before|usual|earlier)$/.test(nx));
+        if (cmp && tok.slice(k, b + 1).some((x) => POOR.has(x.lo) || NEG.has(x.lo))) return true;
+      }
+      return false;
+    };
     let pick = null;
     for (let i = 0; i < tok.length; i++) {
       if (!MOVE.test(tok[i].lo)) continue;
       const [a, b] = nearOf(tok, i, 2, 4);
       const w = tok.slice(a, b + 1).map((x) => x.lo);
       let v;
-      if ((GOOD.has(tok[i + 1]?.lo || "") || /^(changl|chaang|achh)/.test(tok[i + 1]?.lo || "")) || (tok.slice(i + 1, b + 1).some((x) => GOOD.has(x.lo) || /^(changl|chaang|achh)/.test(x.lo)) && !tok.slice(i + 1, b + 1).some((x) => NEG.has(x.lo) || POOR.has(x.lo)))) v = "normal";
+      if (lessThanBefore(i)) v = "reduced";
+      else if ((GOOD.has(tok[i + 1]?.lo || "") || /^(changl|chaang|achh)/.test(tok[i + 1]?.lo || "")) || (tok.slice(i + 1, b + 1).some((x) => GOOD.has(x.lo) || /^(changl|chaang|achh)/.test(x.lo)) && !tok.slice(i + 1, b + 1).some((x) => NEG.has(x.lo) || POOR.has(x.lo)))) v = "normal";
       else if (w.some((x) => POOR.has(x))) v = "reduced";
       else if (w.some((x) => NEG.has(x) || STOP.has(x))) v = "absent";
       else if (w.some((x) => GOOD.has(x)) || /^(हलतं|हलते|हिल रहा|moving)/.test(tok[i].lo) || w.includes("रहा") || w.includes("आहे")) v = "normal";
@@ -1431,10 +1514,10 @@ export function understand(text, hint) {
   const sym = {}, sev = {};
   const table = SYMPTOMS[type] || {};
   const taken = []; // spans already used by a longer, more specific phrase
-  const MOTHER = KS(["खुद", "khud", "स्वतः", "स्वतःला", "herself", "माँ", "मां", "आई", "आईला", "आईच्या", "mother", "maa", "mummy", "मम्मी"]);
+  const MOTHER = KS(["मदर", "खुद", "khud", "स्वतः", "स्वतःला", "herself", "माँ", "मां", "आई", "आईला", "आईच्या", "mother", "maa", "mummy", "मम्मी"]);
   const BABYW = KS(["बाळ", "बाळाला", "बाळाचं", "बाळाचे", "बाळाची", "बच्चा", "बच्चे", "बच्ची", "baby", "bachcha", "bachche", "bal", "balala"]);
   // Someone else's complaint: "saas ko sir dard hai", "her mother-in-law has a headache"
-  const OTHER = /^(saas|sas|sasu|sasur|pati|navra|navryala|devar|jeth|jethani|nanad|padosan|सास|सासू|सासूला|सासूबाई|सासूबाईंना|ससुर|सासरे|सासऱ्यांना|पति|नवरा|नवऱ्याला|देवर|जेठ|जेठानी|ननद|पड़ोसन|पडोसन|शेजारी|शेजारणीला|husband|neighbour|neighbor|padosi|padosan|padoshi|padosin|padoson|padosiyon|padosiyo|padosi.|pados|पड़ोसी|पड़ोसन|पड़ोसिन|पड़ोसियों|पड़ोस|पडोसी|पडोसन|पडोसिन|shejari|shejarin|shejarchya|shejarcha|shejarchi|शेजारी|शेजारच्या|शेजारचा|शेजारची|शेजारचे|शेजारीण|neighbours|neighbors)$/;
+  const OTHER = /^(devrani|devraani|dewrani|देवरानी|दीर|दिराला|भाऊ|भावाला|भाई|bhai|saas|sas|sasu|sasur|pati|navra|navryala|devar|jeth|jethani|nanad|padosan|सास|सासू|सासूला|सासूबाई|सासूबाईंना|ससुर|सासरे|सासऱ्यांना|पति|नवरा|नवऱ्याला|देवर|जेठ|जेठानी|ननद|पड़ोसन|पडोसन|शेजारी|शेजारणीला|husband|neighbour|neighbor|padosi|padosan|padoshi|padosin|padoson|padosiyon|padosiyo|padosi.|pados|पड़ोसी|पड़ोसन|पड़ोसिन|पड़ोसियों|पड़ोस|पडोसी|पडोसन|पडोसिन|shejari|shejarin|shejarchya|shejarcha|shejarchi|शेजारी|शेजारच्या|शेजारचा|शेजारची|शेजारचे|शेजारीण|neighbours|neighbors)$/;
   const EXPER = KS(["ko", "को", "ka", "ki", "ke", "का", "की", "के", "la", "ला", "ना", "has", "had", "is", "chi", "ची", "चा", "चे", "ka.", "ji", "जी"]);
   const otherSubject = (hit) => {
     const { a, b } = clauseWords(hit.i0);
@@ -1481,7 +1564,7 @@ export function understand(text, hint) {
   };
   // Signs that count even when they happened before today: "kal jhatke aaye the, aaj nahi" is still a fit
   // (SSBSK/HBNC: a convulsion, unconsciousness, blue lips, bleeding or self-harm thoughts since the last visit refer)
-  const LASTING = new Set(["convulsions", "cyanosis", "bleeding", "heavy_bleeding", "self_harm"]);
+  const LASTING = new Set(["convulsions", "cyanosis", "bleeding", "heavy_bleeding", "self_harm", "unconscious"]);
   const lasting = (code, hit) => LASTING.has(code) || ((code === "lethargy" || code === "dizziness") && tok.slice(hit.i0, hit.i1).some((x) => /^(behosh|बेहोश|बेशुद्ध|beshuddh|unconscious|faint)/.test(x.lo)));
   // "<sign> kal aaye the, aaj nahi": no negation before the now-word, a past marker, then a "nahi" with the now-word
   const pastYesNowNo = (hit) => {
@@ -1491,6 +1574,29 @@ export function understand(text, hint) {
     const negAt = tok.slice(kn - 1, kn + 4).findIndex((x) => NEG.has(x.lo));
     if (negAt < 0 || tok.slice(hit.i1, kn - 1).some((x) => NEG.has(x.lo))) return false;
     return tok.slice(Math.max(0, hit.i0 - 4), kn).some((x, q) => { const k = Math.max(0, hit.i0 - 4) + q; return (k < hit.i0 || k >= hit.i1) && (PAST.has(x.lo) || TRAIL_PAST.test(x.lo) || /^(had|yesterday|subah|raat)$/.test(x.lo)); });
+  };
+  // After a sign: "<person> ko nahi[, <person> ko hai]". true / false for the patient, "skip" when only others are named, else null
+  const personTail = (hit) => {
+    const tuples = [];
+    let k = hit.i1;
+    for (let n = 0; n < 2 && tok[k]; n++) {
+      const lo = tok[k].lo;
+      const glued = /(ला|ना)$/.test(lo) && lo.length > 3;
+      const base = glued ? lo.replace(/(ला|ना)$/, "") : lo;
+      const person = MOTHERW.test(lo) || BABYP.test(lo) || RELATIVE.test(lo) || MOTHERW.test(base) || BABYP.test(base) || RELATIVE.test(base);
+      if (!person) break;
+      let j = k + 1;
+      if (!glued) { if (!EXP_W.has(tok[j]?.lo)) break; j++; }
+      const w = tok[j]?.lo;
+      if (w == null) break;
+      let neg;
+      if (NEG.has(w)) neg = true; else if (/^(hai|है|hain|हैं|aahe|आहे|ahe|hota|hoti|होता|होती|aaya|aayi|आया|आई)$/.test(w)) neg = false; else break;
+      tuples.push({ lo: base, neg });
+      k = j + 1; while (tok[k] && (tok[k].t === "," || JOIN.has(tok[k].lo) || /^(par|पर|lekin|लेकिन|पण)$/.test(tok[k].lo))) k++;
+    }
+    if (!tuples.length || !tuples.some((t) => t.neg)) return null;
+    const own = tuples.find((t) => !isOtherPerson(t.lo));
+    return own ? !own.neg : "skip";
   };
   const record = (code, hit, value) => {
     if (taken.some((s) => hit.i0 < s.i1 && s.i0 < hit.i1)) return;
@@ -1516,7 +1622,9 @@ export function understand(text, hint) {
   for (const code of codes) {
     for (const hit of findAll(tok, table[code])) {
       if (code === "lethargy" && ev.feeding && overlaps(ev.feeding, span(tok, hit.i0, hit.i1))) continue;
-      if (code === "hot_to_touch" && /^(garam|गरम|warm|उबदार|ubdar)$/.test(tok[hit.i0].lo) && clauseWords(hit.i0).w.some((x) => /^(haath|hath|हाथ|हात|pair|paon|पैर|पाय|hands?|feet|foot|limbs?|haat|paay|hatpay|हातपाय)$/.test(x)) && !clauseWords(hit.i0).w.some((x) => /^(badan|बदन|sharir|शरीर|body|pet|पेट|maatha|matha|माथा|kapal|अंग|ang|bukhar|बुखार|taap|ताप|fever)$/.test(x))) continue;
+      // "garam rakha hai", "गरम रखिए", "उबदार ठेवा", "lapet ke garam rakha", "keep the baby warm": care advice, not a hot baby
+      if (code === "hot_to_touch" && /^(garam|garm|गरम|गर्म|warm|warmly|उबदार|ubdar)$/.test(tok[hit.i0].lo) && (tok.slice(hit.i1, hit.i1 + 3).some((x) => /^(rakh|रख|रक्ख|thev|ठेव|lapet|लपेट|wrap|kapd|कपड|clothes|kambal|कंबल|blanket|chadar|चादर|godi|गोद)/.test(x.lo)) || tok.slice(Math.max(0, hit.i0 - 4), hit.i0).some((x) => /^(keep|kept|keeping|wrap|wrapped|lapet|लपेट|gundal|गुंडाळ|kangaroo|kmc|ढक|dhak)/.test(x.lo)))) { taken.push(hit); seen.push(span(tok, hit.i0, hit.i1)); continue; }
+      if (code === "hot_to_touch" && /^(garam|garm|गरम|गर्म|warm|उबदार|ubdar)$/.test(tok[hit.i0].lo) && clauseWords(hit.i0).w.some((x) => /^(haath|hath|हाथ|हात|pair|paon|पैर|पाय|hands?|feet|foot|limbs?|haat|paay|hatpay|हातपाय)$/.test(x)) && !clauseWords(hit.i0).w.some((x) => /^(badan|बदन|sharir|शरीर|body|pet|पेट|maatha|matha|माथा|kapal|अंग|ang|bukhar|बुखार|taap|ताप|fever)$/.test(x))) continue;
       if (code === "cold_to_touch" && ((/^(thandi|ठंडी)$/.test(tok[hit.i0].lo) && /^(lag|lagi|लग|लगी)/.test(tok[hit.i1]?.lo || "")) || clauseWords(hit.i0).w.some((x) => /^(sardi|सर्दी|zukaam|zukam|jukam|jukaam|जुकाम|ज़ुकाम|khansi|खांसी|खाँसी|naak|नाक|सर्दि)/.test(x)))) continue;
       if (code === "convulsions" && (type === "anc" || type === "pnc") && clauseWords(hit.i0).w.concat(tok.slice(hit.i1, hit.i1 + 6).map((x) => x.lo)).some((x) => /^(dawai|dawa|davai|दवाई|दवा|goli|गोली|medicine|tablet|tablets|mirgi|मिर्गी|epilepsy|epileptic|औषध|aushadh)/.test(x))) {
         if (type === "anc") set("epilepsy", true, span(tok, hit.i0, hit.i1));
@@ -1532,8 +1640,14 @@ export function understand(text, hint) {
       // "sir mein halka dard": mild is not severe; ask instead of referring
       if ((code === "severe_headache" || (code === "abdominal_pain" && type === "anc")) && mildAt(hit)) { askSeverity(code, hit); continue; }
       if (code === "low_mood" && mildAt(hit) && !negated(tok, hit) && !wrongSubject(hit)) { doubt("severity", null, { code: "low_mood", say_en: "Has she felt down or hopeless, or lost interest in things, for most of the last two weeks?", say_hi: "क्या पिछले दो हफ़्तों से ज़्यादातर वह उदास या निराश रहती हैं, या किसी चीज़ में मन नहीं लगता?", say_mr: "गेल्या दोन आठवड्यांत बहुतेक वेळा ती उदास किंवा निराश असते का, किंवा कशातच रस वाटत नाही का?" }); taken.push(hit); continue; }
+      // "kapdon par khoon ke dhabbe": spots on cloth are blood, not vision; "aankhon ke aage dhabbe", "sees spots" are vision
+      if (code === "blurred_vision" && tok.slice(hit.i0, hit.i1).every((x) => /^(dhabb|धब्ब|daag|दाग|spots?)/.test(x.lo) || FILLER.has(x.lo)) && !clauseWords(hit.i0).w.some((x) => /^(aankh|ankh|आँख|आंख|डोळ|dol|eye|eyes|dikh|दिख|दिस|dis|vision|see|sees|seeing|saw|saamne|samne|सामने|aage|आगे|समोर|samor)/.test(x))) continue;
       // "पिवळे फोड" are pustules, not jaundice
       if (code === "jaundice" && (tok.slice(hit.i1, hit.i1 + 2).some((x) => /^(फोड|दाने|फुंस|pustule|boil|spot|पुटकुळ)/.test(x.lo)) || /^(chipchip|चिपचिप|paani|pani|पानी|kichad|कीचड|discharge)/.test(tok[hit.i1]?.lo || ""))) continue;
+      // "bukhar maa ko nahi baby ko hai": the sign, then whom it is and is not about
+      const pt = personTail(hit);
+      if (pt === "skip") continue;
+      if (pt != null) { record(code, hit, pt); continue; }
       record(code, hit, !negated(tok, hit, signNeg));
     }
   }
@@ -1578,6 +1692,17 @@ export function understand(text, hint) {
           for (const part of type === "pnc" ? ["swelling_face_hands"] : ["swelling_face_hands", "swelling_feet"]) if (sym[part] === undefined) { sym[part] = false; sev["symptoms." + part] = span(tok, i, i + 1); }
         }
       }
+      // "swelling present", "sujan hai" with no body part: record it on the feet and ask about the face and hands
+      if (type === "anc" && sym.swelling_face_hands === undefined && sym.swelling_feet === undefined) for (let i = 0; i < tok.length; i++) {
+        if (!SWELL.test(tok[i].lo) || /(ता|ata|ita)$/.test(tok[i].lo) || (rec.name && nameCase(tok[i].t) === rec.name)) continue; // "सुजाता", "Sujata" are names
+        const { w } = clauseWords(i);
+        if (w.some((x) => /^(stan|स्तन|breast|pindl|पिंडल|calf|pet|पेट|पोट|aankh|आंख|आँख|डोळ|naabhi|nabhi|नाभि|gala|गला|gal|गाल)/.test(x))) continue;
+        const hit = { i0: i, i1: i + 1 };
+        if (negated(tok, hit) || wrongSubject(hit)) continue;
+        record("swelling_feet", hit, true);
+        doubt("severity", null, { code: "swelling_face_hands", say_en: "Is there swelling on her face or hands too?", say_hi: "क्या चेहरे या हाथों पर भी सूजन है?", say_mr: "चेहऱ्यावर किंवा हातांवरही सूज आहे का?" });
+        break;
+      }
     }
   }
   // Two words in the same clause make a sign even when other words sit between them
@@ -1588,13 +1713,15 @@ export function understand(text, hint) {
       ["cyanosis", /^(honth|hont|होंठ|ओठ|lip|lips|tongue|जीभ|jeebh|jibh)$/, /^(neel|नील|निळ|blue|bluish)/],
       ["lethargy", /^(हात|हाथ|छू|छुने|छूने|touch|chhoo|chhune|haath|haat|stimul)/, /^(हलत|हलतं|हिल|हिलता|move|moves|moving|hilta|halat|halta)/],
       ["weak_cry", /^(रोना|रोता|रोती|रडणं|रडणे|रडत|रडतं|cry|cries|crying|rona|rota|roti|radna|radta|awaaz|awaz|aawaz|aawaaz|आवाज़|आवाज|voice)/, /^(कमजोर|कमज़ोर|कम|कमी|धीरे|धीमा|धीमी|dheema|dheemi|dhima|halu|हळू|weak|kamzor|kam|kami|feeble|low)$/],
-      ["eye_discharge", /^(aankh|ankh|आँख|आंख|डोळ|dolyat|dolyatun|eye|eyes)/, /^(paani|pani|पानी|पाणी|kichad|keechad|कीचड़|कीचड|chipchip|चिपचिप|pus|पू|मवाद|mawad|discharge|sticky|ghaan)/],
-      ["cord_pus", /^(नाभि|नाभी|नाळ|नाल|naal|nabhi|naabhi|naabi|nabi|cord|umbilic|navel|bellybutton)/, /^(मवाद|पू|पीप|pus|mawad|लाली|लाल|लालसर|red|redness|bleed|lal|laal|swoll|swell|smell|smelly|ooz|discharg|सूज|sujan|soojan|वास|बदबू|badbu|badboo|khoon|खून|रक्त|rakt|blood)/],
+      ["eye_discharge", /^(aankh|ankh|आँख|आंख|डोळ|dolyat|dolyatun|eye|eyes)/, /^(paani|pani|पानी|पाणी|kichad|keechad|कीचड़|कीचड|chipchip|चिपचिप|pus|पू|पीप|peep|pip$|मवाद|mawad|mavad|discharge|sticky|ghaan)/],
+      ["cord_pus", /^(नाभि|नाभी|नाळ|नाल|naal|nal$|nabh|nalechi|nalela|nalet|naabhi|naabi|nabi|cord|umbilic|navel|bellybutton)/, /^(मवाद|पू|पीप|peep|pip$|pus|mawad|mavad|vas$|vaas$|लाली|लाल|लालसर|red|redness|bleed|lal|laal|swoll|swell|smell|smelly|ooz|discharg|सूज|sujan|soojan|वास|बदबू|badbu|badboo|khoon|खून|रक्त|rakt|blood)/],
       ["difficulty_breathing", /^(saans|sans|साँस|सांस|श्वास|shwas|breath|breathing|breathes)$/, /^(tez|तेज़|तेज|fast|rapid|jaldi|जल्दी|जलद|jalad|grunt|ghurghur|घुरघुर|phool|फूल|ukhad|उखड़|atak|अटक)/],
       ["abdominal_distension", /^(पेट|पोट|pet|pot|belly|tummy|abdomen|stomach)$/, /^(फूल|फुल|फुग|phul|phool|ful|fool|fug|swoll|swell|disten|tight|कड़|कडक|kada|kadak|bloat)/],
     ],
     anc: [
       ["abdominal_pain", /^(पेट|पोट|pet|pot|stomach|abdomen|abd|abdo|abdominal|tummy|belly)/, /^(दर्द|दुख|dard|dukh|pain|ache)/],
+      // "kapde par daag", "kapdon par khoon ke dhabbe": stains on her clothes
+      ["bleeding", /^(kapd|कपड|chaddi|चड्डी|underwear|panty|panties|clothes)/, /^(dhabb|धब्ब|daag|दाग|डाग|khoon|खून|blood|rakt|रक्त|stain)/],
       ["burning_urine", /^(burn|burning|jalan|जलन|jaljal|jalajal|जळजळ)/, /^(urine|urinat|peshab|peshaab|पेशाब|laghvi|लघवी|pee|passing|micturi)/],
     ],
     pnc: [
@@ -1604,7 +1731,7 @@ export function understand(text, hint) {
       ["foul_discharge", /^(वास|बदबू|smell|smelling|badbu|दुर्गंध|odour|odor|vas|vaas|badboo|foul)$/, /^(स्राव|पाणी|पानी|discharge|srav|paani|pani|white|lochia)/],
       // "pad bheeg jaata hai ghante mein": a pad soaked within an hour
       ["heavy_bleeding", /^(pad|pads|पैड|पॅड|kapda|कपड़ा|कपडा)$/, /^(bheeg|bhig|भीग|भिज|bhij|soak|soaked|bhar|भर|full|tar)/],
-      ["wound_infection", /^(tank|taank|टांक|टाँक|टाक|stitch|wound|zakhm|ज़ख्म|जख्म|जखम)/, /^(pus|पस|मवाद|mawad|पू|pak|पक|पिक|lal|laal|लाल|red|smell|बदबू|badbu|वास|ooz|sujan|सूज|swoll|swell)/],
+      ["wound_infection", /^(tank|taank|टांक|टाँक|टाक|stitch|wound|zakhm|ज़ख्म|जख्म|जखम)/, /^(pus|पस|मवाद|mawad|mavad|पू|pak|पक|पिक|lal|laal|लाल|red|smell|बदबू|badbu|वास|vas$|vaas$|ooz|sujan|सूज|swoll|swell)/],
       ["breast_problem", /^(stan|स्तन|breast|breasts)$/, /^(sakht|सख्त|सख़्त|kada|kadak|कड़|कडक|कडा|hard|gaanth|गांठ|गाठ|gaath|lump|dard|दर्द|dukh|दुख|sujan|सूज|lal|laal|red|bhari|bhaari|भारी|painful|pain|swollen)/],
       ["calf_pain", /^(pindl|पिंडल|पोटर|potr|calf|calves)/, /^(dard|दर्द|dukh|दुख|pain|sujan|सूज|swell|swoll|ache|lal|red|garam)/],
     ],
@@ -1615,6 +1742,11 @@ export function understand(text, hint) {
       if (!A.test(tok[i].lo)) continue;
       let { a, b } = clauseWords(i);
       if (/^(भी|bhi)$/.test(tok[b + 1]?.lo || "") && b + 2 < tok.length) b = clauseOf(tok, b + 2)[1]; // "rona bhi bahut dheema": bhi does not end the thought
+      // "टांकों में दर्द है और मवाद है", "नाळ ओली आहे आणि वास येतो": a short "and" clause with no subject of its own says more about the same place
+      else if (/^(wound_infection|cord_pus|eye_discharge)$/.test(code) && JOIN.has(tok[b + 1]?.lo || "") && !BREAK.has(tok[b + 1].t) && b + 2 < tok.length) {
+        const [a2, b2] = clauseOf(tok, b + 2);
+        if (b2 - a2 < 4 && !tok.slice(a2, b2 + 1).some((x) => SUBJ_START.test(x.lo) || A.test(x.lo))) b = b2;
+      }
       for (let j = a; j <= b; j++) {
         if (j === i || !B.test(tok[j].lo)) continue;
         const hit = { i0: Math.min(i, j), i1: Math.max(i, j) + 1 };
@@ -1635,8 +1767,10 @@ export function understand(text, hint) {
   // Pregnancy: a bare "khoon"/"खून" is bleeding unless a test, Hb, a level or a transfusion is near.
   // After birth some bleeding is normal, so a bare "khoon" there asks whether it is heavy (5 or more pads).
   const bareBlood = (i) => /^(khoon|khun|खून|रक्त|rakt)$/.test(tok[i].lo) && !tok.slice(Math.max(0, i - 3), i + 4).some((x) => /^(jaanch|janch|जांच|जाँच|test|टेस्ट|kami|कमी|matra|मात्रा|chadh|चढ़|चढ|hb|एचबी|hemoglobin|report|group|ग्रुप|level|transfusion|tapas|तपास|dena|dene|donor)/.test(x.lo));
+  // "bleeding ho rahi hai", "ब्लीडिंग हो रही है": the English word gets the same question as a bare "khoon"
+  const bareBleed = (i) => /^(bleeding|bleed|raktasrav|raktsrav|रक्तस्राव|रक्तस्त्राव)$/.test(tok[i].lo) && !tok.slice(Math.max(0, i - 3), i + 4).some((x) => /^(jaanch|janch|जांच|जाँच|test|टेस्ट|report|normal|नॉर्मल|kam|कम|कमी|theek|ठीक)/.test(x.lo));
   if (type === "pnc" && sym.heavy_bleeding === undefined && rec.pads == null && rec.hb == null) for (let i = 0; i < tok.length; i++) {
-    if (!bareBlood(i)) continue;
+    if (!bareBlood(i) && !bareBleed(i)) continue;
     const hit = { i0: i, i1: i + 1 };
     if (negated(tok, hit) || wrongSubject(hit) || historyAt(i)) continue;
     doubt("severity", null, { code: "heavy_bleeding", say_en: "Is the bleeding heavy (5 or more pads a day, or clots)?", say_hi: "क्या खून ज़्यादा जा रहा है (दिन में 5 या ज़्यादा पैड, या थक्के)?", say_mr: "रक्त जास्त जातंय का (दिवसाला 5 किंवा जास्त पॅड, किंवा गाठी)?" });
@@ -1676,6 +1810,13 @@ export function understand(text, hint) {
       if (LIFE.test(tok[i].lo) && here.slice(1, 6).some((x) => NOWISH.test(x)) && here.slice(1, 6).some((x) => NEG.has(x) || /^(nahi|नहीं|नाही|not)$/.test(x))) hit = true;
       if (hit && !(tok[i].lo === "man" && false)) { sym.self_harm = true; sev["symptoms.self_harm"] = span(tok, a, b + 1); }
     }
+  }
+  // "sleeping a lot", "bahut so raha hai": a newborn sleeps most of the day; only "hard to wake", "moves only when
+  // touched", "limp" make it lethargy. Ask instead of referring.
+  if (type === "newborn" && sym.lethargy === undefined) for (const hit of findAll(tok, P(["sleeping a lot", "sleeps a lot", "sleeping all the time", "sleeps all the time", "sleeping too much", "sleeps too much", "bahut so raha", "bahut so rahi", "bahut sota", "bahut soti", "bahut sote", "sota bahut", "soti bahut", "so raha bahut", "zyada sota", "zyada soti", "zyada so raha", "jyada sota", "jyada so raha", "बहुत सो रहा", "बहुत सो रही", "बहुत सोता", "बहुत सोती", "ज़्यादा सोता", "ज्यादा सोता", "khup zopte", "khup zopto", "khup zopta", "zopun rahte", "zopun rahto", "खूप झोपते", "खूप झोपतो", "खूप झोपतं"]))) {
+    if (negated(tok, hit) || wrongSubject(hit)) continue;
+    doubt("severity", null, { code: "lethargy", say_en: "Does the baby wake up to feed, or move only when touched?", say_hi: "क्या बच्चा दूध पीने के लिए जागता है, या छूने पर ही हिलता है?", say_mr: "बाळ दूध पिण्यासाठी उठतं का, की हात लावल्यावरच हालचाल करतं?" });
+    break;
   }
   // A high fever is a fever too
   if (sym.high_fever === true && sym.fever === undefined) { sym.fever = true; sev["symptoms.fever"] = sev["symptoms.high_fever"]; }
@@ -1724,7 +1865,9 @@ export function understand(text, hint) {
         const w = tok.slice(a, b + 1);
         const sign = w.some((x) => SIGNW.test(x.lo)) || tok[i].lo === "danger";
         // "koi khatre ka lakshan nahi", "no danger signs", "danger signs: none", "kuthlahi dhokyacha lakshan nahi"
-        if (sign && w.some((x) => NEG.has(x.lo) || /^(nil|none|koi|कोई|कोणतंही|कोणतेही|कुठलंही|कुठलेही|कुठलाही)$/.test(x.lo)) && w.some((x) => NEG.has(x.lo) || /^(nil|none)$/.test(x.lo)) && !otherAt(i)) at = span(tok, a, b + 1);
+        // "danger signs not checked", "khatre ke lakshan check nahi kiye", "धोक्याची लक्षणं तपासली नाहीत": not looked at, not absent
+        const unchecked = w.some((x, q) => w.slice(Math.max(0, q - 2), q + 3).some((y) => NEG.has(y.lo)) && /^(check|checked|checking|chek|चेक|dekha|dekhe|dekhi|dekh|देखा|देखे|देखी|देख|kiya|kiye|kiyi|किया|किए|किये|jaancha|jaanche|jancha|jaanch|janch|जांच|जाँच|जांचा|जाँचा|जांचे|tapas|तपास|pahile|pahila|पाहिले|पाहिला|पाहिली|looked|seen|assessed|asked|poocha|पूछा|vicharl|विचारल)/.test(x.lo));
+        if (sign && !unchecked && w.some((x) => NEG.has(x.lo) || /^(nil|none|koi|कोई|कोणतंही|कोणतेही|कुठलंही|कुठलेही|कुठलाही)$/.test(x.lo)) && w.some((x) => NEG.has(x.lo) || /^(nil|none)$/.test(x.lo)) && !otherAt(i)) at = span(tok, a, b + 1);
       }
       // "sab normal hai", "baaki sab theek hai": a clause that says nothing else
       if (/^(sab|सब|sagla|सगळं|सगळे|everything)$/.test(tok[i].lo)) {
@@ -1768,7 +1911,7 @@ export function understand(text, hint) {
 }
 
 function specificity(code) {
-  const order = { epigastric_pain: 5, self_harm: 5, diarrhoea: 5, high_fever: 4, labour_pain: 3, wound_infection: 4, calf_pain: 4, abdominal_distension: 4, difficulty_breathing: 4, low_mood: 2, severe_headache: 4, jaundice_palms_soles: 5, swelling_face_hands: 5, swelling_feet: 5, heavy_bleeding: 4, chest_indrawing: 4, blood_stool: 4, cord_pus: 4, eye_discharge: 4, abnormal_speech: 4, burning_urine: 4, weak_cry: 4, breast_problem: 4, leaking_fluid: 3, lethargy: 3, cold_to_touch: 3, abdominal_pain: 3, dizziness: 3, blurred_vision: 3 };
+  const order = { unconscious: 4, epigastric_pain: 5, self_harm: 5, diarrhoea: 5, high_fever: 4, labour_pain: 3, wound_infection: 4, calf_pain: 4, abdominal_distension: 4, difficulty_breathing: 4, low_mood: 2, severe_headache: 4, jaundice_palms_soles: 5, swelling_face_hands: 5, swelling_feet: 5, heavy_bleeding: 4, chest_indrawing: 4, blood_stool: 4, cord_pus: 4, eye_discharge: 4, abnormal_speech: 4, burning_urine: 4, weak_cry: 4, breast_problem: 4, leaking_fluid: 3, lethargy: 3, cold_to_touch: 3, abdominal_pain: 3, dizziness: 3, blurred_vision: 3 };
   return order[code] || 1;
 }
 const overlaps = (a, b) => a && b && a.start < b.end && b.start < a.end;
@@ -1781,6 +1924,8 @@ export function merge(prev, next) {
   const keep = { feeding: ["feeding"], pads: ["pads"], temp_c: ["temp_c", "temp_f"], bp: ["bp_sys", "bp_dia", "bp_source", "bp_date"], hb: ["hb", "hb_source", "hb_date"] };
   for (const [k, fields] of Object.entries(keep)) if (next.past?.[k] && prev.record[fields[0]] != null && !prev.past?.[k]) for (const f of fields) { if (prev.record[f] != null) record[f] = prev.record[f]; else delete record[f]; }
 
+  // a new reading with no source of its own, said after an earlier one ("pehle 150/100 tha" then "bp 120 by 80"), is today's
+  for (const [k, f] of [["bp", "bp_sys"], ["hb", "hb"]]) if (next.record[f] != null && next.record[k + "_source"] == null && !next.past?.[k] && prev.record[k + "_source"] === "earlier") { record[k + "_source"] = "today"; delete record[k + "_date"]; }
   if (prev.record.symptoms || next.record.symptoms) record.symptoms = { ...(prev.record.symptoms || {}), ...(next.record.symptoms || {}) };
   return { type: record.type, record, evidence: { ...prev.evidence, ...next.evidence }, doubts: next.doubts || [], unread: next.unread || [], past: { ...(prev.past || {}), ...(next.past || {}) }, cleared: next.cleared || prev.cleared || null };
 }

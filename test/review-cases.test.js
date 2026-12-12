@@ -465,7 +465,10 @@ test("r4 P0: English negation before feeding, and sleepy babies", () => {
   assert.equal(rec("baby can't suck", "newborn").feeding, "none");
   assert.equal(rec("baby is not feeding well", "newborn").feeding, "poor");
   assert.equal(rec("baby feeding theek nahi hai", "newborn").feeding, "poor");
-  for (const s of ["baby unconscious hai", "now sleeping a lot", "baby uthta nahi", "hard to wake", "बच्चा बेहोश है"]) assert.equal(rec(s, "newborn").symptoms?.lethargy, true, s);
+  for (const s of ["baby unconscious hai", "baby uthta nahi", "hard to wake", "बच्चा बेहोश है"]) assert.equal(rec(s, "newborn").symptoms?.lethargy, true, s);
+  // Dec 12 judges: a plain "sleeping a lot" is not lethargy by itself; the reader asks instead
+  assert.equal(rec("now sleeping a lot", "newborn").symptoms?.lethargy, undefined);
+  assert.ok(understand("now sleeping a lot", "newborn").doubts.some((d) => d.code === "lethargy"));
 });
 
 test("r4: a fever said with a reading still refers", () => {

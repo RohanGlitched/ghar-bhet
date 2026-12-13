@@ -59,7 +59,18 @@ export const GLOSSARY = [
  * `groups` comes from groupAlerts() in ask.js.
  */
 /** A random id for this browser, so the public demo board can show its own saves only. */
+// Room mode: /visit?room=jury3 on many phones and /anm?room=jury3 on the projector share one board.
+// The room sticks for this tab (sessionStorage) so moving between pages keeps it; ?room=off leaves it.
+export function roomCode() {
+  try {
+    const q = new URLSearchParams(location.search).get("room");
+    if (q !== null) { if (/^[a-z0-9]{3,20}$/i.test(q)) sessionStorage.setItem("gb-room", q.toLowerCase()); else sessionStorage.removeItem("gb-room"); }
+    return sessionStorage.getItem("gb-room");
+  } catch { return null; }
+}
 export function sessionId() {
+  const room = roomCode();
+  if (room) return `room-${room}`;
   let s = store.get("gb-sid");
   if (!s || typeof s !== "string") { s = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); store.set("gb-sid", s); }
   return s;
@@ -142,6 +153,7 @@ export function mountChrome(active) {
       <a class="mark" href="/" aria-label="Ghar Bhet home">${LOGO}<span>Ghar Bhet</span></a>
       ${CRUMB[active] ? `<span class="crumb" aria-hidden="true"><span class="sl">/</span><b>${CRUMB[active]}</b></span>` : ""}
       <nav class="nav" aria-label="Main">${link("/judges", "For judges")}${link("/anm", "Nurse's board")}${link("/evidence", "Test results")}${link("/how", "Rules and method", "hide-sm")}${link("/demo", "Live demo", "hide-sm")}${link("/visit", `${MIC}Speak a visit`, "keep")}</nav>
+      ${roomCode() ? `<a class="room-pill" href="/anm" title="Visits saved here go to the shared board for room ${esc(roomCode())}"><i aria-hidden="true"></i>Room ${esc(roomCode())}</a>` : ""}
       <button class="icon-btn" id="theme" aria-label="Switch light or dark"></button>
     </div>`;
     const btn = top.querySelector("#theme");

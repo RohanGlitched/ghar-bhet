@@ -15,7 +15,7 @@ for f in pages:
     desc = re.search(r'<meta name="description" content="([^"]*)"', s).group(1)
     url = "https://gharbhet.in" + PAGES[f]
     # drop old og/canonical/twitter tags, then add one clean block after the description
-    s = re.sub(r'<meta property="og:[a-z]+" content="[^"]*">', "", s)
+    s = re.sub(r'<meta property="og:[a-z_]+" content="[^"]*">', "", s)
     s = re.sub(r'<meta name="twitter:card" content="[^"]*">', "", s)
     s = re.sub(r'<link rel="canonical" href="[^"]*">', "", s)
     block = (f'\n<link rel="canonical" href="{url}"><meta property="og:type" content="website"><meta property="og:site_name" content="Ghar Bhet">'

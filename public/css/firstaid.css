@@ -1,0 +1,85 @@
+/* "Raste mein: until help arrives": the button in the red alert and the full-screen step-by-step guide. */
+.fa-open { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 10px 16px; border: 1.5px solid var(--danger); border-radius: 12px;
+  background: var(--surface); color: var(--danger-ink); font: 600 15px/1.2 var(--sans); text-align: left; cursor: pointer; }
+.fa-open:hover { background: var(--danger-bg); }
+.fa-open:focus-visible { outline: none; box-shadow: var(--ring); }
+.fa-open .fa-ic { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--danger); color: var(--on-danger); }
+.fa-open .fa-lbl { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.fa-open .fa-lbl small { font-weight: 500; font-size: 13px; color: var(--ink-2); }
+.fa-open .fa-go { margin-left: auto; flex: none; }
+.fa-row { margin: 12px 0 4px; }
+
+html.fa-lock, html.fa-lock body { overflow: hidden; }
+.fa { position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column; background: var(--bg); color: var(--ink); font-family: var(--sans); }
+.fa-top { display: flex; align-items: center; gap: 12px; padding: 12px 16px; padding-top: max(12px, env(safe-area-inset-top)); background: var(--danger); color: var(--on-danger); }
+.fa-id { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.fa-stamp { font: 700 12px/1 var(--sans); letter-spacing: .08em; opacity: .9; }
+.fa-top h2 { margin: 0; font: 600 16px/1.2 var(--sans); color: inherit; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .fa-top { background: #B93226; color: #fff; } }
+:root[data-theme="dark"] .fa-top { background: #B93226; color: #fff; }
+.fa-time { font: 500 13px/1.2 var(--mono); opacity: .9; font-variant-numeric: tabular-nums; }
+.fa-call { flex: none; display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 18px; border-radius: 12px; background: var(--surface); color: var(--danger-ink); font: 700 18px/1.1 var(--sans); text-decoration: none; }
+.fa-call small { display: block; font: 500 12px/1.2 var(--sans); color: var(--ink-2); }
+.fa-x { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border: 0; border-radius: 12px; background: transparent; color: inherit; cursor: pointer; }
+.fa-x:hover { background: rgba(255, 255, 255, .14); }
+.fa-call:focus-visible, .fa-x:focus-visible { outline: 3px solid var(--surface); outline-offset: 2px; }
+
+.fa-body { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; align-items: center; padding: 20px 20px 8px; }
+.fa-kick { margin: 0; font: 600 13px/1.2 var(--sans); letter-spacing: .04em; color: var(--accent); }
+.fa-dots { display: flex; gap: 6px; margin: 12px 0 8px; padding: 0; list-style: none; }
+.fa-dots li { width: 28px; height: 6px; border-radius: 3px; background: var(--line); }
+.fa-dots li.on { background: var(--accent-line); }
+.fa-dots li.now { background: var(--accent); width: 44px; }
+.fa-step { width: 100%; max-width: 720px; display: flex; flex-direction: column; align-items: center; }
+.fa-step.in { animation: fa-in .32s var(--ease-out); }
+@keyframes fa-in { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+.fa-art { margin: 8px 0 4px; width: min(100%, 420px); aspect-ratio: 320 / 220; border-radius: 20px; background: var(--surface); box-shadow: var(--shadow-sm); display: grid; place-items: center; }
+.fa-art svg { width: 100%; height: 100%; }
+.fa-words { text-align: center; max-width: 640px; }
+.fa-n { margin: 14px 0 6px; font: 600 13px/1 var(--sans); color: var(--ink-3); text-transform: uppercase; letter-spacing: .08em; }
+.fa-main { margin: 0; font: 600 clamp(26px, 6.4vw, 40px)/1.18 var(--sans); letter-spacing: -.01em; color: var(--ink); text-wrap: balance; }
+.fa-en { margin: 10px 0 0; font: 500 17px/1.4 var(--sans); color: var(--ink-2); text-wrap: balance; }
+.fa-src { margin: 16px 0 0; font: 500 12px/1.4 var(--sans); color: var(--ink-3); text-align: center; }
+.fa-hint { margin: 6px 0 0; font: 500 13px/1.4 var(--sans); color: var(--ink-3); text-align: center; }
+
+.fa-nav { display: grid; grid-template-columns: 1fr 64px 1.6fr; gap: 10px; padding: 12px 16px; padding-bottom: max(12px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--surface); }
+.fa-nav button { min-height: 64px; border-radius: 14px; font: 600 19px/1.1 var(--sans); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.fa-nav small { font: 500 12px/1 var(--sans); opacity: .8; }
+.fa-back, .fa-again { border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+.fa-back:disabled { opacity: .4; cursor: default; }
+.fa-next { border: 0; background: var(--accent); color: var(--on-accent); }
+.fa-next.is-done { background: var(--ok); }
+.fa-nav button:focus-visible { outline: none; box-shadow: var(--ring); }
+@media (min-width: 900px) {
+  .fa-top { padding: 14px 32px; }
+  .fa-top h2 { font-size: 22px; }
+  .fa-body { padding-top: 28px; }
+  .fa-art { width: 460px; }
+  .fa-nav { max-width: 720px; width: 100%; margin: 0 auto; border: 0; background: transparent; padding-bottom: 28px; }
+}
+
+/* the illustrations: flat shapes from the site palette */
+.fa { --fa-skin: #C98E6B; --fa-hair: #2B2522; --fa-dress: #8C5A7A; --fa-cloth: var(--accent); --fa-g: var(--line); --fa-card: var(--sunk); }
+.fa-sk { fill: var(--fa-skin); }
+.fa-hair { fill: var(--fa-hair); }
+.fa-dress { fill: var(--fa-dress); }
+.fa-asha { fill: var(--accent-2); }
+.fa-cloth { fill: var(--fa-cloth); opacity: .92; }
+.fa-belly { fill: var(--fa-dress); }
+.fa-bed { fill: var(--line); }
+.fa-g { fill: none; stroke: var(--fa-g); stroke-width: 6; stroke-linecap: round; }
+.fa-ln { fill: none; stroke: #3A2A22; stroke-width: 3; stroke-linecap: round; }
+.fa-ln-f { fill: #3A2A22; }
+.fa-acc { fill: none; stroke: var(--accent); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.fa-no { fill: none; stroke: var(--danger); stroke-width: 9; stroke-linecap: round; }
+.fa-drop, .fa-water { fill: var(--accent-line); }
+.fa-cup { fill: var(--surface); stroke: var(--ink-3); stroke-width: 4; stroke-linejoin: round; }
+.fa-card { fill: var(--fa-card); stroke: var(--line); stroke-width: 3; }
+.fa-cardh { fill: var(--accent); }
+.fa-cardt { fill: var(--on-accent); font: 700 20px/1 var(--sans); letter-spacing: .1em; }
+.fa-bag { fill: var(--fa-hair); }
+.fa-blood { fill: var(--danger); }
+.fa-wh { fill: none; stroke: #fff; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.fa-phone { fill: var(--ink); }
+.fa-okc { fill: var(--ok); }
+@media (prefers-reduced-motion: reduce) { .fa-step.in { animation: none; } }

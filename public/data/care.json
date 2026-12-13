@@ -1,0 +1,311 @@
+{
+  "note": "Content from MoHFW guidelines; a doctor reviews it before any pilot.",
+  "stages": {
+    "newborn": { "label": "Newborn", "sub": "First 6 weeks" },
+    "anc": { "label": "Pregnancy", "sub": "Month by month" },
+    "pnc": { "label": "After birth", "sub": "The mother's care" }
+  },
+  "topics": [
+    {
+      "id": "breastfeed", "stage": "newborn", "title": "Only mother's milk", "roman": "Sirf maa ka doodh",
+      "src": "MCP card (MoHFW), child care; HBNC ASHA module (MoHFW)",
+      "scenes": [
+        { "art": "firsthour", "cap": "Breastfeed within one hour of birth",
+          "en": "Put the baby to the breast within one hour of birth. The first yellow milk is the baby's first protection.",
+          "hi": "जन्म के एक घंटे के अंदर बच्चे को माँ का दूध पिलाइए। पहला पीला गाढ़ा दूध बच्चे की पहली सुरक्षा है।",
+          "mr": "जन्मानंतर एका तासाच्या आत बाळाला आईचं दूध पाजा. पहिलं पिवळं घट्ट दूध बाळाचं पहिलं संरक्षण आहे." },
+        { "art": "nowater", "cap": "Only breast milk for six months",
+          "en": "For six months, only mother's milk. No water, no honey, no ghutti, no other milk.",
+          "hi": "छह महीने तक सिर्फ़ माँ का दूध। पानी नहीं, शहद नहीं, घुट्टी नहीं, कोई दूसरा दूध नहीं।",
+          "mr": "सहा महिने फक्त आईचं दूध. पाणी नाही, मध नाही, घुटी नाही, दुसरं कोणतंही दूध नाही." },
+        { "art": "clock", "cap": "Day and night, at least 8 times",
+          "en": "Feed whenever the baby wants, day and night. At least eight times in twenty four hours.",
+          "hi": "जब भी बच्चा चाहे, दिन और रात, दूध पिलाइए। चौबीस घंटे में कम से कम आठ बार।",
+          "mr": "बाळाला हवं तेव्हा, दिवसा आणि रात्री, दूध पाजा. चोवीस तासांत किमान आठ वेळा." },
+        { "art": "enough", "cap": "Signs the baby is getting enough",
+          "en": "A baby who is getting enough passes urine often, sleeps well after feeds, and gains weight when weighed.",
+          "hi": "जिस बच्चे को पूरा दूध मिल रहा है, वह बार बार पेशाब करता है, दूध के बाद अच्छे से सोता है, और तौलने पर वज़न बढ़ता है।",
+          "mr": "ज्या बाळाला पुरेसं दूध मिळतं, ते वारंवार लघवी करतं, दूध पिऊन छान झोपतं, आणि वजन केल्यावर वजन वाढलेलं दिसतं." }
+      ]
+    },
+    {
+      "id": "warmth", "stage": "newborn", "title": "Keep the baby warm", "roman": "Bachche ko garam rakhein",
+      "src": "HBNC operational guidelines 2014 (MoHFW); HBNC ASHA module",
+      "scenes": [
+        { "art": "skin", "cap": "Skin to skin, on the mother's chest",
+          "en": "Hold the baby skin to skin on the mother's chest, and cover both with one cloth. This is kangaroo care.",
+          "hi": "बच्चे को माँ की छाती से चिपका कर रखिए, त्वचा से त्वचा, और दोनों को एक कपड़े से ढक दीजिए। इसे कंगारू देखभाल कहते हैं।",
+          "mr": "बाळाला आईच्या छातीशी, त्वचेला त्वचा लावून धरा, आणि दोघांना एका कपड्याने झाका. याला कांगारू काळजी म्हणतात." },
+        { "art": "cap", "cap": "Cover the head and feet",
+          "en": "Cover the baby's head with a cap, and the hands and feet too. A small baby loses heat fast.",
+          "hi": "बच्चे का सिर टोपी से ढकिए, हाथ और पैर भी। छोटा बच्चा जल्दी ठंडा हो जाता है।",
+          "mr": "बाळाचं डोकं टोपीने झाका, हात आणि पायही. लहान बाळ लवकर गार पडतं." },
+        { "art": "nobath", "cap": "Wait before the first bath",
+          "en": "Do not bathe the baby soon after birth. Wait, and ask the ASHA when the first bath can be given.",
+          "hi": "जन्म के तुरंत बाद बच्चे को मत नहलाइए। रुकिए, और आशा दीदी से पूछिए कि पहली बार कब नहलाना है।",
+          "mr": "जन्मानंतर लगेच बाळाला आंघोळ घालू नका. थांबा, आणि पहिली आंघोळ कधी घालायची ते आशाताईंना विचारा." }
+      ]
+    },
+    {
+      "id": "cord", "stage": "newborn", "title": "Cord care", "roman": "Naal ki dekhbhal",
+      "src": "HBNC operational guidelines 2014 (MoHFW); HBNC ASHA module",
+      "scenes": [
+        { "art": "cord", "cap": "Keep the cord clean and dry",
+          "en": "Keep the cord clean and dry. Let it fall off on its own.",
+          "hi": "नाल को साफ़ और सूखा रखिए। उसे अपने आप गिरने दीजिए।",
+          "mr": "नाळ स्वच्छ आणि कोरडी ठेवा. ती आपोआप पडू द्या." },
+        { "art": "nothing", "cap": "Apply nothing on the cord",
+          "en": "Put nothing on the cord. No oil, no ash, no cow dung, no powder.",
+          "hi": "नाल पर कुछ भी मत लगाइए। तेल नहीं, राख नहीं, गोबर नहीं, पाउडर नहीं।",
+          "mr": "नाळेवर काहीही लावू नका. तेल नाही, राख नाही, शेण नाही, पावडर नाही." },
+        { "art": "cordred", "cap": "Pus or redness: call the ASHA",
+          "en": "If there is pus, or redness around the cord, call the ASHA the same day.",
+          "hi": "अगर नाल पर पस हो, या आसपास लाली हो, तो उसी दिन आशा दीदी को बुलाइए।",
+          "mr": "नाळेवर पू असेल, किंवा भोवती लालसरपणा असेल, तर त्याच दिवशी आशाताईंना बोलवा." }
+      ]
+    },
+    {
+      "id": "danger", "stage": "newborn", "title": "Danger signs", "roman": "Khatre ke lakshan",
+      "src": "SSBSK operational guidelines 2026 (MoHFW); HBNC operational guidelines 2014",
+      "danger": true,
+      "scenes": [
+        { "art": "nofeed", "cap": "Not feeding, or stopped feeding",
+          "en": "If the baby is not feeding well, or has stopped feeding, go to the hospital today.",
+          "hi": "अगर बच्चा ठीक से दूध नहीं पी रहा, या दूध पीना बंद कर दिया है, तो आज ही अस्पताल जाइए।",
+          "mr": "बाळ नीट दूध पीत नसेल, किंवा दूध पिणं बंद केलं असेल, तर आजच दवाखान्यात जा." },
+        { "art": "breath", "cap": "Fast breathing, or the chest pulls in",
+          "en": "If the baby breathes very fast, or the chest pulls in with each breath, go at once.",
+          "hi": "अगर बच्चा बहुत तेज़ साँस ले रहा है, या हर साँस में छाती अंदर धँसती है, तो तुरंत जाइए।",
+          "mr": "बाळ खूप जलद श्वास घेत असेल, किंवा प्रत्येक श्वासाला छाती आत ओढली जात असेल, तर लगेच जा." },
+        { "art": "temp", "cap": "Too cold or too hot to touch",
+          "en": "If the baby feels very cold, or hot with fever, call the ASHA and go to the hospital.",
+          "hi": "अगर बच्चा छूने में बहुत ठंडा लगे, या बुखार से गरम हो, तो आशा दीदी को बुलाइए और अस्पताल जाइए।",
+          "mr": "बाळ हात लावल्यावर खूप गार लागलं, किंवा तापाने गरम लागलं, तर आशाताईंना बोलवा आणि दवाखान्यात जा." },
+        { "art": "fits", "cap": "Fits, or very sleepy and limp",
+          "en": "Fits, or a baby who is limp and hard to wake, is an emergency. Call 108.",
+          "hi": "झटके आना, या बच्चा ढीला पड़ जाए और जगाने पर न जागे, यह इमरजेंसी है। एक सौ आठ पर फ़ोन कीजिए।",
+          "mr": "झटके येणं, किंवा बाळ ढिलं पडणं आणि उठवल्यावर न उठणं, ही इमर्जन्सी आहे. एकशे आठला फोन करा." },
+        { "art": "yellow", "cap": "Yellow palms and soles",
+          "en": "If the palms and soles turn yellow, take the baby to the hospital today.",
+          "hi": "अगर हथेली और तलवे पीले हो जाएँ, तो आज ही बच्चे को अस्पताल ले जाइए।",
+          "mr": "तळहात आणि तळपाय पिवळे झाले, तर आजच बाळाला दवाखान्यात न्या." }
+      ]
+    },
+    {
+      "id": "hands", "stage": "newborn", "title": "Clean hands", "roman": "Saaf haath",
+      "src": "HBNC ASHA module (MoHFW)",
+      "scenes": [
+        { "art": "wash", "cap": "Wash hands with soap before touching the baby",
+          "en": "Everyone washes their hands with soap and water before touching the baby.",
+          "hi": "बच्चे को छूने से पहले हर कोई साबुन और पानी से हाथ धोए।",
+          "mr": "बाळाला हात लावण्याआधी प्रत्येकाने साबण आणि पाण्याने हात धुवावेत." },
+        { "art": "washafter", "cap": "And after the toilet and changing nappies",
+          "en": "Wash hands after using the toilet and after cleaning the baby.",
+          "hi": "शौच के बाद, और बच्चे को साफ़ करने के बाद भी हाथ धोइए।",
+          "mr": "शौचालयानंतर, आणि बाळाला स्वच्छ केल्यानंतरही हात धुवा." },
+        { "art": "visitors", "cap": "Keep sick visitors away",
+          "en": "Keep people with a cough or fever away from the baby.",
+          "hi": "खाँसी या बुखार वाले लोगों को बच्चे से दूर रखिए।",
+          "mr": "खोकला किंवा ताप असलेल्या लोकांना बाळापासून दूर ठेवा." }
+      ]
+    },
+    {
+      "id": "vaccines", "stage": "newborn", "title": "Vaccines on time", "roman": "Samay par teeke",
+      "src": "MCP card (MoHFW), immunisation schedule",
+      "scenes": [
+        { "art": "card", "cap": "Keep the MCP card safe",
+          "en": "Keep the mother and child protection card safe. It has every vaccine date.",
+          "hi": "माँ और बच्चे का सुरक्षा कार्ड, एम सी पी कार्ड, संभाल कर रखिए। इसमें हर टीके की तारीख है।",
+          "mr": "आई आणि बाळाचं संरक्षण कार्ड, एम सी पी कार्ड, जपून ठेवा. त्यात प्रत्येक लसीची तारीख आहे." },
+        { "art": "vaccine", "cap": "Birth doses, then every date on the card",
+          "en": "The baby gets vaccines at birth, and then on each date written on the card. Do not miss one.",
+          "hi": "बच्चे को जन्म पर टीके लगते हैं, फिर कार्ड पर लिखी हर तारीख पर। एक भी मत छोड़िए।",
+          "mr": "बाळाला जन्मावेळी लसी मिळतात, मग कार्डवर लिहिलेल्या प्रत्येक तारखेला. एकही चुकवू नका." },
+        { "art": "vhnd", "cap": "Go to the village health day",
+          "en": "Take the baby and the card to the village health and nutrition day, where the nurse gives the vaccines.",
+          "hi": "बच्चे और कार्ड को गाँव के स्वास्थ्य और पोषण दिवस पर ले जाइए, जहाँ नर्स टीके लगाती है।",
+          "mr": "बाळ आणि कार्ड घेऊन गावाच्या आरोग्य आणि पोषण दिवसाला जा, तिथे नर्स लस देते." }
+      ]
+    },
+    {
+      "id": "ancfood", "stage": "anc", "title": "Food in pregnancy", "roman": "Garbh mein khana",
+      "src": "MCP card (MoHFW), care during pregnancy",
+      "scenes": [
+        { "art": "plate", "cap": "One extra meal every day",
+          "en": "A pregnant woman needs one extra meal every day, on top of her usual food.",
+          "hi": "गर्भवती महिला को रोज़ के खाने के साथ, हर दिन एक बार ज़्यादा खाना चाहिए।",
+          "mr": "गरोदर स्त्रीला रोजच्या जेवणाशिवाय दररोज एक जास्तीचं जेवण हवं." },
+        { "art": "variety", "cap": "Grains, dal, greens, milk, fruit",
+          "en": "Eat many kinds of food: grains, dal, green leafy vegetables, milk, and fruit.",
+          "hi": "कई तरह का खाना खाइए: अनाज, दाल, हरी पत्तेदार सब्ज़ी, दूध, और फल।",
+          "mr": "वेगवेगळं अन्न खा: धान्य, डाळ, हिरव्या पालेभाज्या, दूध, आणि फळं." },
+        { "art": "greens", "cap": "Iron-rich food for strong blood",
+          "en": "Green leafy vegetables, jaggery and pulses give iron. Iron keeps the blood strong.",
+          "hi": "हरी पत्तेदार सब्ज़ी, गुड़ और दालों से आयरन मिलता है। आयरन से खून मज़बूत रहता है।",
+          "mr": "हिरव्या पालेभाज्या, गूळ आणि डाळींमधून लोह मिळतं. लोहामुळे रक्त चांगलं राहतं." }
+      ]
+    },
+    {
+      "id": "tablets", "stage": "anc", "title": "Iron and calcium tablets", "roman": "Iron aur calcium ki goli",
+      "src": "MCP card (MoHFW), care during pregnancy",
+      "scenes": [
+        { "art": "tablets", "cap": "Take the IFA and calcium tablets as given",
+          "en": "Take the iron and calcium tablets exactly as given on the MCP card.",
+          "hi": "आयरन और कैल्शियम की गोली ठीक वैसे लीजिए, जैसे एम सी पी कार्ड पर दी गई है।",
+          "mr": "लोह आणि कॅल्शियमच्या गोळ्या एम सी पी कार्डवर दिल्याप्रमाणेच घ्या." },
+        { "art": "tabletsday", "cap": "Every day, do not stop early",
+          "en": "Take them every day, and do not stop because you feel well. Ask the ASHA when they run out.",
+          "hi": "रोज़ लीजिए, और ठीक लगने पर भी बंद मत कीजिए। गोलियाँ ख़त्म हों तो आशा दीदी से माँगिए।",
+          "mr": "रोज घ्या, आणि बरं वाटलं तरी बंद करू नका. गोळ्या संपल्या की आशाताईंकडे मागा." },
+        { "art": "tabletsask", "cap": "Any trouble with them: tell the ASHA",
+          "en": "If the tablets upset the stomach, tell the ASHA or the nurse. Do not just stop.",
+          "hi": "अगर गोली से पेट में तकलीफ़ हो, तो आशा दीदी या नर्स को बताइए। अपने आप बंद मत कीजिए।",
+          "mr": "गोळ्यांनी पोटाला त्रास झाला, तर आशाताई किंवा नर्सला सांगा. स्वतःहून बंद करू नका." }
+      ]
+    },
+    {
+      "id": "checkups", "stage": "anc", "title": "At least 4 check-ups", "roman": "Kam se kam chaar jaanch",
+      "src": "MCP card (MoHFW), antenatal care",
+      "scenes": [
+        { "art": "checkups", "cap": "At least four check-ups",
+          "en": "Every pregnant woman needs at least four check-ups with the nurse or doctor.",
+          "hi": "हर गर्भवती महिला की नर्स या डॉक्टर से कम से कम चार बार जाँच होनी चाहिए।",
+          "mr": "प्रत्येक गरोदर स्त्रीची नर्स किंवा डॉक्टरकडून किमान चार वेळा तपासणी व्हायला हवी." },
+        { "art": "bp", "cap": "Weight, BP, blood and urine",
+          "en": "At each check-up: weight, blood pressure, blood and urine tests, and the belly is checked.",
+          "hi": "हर जाँच में: वज़न, बीपी, खून और पेशाब की जाँच, और पेट की जाँच होती है।",
+          "mr": "प्रत्येक तपासणीत: वजन, बीपी, रक्त आणि लघवीची तपासणी, आणि पोटाची तपासणी होते." },
+        { "art": "card", "cap": "Carry the MCP card every time",
+          "en": "Carry the MCP card to every check-up, so everything is written in one place.",
+          "hi": "हर जाँच पर एम सी पी कार्ड साथ ले जाइए, ताकि सब कुछ एक जगह लिखा रहे।",
+          "mr": "प्रत्येक तपासणीला एम सी पी कार्ड सोबत न्या, म्हणजे सगळं एका ठिकाणी लिहिलं जाईल." }
+      ]
+    },
+    {
+      "id": "rest", "stage": "anc", "title": "Rest", "roman": "Aaram",
+      "src": "MCP card (MoHFW), care during pregnancy",
+      "scenes": [
+        { "art": "rest", "cap": "Two hours of rest in the day",
+          "en": "Rest for two hours in the day, and sleep well at night.",
+          "hi": "दिन में दो घंटे आराम कीजिए, और रात को अच्छी नींद लीजिए।",
+          "mr": "दिवसा दोन तास विश्रांती घ्या, आणि रात्री चांगली झोप घ्या." },
+        { "art": "left", "cap": "Lie on the left side",
+          "en": "Lie down on your left side. Avoid heavy work and lifting heavy loads.",
+          "hi": "बाईं करवट लेटिए। भारी काम और भारी बोझ उठाने से बचिए।",
+          "mr": "डाव्या कुशीवर झोपा. जड काम आणि जड ओझं उचलणं टाळा." }
+      ]
+    },
+    {
+      "id": "birthprep", "stage": "anc", "title": "Get ready for the birth", "roman": "Prasav ki taiyari",
+      "src": "MCP card (MoHFW), birth preparedness; JSSK free transport",
+      "scenes": [
+        { "art": "hospital", "cap": "Decide the hospital now",
+          "en": "Decide now which hospital the baby will be born in. A hospital birth is safest.",
+          "hi": "अभी तय कीजिए कि बच्चा किस अस्पताल में होगा। अस्पताल में प्रसव सबसे सुरक्षित है।",
+          "mr": "बाळंतपण कोणत्या दवाखान्यात होणार ते आत्ताच ठरवा. दवाखान्यात बाळंतपण सगळ्यात सुरक्षित आहे." },
+        { "art": "ambulance", "cap": "Free transport: 102 or 108",
+          "en": "Keep the ambulance number ready. One zero two or one zero eight. The ride to a government hospital is free.",
+          "hi": "एम्बुलेंस का नंबर तैयार रखिए। एक सौ दो या एक सौ आठ। सरकारी अस्पताल तक गाड़ी मुफ़्त है।",
+          "mr": "रुग्णवाहिकेचा नंबर तयार ठेवा. एकशे दोन किंवा एकशे आठ. सरकारी दवाखान्यापर्यंत गाडी मोफत आहे." },
+        { "art": "bag", "cap": "Money, a blood donor, documents",
+          "en": "Keep some money aside, find a blood donor, and pack the MCP card and papers in one bag.",
+          "hi": "कुछ पैसे अलग रखिए, एक खून देने वाला तय कीजिए, और एम सी पी कार्ड और कागज़ एक थैले में रखिए।",
+          "mr": "थोडे पैसे बाजूला ठेवा, रक्त देणारा एक जण ठरवा, आणि एम सी पी कार्ड आणि कागदपत्रं एका पिशवीत ठेवा." },
+        { "art": "companion", "cap": "Someone to go with her",
+          "en": "Decide who will go with her to the hospital, day or night.",
+          "hi": "तय कीजिए कि दिन हो या रात, अस्पताल उसके साथ कौन जाएगा।",
+          "mr": "दिवस असो वा रात्र, दवाखान्यात तिच्यासोबत कोण जाणार ते ठरवा." }
+      ]
+    },
+    {
+      "id": "ancdanger", "stage": "anc", "title": "Danger signs", "roman": "Khatre ke lakshan",
+      "src": "MCP card (MoHFW), danger signs in pregnancy; MoHFW/NHSRC CHO training manual 2021",
+      "danger": true,
+      "scenes": [
+        { "art": "bleed", "cap": "Any bleeding",
+          "en": "Any bleeding in pregnancy is dangerous. Go to the hospital at once.",
+          "hi": "गर्भ में किसी भी तरह का खून आना ख़तरनाक है। तुरंत अस्पताल जाइए।",
+          "mr": "गरोदरपणात कोणत्याही प्रकारे रक्त जाणं धोक्याचं आहे. लगेच दवाखान्यात जा." },
+        { "art": "headache", "cap": "Fits, bad headache, blurred vision",
+          "en": "Fits, a severe headache, blurred vision, or swelling all over the body: go at once.",
+          "hi": "झटके, बहुत तेज़ सिरदर्द, धुँधला दिखना, या पूरे शरीर में सूजन: तुरंत जाइए।",
+          "mr": "झटके, खूप डोकेदुखी, अंधुक दिसणं, किंवा सगळ्या अंगावर सूज: लगेच जा." },
+        { "art": "fever", "cap": "High fever",
+          "en": "A high fever in pregnancy needs the hospital.",
+          "hi": "गर्भ में तेज़ बुखार हो तो अस्पताल जाना ज़रूरी है।",
+          "mr": "गरोदरपणात जास्त ताप आला तर दवाखान्यात जाणं गरजेचं आहे." },
+        { "art": "kicks", "cap": "The baby moves less",
+          "en": "If the baby moves less than usual, or stops moving, go to the hospital today.",
+          "hi": "अगर बच्चा पहले से कम हिले, या हिलना बंद कर दे, तो आज ही अस्पताल जाइए।",
+          "mr": "बाळ नेहमीपेक्षा कमी हलत असेल, किंवा हलणं थांबलं असेल, तर आजच दवाखान्यात जा." },
+        { "art": "water", "cap": "Water leaking",
+          "en": "If water leaks or the water bag bursts, even without pain, go to the hospital.",
+          "hi": "अगर पानी रिसने लगे या पानी की थैली फट जाए, दर्द न हो तब भी, अस्पताल जाइए।",
+          "mr": "पाणी गळायला लागलं किंवा पाण्याची पिशवी फुटली, कळा नसल्या तरी, दवाखान्यात जा." }
+      ]
+    },
+    {
+      "id": "pncfood", "stage": "pnc", "title": "Her food and rest", "roman": "Maa ka khana aur aaram",
+      "src": "HBNC operational guidelines 2014, ASHA home-visit form; MCP card (MoHFW)",
+      "scenes": [
+        { "art": "meals", "cap": "At least four meals a day",
+          "en": "The new mother eats at least four meals a day, with dal, greens, milk and grains.",
+          "hi": "नई माँ दिन में कम से कम चार बार खाना खाए, दाल, हरी सब्ज़ी, दूध और अनाज के साथ।",
+          "mr": "नव्या आईने दिवसातून किमान चार वेळा जेवावं, डाळ, हिरव्या भाज्या, दूध आणि धान्यासोबत." },
+        { "art": "nofoodban", "cap": "No food is forbidden",
+          "en": "She can eat every normal home food. Do not stop her food after the birth.",
+          "hi": "वह घर का हर सामान्य खाना खा सकती है। प्रसव के बाद उसका खाना मत रोकिए।",
+          "mr": "ती घरचं सगळं नेहमीचं अन्न खाऊ शकते. बाळंतपणानंतर तिचं जेवण थांबवू नका." },
+        { "art": "restmother", "cap": "Rest, with family help",
+          "en": "She needs rest. The family shares the housework so she can feed and sleep.",
+          "hi": "उसे आराम चाहिए। घर का काम परिवार बाँट ले, ताकि वह दूध पिला सके और सो सके।",
+          "mr": "तिला विश्रांती हवी. घरकाम कुटुंबाने वाटून घ्यावं, म्हणजे ती दूध पाजू शकेल आणि झोपू शकेल." },
+        { "art": "tablets", "cap": "Keep taking tablets as given",
+          "en": "Keep taking the iron and calcium tablets as given on the MCP card.",
+          "hi": "आयरन और कैल्शियम की गोलियाँ वैसे ही लेती रहिए, जैसे एम सी पी कार्ड पर दी गई हैं।",
+          "mr": "लोह आणि कॅल्शियमच्या गोळ्या एम सी पी कार्डवर दिल्याप्रमाणे घेत राहा." }
+      ]
+    },
+    {
+      "id": "attach", "stage": "pnc", "title": "Good attachment", "roman": "Sahi tarah doodh pilana",
+      "src": "HBNC ASHA module (MoHFW), breastfeeding position and attachment",
+      "scenes": [
+        { "art": "position", "cap": "Baby's whole body faces the mother",
+          "en": "Hold the baby close, the whole body facing you, head and body in one line.",
+          "hi": "बच्चे को पास पकड़िए, उसका पूरा शरीर आपकी तरफ़, सिर और शरीर एक सीध में।",
+          "mr": "बाळाला जवळ धरा, त्याचं सगळं शरीर तुमच्याकडे, डोकं आणि शरीर एका रेषेत." },
+        { "art": "latch", "cap": "Mouth wide open, chin touching the breast",
+          "en": "The mouth is wide open, the chin touches the breast, and the lower lip turns out.",
+          "hi": "मुँह पूरा खुला हो, ठुड्डी स्तन को छुए, और नीचे का होंठ बाहर मुड़ा हो।",
+          "mr": "तोंड पूर्ण उघडं, हनुवटी स्तनाला टेकलेली, आणि खालचा ओठ बाहेर वळलेला." },
+        { "art": "suck", "cap": "Slow, deep sucks, no pain",
+          "en": "Good attachment means slow deep sucks and no pain. Pain or cracked nipples: tell the ASHA.",
+          "hi": "सही पकड़ में बच्चा धीरे और गहरा चूसता है, और दर्द नहीं होता। दर्द या फटे निप्पल हों तो आशा दीदी को बताइए।",
+          "mr": "योग्य पकडीत बाळ हळू आणि खोल ओढतं, आणि दुखत नाही. दुखत असेल किंवा स्तनाग्रांना भेगा असतील तर आशाताईंना सांगा." }
+      ]
+    },
+    {
+      "id": "pncdanger", "stage": "pnc", "title": "Danger signs for her", "roman": "Maa ke khatre ke lakshan",
+      "src": "HBNC operational guidelines 2014, ASHA home-visit form pp. 19-20; SSBSK operational guidelines 2026, Form 4; MCP card",
+      "danger": true,
+      "scenes": [
+        { "art": "pads", "cap": "Heavy bleeding: more than 5 pads a day",
+          "en": "If she soaks more than five pads in a day, or bleeding gets heavier, go to the hospital.",
+          "hi": "अगर दिन में पाँच से ज़्यादा पैड भीग जाएँ, या खून बढ़ता जाए, तो अस्पताल जाइए।",
+          "mr": "दिवसात पाचपेक्षा जास्त पॅड भिजले, किंवा रक्त वाढत गेलं, तर दवाखान्यात जा." },
+        { "art": "fever", "cap": "Fever, or a bad-smelling discharge",
+          "en": "Fever, or a bad-smelling discharge, needs the hospital.",
+          "hi": "बुखार, या बदबूदार स्राव हो, तो अस्पताल जाना ज़रूरी है।",
+          "mr": "ताप, किंवा घाण वासाचा स्राव असेल, तर दवाखान्यात जाणं गरजेचं आहे." },
+        { "art": "headache", "cap": "Fits, blurred vision, breathlessness",
+          "en": "Fits, blurred vision, talking strangely, or trouble breathing: call 108 at once.",
+          "hi": "झटके, धुँधला दिखना, अजीब बातें करना, या साँस लेने में तकलीफ़: तुरंत एक सौ आठ पर फ़ोन कीजिए।",
+          "mr": "झटके, अंधुक दिसणं, विचित्र बोलणं, किंवा श्वास घ्यायला त्रास: लगेच एकशे आठला फोन करा." },
+        { "art": "sad", "cap": "Feeling low for many days",
+          "en": "If she feels low or hopeless, or has no interest in anything, tell the ASHA. Help is there.",
+          "hi": "अगर वह उदास या निराश महसूस करे, या किसी चीज़ में मन न लगे, तो आशा दीदी को बताइए। मदद मिलती है।",
+          "mr": "ती उदास किंवा निराश वाटत असेल, किंवा कशातच मन लागत नसेल, तर आशाताईंना सांगा. मदत मिळते." }
+      ]
+    }
+  ]
+}

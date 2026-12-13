@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ghar ke liye salah · Family advice · Ghar Bhet</title>
+<meta name="description" content="Short illustrated voice stories the ASHA plays for the family at the end of a visit: breastfeeding, warmth, cord care, food and tablets in pregnancy, birth preparation and danger signs, spoken in Hindi, Marathi or English. Content from MoHFW guidelines.">
+<link rel="canonical" href="https://gharbhet.in/care"><meta property="og:type" content="website"><meta property="og:site_name" content="Ghar Bhet"><meta property="og:title" content="Ghar ke liye salah · Family advice · Ghar Bhet"><meta property="og:description" content="Short illustrated voice stories the ASHA plays for the family at the end of a visit: breastfeeding, warmth, cord care, food and tablets in pregnancy, birth preparation and danger signs, spoken in Hindi, Marathi or English. Content from MoHFW guidelines."><meta property="og:url" content="https://gharbhet.in/care"><meta property="og:image" content="https://gharbhet.in/og.png"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:site_name" content="Ghar Bhet">
+<meta name="theme-color" content="#F4F5F6">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/app.css">
+<link rel="stylesheet" href="/css/care.css">
+</head>
+<body>
+<header id="top"></header>
+<main class="wrap care">
+  <section class="care-head" aria-labelledby="care-title">
+    <p class="care-kicker">Ghar ke liye salah</p>
+    <h1 id="care-title">Family advice, told as short voice stories</h1>
+    <p class="care-lead">At the end of a visit the ASHA plays one story for the family. The phone draws it and says it out loud.</p>
+    <p class="care-ctx" id="ctx" hidden></p>
+  </section>
+
+  <div class="care-bar">
+    <div class="seg" id="stage-tabs" role="tablist" aria-label="Who the advice is for"></div>
+    <div class="lang-seg" id="lang-tabs" role="group" aria-label="Language"></div>
+  </div>
+
+  <div class="care-grid">
+    <section class="player" id="player" aria-labelledby="p-title">
+      <div class="p-bars" id="p-bars" aria-hidden="true"></div>
+      <div class="p-stage" id="p-stage"></div>
+      <div class="p-text" aria-live="polite">
+        <p class="p-cap" id="p-cap"></p>
+        <p class="p-line" id="p-line"></p>
+      </div>
+      <div class="p-ctrl">
+        <button class="p-btn" id="p-prev" aria-label="Previous scene"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <button class="p-play" id="p-play" aria-label="Play" data-state="paused"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg><span id="p-play-l">Play</span></button>
+        <button class="p-btn" id="p-next" aria-label="Next scene"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+        <span class="p-count" id="p-count"></span>
+      </div>
+      <div class="p-foot">
+        <div class="p-meta"><h2 id="p-title"></h2><span id="p-roman"></span></div>
+        <div class="p-acts"><button class="btn small ghost" id="p-again">Phir se suno</button><button class="btn small ghost" id="p-nexttopic">Next story</button></div>
+        <p class="p-src"><b>Source</b> <span id="p-src"></span></p>
+      </div>
+    </section>
+
+    <section class="topics-wrap" aria-label="Stories">
+      <h2 class="topics-h">Stories for this family</h2>
+      <ol class="topics" id="topics"></ol>
+    </section>
+  </div>
+
+  <section class="care-how" aria-label="About this advice">
+    <div><b id="n-topics">15</b><span>stories</span></div>
+    <div><b id="n-scenes">51</b><span>scenes, drawn on the phone</span></div>
+    <div><b>3</b><span>languages, spoken aloud</span></div>
+    <p class="care-note"><span id="note">Content from MoHFW guidelines; a doctor reviews it before any pilot.</span> Messages are taken from the MCP card, the HBNC operational guidelines 2014 and ASHA module, the SSBSK operational guidelines 2026 and the MoHFW/NHSRC training manuals. No medicine doses: tablets are taken as given on the MCP card. In any danger sign, call 108 or go to the hospital.</p>
+  </section>
+</main>
+<footer id="foot"></footer>
+<script type="module" src="/js/care.js"></script>
+</body>
+</html>

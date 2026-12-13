@@ -1706,6 +1706,14 @@ async function flushOutbox() {
 addEventListener("online", flushOutbox);
 setInterval(() => { if (outbox.get().length && navigator.onLine) flushOutbox(); }, 60_000); // a server that was busy gets another try
 
+// the family-advice stories for this visit's stage, in the visit's language
+function careHref(v) {
+  const r = v.record || {}, q = new URLSearchParams({ type: v.type, lang: LANG });
+  if (v.type === "newborn" && r.day != null) q.set("day", r.day);
+  const m = r.month != null ? r.month : r.weeks != null ? Math.min(9, Math.ceil(r.weeks / 4.345)) : null;
+  if (v.type === "anc" && m != null) q.set("month", m);
+  return `/care?${q}`;
+}
 function savedBox(v, { queued = false } = {}) {
   const refer = v.flags.filter((f) => f.severity === "refer_now");
   const rows = tileList(v.record, v.type).map(([, label, fmt]) => [label, fmt(v.record)]).filter(([, x]) => x != null && x !== "");
@@ -1719,7 +1727,7 @@ function savedBox(v, { queued = false } = {}) {
     <div class="register"><div class="reg-head"><span>${queued ? "Saved on this phone, waiting for signal" : "Saved to the village register"}<small>${esc(TITLES[v.type])}</small></span><span>${new Date(v.at).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span></div>
     <table>${rows.map(([l, x]) => `<tr><th>${esc(l)}</th><td>${esc(x)}</td></tr>`).join("")}${yes.length ? `<tr><th>Signs present</th><td>${esc(yes.join(", "))}</td></tr>` : ""}${no.length ? `<tr><th>Checked, not present</th><td>${esc(no.join(", "))}</td></tr>` : ""}${unchecked.length ? `<tr><th>Not checked</th><td>${esc(unchecked.join(", "))}</td></tr>` : ""}${notAsked.length ? `<tr><th>Not asked</th><td>${esc(notAsked.join(", "))}</td></tr>` : ""}<tr><th>Result</th><td>${refer.length ? stampHTML(refer, false).replace('class="stamp', 'class="stamp small-stamp') : v.flags.length ? (dangerOpen() || notChecked.has("danger") ? "Watch · danger signs not checked" : "Watch") : dangerOpen() || notChecked.has("danger") ? "Danger signs not checked" : "No danger signs"}</td></tr></table></div>
     ${heard.length ? `<p class="alert watch" style="margin:0"><b>${heard.some((f) => f.conflict) ? "Said in the visit, but the record disagrees (the nurse will check):" : "Also heard in what was said:"}</b> ${esc(heard.map((f) => f.title).join(", "))}. The nurse will see this on the slip.</p>` : ""}
-    <div class="saved-links">${refer.length && !queued ? `<a class="btn refer" href="/slip/${esc(v.id)}">Open the referral slip</a>` : ""}${refer.length ? `<a class="btn ghost call" href="tel:108">Call 108</a>` : ""}${queued ? "" : `<a class="btn ghost" href="/anm">See it on the nurse's board</a>`}</div>
+    <div class="saved-links">${refer.length && !queued ? `<a class="btn refer" href="/slip/${esc(v.id)}">Open the referral slip</a>` : ""}${refer.length ? `<a class="btn ghost call" href="tel:108">Call 108</a>` : ""}${queued ? "" : `<a class="btn ghost" href="/anm">See it on the nurse's board</a>`}<a class="btn ghost care-link" href="${careHref(v)}">Ghar ke liye salah · Family advice</a></div>
     <p class="faint" id="saved-note" style="margin:0">${queued ? "Saved on this phone. It will be sent to the nurse when there is signal." : `Saved to the register${refer.length ? (refused ? " and sent to the nurse as refused by the family: she follows up today" : " and sent to the nurse's board as an open referral") : ""}. ${v.via === "voice" ? (utter.some((u) => u.via === "dictated") ? "Dictated (Wispr Flow or the keyboard's mic)." : "Recorded by voice.") : utter.some((u) => u.via === "example") ? "From a sample visit." : "Typed."}`}</p></div>`;
 }
 async function save() {

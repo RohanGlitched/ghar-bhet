@@ -1,6 +1,6 @@
 # Sets per-page canonical and Open Graph tags from each page's <title> and meta description.
 import re, sys
-PAGES = {"index": "/", "judges": "/judges", "evidence": "/evidence", "how": "/how", "anm": "/anm", "visit": "/visit", "demo": "/demo"}
+PAGES = {"index": "/", "judges": "/judges", "evidence": "/evidence", "how": "/how", "anm": "/anm", "visit": "/visit", "demo": "/demo", "care": "/care"}
 DESC = {
   "index": "India's 10.29 lakh ASHAs (village health workers) speak a home visit in Hindi, Marathi or English; the record fills itself and 100 cited government rules flag danger signs, sent live to the nurse. First run on 60 unseen visit transcripts: 96.6% of fields read right, 37 of 38 danger visits flagged.",
   "evidence": "Every Ghar Bhet test result and every miss. First run on 60 unseen visit transcripts: 96.6% of record fields read right, 37 of 38 danger visits flagged, 1 of 22 false alarms; independent sets, real speech through Wispr Flow, and a comparison with Gemini 3.5 Flash.",

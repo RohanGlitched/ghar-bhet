@@ -1079,12 +1079,24 @@ await run("grouped alert", async () => {
   const r = await page.evaluate(() => {
     const a = document.querySelector("#alert-refer"), txt = a.textContent, count = (re) => (txt.match(re) || []).length;
     const ask = document.querySelector("#ask"), ar = a.getBoundingClientRect();
-    return { doLines: a.querySelectorAll(".alert-do").length, otw: a.querySelectorAll(".otw li").length, onTheWay: a.querySelectorAll(".otw").length, skin: count(/skin to skin/gi), place: (txt.split((a.querySelector(".alert-do .en-line") || a.querySelector(".alert-do")).textContent).length - 1), visible: a.innerText, call: a.querySelector('a[href="tel:108"]') ? 1 : 0, pills: a.querySelectorAll(".go").length, kyun: !!a.querySelector("details.kyun:not([open])"),
+    return { doLines: a.querySelectorAll(".alert-do").length, otw: a.querySelectorAll(".otw li").length, onTheWay: a.querySelectorAll(".otw").length, skin: count(/skin to skin/gi), place: (txt.split((a.querySelector(".alert-do .en-line") || a.querySelector(".alert-do")).textContent).length - 1), visible: [...a.querySelectorAll(":scope > :not(.alert-acts), .alert-acts > :not(.fa-open)")].map((x) => x.innerText).join("\n"), call: a.querySelector('a[href="tel:108"]') ? 1 : 0, fa: !!a.querySelector(".alert-acts .fa-open"), pills: a.querySelectorAll(".go").length, kyun: !!a.querySelector("details.kyun:not([open])"),
       aboveQuestion: ask.hidden || ar.top < ask.getBoundingClientRect().top, inView: ar.top < innerHeight && ar.bottom > 0, focused: document.activeElement === a,
       rulesFound: document.querySelector(".v-side h2:not(.x)") && [...document.querySelectorAll(".v-side h2")].some((h) => h.textContent === "What the rules found"), watchTag: !!document.querySelector(".rules-found .lvl.watch"), glossClosed: !document.querySelector("#glossary details").open };
   });
   ok("grouped alert: one action line, one 'On the way' list, no repeated sentences", r.doLines === 1 && r.otw === 3 && r.onTheWay === 1 && r.skin === 1 && r.place === 1, JSON.stringify(r));
   ok("danger card by default: stamp, one action line, Call 108 + hear again; On the way and the signs folded under Kyun? / Why; no repeated GO NOW pills", r.call === 1 && r.pills === 0 && r.kyun && !/On the way|Raste mein/i.test(r.visible) && /Kyun\?/.test(r.visible), JSON.stringify({ call: r.call, pills: r.pills, kyun: r.kyun, visible: r.visible.slice(0, 200) }));
+  // "Raste mein kya karein": the guided first-aid overlay opens from the red card, one cited step at a time
+  const fa = await page.evaluate(async () => {
+    document.querySelector("#alert-refer .fa-open").click();
+    for (let k = 0; k < 40 && !document.querySelector(".fa .fa-main")?.textContent; k++) await new Promise((r) => setTimeout(r, 100));
+    const o = document.querySelector(".fa"), n0 = o?.querySelector(".fa-n").textContent;
+    o?.querySelector(".fa-next").click();
+    const n1 = o?.querySelector(".fa-n").textContent, call = !!o?.querySelector('.fa-top a[href="tel:108"]'), modal = o?.getAttribute("aria-modal") === "true", live = !!o?.querySelector('[aria-live="polite"] .fa-main');
+    const dev = /[\u0900-\u097F]/.test(o?.innerText || "");
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    return { open: !!o, n0, n1, call, modal, live, dev, closed: !document.querySelector(".fa") };
+  });
+  ok("'Raste mein kya karein' opens a full-screen guide: Call 108 always on top, step 1 then Next moves to step 2, aria-live step, no Devanagari on screen, Esc closes", r.fa && fa.open && fa.n0 !== fa.n1 && /1/.test(fa.n0) && /2/.test(fa.n1) && fa.call && fa.modal && fa.live && !fa.dev && fa.closed, JSON.stringify(fa));
   ok("375: the red card sits under the transcript above the question, is scrolled into view and focused; side list is 'What the rules found' with watch tagged; glossary folded", r.aboveQuestion && r.inView && r.focused && r.rulesFound && r.watchTag && r.glossClosed, JSON.stringify(r));
   // the Romanised screen words follow the language
   const hi = await page.evaluate(() => { document.querySelector('[data-lang="hi"]').click(); const ui = (s) => document.querySelector(s); return { save: ui("#save [data-ui]").firstChild.textContent, saveEn: ui("#save [data-ui] .en-gloss")?.textContent, cmd: ui("#save .cmd").textContent, who: ui("#lab-type").firstChild.textContent, whoEn: ui("#lab-type .en-gloss")?.textContent, chip: ui('[data-type="newborn"]').innerText.replace(/\s+/g, " "), mic: ui("#mic-label").innerText.replace(/\s+/g, " "), dev: /[ऀ-ॿ]/.test(document.body.innerText) }; });

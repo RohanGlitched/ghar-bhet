@@ -23,7 +23,7 @@ const TYPES = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8",
   ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".ico": "image/x-icon", ".webmanifest": "application/manifest+json", ".txt": "text/plain; charset=utf-8", ".xml": "application/xml; charset=utf-8",
 };
-const PAGES = { "/": "index.html", "/visit": "visit.html", "/anm": "anm.html", "/evidence": "evidence.html", "/how": "how.html", "/slip": "slip.html", "/demo": "demo.html", "/judges": "judges.html" };
+const PAGES = { "/": "index.html", "/visit": "visit.html", "/anm": "anm.html", "/evidence": "evidence.html", "/how": "how.html", "/slip": "slip.html", "/demo": "demo.html", "/judges": "judges.html", "/care": "care.html" };
 const SECURITY = {
   "x-content-type-options": "nosniff", "referrer-policy": "strict-origin-when-cross-origin", "x-frame-options": "SAMEORIGIN",
   "permissions-policy": "microphone=(self), camera=()",

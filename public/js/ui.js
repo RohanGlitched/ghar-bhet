@@ -110,13 +110,29 @@ export function referHTML(groups, { why = true, main = null, otw = null, open = 
   const otwHTML = otwList && otwList.length ? `<div class="otw"><b>Raste mein · On the way</b><ul>${otwList.map((x) => `<li>${esc(cap(x))}</li>`).join("")}</ul><small class="en-line">${esc(top.onTheWay.map(cap).join(". "))}</small></div>`
     : top.onTheWay && top.onTheWay.length ? `<div class="otw"><b>On the way</b><ul>${top.onTheWay.map((x) => `<li>${esc(cap(x))}</li>`).join("")}</ul></div>` : "";
   const quiet = isQuiet(top);
+  // "Raste mein kya karein": opens the step-by-step first-aid guide (firstaid.js, loaded on the first tap)
+  // (board records carry only the rule code: firstaid.js looks the cited line up by code; heavy bleeding needs the
+  // day after birth to pick its line, so without it that flag gives no guide)
+  const faFlags = groups.flatMap((g) => g.flags || []).filter((f) => (f.severity || "refer_now") === "refer_now" && ((typeof f.onTheWay === "string" && f.onTheWay) || (f.urgent && f.code && f.code !== "pnc_heavy_bleeding")))
+    .map((f) => ({ code: f.code, title: f.title, onTheWay: typeof f.onTheWay === "string" ? f.onTheWay : undefined, source: f.source }));
+  let faBtn = "";
+  if (top.urgent && !quiet && faFlags.length && typeof document !== "undefined") {
+    const seen = (globalThis.__gbReferAt ||= {}), key = faFlags.map((f) => f.code).join(",");
+    const fa = { flags: faFlags, title: (top.flags.find((f) => f.urgent) || top.flags[0] || {}).title || "", at: (seen[key] ||= Date.now()) };
+    faBtn = `<button type="button" class="fa-open" data-fa="${esc(JSON.stringify(fa))}"><span class="fa-ic"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></span><span class="fa-lbl">Raste mein kya karein<small>What to do on the way</small></span><svg class="fa-go" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>`;
+    if (!document.getElementById("fa-css")) document.head.append(Object.assign(document.createElement("link"), { id: "fa-css", rel: "stylesheet", href: "/css/firstaid.css" }));
+    if (!globalThis.__gbFaWired) {
+      globalThis.__gbFaWired = true;
+      document.addEventListener("click", (e) => { const b = e.target.closest?.(".fa-open"); if (b) { e.preventDefault(); e.stopPropagation(); import("/js/firstaid.js").then((m) => m.openFirstAid(b)); } }, true);
+    }
+  }
   const call = quiet ? `<a class="btn call quiet" href="tel:14416">${PHONE}<span>Call 14416 (Tele-MANAS)<small class="en-line">free, 24 hours</small></span></a>`
     : top.urgent ? `<a class="btn call" href="tel:108">${PHONE}<span>Call 108<small class="en-line">free ambulance</small></span></a>` : `<a class="btn call soft" href="tel:102">${PHONE}<span>Call 102<small class="en-line">free transport</small></span></a>`;
   // when the main line is in Roman Hindi or Marathi, its English meaning goes right under it, then where to go
   const lead = main ? ([...(top.flags || [])].sort((a, b) => (b.urgent ? 1 : 0) - (a.urgent ? 1 : 0))[0] || {}).say?.en : null;
   const mainEn = lead ? String(lead).replace(/one zero eight/gi, "108").replace(/one zero two/gi, "102").replace(/one four four one six/gi, "14416") : "";
   return (doLine ? `<p class="alert-do${quiet ? " quiet" : ""}">${top.urgent && !quiet ? AMBULANCE : HOSPITAL}<span>${main ? `${esc(main)}${mainEn ? `<small class="en-line en-mean">${esc(mainEn)}</small>` : ""}<small class="en-line">${esc(top.where)}</small>` : esc(top.where)}</span></p>` : "")
-    + (actions ? `<div class="alert-acts">${call}${hear}</div>` : "")
+    + (actions ? `<div class="alert-acts">${call}${hear}${faBtn}</div>` : faBtn ? `<div class="fa-row">${faBtn}</div>` : "")
     + `<details class="kyun"${open ? " open" : ""}><summary>${english ? "Why" : "Kyun? · Why"}${title ? `<small class="en-line">${esc(title)}</small>` : ""}</summary>`
     + (top.extra && top.extra.length ? `<p class="alert-extra">${esc(top.extra.join(" "))}</p>` : "")
     + otwHTML
@@ -187,7 +203,7 @@ export function mountChrome(active) {
     top.innerHTML = `<div class="wrap">
       <a class="mark" href="/" aria-label="Ghar Bhet home">${LOGO}<span>Ghar Bhet</span></a>
       ${CRUMB[active] ? `<span class="crumb" aria-hidden="true"><span class="sl">/</span><b>${CRUMB[active]}</b></span>` : ""}
-      <nav class="nav" aria-label="Main">${link("/judges", "For judges")}${link("/anm", "Nurse's board")}${link("/evidence", "Test results")}${link("/how", "Rules and method", "hide-sm")}${link("/demo", "Live demo", "hide-sm")}<span class="nav-sep" aria-hidden="true"></span>${link("/visit", `${MIC}Speak a visit`, "keep")}</nav>
+      <nav class="nav" aria-label="Main">${link("/judges", "For judges")}${link("/anm", "Nurse's board")}${link("/evidence", "Test results")}${link("/how", "Rules and method", "hide-sm")}${link("/care", "Care guide", "hide-sm")}${link("/demo", "Live demo", "hide-sm")}<span class="nav-sep" aria-hidden="true"></span>${link("/visit", `${MIC}Speak a visit`, "keep")}</nav>
       ${roomCode() ? `<a class="room-pill" href="/anm" title="Visits saved here go to the shared board for room ${esc(roomCode())}"><i aria-hidden="true"></i>Room ${esc(roomCode())}</a>` : ""}
       <button class="icon-btn" id="theme" aria-label="Switch light or dark"></button>
     </div>`;

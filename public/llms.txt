@@ -9,6 +9,8 @@ Built for the Scaler × Wispr Flow "India Runs on Voice" hackathon, 2026 (finali
 - [Nurse's board](https://gharbhet.in/anm): live referrals, village map, outcomes, ask the board by voice
 - [For judges](https://gharbhet.in/judges): a live test bench and 18 break-it cases that run the real reader and rules in the browser
 - [Live demo](https://gharbhet.in/demo): the ASHA's phone and the nurse's board side by side
+- [Care guide](https://gharbhet.in/care): illustrated voice stories for families (newborn care, pregnancy, after birth), spoken in Hindi, Marathi or English, every topic sourced to MoHFW guidelines
+- First aid on the way: every urgent referral opens a step-by-step guide (cited "on the way" steps, spoken, with Call 108 pinned and a timer) for the minutes until the ambulance or hospital
 
 ## Measured results
 - [Test results and every miss](https://gharbhet.in/evidence)

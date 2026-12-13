@@ -112,7 +112,10 @@ export function referHTML(groups, { why = true, main = null, otw = null, open = 
   const quiet = isQuiet(top);
   const call = quiet ? `<a class="btn call quiet" href="tel:14416">${PHONE}<span>Call 14416 (Tele-MANAS)<small class="en-line">free, 24 hours</small></span></a>`
     : top.urgent ? `<a class="btn call" href="tel:108">${PHONE}<span>Call 108<small class="en-line">free ambulance</small></span></a>` : `<a class="btn call soft" href="tel:102">${PHONE}<span>Call 102<small class="en-line">free transport</small></span></a>`;
-  return (doLine ? `<p class="alert-do${quiet ? " quiet" : ""}">${top.urgent && !quiet ? AMBULANCE : HOSPITAL}<span>${main ? `${esc(main)}<small class="en-line">${esc(top.where)}</small>` : esc(top.where)}</span></p>` : "")
+  // when the main line is in Roman Hindi or Marathi, its English meaning goes right under it, then where to go
+  const lead = main ? ([...(top.flags || [])].sort((a, b) => (b.urgent ? 1 : 0) - (a.urgent ? 1 : 0))[0] || {}).say?.en : null;
+  const mainEn = lead ? String(lead).replace(/one zero eight/gi, "108").replace(/one zero two/gi, "102").replace(/one four four one six/gi, "14416") : "";
+  return (doLine ? `<p class="alert-do${quiet ? " quiet" : ""}">${top.urgent && !quiet ? AMBULANCE : HOSPITAL}<span>${main ? `${esc(main)}${mainEn ? `<small class="en-line en-mean">${esc(mainEn)}</small>` : ""}<small class="en-line">${esc(top.where)}</small>` : esc(top.where)}</span></p>` : "")
     + (actions ? `<div class="alert-acts">${call}${hear}</div>` : "")
     + `<details class="kyun"${open ? " open" : ""}><summary>${english ? "Why" : "Kyun? · Why"}${title ? `<small class="en-line">${esc(title)}</small>` : ""}</summary>`
     + (top.extra && top.extra.length ? `<p class="alert-extra">${esc(top.extra.join(" "))}</p>` : "")
@@ -250,7 +253,13 @@ export function mountPath() {
       pill.querySelector(".pp-count").textContent = `${Math.max(1, i + 1)}/${n}`;
     }
   };
-  addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(update); }, { passive: true });
+  // the phone pill steps aside while she scrolls down through text and comes back when she pauses or scrolls up
+  let lastY = scrollY, idle = 0;
+  addEventListener("scroll", () => {
+    if (!raf) raf = requestAnimationFrame(update);
+    if (sheet.hidden) { pill.classList.toggle("away", scrollY > lastY + 2); clearTimeout(idle); idle = setTimeout(() => pill.classList.remove("away"), 700); }
+    lastY = scrollY;
+  }, { passive: true });
   addEventListener("resize", () => { if (!raf) raf = requestAnimationFrame(update); });
   update();
 }

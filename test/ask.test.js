@@ -43,7 +43,7 @@ test("one definition of who to watch, for the tile and the spoken answer, listin
 test("Hindi and Marathi referral answers say the reason too", () => {
   const S2 = { ...S, referrals: [{ id: "v1", status: "open", type: "newborn", name: "Sunita", flags: [{ code: "nb_chest_indrawing", title: "Chest indrawing" }] }] };
   assert.match(answer("Aaj kaun kaun refer hua?", S2).hi, /Sunita का बच्चा, पसली चलना/);
-  assert.match(answer("आज कोणाला रेफर केलं?", S2).mr, /Sunita चं बाळ, छाती आत ओढणे/);
+  assert.match(answer("आज कोणाला रेफर केलं?", S2).mr, /Sunita चं बाळ, छाती आत ओढली जाणे/); // Dec 13: natural Marathi for chest indrawing (was "छाती आत ओढणे")
 });
 
 test("a named person's last values, and one field when asked", () => {

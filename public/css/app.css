@@ -406,3 +406,11 @@ footer .faint { color: var(--ink-3); font-size: 13px; }
 .rd-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .rd-actions .ghost { background: none; border-color: transparent; color: var(--ink-3); }
 @media (max-width: 760px) { .room-dlg { padding: 22px; } .rd-grid { grid-template-columns: 1fr; gap: 22px; } .rd-qr { max-width: 280px; margin: 0 auto; } }
+
+/* path: a quiet backing so the rail reads as navigation over full-bleed content */
+.path::before { content: ""; position: absolute; left: -9px; right: -9px; top: -12px; bottom: -12px; border-radius: 14px; background: color-mix(in srgb, var(--surface) 88%, transparent); border: 1px solid var(--line); box-shadow: var(--shadow); backdrop-filter: blur(6px); z-index: -1; }
+.path { isolation: isolate; }
+.path-pill.away { opacity: 0 !important; transform: translateY(10px) !important; pointer-events: none !important; }
+@media (max-width: 680px) { .foot { padding-bottom: calc(84px + env(safe-area-inset-bottom)); } }
+.alert-do .en-mean { font-size: 15px; opacity: .92; }
+.alert-do .en-mean + .en-line { margin-top: 4px; font-weight: 600; }

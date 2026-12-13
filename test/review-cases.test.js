@@ -753,7 +753,7 @@ test("r8: readable Roman lines on screen, letter-by-letter ones kept for speech"
   const DEV = new RegExp("[" + String.fromCharCode(0x900) + "-" + String.fromCharCode(0x97f) + "]");
   const nb = RULE_TABLE.find((r) => r.code === "nb_not_feeding");
   assert.match(nb.onTheWayRoman.hi, /maa ki chhati/); assert.match(nb.onTheWayRoman.hi, /MCP card/); assert.match(nb.onTheWayRoman.hi, /rakhiye/);
-  assert.match(nb.onTheWayTts.hi, /emsipi kard/);
+  assert.match(nb.onTheWayTts.hi, /MCP card/); // Dec 13: romanize spells loanwords and short forms as English (was "emsipi kard")
   assert.match(RULE_TABLE.find((r) => r.code === "pnc_self_harm").sayRoman.hi, /14416/);
   for (const r of RULE_TABLE) for (const l of ["hi", "mr"]) {
     assert.ok(!DEV.test(r.sayRoman[l]) && !DEV.test(r.sayTts[l]), r.code);

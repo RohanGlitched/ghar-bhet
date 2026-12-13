@@ -442,7 +442,7 @@ await run("nahi cancels a voice save", async () => {
   await say(page, "नहीं");
   await sleep(300);
   const s = await gb(page);
-  const missSaid = (await spoken(page)).some((t) => /तापमान/.test(t) && /अभी बाकी हैं/.test(t));
+  const missSaid = (await spoken(page)).some((t) => /तापमान/.test(t) && /अभी बाकी हैं?/.test(t));
   const back = await until(page, () => window.__gb().asking === "temp_c" && window.__spoken.some((x) => /बाकी सवाल पूछती हूँ/.test(x.text)));
   ok("save with fields missing: the phone names them first; nahi goes back to the questions instead of cancelling", missSaid && back && !s.saved, JSON.stringify({ missSaid, back, pending: s.pending, saved: s.saved }));
   await until(page, () => window.__sr.current?.running && !window.speechSynthesis.speaking);
@@ -755,7 +755,7 @@ await run("name", async () => {
   await tapMic(p2.page);
   await say(p2.page, "saat din ka baby, wajan do kilo");
   await say(p2.page, "save karo");
-  const askName = await until(p2.page, () => window.__gb().pending === "save" && window.__spoken.some((x) => /नाम/.test(x.text) && /अभी बाकी हैं/.test(x.text)) && window.__sr.current?.running);
+  const askName = await until(p2.page, () => window.__gb().pending === "save" && window.__spoken.some((x) => /नाम/.test(x.text) && /अभी बाकी हैं?/.test(x.text)) && window.__sr.current?.running);
   await say(p2.page, "Rekha");
   const named = await until(p2.page, () => window.__gb().record.name === "Rekha" && window.__gb().pending === "save");
   await until(p2.page, () => window.__sr.current?.running);
@@ -1124,7 +1124,7 @@ await run("save words", async () => {
   await until(page, () => window.__sr.current?.running && !window.speechSynthesis.speaking);
   await say(page, "ओके");
   const savedOk = await until(page, () => window.__gb().saved && window.__gb().saved !== "queued");
-  ok("an unclear reply to 'save?' keeps the question open and asks again; 'ओके' saves; the mic panel shows the save question", kept && savedOk && /Save karein|save karun/.test(status), JSON.stringify({ kept, savedOk, status }));
+  ok("an unclear reply to 'save?' keeps the question open and asks again; 'ओके' saves; the mic panel shows the save question", kept && savedOk && /save karein|save karun/i.test(status), JSON.stringify({ kept, savedOk, status }));
   await ctx.close();
 });
 

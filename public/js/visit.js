@@ -59,7 +59,7 @@ let lastEchoSay = 0, lastNotAsked = [];
 const L = (o) => (o && (o[LANG] || o.en)) || "";
 const LINES = {
   skipLater: { en: "Let's leave this for now.", hi: "इसे अभी छोड़ते हैं।", mr: "हे आत्ता सोडूया." },
-  alreadySaved: { en: "This visit is already saved. Say new visit for the next one.", hi: "यह विज़िट सेव हो चुकी है। अगली के लिए 'नया' बोलिए।", mr: "ही भेट आधीच जतन झाली आहे. पुढच्या भेटीसाठी 'नवीन' म्हणा." },
+  alreadySaved: { en: "This visit is already saved. Say new visit for the next one.", hi: "यह विज़िट सेव हो चुकी है। अगली विज़िट के लिए 'नया' बोलिए।", mr: "ही भेट आधीच जतन झाली आहे. पुढच्या भेटीसाठी 'नवीन' म्हणा." },
   draftBack: { en: "The last visit was not saved. Say undo to bring it back.", hi: "पिछली विज़िट सेव नहीं हुई थी। वापस लाने के लिए 'वापस' बोलिए।", mr: "मागची भेट जतन झाली नव्हती. परत आणण्यासाठी 'परत' म्हणा." },
   readScreen: { en: "Please read the screen now.", hi: "कृपया अभी स्क्रीन देखिए।", mr: "कृपया आत्ता स्क्रीन पाहा." },
   reprompt: { en: "Didn't catch that, say it again.", hi: "समझ नहीं आया, फिर से बताइए।", mr: "समजलं नाही, पुन्हा सांगा." },
@@ -68,19 +68,19 @@ const LINES = {
   confirmSave: { en: "Save? Say yes or no.", hi: "सेव करूँ? हाँ या नहीं बोलिए।", mr: "जतन करू? हो किंवा नाही सांगा." },
   noName: { en: "The name is missing. Say the name, or say yes to save without it.", hi: "नाम नहीं बताया। नाम बताइए, या बिना नाम के सेव करने के लिए हाँ बोलिए।", mr: "नाव सांगितलं नाही. नाव सांगा, किंवा नावाशिवाय जतन करायला हो म्हणा." },
   notSaved: { en: "OK, not saved.", hi: "ठीक है, सेव नहीं किया।", mr: "ठीक आहे, जतन केलं नाही." },
-  confirmClear: { en: "This visit is not saved. Clear it? Say yes or no.", hi: "यह विज़िट सेव नहीं हुई। मिटा दूँ? हाँ या नहीं बोलिए।", mr: "ही भेट जतन झाली नाही. पुसू का? हो किंवा नाही सांगा." },
+  confirmClear: { en: "This visit is not saved. Clear it? Say yes or no.", hi: "यह विज़िट सेव नहीं हुई। मिटा दूँ? हाँ या नहीं बोलिए।", mr: "ही भेट अजून जतन झालेली नाही. काढून टाकू का? हो किंवा नाही सांगा." },
   kept: { en: "OK, the visit is kept.", hi: "ठीक है, विज़िट रखी है।", mr: "ठीक आहे, भेट ठेवली आहे." },
-  cleared: { en: "Cleared. Say undo to bring it back.", hi: "मिटा दिया। वापस लाने के लिए 'वापस' बोलिए।", mr: "पुसली. परत आणण्यासाठी 'परत' म्हणा." },
-  notSavedYet: { en: "All right, not saved yet.", hi: "ठीक है, अभी सेव नहीं किया।", mr: "ठीक आहे, अजून जतन केले नाही." },
+  cleared: { en: "Cleared. Say undo to bring it back.", hi: "विज़िट मिटा दी। वापस लाने के लिए 'वापस' बोलिए।", mr: "भेट काढून टाकली. परत आणण्यासाठी 'परत' म्हणा." },
+  notSavedYet: { en: "All right, not saved yet.", hi: "ठीक है, अभी सेव नहीं किया।", mr: "ठीक आहे, अजून जतन केलं नाही." },
   urgentSaveTip: { en: "If you need to leave now, say save; the other questions can wait.", hi: "अभी जाना हो तो 'सेव करो' बोलिए, बाकी सवाल बाद में।", mr: "आत्ता निघायचं असेल तर 'जतन करा' म्हणा, बाकी प्रश्न नंतर." },
-  refusedSay: { en: "Tell the family: the 108 ambulance is free, and this sign can take the baby's or mother's life. Please go today. I am telling the nurse now.", hi: "परिवार को बताइए: 108 एम्बुलेंस मुफ़्त है, और यह लक्षण जान ले सकता है। आज ही अस्पताल जाइए। मैं नर्स को अभी बता रही हूँ।", mr: "घरच्यांना सांगा: 108 रुग्णवाहिका मोफत आहे, आणि हे लक्षण जीव घेऊ शकतं. आजच दवाखान्यात जा. मी नर्सला आत्ता कळवते." },
+  refusedSay: { en: "Tell the family: the 108 ambulance is free, and this sign can take the baby's or mother's life. Please go today. I am telling the nurse now.", hi: "परिवार को बताइए: 108 एम्बुलेंस मुफ़्त है, और इस लक्षण से बच्चे या माँ की जान जा सकती है। आज ही अस्पताल जाइए। मैं नर्स को अभी बता रही हूँ।", mr: "घरच्यांना सांगा: 108 रुग्णवाहिका मोफत आहे, आणि या लक्षणामुळे बाळाचा किंवा आईचा जीव जाऊ शकतो. आजच दवाखान्यात जा. मी नर्सला आत्ता कळवते." },
   emptyVisit: { en: "Nothing is recorded yet. First say the weight, a reading or a sign.", hi: "अभी कुछ दर्ज नहीं हुआ। पहले वज़न, कोई माप या लक्षण बोलिए।", mr: "अजून काहीच नोंदलं नाही. आधी वजन, एखादं माप किंवा लक्षण सांगा." },
   refusedToday: { en: "Tell the family: the PHC visit today is free under the government scheme (JSSK), and the nurse can see the baby or mother early. I am telling the nurse now.", hi: "परिवार को बताइए: आज पीएचसी जाना मुफ़्त है (सरकारी योजना, जेएसएसके), और नर्स जल्दी देख लेंगी। मैं नर्स को अभी बता रही हूँ।", mr: "घरच्यांना सांगा: आज पीएचसीला जाणं मोफत आहे (सरकारी योजना, जेएसएसके), आणि नर्स लवकर तपासतील. मी नर्सला आत्ता कळवते." },
-  urgentSave: { en: "The other questions can wait. Save and send to the nurse now?", hi: "बाकी सवाल बाद में। अभी सेव करके नर्स को भेजूँ?", mr: "बाकी प्रश्न नंतर. आत्ता जतन करून नर्सला पाठवू?" },
+  urgentSave: { en: "The other questions can wait. Save and send to the nurse now?", hi: "बाकी सवाल बाद में। अभी सेव करके नर्स को भेजूँ?", mr: "बाकी प्रश्न नंतर. आत्ता जतन करून नर्सला पाठवू का?" },
   restored: { en: "The visit is back.", hi: "विज़िट वापस आ गई।", mr: "भेट परत आली." },
   savedRefer: { en: "Visit saved. Referral sent to the nurse.", hi: "विज़िट सेव हो गई। नर्स को रेफरल भेज दिया।", mr: "भेट जतन झाली. नर्सला रेफरल पाठवला." },
   saved: { en: "Visit saved.", hi: "विज़िट सेव हो गई।", mr: "भेट जतन झाली." },
-  queued: { en: "Saved on this phone. It will be sent to the nurse when there is signal.", hi: "फ़ोन में सेव हो गई। सिग्नल आने पर नर्स को भेज देंगे।", mr: "फोनमध्ये जतन झाली. सिग्नल आल्यावर नर्सला पाठवू." },
+  queued: { en: "Saved on this phone. It will be sent to the nurse when there is signal.", hi: "फ़ोन में सेव हो गई। सिग्नल आते ही नर्स को भेज दूँगी।", mr: "फोनमध्ये जतन झाली. सिग्नल आल्यावर नर्सला पाठवते." },
   allDone: { en: "All filled. Say save to save the visit.", hi: "सब भर गया। सेव करने के लिए 'सेव करो' बोलिए।", mr: "सगळं भरलं. जतन करण्यासाठी 'जतन करा' म्हणा." },
   nothing: { en: "Didn't hear anything. Tap the mic and try again.", hi: "कुछ सुनाई नहीं दिया। माइक दबाकर फिर से बोलिए।", mr: "काही ऐकू आलं नाही. माइक दाबून पुन्हा बोला." },
   tapToAnswer: { en: "Tap the mic to answer.", hi: "जवाब के लिए माइक दबाइए।", mr: "उत्तरासाठी माइक दाबा." },
@@ -90,7 +90,7 @@ const LINES = {
   noMic: { en: "No microphone found. Tap your keyboard's mic and speak, or type.", hi: "माइक नहीं मिला। कीबोर्ड का माइक दबाकर बोलिए, या टाइप कीजिए।", mr: "माइक सापडला नाही. कीबोर्डचा माइक दाबून बोला, किंवा टाइप करा." },
   skipped: { en: "Skipped.", hi: "छोड़ दिया।", mr: "सोडलं." },
   notChecked: { en: "Marked not checked.", hi: "नहीं देखा, लिख लिया।", mr: "तपासलं नाही, लिहून घेतलं." },
-  langNot: { en: "This browser can't listen in this language. Choose Hindi or English, or type below.", hi: "यह ब्राउज़र इस भाषा में नहीं सुन सकता। हिंदी या इंग्लिश चुनिए, या नीचे टाइप कीजिए।", mr: "हा ब्राउझर या भाषेत ऐकू शकत नाही. हिंदी किंवा इंग्लिश निवडा, किंवा खाली टाइप करा." },
+  langNot: { en: "This browser can't listen in this language. Choose Hindi or English, or type below.", hi: "यह ब्राउज़र इस भाषा में नहीं सुन सकता। इंग्लिश चुनिए, या नीचे टाइप कीजिए।", mr: "हा ब्राउझर या भाषेत ऐकू शकत नाही. हिंदी किंवा इंग्लिश निवडा, किंवा खाली टाइप करा." },
   helpQ: { en: "Say the answer. Or say: skip, not checked, wait, or say again.", hi: "जवाब बोलिए। या बोलिए: 'छोड़ो', 'पता नहीं', 'रुको', या 'फिर से बोलो'।", mr: "उत्तर सांगा. किंवा म्हणा: 'सोडा', 'माहीत नाही', 'थांबा', किंवा 'पुन्हा सांगा'." },
   helpVisit: { en: "Say the visit. Then say save, read back, or bas to stop the mic.", hi: "विज़िट बोलिए। फिर 'सेव करो', 'पढ़ के सुनाओ', या माइक बंद करने के लिए 'बस' बोलिए।", mr: "भेट सांगा. मग 'जतन करा', 'वाचून दाखवा', किंवा माइक बंद करायला 'बस' म्हणा." },
   backToQ: { en: "OK, back to the questions.", hi: "ठीक है, बाकी सवाल पूछती हूँ।", mr: "ठीक आहे, बाकी प्रश्न विचारते." },
@@ -103,7 +103,7 @@ const LINES = {
   nextVisit: { en: "Say new for the next visit.", hi: "अगली विज़िट के लिए 'नया' बोलिए।", mr: "पुढच्या भेटीसाठी 'नवीन' म्हणा." },
   newVisit: { en: "New visit. Go ahead.", hi: "नई विज़िट। बोलिए।", mr: "नवीन भेट. बोला." },
   ok: { en: "OK?", hi: "ठीक?", mr: "बरोबर?" },
-  also: { en: "Also: ", hi: "साथ में: ", mr: "सोबत: " },
+  also: { en: "Also: ", hi: "साथ में: ", mr: "शिवाय: " },
   noRecent: { en: "Say the field too, for example temperature 37.", hi: "किसका नंबर है, वह भी बोलिए, जैसे तापमान 37।", mr: "कशाचा आकडा आहे तेही सांगा, जसं तापमान 37." },
 };
 const TYPE_SAY = {
@@ -118,9 +118,9 @@ const TYPE_SET = {
 };
 // a one-line spoken tip the first time the mic opens (it can be turned off)
 const GUIDE = {
-  newborn: { en: "Say the mother's name, the baby's age, weight, temperature and any danger sign.", hi: "माँ का नाम, बच्चे की उम्र, वज़न, तापमान, और कोई ख़तरे का लक्षण बोलिए।", mr: "आईचं नाव, बाळाचं वय, वजन, तापमान, आणि कोणतंही धोक्याचं लक्षण सांगा." },
-  anc: { en: "Say her name, how many weeks, BP, Hb and any danger sign.", hi: "नाम, कितने हफ्ते, बीपी, हीमोग्लोबिन, और कोई ख़तरे का लक्षण बोलिए।", mr: "नाव, किती आठवडे, बीपी, हिमोग्लोबिन, आणि कोणतंही धोक्याचं लक्षण सांगा." },
-  pnc: { en: "Say her name, days since delivery, pads a day, temperature and any danger sign.", hi: "नाम, डिलीवरी को कितने दिन, दिन में कितने पैड, तापमान, और कोई ख़तरे का लक्षण बोलिए।", mr: "नाव, प्रसूतीला किती दिवस, दिवसाला किती पॅड, तापमान, आणि कोणतंही धोक्याचं लक्षण सांगा." },
+  newborn: { en: "Say the mother's name, the baby's age, weight, temperature and any danger sign.", hi: "माँ का नाम, बच्चे की उम्र, वज़न, तापमान, और ख़तरे का कोई लक्षण हो तो वह भी बोलिए।", mr: "आईचं नाव, बाळाचं वय, वजन, तापमान, आणि धोक्याचं काही लक्षण असेल तर तेही सांगा." },
+  anc: { en: "Say her name, how many weeks, BP, Hb and any danger sign.", hi: "नाम, कितने हफ्ते, बीपी, हीमोग्लोबिन, और ख़तरे का कोई लक्षण हो तो वह भी बोलिए।", mr: "नाव, किती आठवडे, बीपी, हिमोग्लोबिन, आणि धोक्याचं काही लक्षण असेल तर तेही सांगा." },
+  pnc: { en: "Say her name, days since delivery, pads a day, temperature and any danger sign.", hi: "नाम, डिलीवरी को कितने दिन, दिन में कितने पैड, तापमान, और ख़तरे का कोई लक्षण हो तो वह भी बोलिए।", mr: "नाव, प्रसूतीला किती दिवस, दिवसाला किती पॅड, तापमान, आणि धोक्याचं काही लक्षण असेल तर तेही सांगा." },
 };
 /* the screen's own words follow the language she picks: Roman letters only */
 const UI = {
@@ -133,7 +133,7 @@ const UI = {
     nextVisitLine: 'Save ho gaya. Agli visit ke liye "naya" boliye.',
     titles: { newborn: "Navjaat ki visit", anc: "Garbhavati ki visit", pnc: "Prasav ke baad maa" } },
   mr: { who: "Konakade gelat", lang: "Bhasha", newborn: "Navjaat bal", anc: "Garodar", pnc: "Prasutinantar", tap: "Mic daba", tapStop: "Thambavnyasathi daba", said: "Tumhi kay sangitla", save: "Bhet jatan kara", saveCmd: "jatan kara", read: "Vachun dakhva", readCmd: "vachun dakhva", fresh: "Navin bhet", freshCmd: "navin", hearQ: "Prashna aika", answer: "Uttar dya", skip: "Soda", skipCmd: "soda", unchecked: "Mahit nahi", uncheckedCmd: "mahit nahi", wait: "thamba", hearAgain: "Punha aika", yesSave: "Ho, jatan kara", no: "Nahi", missing: "Baki", of: "paiki", check: "He tapasa", howTo: "Kasa bolaycha", typeBox: "Bolnyaaivaji type kara", saved: "Jatan zali", saving: "Jatan hot aahe…",
-    idle: "Mic daba ani bhet sanga, jasa nurse la sangta.", listening: () => `Aikte aahe. Bhet sanga; zala ki "bas" mhana.`, answering: "Uttar aikte aahe…", paused: "Phone bolto aahe. Mic thambla aahe…", closed: "Mic band. Aankhi bolayla mic daba, kiva Bhet jatan kara daba.", savedClosed: "Mic band. Pudhchya bhetisathi mic daba.", answerClosed: "Mic band. Uttarasathi Uttar dya kiva mic daba.", nothing: "Kahi aiku aala nahi. Mic dabun punha bola.", counting: "Mojat aahat. Mic chalu aahe; minit sampla ki aakda sanga.", holding: "Thambli aahe. Mic chalu aahe; tayar zalat ki uttar sanga.",
+    idle: "Mic daba ani bhet sanga, jasa nurse la sangta.", listening: () => `Aikte aahe. Bhet sanga; zala ki "bas" mhana.`, answering: "Uttar aikte aahe…", paused: "Phone bolto aahe. Mic thambla aahe…", closed: "Mic band. Aankhi bolayla mic daba, kiva Bhet jatan kara daba.", savedClosed: "Mic band. Pudhchya bhetisathi mic daba.", answerClosed: "Mic band. Uttarasathi Uttar dya kiva mic daba.", nothing: "Kahi aiku aala nahi. Mic dabun punha bola.", counting: "Mojat aahat. Mic chalu aahe; minit sampla ki aakda sanga.", holding: "Thamble aahe. Mic chalu aahe; tayar zalat ki uttar sanga.",
     nextVisitLine: 'Jatan zali. Pudhchya bhetisathi "navin" mhana.',
     titles: { newborn: "Navjaat balachi bhet", anc: "Garodar bhet", pnc: "Prasutinantar aai" } },
 };
@@ -342,13 +342,13 @@ const SYM_LABEL = {
 const symLabel = (k) => { let s = null; try { s = typeof R.symptomLabel === "function" ? R.symptomLabel(TYPE, k) : null; } catch {} return SYM_LABEL[k] || (s ? s.charAt(0).toLowerCase() + s.slice(1) : k.replace(/_/g, " ")); };
 // spoken names of signs: [Hindi, Marathi]
 const SYM_SAY = {
-  bleeding: ["खून जाना", "रक्तस्राव"], leaking_fluid: ["पानी जाना", "पाणी जाणे"], convulsions: ["झटके", "झटके"], severe_headache: ["तेज़ सिरदर्द", "खूप डोकेदुखी"], blurred_vision: ["धुंधला दिखना", "धूसर दिसणे"],
-  swelling_face_hands: ["चेहरे या हाथ पर सूजन", "चेहऱ्यावर किंवा हातावर सूज"], swelling_feet: ["पैरों में सूजन", "पायावर सूज"], fever: ["बुखार", "ताप"], breathless: ["साँस फूलना", "धाप लागणे"],
-  abdominal_pain: ["पेट दर्द", "पोटदुखी"], vomiting: ["उल्टी", "उलटी"], dizziness: ["चक्कर", "चक्कर"], burning_urine: ["पेशाब में जलन", "लघवीला जळजळ"], foul_discharge: ["बदबूदार पानी", "दुर्गंधी स्राव"],
+  bleeding: ["खून जाना", "रक्तस्राव"], leaking_fluid: ["पानी जाना", "पाणी जाणे"], convulsions: ["झटके", "झटके"], severe_headache: ["तेज़ सिरदर्द", "खूप डोकेदुखी"], blurred_vision: ["धुंधला दिखना", "अंधुक दिसणे"],
+  swelling_face_hands: ["चेहरे या हाथों पर सूजन", "चेहऱ्यावर किंवा हातावर सूज"], swelling_feet: ["पैरों में सूजन", "पायावर सूज"], fever: ["बुखार", "ताप"], breathless: ["साँस फूलना", "धाप लागणे"],
+  abdominal_pain: ["पेट दर्द", "पोटदुखी"], vomiting: ["उल्टी", "उलटी"], dizziness: ["चक्कर", "चक्कर"], burning_urine: ["पेशाब में जलन", "लघवीला जळजळ"], foul_discharge: ["बदबूदार पानी", "घाण वासाचं पाणी"], calf_pain: ["पिंडली में दर्द", "पोटरीत दुखणे"],
   heavy_bleeding: ["बहुत खून जाना", "जास्त रक्तस्राव"], abnormal_speech: ["अजीब बोलना", "विचित्र बोलणे"], breast_problem: ["स्तन में तकलीफ़", "स्तनाचा त्रास"], chest_indrawing: ["पसली चलना", "छाती आत ओढणे"],
-  lethargy: ["छूने पर ही हिलना", "स्पर्श केल्यावरच हालचाल"], jaundice: ["पीलिया", "कावीळ"], jaundice_palms_soles: ["हथेली तलवे पीले", "तळवे पिवळे"], blood_stool: ["मल में खून", "शौचात रक्त"],
+  lethargy: ["छूने पर ही हिलना", "स्पर्श केल्यावरच हालचाल"], jaundice: ["पीलिया", "कावीळ"], jaundice_palms_soles: ["हथेली या तलवे पीले", "तळवे पिवळे"], blood_stool: ["मल में खून", "शौचात रक्त"],
   cord_pus: ["नाल में मवाद", "नाळेला पू"], skin_pustules: ["फुंसियाँ", "पुटकुळ्या"], eye_discharge: ["आँख से पानी", "डोळ्यातून स्राव"], cold_to_touch: ["छूने पर ठंडा", "स्पर्शाला थंड"],
-  hot_to_touch: ["छूने पर गरम", "स्पर्शाला गरम"], weak_cry: ["कमज़ोर रोना", "क्षीण रडणे"], diarrhoea: ["दस्त", "जुलाब"], difficulty_breathing: ["साँस लेने में तकलीफ़", "श्वास घ्यायला त्रास"],
+  hot_to_touch: ["छूने पर गरम", "स्पर्शाला गरम"], weak_cry: ["कमज़ोर रोना", "बारीक आवाजात रडणे"], diarrhoea: ["दस्त", "जुलाब"], difficulty_breathing: ["साँस लेने में तकलीफ़", "श्वास घ्यायला त्रास"],
 };
 const symSay = (k) => LANG === "en" ? symLabel(k) : (SYM_SAY[k]?.[LANG === "hi" ? 0 : 1] || symLabel(k));
 // which field a flag points at, so the tile turns red or amber
@@ -363,9 +363,9 @@ const isUrgent = (f) => f.severity === "refer_now" && f.urgent === true;
 /* ---------- what the phone asks for when something is missing ---------- */
 // [field, anchor word put in front of a short answer, question, symptoms (for the danger list), alternative fields, yes/no?, timed seconds]
 const NAME_Q = {
-  newborn: { en: "What is the mother's name?", hi: "माँ का नाम क्या है?", mr: "आईचं नाव काय?" },
-  anc: { en: "What is her name?", hi: "उनका नाम क्या है?", mr: "त्यांचं नाव काय?" },
-  pnc: { en: "What is her name?", hi: "उनका नाम क्या है?", mr: "त्यांचं नाव काय?" },
+  newborn: { en: "What is the mother's name?", hi: "माँ का नाम क्या है?", mr: "आईचं नाव काय आहे?" },
+  anc: { en: "What is her name?", hi: "उनका नाम क्या है?", mr: "त्यांचं नाव काय आहे?" },
+  pnc: { en: "What is her name?", hi: "उनका नाम क्या है?", mr: "त्यांचं नाव काय आहे?" },
 };
 const ASK = {
   newborn: [
@@ -374,7 +374,7 @@ const ASK = {
     ["temp_c", "तापमान", { en: "What is the baby's temperature?", hi: "बच्चे का तापमान कितना है?", mr: "बाळाचं तापमान किती आहे?" }, null, ["temp_c", "temp_f"]],
     ["resp_rate", "साँस", { en: "Count the baby's breaths for one minute. I will tell you when the minute is up.", hi: "एक मिनट बच्चे की साँसें गिनिए। मिनट पूरा होने पर मैं बताऊँगी।", mr: "एक मिनिट बाळाचे श्वास मोजा. मिनिट संपल्यावर मी सांगेन." }, null, null, false, 60],
     ["feeding", "", { en: "Is the baby feeding well?", hi: "क्या बच्चा दूध ठीक से पी रहा है?", mr: "बाळ दूध नीट पितं का?" }, null, null, true],
-    ["danger", "", { en: "Any fits, chest indrawing, yellow palms, or does the baby move only when touched?", hi: "कोई झटके, पसली चलना, हथेली पीली, या बच्चा छूने पर ही हिलता है?", mr: "झटके, छाती आत ओढणे, तळवे पिवळे, किंवा बाळ स्पर्श केल्यावरच हलतं?" }, ["convulsions", "chest_indrawing", "jaundice_palms_soles", "lethargy"], null, true],
+    ["danger", "", { en: "Any fits, chest indrawing, yellow palms, or does the baby move only when touched?", hi: "कोई झटके, पसली चलना, हथेली पीली, या बच्चा छूने पर ही हिलता है?", mr: "झटके, छाती आत ओढणे, तळवे पिवळे, किंवा बाळ स्पर्श केल्यावरच हलतं, असं काही आहे का?" }, ["convulsions", "chest_indrawing", "jaundice_palms_soles", "lethargy"], null, true],
   ],
   anc: [
     ["name", "", NAME_Q.anc],
@@ -382,8 +382,8 @@ const ASK = {
     ["hb", "हीमोग्लोबिन", { en: "Did you check her Hb (haemoglobin)?", hi: "हीमोग्लोबिन कितना है?", mr: "हिमोग्लोबिन किती आहे?" }],
     ["weeks", "", { en: "How many weeks, or which month?", hi: "कितने हफ्ते, या कौन सा महीना?", mr: "किती आठवडे, किंवा कितवा महिना?" }, null, ["weeks", "month"]],
     ["fetal_movement", "", { en: "Is the baby moving well?", hi: "पेट में बच्चा ठीक हिल रहा है?", mr: "पोटातलं बाळ नीट हलतं का?" }, null, null, true],
-    ["danger", "", { en: "Any bleeding, fits, severe headache, or blurred vision?", hi: "कोई खून जाना, झटके, तेज़ सिरदर्द, या धुंधला दिखना?", mr: "रक्तस्राव, झटके, खूप डोकेदुखी, किंवा धूसर दिसणे?" }, ["bleeding", "severe_headache", "blurred_vision", "convulsions"], null, true],
-    ["danger", "", { en: "Any water leaking, fever, swelling of the face or hands, stomach pain, or breathlessness?", hi: "कोई पानी जाना, बुखार, चेहरे या हाथ पर सूजन, पेट दर्द, या साँस फूलना?", mr: "पाणी जाणे, ताप, चेहऱ्यावर किंवा हातावर सूज, पोटदुखी, किंवा धाप लागणे?" }, ["leaking_fluid", "fever", "swelling_face_hands", "abdominal_pain", "breathless"], null, true, 0, "danger:2"],
+    ["danger", "", { en: "Any bleeding, fits, severe headache, or blurred vision?", hi: "कोई खून जाना, झटके, तेज़ सिरदर्द, या धुंधला दिखना?", mr: "रक्तस्राव, झटके, खूप डोकेदुखी, किंवा अंधुक दिसणे, असं काही आहे का?" }, ["bleeding", "severe_headache", "blurred_vision", "convulsions"], null, true],
+    ["danger", "", { en: "Any water leaking, fever, swelling of the face or hands, stomach pain, or breathlessness?", hi: "कोई पानी जाना, बुखार, चेहरे या हाथों पर सूजन, पेट दर्द, या साँस फूलना?", mr: "पाणी जाणे, ताप, चेहऱ्यावर किंवा हातावर सूज, पोटदुखी, किंवा धाप लागणे, असं काही आहे का?" }, ["leaking_fluid", "fever", "swelling_face_hands", "abdominal_pain", "breathless"], null, true, 0, "danger:2"],
   ],
   pnc: [
     ["name", "", NAME_Q.pnc],
@@ -392,8 +392,8 @@ const ASK = {
     ["temp_c", "तापमान", { en: "What is her temperature?", hi: "तापमान कितना है?", mr: "तापमान किती आहे?" }, null, ["temp_c", "temp_f"]],
     ["bp_sys", "बीपी", { en: "What is her blood pressure?", hi: "बीपी कितना है?", mr: "बीपी किती आहे?" }],
     ["hb", "हीमोग्लोबिन", { en: "Did you check her Hb (haemoglobin)?", hi: "हीमोग्लोबिन कितना है?", mr: "हिमोग्लोबिन किती आहे?" }],
-    ["danger", "", { en: "Any heavy bleeding, fits, blurred vision, severe headache, or foul discharge?", hi: "कोई बहुत खून जाना, झटके, धुंधला दिखना, तेज़ सिरदर्द, या बदबूदार पानी?", mr: "जास्त रक्तस्राव, झटके, धूसर दिसणे, खूप डोकेदुखी, किंवा दुर्गंधी स्राव?" }, ["convulsions", "blurred_vision", "severe_headache", "foul_discharge", "heavy_bleeding"], null, true],
-    ["danger", "", { en: "Any breathlessness, stomach pain, or pain in the calf?", hi: "कोई साँस फूलना, पेट दर्द, या पिंडली में दर्द?", mr: "धाप लागणे, पोटदुखी, किंवा पोटरीत दुखणे?" }, ["breathless", "abdominal_pain", "calf_pain"], null, true, 0, "danger:2"],
+    ["danger", "", { en: "Any heavy bleeding, fits, blurred vision, severe headache, or foul discharge?", hi: "कोई बहुत खून जाना, झटके, धुंधला दिखना, तेज़ सिरदर्द, या बदबूदार पानी?", mr: "जास्त रक्तस्राव, झटके, अंधुक दिसणे, खूप डोकेदुखी, किंवा घाण वासाचं पाणी, असं काही आहे का?" }, ["convulsions", "blurred_vision", "severe_headache", "foul_discharge", "heavy_bleeding"], null, true],
+    ["danger", "", { en: "Any breathlessness, stomach pain, or pain in the calf?", hi: "कोई साँस फूलना, पेट दर्द, या पिंडली में दर्द?", mr: "धाप लागणे, पोटदुखी, किंवा पोटरीत दुखणे, असं काही आहे का?" }, ["breathless", "abdominal_pain", "calf_pain"], null, true, 0, "danger:2"],
   ],
 };
 const ANCHOR = { birth_weight_g: "janam ke samay wajan", temp: "तापमान", bp: "बीपी", weight_g: "वजन", weight_kg: "वजन", temp_c: "तापमान", temp_f: "तापमान", resp_rate: "साँस", bp_sys: "बीपी", bp_dia: "बीपी", hb: "हीमोग्लोबिन", pads: "पैड" };
@@ -911,7 +911,7 @@ function speakNewDangers(now = true) {
 function answerYesNo(q, yes, text, via) {
   if (q.field === "feeding") {
     // "nahi" to "feeding well?" may mean feeding less (watch) or not able to feed at all (urgent): ask which
-    if (!yes) doubts["severity:feeding_none_check"] = { field: "severity", code: "feeding_none_check", say_en: "Can the baby suck at the breast at all?", say_hi: "क्या बच्चा स्तन से बिल्कुल चूस पा रहा है?", say_mr: "बाळ स्तनातून अजिबात चोखू शकतं का?" };
+    if (!yes) doubts["severity:feeding_none_check"] = { field: "severity", code: "feeding_none_check", say_en: "Can the baby suck at the breast at all?", say_hi: "क्या बच्चा स्तन से थोड़ा भी चूस पा रहा है?", say_mr: "बाळ थोडं तरी स्तन चोखू शकतं का?" };
     return apply(text, via, "", { feeding: yes ? "good" : "poor" });
   }
   if (q.field === "fetal_movement") return apply(text, via, "", { fetal_movement: yes ? "normal" : "reduced" });
@@ -1326,23 +1326,23 @@ function pendingLine() {
   if (p.kind === "save" && p.missing) return LANG === "en" ? [`Still missing: ${p.missingEn}. Save anyway? Say "yes" or "no".`, null] : [LANG === "hi" ? `Baaki: ${p.missingEn}. Phir bhi save karun? Boliye: "haan" ya "nahi".` : `Baki: ${p.missingEn}. Tarihi jatan karu? Mhana: "ho" kiva "nahi".`, `Still missing: ${p.missingEn}. Save anyway?`];
   const en = p.kind === "save" ? (p.needName ? 'Say her name, or "yes" to save without it.' : 'Save? Say "yes" or "no".') : p.kind === "correct" ? `${FIELD[p.field]?.[0] || p.field} ${p.value}? Say "yes" or "no".` : 'Clear this visit? Say "yes" or "no".';
   if (LANG === "en") return [en, null];
-  const hi = p.kind === "save" ? (p.needName ? 'Naam boliye, ya bina naam ke save karne ke liye "haan".' : 'Save karein? Boliye: "haan" ya "nahi".') : p.kind === "correct" ? `${p.value}? Boliye: "haan" ya "nahi".` : 'Yeh visit mita dein? Boliye: "haan" ya "nahi".';
-  const mr = p.kind === "save" ? (p.needName ? 'Naav sanga, kiva navashivay jatan karayla "ho".' : 'Jatan karu? Mhana: "ho" kiva "nahi".') : p.kind === "correct" ? `${p.value}? Mhana: "ho" kiva "nahi".` : 'Hi bhet pusu? Mhana: "ho" kiva "nahi".';
+  const hi = p.kind === "save" ? (p.needName ? 'Naam boliye, ya bina naam ke save karne ke liye "haan".' : 'Save karun? Boliye: "haan" ya "nahi".') : p.kind === "correct" ? `${p.value}? Boliye: "haan" ya "nahi".` : 'Yeh visit mita doon? Boliye: "haan" ya "nahi".';
+  const mr = p.kind === "save" ? (p.needName ? 'Naav sanga, kiva navashivay jatan karayla "ho".' : 'Jatan karu? Mhana: "ho" kiva "nahi".') : p.kind === "correct" ? `${p.value}? Mhana: "ho" kiva "nahi".` : 'Hi bhet kadhun taku? Mhana: "ho" kiva "nahi".';
   return [LANG === "hi" ? hi : mr, en];
 }
 // the phone's questions in Roman letters, for the screen
 const ROQ = {
   "newborn:name": { hi: "Maa ka naam kya hai?", mr: "Aaiche naav kay aahe?" }, "newborn:weight_g": { hi: "Bachche ka wajan kitna hai?", mr: "Balache vajan kiti aahe?" }, "newborn:temp_c": { hi: "Bachche ka taapmaan kitna hai?", mr: "Balache taapmaan kiti aahe?" },
-  "newborn:resp_rate": { hi: "Ek minute bachche ki saansein giniye.", mr: "Ek minit balache shwas moja." }, "newborn:feeding": { hi: "Kya bachcha doodh theek se pee raha hai?", mr: "Bal doodh neet pita ka?" }, "newborn:danger": { hi: "Koi jhatke, pasli chalna, hatheli peeli, ya bachcha chhoone par hi hilta hai?", mr: "Jhatke, chhati aat odhne, talve pivle, kiva bal sparsh kelyavarach halta?" },
+  "newborn:resp_rate": { hi: "Ek minute bachche ki saansein giniye.", mr: "Ek minit balache shwas moja." }, "newborn:feeding": { hi: "Kya bachcha doodh theek se pee raha hai?", mr: "Bal doodh neet pita ka?" }, "newborn:danger": { hi: "Koi jhatke, pasli chalna, hatheli peeli, ya bachcha chhoone par hi hilta hai?", mr: "Jhatke, chhati aat odhne, talve pivle, kiva bal sparsh kelyavarach halta, asa kahi aahe ka?" },
   "anc:name": { hi: "Unka naam kya hai?", mr: "Tyancha naav kay aahe?" }, "anc:bp_sys": { hi: "BP kitna hai?", mr: "BP kiti aahe?" }, "anc:hb": { hi: "Hemoglobin kitna hai?", mr: "Hemoglobin kiti aahe?" }, "anc:weeks": { hi: "Kitne hafte, ya kaun sa mahina?", mr: "Kiti aathavde, kiva kitva mahina?" },
-  "anc:fetal_movement": { hi: "Pet mein bachcha theek hil raha hai?", mr: "Potatla bal neet halta ka?" }, "anc:danger": { hi: "Koi khoon jaana, jhatke, tez sirdard, ya dhundhla dikhna?", mr: "Raktasrav, jhatke, khup dokedukhi, kiva dhusar disne?" }, "anc:danger:2": { hi: "Koi paani jaana, bukhar, chehre ya haath par soojan, pet dard, ya saans phoolna?", mr: "Paani jaane, taap, chehryavar kiva haatavar sooj, potdukhi, kiva dhaap laagne?" },
+  "anc:fetal_movement": { hi: "Pet mein bachcha theek hil raha hai?", mr: "Potatla bal neet halta ka?" }, "anc:danger": { hi: "Koi khoon jaana, jhatke, tez sirdard, ya dhundhla dikhna?", mr: "Raktasrav, jhatke, khup dokedukhi, kiva andhuk disne, asa kahi aahe ka?" }, "anc:danger:2": { hi: "Koi paani jaana, bukhar, chehre ya haathon par soojan, pet dard, ya saans phoolna?", mr: "Paani jaane, taap, chehryavar kiva haatavar sooj, potdukhi, kiva dhaap laagne, asa kahi aahe ka?" },
   "pnc:name": { hi: "Unka naam kya hai?", mr: "Tyancha naav kay aahe?" }, "pnc:day": { hi: "Delivery ko kitne din hue?", mr: "Prasutila kiti divas zale?" }, "pnc:pads": { hi: "Din mein kitne pad?", mr: "Divasala kiti pad?" }, "pnc:temp_c": { hi: "Taapmaan kitna hai?", mr: "Taapmaan kiti aahe?" },
-  "pnc:bp_sys": { hi: "BP kitna hai?", mr: "BP kiti aahe?" }, "pnc:hb": { hi: "Hemoglobin kitna hai?", mr: "Hemoglobin kiti aahe?" }, "pnc:danger": { hi: "Koi bahut khoon jaana, jhatke, dhundhla dikhna, tez sirdard, ya badbudaar paani?", mr: "Jaast raktasrav, jhatke, dhusar disne, khup dokedukhi, kiva durgandhi srav?" }, "pnc:danger:2": { hi: "Koi saans phoolna, pet dard, ya pindli mein dard?", mr: "Dhaap laagne, potdukhi, kiva potrit dukhne?" },
+  "pnc:bp_sys": { hi: "BP kitna hai?", mr: "BP kiti aahe?" }, "pnc:hb": { hi: "Hemoglobin kitna hai?", mr: "Hemoglobin kiti aahe?" }, "pnc:danger": { hi: "Koi bahut khoon jaana, jhatke, dhundhla dikhna, tez sirdard, ya badbudaar paani?", mr: "Jaast raktasrav, jhatke, andhuk disne, khup dokedukhi, kiva ghaan vasacha paani, asa kahi aahe ka?" }, "pnc:danger:2": { hi: "Koi saans phoolna, pet dard, ya pindli mein dard?", mr: "Dhaap laagne, potdukhi, kiva potrit dukhne, asa kahi aahe ka?" },
 };
 // the error lines in Roman letters (English stays under them)
 const ERR_RO = {
   "not-allowed": { hi: "Mic band hai. Keyboard ka mic dabakar boliye, ya type kijiye.", mr: "Mic band aahe. Keyboardcha mic dabun bola, kiva type kara." },
-  "service-not-allowed": { hi: "Yeh browser sunne nahi de raha. Keyboard ka mic dabakar boliye, ya type kijiye.", mr: "Ha browser aikoo det nahi. Keyboardcha mic dabun bola, kiva type kara." },
+  "service-not-allowed": { hi: "Yeh browser sunne nahi de raha. Keyboard ka mic dabakar boliye, ya type kijiye.", mr: "Ha browser aikayla det nahi. Keyboardcha mic dabun bola, kiva type kara." },
   network: { hi: "Internet nahi hai. Keyboard ka mic dabakar neeche ke box mein boliye; visit isi phone par save hogi.", mr: "Internet nahi. Keyboardcha mic dabun khalchya box madhye bola; bhet yach phone var jatan hoil." },
   "audio-capture": { hi: "Mic nahi mila. Keyboard ka mic dabakar boliye, ya type kijiye.", mr: "Mic sapadla nahi. Keyboardcha mic dabun bola, kiva type kara." },
   unsupported: { hi: "Yeh browser sun nahi sakta. Keyboard ka mic dabakar boliye, ya Chrome kholiye.", mr: "Ha browser aiku shakat nahi. Keyboardcha mic dabun bola, kiva Chrome ughda." },
@@ -1431,9 +1431,9 @@ const SP = {
   weight_g: (r) => r.weight_g != null && { hi: `वज़न ${r.weight_g} ग्राम`, mr: `वजन ${r.weight_g} ग्रॅम`, en: `weight ${r.weight_g} grams` },
   weight_kg: (r) => r.weight_kg != null && { hi: `वज़न ${r.weight_kg} किलो`, mr: `वजन ${r.weight_kg} किलो`, en: `weight ${r.weight_kg} kilos` },
   // read back in the unit she used
-  temp_c: (r) => r.temp_f != null ? { hi: `तापमान ${r.temp_f} डिग्री फ़ारेनहाइट`, mr: `तापमान ${r.temp_f} डिग्री फॅरनहाइट`, en: `temperature ${r.temp_f} degrees Fahrenheit` } : r.temp_c != null && { hi: `तापमान ${r.temp_c} डिग्री`, mr: `तापमान ${r.temp_c} अंश`, en: `temperature ${r.temp_c} degrees` },
+  temp_c: (r) => r.temp_f != null ? { hi: `तापमान ${r.temp_f} डिग्री फ़ारेनहाइट`, mr: `तापमान ${r.temp_f} डिग्री फॅरनहाइट`, en: `temperature ${r.temp_f} degrees Fahrenheit` } : r.temp_c != null && { hi: `तापमान ${r.temp_c} डिग्री`, mr: `तापमान ${r.temp_c} डिग्री`, en: `temperature ${r.temp_c} degrees` },
   resp_rate: (r) => r.resp_rate != null && { hi: `साँस ${r.resp_rate} प्रति मिनट`, mr: `श्वास ${r.resp_rate} प्रति मिनिट`, en: `${r.resp_rate} breaths a minute` },
-  feeding: (r) => r.feeding && { hi: { good: "दूध ठीक पी रहा है", poor: "दूध कम पी रहा है", none: "दूध नहीं पी रहा" }[r.feeding], mr: { good: "दूध नीट पितं", poor: "दूध कमी पितं", none: "दूध पित नाही" }[r.feeding], en: { good: "feeding well", poor: "feeding poorly", none: "not feeding" }[r.feeding] },
+  feeding: (r) => r.feeding && { hi: { good: "दूध ठीक पी रहा है", poor: "दूध कम पी रहा है", none: "दूध नहीं पी रहा" }[r.feeding], mr: { good: "दूध नीट पितं", poor: "दूध कमी पितं", none: "दूध पीत नाही" }[r.feeding], en: { good: "feeding well", poor: "feeding poorly", none: "not feeding" }[r.feeding] },
   weeks: (r) => r.weeks != null ? { hi: `${r.weeks} हफ्ते`, mr: `${r.weeks} आठवडे`, en: `${r.weeks} weeks` } : r.month != null && { hi: `महीना ${r.month}`, mr: `महिना ${r.month}`, en: `month ${r.month}` },
   bp_sys: (r) => r.bp_sys != null && { hi: `बीपी ${r.bp_sys} बटा ${r.bp_dia ?? ""}`, mr: `बीपी ${r.bp_sys} बाय ${r.bp_dia ?? ""}`, en: `BP ${r.bp_sys} over ${r.bp_dia ?? "unknown"}` },
   hb: (r) => r.hb != null && { hi: `हीमोग्लोबिन ${r.hb}`, mr: `हिमोग्लोबिन ${r.hb}`, en: `Hb ${r.hb}` },
@@ -1460,12 +1460,12 @@ function readBackText({ short = false } = {}) {
   const refer = flags.filter((f) => f.severity === "refer_now"), watch = flags.filter((f) => f.severity === "watch");
   const names = watch.map((f) => reason(f, LANG)).join(", ");
   const end = refer.some(isUrgent) ? { hi: "ख़तरे का लक्षण है, अभी अस्पताल ले जाइए, 108 बुलाइए।", mr: "धोक्याचं लक्षण आहे, आत्ताच दवाखान्यात न्या, 108 बोलवा.", en: "Danger sign: go now, call 108." }
-    : refer.length ? { hi: "ख़तरे का लक्षण है, आज ही रेफर कीजिए।", mr: "धोक्याचं लक्षण आहे, आजच रेफर करायचं.", en: "Danger sign: refer today." }
+    : refer.length ? { hi: "ख़तरे का लक्षण है, आज ही रेफर कीजिए।", mr: "धोक्याचं लक्षण आहे, आजच रेफर करा.", en: "Danger sign: refer today." }
     : watch.length && (dangerOpen() || notChecked.has("danger")) ? { hi: `ख़तरे के लक्षण अभी नहीं पूछे। ध्यान रखें: ${names}।`, mr: `धोक्याची लक्षणे अजून विचारली नाहीत. लक्ष ठेवा: ${names}.`, en: `Danger signs not checked yet. Watch: ${names}.` }
     : watch.length ? { hi: `ख़तरा नहीं, पर ध्यान रखें: ${names}।`, mr: `धोका नाही, पण लक्ष ठेवा: ${names}.`, en: `No danger, but watch: ${names}.` }
     : dangerOpen()
       ? { hi: "ख़तरे के लक्षण अभी नहीं पूछे।", mr: "धोक्याची लक्षणे अजून विचारली नाहीत.", en: "Danger signs not checked yet." }
-      : { hi: "ख़तरे का कोई लक्षण नहीं।", mr: "धोक्याचं लक्षण नाही.", en: "No danger signs." };
+      : { hi: "ख़तरे का कोई लक्षण नहीं।", mr: "धोक्याचं कोणतंही लक्षण नाही.", en: "No danger signs." };
   const sep = LANG === "hi" ? "। " : ". ";
   const tail = refer.length && watch.length ? " " + watchTail() : "";
   // the other patient's danger is read back too, so "no danger" never stands alone
@@ -1513,7 +1513,7 @@ function missingLabel(row, lang) {
 }
 function missingLine(labs) {
   const join = (a, and) => (a.length > 1 ? `${a.slice(0, -1).join(", ")} ${and} ${a[a.length - 1]}` : a[0]);
-  return LANG === "hi" ? `${join(labs, "और")} अभी बाकी हैं। फिर भी सेव करूँ? हाँ या नहीं बोलिए।` : LANG === "mr" ? `${join(labs, "आणि")} ${labs.length > 1 ? "अजून बाकी आहेत" : "अजून बाकी आहे"}. तरीही जतन करू? हो किंवा नाही सांगा.` : `${join(labs, "and")} still missing. Save anyway? Say yes or no.`;
+  return LANG === "hi" ? `${join(labs, "और")} ${labs.length > 1 ? "अभी बाकी हैं" : "अभी बाकी है"}। फिर भी सेव करूँ? हाँ या नहीं बोलिए।` : LANG === "mr" ? `${join(labs, "आणि")} ${labs.length > 1 ? "अजून बाकी आहेत" : "अजून बाकी आहे"}. तरीही जतन करू? हो किंवा नाही सांगा.` : `${join(labs, "and")} still missing. Save anyway? Say yes or no.`;
 }
 /** "Phir se bolo": the current question or the open yes/no again; nothing changes. */
 function repeatLine() {

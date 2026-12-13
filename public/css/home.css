@@ -350,7 +350,7 @@ details.how > summary:hover { color: var(--ink); }
 
 /* results: the three ways in, side by side, and every danger visit as a square */
 .res-bars { margin-top: 30px; display: grid; gap: 10px; max-width: 470px; }
-.rb { display: grid; grid-template-columns: 88px minmax(0, 1fr) 52px; align-items: center; gap: 14px; font-size: 13px; color: var(--ink-3); transition: color .2s; }
+.rb { display: grid; grid-template-columns: 136px minmax(0, 1fr) 52px; align-items: center; gap: 14px; font-size: 13px; color: var(--ink-3); transition: color .2s; }
 .rb i { position: relative; height: 8px; border-radius: 4px; background: var(--line-2); overflow: hidden; }
 .rb i::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: var(--w); border-radius: 4px; background: var(--ink-4); transition: background .25s; }
 .rb b { font-size: 13px; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
@@ -489,6 +489,7 @@ details.how > summary:hover { color: var(--ink); }
   .eq { gap: 14px; }
   .eq b { font-size: 20px; }
   .dots-key .k-src { margin-left: 0; }
-  .rb { grid-template-columns: 80px minmax(0, 1fr) 44px; gap: 10px; }
+  .rb { grid-template-columns: 116px minmax(0, 1fr) 44px; gap: 10px; }
 }
 #res-dn.swap { animation: swapin .42s cubic-bezier(.2, .7, .2, 1) both; }
+.res-why { margin: 14px 0 0; max-width: 470px; font-size: 13.5px; line-height: 1.5; color: var(--ink-3); }

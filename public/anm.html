@@ -252,7 +252,7 @@ function paint() {
     if (!r || !interacted) continue;
     const u = isUrgentRef(r);
     const w = { en: refName(r), hi: r.type === "newborn" ? `${r.name} का बच्चा` : r.name, mr: r.type === "newborn" ? `${r.name} चं बाळ` : r.name };
-    const line = { en: `New ${u ? "urgent " : ""}referral: ${w.en}, ${reason(r.flags[0], "en")}.`, hi: `नया ${u ? "तुरंत " : ""}रेफरल: ${w.hi}, ${reason(r.flags[0], "hi")}।`, mr: `नवीन ${u ? "तातडीचा " : ""}रेफरल: ${w.mr}, ${reason(r.flags[0], "mr")}.` };
+    const line = { en: `New ${u ? "urgent " : ""}referral: ${w.en}, ${reason(r.flags[0], "en")}.`, hi: `${u ? "तुरंत वाला " : ""}नया रेफरल: ${w.hi}, ${reason(r.flags[0], "hi")}।`, mr: `नवीन ${u ? "तातडीचा " : ""}रेफरल: ${w.mr}, ${reason(r.flags[0], "mr")}.` };
     speak(line[ALANG], ALANG);
   }
 }
@@ -303,12 +303,12 @@ function chipsFor(l) {
   const where = (r) => JSON.stringify(r.flags || []);
   const phc = openR.find((r) => /\bPHC\b/.test(where(r))) || (S?.referrals || []).find((r) => /\bPHC\b/.test(where(r)));
   const sncu = openR.find((r) => r.type === "newborn");
-  const out = phc ? [`${phc.name} PHC pahunchi`, `${phc.name} reached the clinic`, `${phc.name} reached the clinic`]
-    : sncu ? [`${sncu.name} ka baby SNCU pahuncha`, `${sncu.name}'s baby reached the newborn unit`, `${sncu.name}'s baby reached the newborn unit`]
-    : [`${n} hospital pahunchi`, `${n} reached the hospital`, `${n} reached the hospital`];
+  const out = phc ? [`${phc.name} PHC pahunchi`, `${phc.name} reached the clinic`, `${phc.name} reached the clinic`, `${phc.name} PHC la pohochli`]
+    : sncu ? [`${sncu.name} ka baby SNCU pahuncha`, `${sncu.name}'s baby reached the newborn unit`, `${sncu.name}'s baby reached the newborn unit`, `${sncu.name}che baal SNCU la pohochla`]
+    : [`${n} hospital pahunchi`, `${n} reached the hospital`, `${n} reached the hospital`, `${n} davakhanyat pohochli`];
   return {
     hi: [["Aaj kaun kaun refer hua?", "Who has an open referral?"], ["Aaj kiske ghar jaana hai?", "Whose homes to visit today?"], ["Kis par dhyan rakhna hai?", "Who to keep an eye on?"], ["Meena ka BP kitna tha?", "What was Meena's BP?"], [`${n} dekh liya`, `Mark ${n}'s referral seen`], [out[0], out[1]]],
-    mr: [["Aaj konala refer kela?", "Who has an open referral?"], ["Aaj konachi bhet baaki aahe?", "Whose visits are due today?"], ["Konakade laksh dyayche?", "Who to keep an eye on?"], [`${n} pahila`, `Mark ${n}'s referral seen`]],
+    mr: [["Aaj konala refer kela?", "Who has an open referral?"], ["Aaj konachi bhet baaki aahe?", "Whose visits are due today?"], ["Konakade laksh thevaycha aahe?", "Who to keep an eye on?"], ["Meenacha BP kiti hota?", "What was Meena's BP?"], [`${n} pahila`, `Mark ${n}'s referral seen`], [out[3], out[1]]],
     en: [["Who was referred today?", "Who has an open referral?"], ["Whose visits are due today?"], ["Who is at risk?"], ["What was Meena's BP?"], [`${n} seen`, `Mark ${n}'s referral seen`], [out[2]]],
   }[l];
 }

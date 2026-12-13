@@ -154,16 +154,17 @@
       <div class="res">
         <div class="res-main">
           <div class="seg" role="group" aria-label="How the visit reached the reader">
-            <button type="button" aria-pressed="true" data-n="96.6%" data-c="of record fields read right from written visit transcripts, first sealed run" data-caught="37" data-of="38" data-dc="danger visits flagged, first run on the sealed set of 60">Written</button>
+            <button type="button" aria-pressed="true" data-n="96.6%" data-c="of record fields read right from written visit transcripts, first sealed run" data-caught="37" data-of="38" data-dc="danger visits flagged, first run on the sealed set of 60">Typed</button>
             <button type="button" aria-pressed="false" data-n="70%" data-c="of record fields read right through real speech with Wispr Flow, on 12 visits" data-caught="8" data-of="8" data-dc="danger visits flagged through Wispr Flow, 12 visits read aloud">Wispr Flow</button>
-            <button type="button" aria-pressed="false" data-n="54%" data-c="of record fields read right through real speech with Chrome's mic, on 12 visits" data-caught="7" data-of="8" data-dc="danger visits flagged through Chrome's mic, 12 visits read aloud">Chrome mic</button>
+            <button type="button" aria-pressed="false" data-n="54%" data-c="of record fields read right through real speech with Chrome's mic, on 12 visits" data-caught="7" data-of="8" data-dc="danger visits flagged through Chrome's mic, 12 visits read aloud">Browser mic</button>
           </div>
           <div class="res-out" aria-live="polite"><b class="res-n" id="res-n">96.6%</b><p id="res-c">of record fields read right from written visit transcripts, first sealed run</p></div>
           <div class="res-bars" id="res-bars" aria-hidden="true">
-            <div class="rb on"><span>Written</span><i style="--w:96.6%"></i><b>96.6%</b></div>
-            <div class="rb"><span>Wispr Flow</span><i style="--w:70.2%"></i><b>70%</b></div>
-            <div class="rb"><span>Chrome mic</span><i style="--w:54.4%"></i><b>54%</b></div>
+            <div class="rb on"><span>Typed</span><i style="--w:96.6%"></i><b>96.6%</b></div>
+            <div class="rb"><span>Spoken, Wispr Flow</span><i style="--w:70.2%"></i><b>70%</b></div>
+            <div class="rb"><span>Spoken, browser mic</span><i style="--w:54.4%"></i><b>54%</b></div>
           </div>
+          <p class="res-why">Spoken is lower because the speech engine mishears some words before our reader sees them. Danger visits held up: 8 of 8 through Wispr Flow.</p>
         </div>
         <ul class="res-side">
           <li class="res-danger"><b id="res-dn">37 of 38</b><span id="res-dc">danger visits flagged, first run on the sealed set of 60</span><span class="sq" id="res-sq" aria-hidden="true"></span></li>

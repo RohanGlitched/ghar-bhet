@@ -775,29 +775,62 @@ export function detectType(text, hint) {
 /* Names, shown in Roman letters                                       */
 /* ------------------------------------------------------------------ */
 
-const V = { "अ": "a", "आ": "a", "इ": "i", "ई": "i", "उ": "u", "ऊ": "u", "ए": "e", "ऐ": "ai", "ओ": "o", "औ": "au", "ऋ": "ri", "ऑ": "o", "ऍ": "e" };
-const M = { "ा": "a", "ि": "i", "ी": "i", "ु": "u", "ू": "u", "े": "e", "ै": "ai", "ो": "o", "ौ": "au", "ृ": "ri", "ॉ": "o", "ॅ": "e" };
+const V = { "अ": "a", "आ": "a", "इ": "i", "ई": "i", "उ": "u", "ऊ": "u", "ए": "e", "ऐ": "ai", "ओ": "o", "औ": "au", "ऋ": "ri", "ऑ": "o", "ऍ": "e", "ॲ": "a" };
+// ॅ is Marathi's English "a" (पॅड pad, ग्रॅम gram)
+const M = { "ा": "a", "ि": "i", "ी": "i", "ु": "u", "ू": "u", "े": "e", "ै": "ai", "ो": "o", "ौ": "au", "ृ": "ri", "ॉ": "o", "ॅ": "a" };
 const C = { "क": "k", "ख": "kh", "ग": "g", "घ": "gh", "ङ": "n", "च": "ch", "छ": "chh", "ज": "j", "झ": "jh", "ञ": "n", "ट": "t", "ठ": "th", "ड": "d", "ढ": "dh", "ण": "n", "त": "t", "थ": "th", "द": "d", "ध": "dh", "न": "n", "प": "p", "फ": "ph", "ब": "b", "भ": "bh", "म": "m", "य": "y", "र": "r", "ल": "l", "ळ": "l", "ऱ": "r", "ऴ": "l", "व": "v", "श": "sh", "ष": "sh", "स": "s", "ह": "h" };
-const NUKTA = { "क": "q", "ख": "kh", "ग": "g", "ज": "z", "ड": "r", "ढ": "rh", "फ": "f" };
-/** Devanagari to plain Roman letters, so any reader can follow (sunita, pasli chal rahi hai). */
-export function romanize(s) {
-  // precomposed nukta letters, Devanagari digits and joiners first (normalise keeps offsets aside)
-  const chars = [...normalise(s)];
-  const out = [];
-  let word = []; // syllables of the current word: { c, v, inh }
-  const flush = () => {
-    // Hindi schwa deletion: drop the inherent "a" at the end of a word, and in V C(a) C V
-    for (let k = 0; k < word.length; k++) {
-      const syl = word[k];
-      if (!syl.inh) continue;
-      const last = k === word.length - 1;
-      if (last && k > 0) { syl.v = ""; continue; }
-      const prev = word[k - 1], next = word[k + 1];
-      if (k > 0 && prev && prev.v && next && next.c && (next.v || next.inh) && k + 1 < word.length - 1 + (next.inh ? 0 : 1)) syl.v = "";
+// ड़ and ढ़ as Roman Hindi writes them: thoda, padh, kapda
+const NUKTA = { "क": "q", "ख": "kh", "ग": "g", "ज": "z", "ड": "d", "ढ": "dh", "फ": "f" };
+// English loanwords and short forms that letter rules spell badly ("imrajensi", "piechsi").
+// They keep a Marathi ending: "PHC la", "doctoranna", "cardvar".
+const RO_LOAN = {
+  "बीपी": "BP", "पीएचसी": "PHC", "सीएचसी": "CHC", "एएनएम": "ANM", "एमसीपी": "MCP", "ओआरएस": "ORS", "जेएसएसके": "JSSK", "जेएसवाई": "JSY", "एसएनसीयू": "SNCU",
+  "एनबीएसयू": "NBSU", "एफआरयू": "FRU", "सीएचओ": "CHO", "एचबी": "Hb", "आईएफए": "IFA", "टीटी": "TT", "एसएमएस": "SMS", "ओटीपी": "OTP", "एचआईवी": "HIV", "यूटीआई": "UTI",
+  "इमरजेंसी": "emergency", "इमर्जेंसी": "emergency", "इमर्जन्सी": "emergency", "एमरजेंसी": "emergency", "एमर्जन्सी": "emergency",
+  "एम्बुलेंस": "ambulance", "एंबुलेंस": "ambulance", "एम्बुलैंस": "ambulance", "ॲम्ब्युलन्स": "ambulance", "अॅम्ब्युलन्स": "ambulance", "एम्ब्युलन्स": "ambulance", "अँब्युलन्स": "ambulance",
+  "हॉस्पिटल": "hospital", "हास्पिटल": "hospital", "डॉक्टर": "doctor", "डाक्टर": "doctor", "नर्स": "nurse", "चेक": "check", "चेकअप": "checkup", "शुगर": "sugar",
+  "इंजेक्शन": "injection", "इन्जेक्शन": "injection", "टैबलेट": "tablet", "टॅबलेट": "tablet", "टेबलेट": "tablet", "सेंटर": "centre", "सेन्टर": "centre", "रिपोर्ट": "report",
+  "फोन": "phone", "फ़ोन": "phone", "रेफर": "refer", "रेफ़र": "refer", "रेफरल": "referral", "रेफ़रल": "referral", "विज़िट": "visit", "विजिट": "visit",
+  "डिलीवरी": "delivery", "डिलिवरी": "delivery", "डिलिव्हरी": "delivery", "सेव": "save", "सेव्ह": "save", "सेव्ड": "saved", "माइक": "mic", "कार्ड": "card", "टाइप": "type",
+  "कीबोर्ड": "keyboard", "इन्फ़ेक्शन": "infection", "इन्फेक्शन": "infection", "इंफेक्शन": "infection", "आयरन": "iron", "पॅड": "pad", "ग्राम": "gram", "ग्रॅम": "gram",
+  "डिग्री": "degree", "मिनट": "minute", "मिनिट": "minute", "सेकंड": "second", "बोर्ड": "board", "रजिस्टर": "register", "पॉइंट": "point", "इंटरनेट": "internet",
+  "ब्राउज़र": "browser", "ब्राउझर": "browser", "स्क्रीन": "screen", "मशीन": "machine", "सिग्नल": "signal", "इंग्लिश": "English", "येस": "yes", "यस": "yes",
+  "सबमिट": "submit", "सब्मिट": "submit", "रिकॉर्ड": "record", "स्टॉप": "stop", "डन": "done", "बैक": "back", "बॅक": "back", "नेक्स्ट": "next", "थर्मामीटर": "thermometer",
+  "कैंसल": "cancel", "कॅन्सल": "cancel", "सॉरी": "sorry", "स्किप": "skip", "रीड": "read", "सेफ": "safe", "वर्क": "work", "नंबर": "number", "ऑपरेशन": "operation",
+  "मैडम": "madam", "पेशंट": "patient", "अल्ट्रासाउंड": "ultrasound", "सोनोग्राफी": "sonography", "वीडियो": "video", "व्हिडिओ": "video", "मैसेज": "message", "मेसेज": "message",
+  "बटन": "button", "ड्रिप": "drip", "ग्लूकोज": "glucose", "पॉटी": "potty", "एल्ब्यूमिन": "albumin", "अल्ब्युमिन": "albumin", "एल्बुमिन": "albumin", "अल्ब्यूमिन": "albumin",
+  "एक्लेम्पसिया": "eclampsia", "एक्लॅम्पसिया": "eclampsia", "एक्लेम्प्सिया": "eclampsia", "प्लस": "plus",
+};
+// Whole words whose letter-by-letter Roman reads oddly: long aa ("baad", not "bad"), Hindi nasals ("mein", "haan")
+const RO_WORD = {
+  "नहीं": "nahi", "में": "mein", "हाँ": "haan", "हां": "haan", "माँ": "maa", "मां": "maa", "यह": "yeh", "वह": "woh", "हूँ": "hoon", "हूं": "hoon",
+  "बाद": "baad", "बाकी": "baaki", "पास": "paas", "साथ": "saath", "नाम": "naam", "नाव": "naav", "हाथ": "haath", "हात": "haat", "ताप": "taap", "पानी": "paani", "पाणी": "paani",
+  "साँस": "saans", "सांस": "saans", "साँसें": "saansen", "काम": "kaam", "जाना": "jaana", "बार": "baar", "रात": "raat", "सात": "saat", "बाळ": "baal", "आशा": "asha",
+  "पहले": "pehle", "कहाँ": "kahaan", "यहाँ": "yahaan", "वहाँ": "wahaan", "जाँच": "jaanch", "जांच": "jaanch", "ठीक": "theek", "खून": "khoon", "दूध": "doodh", "तीन": "teen",
+  "कोणतंही": "kontahi", "शेवटच्या": "shevatchya", "शेवटची": "shevatchi", "शेवटचा": "shevatcha", "गंभीर": "gambhir", "तापमान": "taapmaan", "अस्पताल": "aspataal",
+};
+const RO = {}, RO_LOAN_N = {};
+for (const [d, r] of Object.entries(RO_WORD)) RO[normalise(d)] = r;
+for (const [d, r] of Object.entries(RO_LOAN)) RO[normalise(d)] = RO_LOAN_N[normalise(d)] = r;
+const RO_LOAN_KEYS = Object.keys(RO_LOAN_N).sort((a, b) => b.length - a.length);
+// Marathi endings after a loanword (PHCला, डॉक्टरांना, कार्डवर)
+const RO_SUFFIX = /^(ला|ची|चा|चे|च्या|चं|मध्ये|मधे|मधून|वर|वरून|ने|ना|नी|ही|शी|कडे|कडून|साठी|पर्यंत|पेक्षा|च|ां(?:ना|नी|ची|चा|चे|च्या|चं|कडे|साठी)|ा(?:ला|ने|ची|चा|चे|च्या|चं|त|तून|वर))$/;
+/** One Devanagari word to Roman letters. */
+function romanWord(w) {
+  if (RO[w]) return RO[w];
+  if (DEV_EN[w]) return DEV_EN[w];
+  for (const k of RO_LOAN_KEYS) {
+    if (w.length > k.length && w.startsWith(k) && RO_SUFFIX.test(w.slice(k.length))) {
+      const rest = w.slice(k.length), base = RO_LOAN_N[k];
+      if ((M[rest[0]] || rest[0] === "ं") && /e$/.test(base)) break; // मिनिटाला: "minitala", not "minuteala"
+      return base + (/[A-Z]{2}/.test(base) || rest === "ही" ? " " : "") + (M[rest[0]] || rest[0] === "ं" ? letters("क" + rest).slice(1) : letters(rest));
     }
-    out.push(word.map((x) => x.c + x.v + (x.n || "")).join(""));
-    word = [];
-  };
+  }
+  return letters(w);
+}
+function letters(w) {
+  const chars = [...w];
+  const word = []; // syllables: { c, v, inh, n }
   for (let i = 0; i < chars.length; i++) {
     const ch = chars[i];
     if (C[ch]) {
@@ -809,16 +842,46 @@ export function romanize(s) {
       word.push({ c: base, v: "a", inh: true });
       continue;
     }
-    if (V[ch]) { word.push({ c: "", v: V[ch], inh: false }); continue; }
-    if (ch === "ं" || ch === "ँ") { if (word.length) { const w = word[word.length - 1]; w.n = (w.n || "") + "n"; w.inh = false; } continue; }
+    if (V[ch]) {
+      const prev = word[word.length - 1];
+      // a word that opens with आ: aaj, aahe, aai (a matra आ inside a word stays "a": ka, sunita)
+      if (ch === "आ" && !word.length) { word.push({ c: "", v: "aa", inh: false }); continue; }
+      // ए after a vowel glides: gaye, liye, jaiye, boliye
+      if (ch === "ए" && prev && !prev.n && /[ai]$/.test(prev.v)) { word.push({ c: "y", v: "e", inh: false, glide: true }); continue; }
+      word.push({ c: "", v: V[ch], inh: false });
+      continue;
+    }
+    if (ch === "ं") { if (word.length) { const s = word[word.length - 1]; s.wasInh = s.inh; s.n = (s.n || "") + "n"; s.inh = false; } continue; }
     if (ch === "ः") { if (word.length) word[word.length - 1].n = "h"; continue; }
-    if (ch === "़" || ch === "्" || ch === "ऽ" || ch === "॑" || ch === "॒") continue;
-    if (ch === "ॐ") { if (word.length) flush(); out.push("om"); continue; }
-    if (word.length) flush();
-    out.push(ch === "।" ? "." : ch);
   }
-  if (word.length) flush();
-  return out.join("");
+  // Hindi schwa deletion: drop the inherent "a" at the end of a word, and in V C(a) C V
+  for (let k = 0; k < word.length; k++) {
+    const syl = word[k];
+    if (!syl.inh) continue;
+    const last = k === word.length - 1;
+    if (last && k > 0) { syl.v = ""; continue; }
+    const prev = word[k - 1], next = word[k + 1];
+    if (k > 0 && prev && prev.v && next && next.c && !next.glide && (next.v || next.inh) && k + 1 < word.length - 1 + (next.inh ? 0 : 1)) syl.v = "";
+  }
+  const L = word.length - 1, end = word[L], pen = word[L - 1];
+  // Marathi neuter ending: केलं kela, थोडं thoda, चं cha (the dot is a nasal "a", not "n")
+  if (end && end.wasInh && end.n === "n") end.n = "";
+  // Hindi long nasal "oo" at the end: hoon, karoon, bhejoon
+  else if (end && L > 0 && end.v === "u" && end.n === "n" && chars.includes("ू")) end.v = "oo";
+  // Marathi -तंय: vadhtay, dukhtay
+  if (pen && pen.wasInh && pen.n === "n" && end.c === "y" && !end.v) pen.n = "";
+  return word.map((x) => x.c + x.v + (x.n || "")).join("");
+}
+/** Devanagari to plain Roman letters, so any reader can follow (sunita, pasli chal rahi hai, BP, emergency). */
+export function romanize(s) {
+  // precomposed nukta letters, Devanagari digits and joiners first (normalise keeps offsets aside)
+  return normalise(s)
+    .replace(/[\u0900-\u0963\u0971-\u097f]+/g, (w) => {
+      const letters0 = w.replace(/^[^\u0905-\u0939\u0958-\u0961\u0972-\u097f]+/, ""); // a stray sign before any letter is dropped
+      const out = w.includes("ॐ") ? w.split("ॐ").map((x) => (x ? romanWord(x) : "")).join("om") : letters0 ? romanWord(letters0) : "";
+      return out;
+    })
+    .replace(/[।॥]/g, ".");
 }
 
 const NOT_NAMES = KS(["fine", "good", "tired", "had", "sick", "better", "worse", "danger", "dangerous", "signs", "sign", "symptoms", "symptom", "lakshan", "khatre", "khatra", "unconscious", "fainted", "हैवी", "त्वचा", "tvacha", "twacha", "मदर", "मम्मी", "भाई", "bhai", "भैया", "bhaiya", "भाऊ", "bhau", "खुद", "ख़ुद", "khud", "स्वतः", "स्वतःला", "swatah", "svatah", "देवरानी", "devrani", "जेठानी", "दीर", "bahan", "बेटे", "bete", "मोठा", "मोठी", "बड़ा", "बड़े", "बड़ी", "bada", "bade", "badi", "chhota", "chhoti", "छोटा", "छोटी", "saasu", "saas", "sasur", "nani", "naani", "dadi", "daadi", "behen", "bahen", "pati", "सासू", "ससुर", "नानी", "दादी", "बहन", "feels", "looks", "seems", "sorry", "that", "this", "karanya", "करण्या", "atmahatye", "aatmahatye", "आत्महत्येचे", "आत्महत्या", "khudkushi", "pulse", "nadi", "sole", "soles", "palm", "palms", "hands", "feet", "eyes", "lips", "nails", "दुखते", "दुखतंय", "दुखतं", "dukhte", "dukhtay", "registration", "called", "from", "home", "says", "said", "told", "reports", "asks", "mahila", "वर्षे", "वर्ष", "varshe", "varsh", "झाग", "jhag", "td", "tt", "rh", "hiv", "vdrl", "gdm", "lscs", "pph", "aph", "sugar", "धुंधला", "धुंध", "dhundhla", "dhundla", "हाताला", "हाता", "हात", "हाथ", "haat", "haath", "hath", "पायाला", "पाया", "डोक्याला", "पोटाला", "pindli", "tanke", "taanke", "daure", "akad", "navel", "umbilicus", "ulta", "judwa", "in", "law", "of", "on", "at", "to", "for", "with", "आहेत", "आहे", "आहेस", "नाहीत", "होऊन", "झाले", "झाली", "झाला", "होते", "होती", "होता", "आता", "आणि", "पण", "तर", "मग", "काय", "ahet", "aahet", "aahe", "ahe", "hoon", "houn", "zale", "jhale", "hote", "hoti", "hota", "ata", "aata", "ani", "aani", "kay", "takleef", "taklif", "dikkat", "pareshani", "tras", "judwa", "jule", "twins", "operation", "umar", "umra", "age", "saal", "varsh", "ghante", "taas", "kal", "kaal", "pichli", "pehle", "janam", "baar", "lekin", "magar", "saas", "sasur", "pati", "devar", "jethani", "nanad", "padosan", "sasu", "navra", "सासू", "सासरे", "देवर", "ननद", "जेठानी", "पड़ोसन", "घंटे", "तास", "उम्र", "वय", "साल", "वर्ष", "जुड़वा", "जुळी", "ऑपरेशन", "पिछली", "मागच्या", "जन्म", "तकलीफ", "त्रास", "दिक्कत", "paani", "pani", "thaili", "chest", "stan", "stanpan", "naabhi", "laghvi", "peshab", "taapmaan", "tapmaan", "thanda", "garam", "doodh", "dudh", "wajan", "vajan", "wazan", "pasli", "saans", "sans", "shwas", "bukhar", "taap", "tapman", "temperature", "naal", "nabhi", "aaj", "kal", "abhi", "bacha", "baccha", "bachha", "bilkul", "thoda", "bahut", "khoon", "sar", "sir", "pet", "pair", "chehra", "albumin", "hemoglobin", "breathing", "weight", "cord", "eyes", "aankh", "umm", "um", "uh", "hmm", "haan", "han", "achha", "accha", "okay", "ok", "arre", "अं", "हम्म", "है", "हैं", "था", "थी", "थे", "हुए", "हुई", "हुआ", "आहे", "होते", "झाले", "आली", "आला", "hai", "hain", "tha", "thi", "hue", "hua", "ahe", "aahe", "ला", "ने", "को", "से", "में", "पर", "plus", "प्लस", "plas", "बाद", "baad", "uska", "uski", "unka", "उसका", "उसकी", "इनका", "तिला", "त्याला", "heavy", "water", "seventh", "sixth", "eighth", "ninth", "fifth", "hemoglobin", "baaki", "बाकी", "sab", "सब", "सब नॉर्मल", "normal", "नॉर्मल", "बच्चा", "बच्चे", "बच्ची", "बच्चों", "बेटा", "बेटी", "बेटे", "बाळ", "बाळा", "बाळाचं", "बाळाचे", "बाळाची", "बाळाचा", "बाळाला", "बेबी", "मुलगा", "मुलगी", "आँखों", "आंखों", "पानी", "वजन", "वज़न", "तापमान", "टेम्परेचर", "माँ", "मां", "आई", "सास", "पति", "नवरा", "नाभि", "नाळ", "नाल", "बदन", "शरीर", "दूध", "पेट", "सिर", "पैर", "पैरों", "हाथ", "चेहरे", "हीमोग्लोबिन", "बीपी", "साँस", "सांस", "श्वास", "पॉटी", "मल", "शौच", "उल्टी", "दीदी", "ताई", "हो", "हाँ", "हां", "अरे", "अच्छा", "डिलीवरी", "प्रसूती", "भाभी", "बहू", "सून", "बहन", "दवाई", "गोली", "मैडम", "baby", "bachcha", "bachche", "bacche", "beta", "beti", "bal", "bala", "balacha", "balachi", "mother", "mummy", "maa", "aai", "bebi", "ho", "arre", "are", "okay", "so", "delivery", "pregnancy", "pregnant", "temperature", "weight", "fever", "bleeding", "yesterday", "tomorrow", "morning", "evening", "breathing", "feeding", "child", "kid", "girl", "boy", "beta", "beti", "bhabhi", "aunty", "anc", "pnc", "visit", "checkup", "check", "please", "note", "write", "record", "first", "second", "third", "day", "week", "month", "blood", "urine", "albumin", "iron", "hemoglobin", "haemoglobin", "swelling", "headache", "pain", "jaundice", "cord", "skin", "eyes", "she's", "it's", "there", "they", "we", "i", "my", "our", "your", "his", "doctor", "anm", "asha", "nurse", "village", "baby", "bachcha", "bachha", "aaj", "today", "didi", "ji", "haan", "han", "ha", "accha", "achha", "matlab", "the", "she", "her", "mother", "mummy", "maa", "bp", "hb", "and", "aur", "visit", "pregnant", "patient", "woman", "lady", "bai", "tai", "ka", "ki", "ke", "ko", "is", "has", "ok", "okay", "sir", "madam", "hello", "namaste", "now", "baby's", "new", "this", "here", "so", "yes", "no", "दीदी", "आज", "हाँ", "हां", "अच्छा", "मतलब", "जी", "ताई", "बाई", "ये", "यह", "इनका", "इसका", "हे", "ही", "आता", "मग", "तर", "बाळ", "बच्चा", "बच्चे", "माँ", "मां", "आई", "नमस्ते", "नमस्कार", "मैडम", "ठीक", "तो", "ओके", "हा", "नंतर", "पेशंट", "गर्भवती", "गरोदर", "महिला"]);

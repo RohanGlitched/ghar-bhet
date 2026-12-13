@@ -20,8 +20,8 @@ export function mountRoom(host) {
   const btn = document.createElement("button");
   btn.type = "button"; btn.className = "room-btn";
   btn.innerHTML = code
-    ? `<span class="rb-dot" aria-hidden="true"></span>Room ${esc(code)} <span class="rb-sub">Show the QR</span>`
-    : `<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3M21 14v.01M14 21h7v-4"/></svg>Let the room try it`;
+    ? `<span class="rb-dot" aria-hidden="true"></span>Room ${esc(code)} <span class="rb-sub">Show the QR again</span>`
+    : `<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3M21 14v.01M14 21h7v-4"/></svg>Try it from your phone`;
   host.appendChild(btn);
   const dlg = document.createElement("dialog");
   dlg.className = "room-dlg"; dlg.setAttribute("aria-labelledby", "room-h");

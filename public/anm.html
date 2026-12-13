@@ -6,6 +6,7 @@
 <title>Nurse's board · Ghar Bhet</title>
 <meta name="description" content="The nurse's view: open referrals arriving live from village health workers' spoken visits, who is due a home visit today, and the village register.">
 <link rel="canonical" href="https://gharbhet.in/anm"><meta property="og:type" content="website"><meta property="og:site_name" content="Ghar Bhet"><meta property="og:title" content="Nurse's board · Ghar Bhet"><meta property="og:description" content="The nurse's view: open referrals arriving live from village health workers' spoken visits, who is due a home visit today, and the village register."><meta property="og:url" content="https://gharbhet.in/anm"><meta property="og:image" content="https://gharbhet.in/og.png"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:site_name" content="Ghar Bhet">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15181B" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -22,15 +23,24 @@
 <header id="top"></header>
 <main class="wrap b-wrap" id="board">
   <div class="b-head">
-    <h1 id="vname">The nurse's board</h1>
-    <div class="b-intro"><p class="muted">Danger signs from health workers' home visits, live.</p>
-      <p class="faint" id="vmeta">Loading…</p><p class="faint" id="demo-note" hidden></p></div>
+    <div class="b-id">
+      <span class="b-logo" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 20.5h19"/><path d="M4 20.5v-7l4.5-4 4.5 4v7"/><path d="M13 20.5V11l4-3.5 3.5 3.5v9.5"/><path d="M7 20.5v-3.5h3v3.5"/><path d="M16 14h1.5"/></svg></span>
+      <div class="b-id-t">
+        <p class="b-crumb"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><span id="vmeta">Loading…</span></p>
+        <h1 id="vname">The nurse's board</h1>
+        <p class="faint b-note" id="demo-note" hidden></p>
+      </div>
+    </div>
+    <div class="b-acts">
+      <span class="pill" id="live-pill" role="status">Connecting…</span>
+      <div class="b-intro"></div>
+    </div>
   </div>
   <div class="b-hero">
     <section class="vmap" id="vmap" aria-labelledby="vmap-h">
       <div class="vmap-head">
         <div><h2 id="vmap-h">Village map</h2><p>Tap a house for her last visit.</p></div>
-        <span class="pill" id="live-pill" role="status">Connecting…</span>
+        <div class="vm-clock" id="vm-clock"></div>
       </div>
       <div class="vmap-body"><div class="vmap-stage" id="vmap-stage"></div></div>
       <ul class="vmap-key" id="vmap-key" aria-label="Map key"></ul>
@@ -110,7 +120,12 @@ const IC = {
   go: svg('<path d="M5 12h13m-5-5.5L18.5 12 13 17.5"/>', 18),
   clock: svg('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),
   up: svg('<path d="M12 18.5v-13m-5 5 5-5 5 5"/>', 14),
+  pin: svg('<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>'),
 };
+// drawings for the quiet states, in the map's own shapes
+const QUIET_HC = `<svg class="qs-art" viewBox="0 0 124 64" width="124" height="64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 60h118"/><path d="M12 60V25h48v35"/><path d="M8 25h56"/><path d="M36 25v-3"/><rect x="28" y="6" width="16" height="16" rx="4"/><path class="qs-x" d="M36 10v8M32 14h8"/><path d="M31 60V46h10v14"/><rect x="17" y="32" width="8" height="7" rx="1.5"/><rect x="47" y="32" width="8" height="7" rx="1.5"/><path d="M73 56V41a3 3 0 0 1 3-3h20l9 9v9z"/><path d="M73 56h33"/><path d="M98 40.5 104 47h-6z"/><path class="qs-x" d="M84 43.5v6M81 46.5h6"/><path class="qs-r" d="M86 38v-3h5v3"/><circle cx="81" cy="57" r="3"/><circle cx="99" cy="57" r="3"/></svg>`;
+const QUIET_HOME = `<svg class="qs-art" viewBox="0 0 124 64" width="124" height="64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 60h118"/><path d="M22 60V34h40v26"/><path d="M16 35 42 14l26 21"/><path d="M36 60V46h10v14"/><rect x="27" y="40" width="6" height="6" rx="1"/><path d="M80 60c0-7 3-10 6-10s6 3 6 10"/><circle cx="86" cy="40" r="11"/><circle cx="104" cy="47" r="7"/><path d="M104 54v6"/></svg>`;
+const whenSaid = (t) => new Date(t).toDateString() === new Date().toDateString() ? `at ${new Date(t).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}` : ago(t);
 const outOf = (r) => r.outcome ? (typeof r.outcome === "string" ? r.outcome : r.outcome.outcome) : null;
 // the follow-up check comes 24 hours after a referral (the server's rule); the ring fills towards it
 const FOLLOW_H = 24;
@@ -126,10 +141,12 @@ function sinceRing(r, out) {
 let justSet = null;
 function track(r, out) {
   const step = out === "admitted" ? 2 : out === "reached" ? 1 : 0, off = out === "refused" || out === "not_reachable";
-  const b = ([k, l, full], cls) => `<button type="button" class="${cls}${out === k ? " on" : ""}" title="${full}" aria-pressed="${out === k}" data-outcome="${k}" data-id="${esc(r.id)}"><i aria-hidden="true"></i><span>${l}</span></button>`;
-  return `<div class="outcome track ${off ? `is-off off-${out}` : `at-${step}`}${justSet === r.id ? " just" : ""}" role="group" aria-label="What happened after the referral">
+  // tapping the step she is on again, or "Referred", clears the outcome
+  const b = ([k, l, full], cls) => `<button type="button" class="${cls}${out === k ? " on" : ""}" title="${out === k ? `${full}. Tap again to clear` : full}" aria-pressed="${out === k}" data-outcome="${k}" data-id="${esc(r.id)}"><i aria-hidden="true"></i><span>${l}</span></button>`;
+  const start = `<button type="button" class="tr-step tr-start" title="${out ? "Back to referred: clear the outcome" : "Referred, no outcome yet"}" aria-pressed="${!out}" data-outcome="" data-id="${esc(r.id)}"><i aria-hidden="true"></i><span>Referred</span></button>`;
+  return `<div class="outcome track ${off ? `is-off off-${out}` : `at-${step}`}${justSet === r.id ? " just" : ""}" role="group" aria-label="What happened after the referral" data-out="${esc(out || "")}">
     <span class="faint tr-lab">Path to care</span>
-    <ol class="tr-main"><li><span class="tr-step tr-start"><i aria-hidden="true"></i><span>Referred</span></span></li><li>${b(OUTCOMES[0], "tr-step")}</li><li>${b(OUTCOMES[1], "tr-step")}</li></ol>
+    <ol class="tr-main"><li>${start}</li><li>${b(OUTCOMES[0], "tr-step")}</li><li>${b(OUTCOMES[1], "tr-step")}</li></ol>
     <div class="tr-off"><span class="tr-or" aria-hidden="true">or</span>${b(OUTCOMES[2], "tr-ramp ramp-refused")}${b(OUTCOMES[3], "tr-ramp ramp-nc")}</div>
   </div>`;
 }
@@ -149,7 +166,7 @@ function refCard(r) {
       <div class="ref-body">${referHTML(groups, { doLine: false, actions: false, title: "Show all signs" })}</div>
     </div>
     <div class="ref-foot">${track(r, out)}
-      <div class="row ref-acts"><a class="act" href="/slip/${esc(r.id)}">${IC.slip}<span>Referral slip</span></a>${open ? `<button type="button" class="act" data-seen="${esc(r.id)}">${IC.seen}<span>Mark as seen</span></button>` : `<span class="pill ok">Seen${byWhom(r.seenBy)}</span><button type="button" class="act" data-open="${esc(r.id)}">${IC.undo}<span>Undo</span></button>`}</div>
+      <div class="row ref-acts"><a class="act" href="/slip/${esc(r.id)}">${IC.slip}<span>Referral slip</span></a>${r.personId && village.has(r.personId) ? `<button type="button" class="act act-map" data-map="${esc(r.personId)}">${IC.pin}<span>On the map</span></button>` : ""}${open ? `<button type="button" class="act" data-seen="${esc(r.id)}">${IC.seen}<span>Mark as seen</span></button>` : `<span class="pill ok">Seen${byWhom(r.seenBy)}</span><button type="button" class="act" data-open="${esc(r.id)}">${IC.undo}<span>Undo</span></button>`}</div>
     </div>
   </article>`;
 }
@@ -187,8 +204,11 @@ const visitDots = (n) => `<span class="vdots" aria-label="${n} visit${n === 1 ? 
 const STAGES = [["pregnant", "Pregnant", "weeks of 40"], ["mother", "After birth", "days of 42"], ["baby", "Newborn", "days of 42"]];
 function paint() {
   const t = S.totals, watch = toWatch(S.people);
-  $("#vname").textContent = `${S.village.name}: the nurse's board`;
-  $("#vmeta").textContent = `${S.village.block}${S.village.sample ? " · all people are made-up samples" : ""}`;
+  // the map first: the cards ask it which homes have a place on it
+  village.render(S);
+  $("#vname").textContent = S.village.name;
+  $("#vmeta").textContent = `Nurse's board, ${S.village.block}, ${new Date().toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" })}${S.village.sample ? " (made-up sample data)" : ""}`;
+  if ($("#live-pill").classList.contains("live")) $("#live-pill").textContent = `Live, updated ${new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}`;
   const open = S.referrals.filter((r) => r.status === "open").sort((a, b) => (isUrgentRef(b) ? 1 : 0) - (isUrgentRef(a) ? 1 : 0));
   const seen = S.referrals.filter((r) => r.status !== "open");
   const nUrgent = open.filter(isUrgentRef).length;
@@ -197,7 +217,9 @@ function paint() {
   $("#stats").innerHTML = [[open.length, `new referral${open.length === 1 ? "" : "s"} not yet read${nUrgent ? `, ${nUrgent} go now` : ""}`, open.length ? "hot" : "", ""], [watch.length, `to keep an eye on${nRef ? ` · ${nRef} referred` : ""}`, watch.length ? "warm" : "", watchNames.join(", ")], [t.dueToday, "visits due today", "", ""], [t.visitsThisWeek, "visits this week", "", ""]]
     .map(([n, l, c, names]) => `<div class="stat ${c}"><b>${n}</b><span>${l}</span>${names ? `<small>${esc(names)}</small>` : ""}</div>`).join("");
   $("#open-h").textContent = `Open referrals (${open.length})`;
-  $("#refs").innerHTML = open.length ? open.map(refCard).join("") : `<p class="empty">No open referrals. New ones appear here live.</p>`;
+  // a quiet morning has a face: the health centre with the 108 parked outside, and when the last referral was closed
+  const closedAt = Math.max(0, ...seen.map((r) => Math.max(r.seenAt || 0, r.outcomeAt || 0)));
+  $("#refs").innerHTML = open.length ? open.map(refCard).join("") : `<div class="empty quiet-state">${QUIET_HC}<div><p class="qs-t">No open referrals.</p><p class="qs-s">${closedAt ? `Last one closed ${whenSaid(closedAt)}. ` : ""}New ones appear here the moment a visit is saved.</p></div></div>`;
   $("#seen-h").hidden = !seen.length;
   $("#seen").innerHTML = seenLines(seen);
   const dn = $("#demo-note"); dn.hidden = !S.demoNote; dn.textContent = S.demoNote || "";
@@ -214,7 +236,7 @@ function paint() {
   const fuTone = (f) => f.outcome === "refused" ? "refused" : f.outcome === "not_reachable" ? "nc" : "none";
   $("#followups").innerHTML = fu.map((f) => { const o = openOf(f); return o
     ? `<button type="button" class="fu-row fu-also tone-${fuTone(f)}" data-jump="${esc(o.id)}"><span class="fu-ic" aria-hidden="true">${IC.clock}</span><span class="fu-who"><b>${fuName(f)}</b><span>Family refused</span></span><em>In open referrals ${IC.up}</em></button>`
-    : `<div class="fu-row fu ${f.urgent ? "go" : ""} tone-${fuTone(f)}"><span class="fu-ic" aria-hidden="true">${IC.clock}</span><span class="fu-who"><b>${fuName(f)}</b><span>${esc(stuckWhy(f))}</span></span>${fuStamp(f)}${f.referralId ? `<a class="act" href="/slip/${esc(f.referralId)}">${IC.slip}<span>Referral slip</span></a>` : ""}</div>`; }).join("");
+    : `<div class="fu-row fu ${f.urgent ? "go" : ""} tone-${fuTone(f)}"${f.personId ? ` data-pid="${esc(f.personId)}"` : ""}><span class="fu-ic" aria-hidden="true">${IC.clock}</span><span class="fu-who"><b>${fuName(f)}</b><span>${esc(stuckWhy(f))}</span></span>${fuStamp(f)}${f.referralId ? `<a class="act" href="/slip/${esc(f.referralId)}">${IC.slip}<span>Referral slip</span></a>` : ""}</div>`; }).join("");
   document.querySelectorAll("[data-jump]").forEach((b) => b.addEventListener("click", () => {
     const card = document.querySelector(`#refs [data-ref="${CSS.escape(b.dataset.jump)}"]`); if (!card) return;
     card.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
@@ -224,12 +246,13 @@ function paint() {
   document.querySelectorAll("[data-seen]").forEach((b) => b.addEventListener("click", () => mark(b, b.dataset.seen, "seen")));
   document.querySelectorAll("[data-open]").forEach((b) => b.addEventListener("click", () => mark(b, b.dataset.open, "open")));
   document.querySelectorAll("[data-outcome]").forEach((b) => b.addEventListener("click", () => setOutcome(b, b.dataset.id, b.dataset.outcome)));
+  document.querySelectorAll("[data-map]").forEach((b) => b.addEventListener("click", () => village.show(b.dataset.map)));
   // due today
   const due = S.people.filter((p) => p.dueToday).sort((a, b) => (b.atRisk ? 1 : 0) - (a.atRisk ? 1 : 0));
-  $("#due").innerHTML = due.length ? due.map((p) => `<div class="due${p.atRisk ? " risk" : ""}"><div class="due-top"><div class="due-who"><b>${who(p)}</b><span class="due-st">${esc(statusEn(p))}</span></div>
+  $("#due").innerHTML = due.length ? due.map((p) => `<div class="due${p.atRisk ? " risk" : ""}" data-pid="${esc(p.id)}"><div class="due-top"><div class="due-who"><b>${who(p)}</b><span class="due-st">${esc(statusEn(p))}</span></div>
       ${p.last && (p.last.refer || p.last.watch || p.last.level) && p.last.level !== "fine" ? `<span class="due-lv" title="After the last visit">${levelPill(p)}</span>` : ""}
       <a class="btn small due-go" href="/visit?type=${visitType(p)}&person=${encodeURIComponent(p.id)}">Start visit</a></div>
-      ${p.plan ? planLine(p.plan) : `<div class="due-month"><span class="due-mlab">Monthly visit${p.last ? ` · last ${ago(p.last.at)}` : ""}</span>${stageBar(p)}<span class="due-cap" aria-hidden="true">week ${esc(p.weeks ?? "?")} of 40</span></div>`}</div>`).join("") : `<p class="empty">No visits due today.</p>`;
+      ${p.plan ? planLine(p.plan) : `<div class="due-month"><span class="due-mlab">Monthly visit${p.last ? ` · last ${ago(p.last.at)}` : ""}</span>${stageBar(p)}<span class="due-cap" aria-hidden="true">week ${esc(p.weeks ?? "?")} of 40</span></div>`}</div>`).join("") : `<div class="empty quiet-state">${QUIET_HOME}<div><p class="qs-t">No home visits due today.</p><p class="qs-s">${t.visitsThisWeek} visit${t.visitsThisWeek === 1 ? "" : "s"} saved this week.</p></div></div>`;
   // register: grouped by stage; a table on wide screens, two-line rows on phones
   const rank = (p) => LEVEL_RANK[levelOf(p)] ?? 4;
   const groupsReg = STAGES.map(([k, label, scale]) => [label, scale, S.people.filter((p) => p.kind === k).sort((a, b) => rank(a) - rank(b) || (b.last?.at || 0) - (a.last?.at || 0))]).filter(([, , ps]) => ps.length);
@@ -244,7 +267,6 @@ function paint() {
       <td>${visitDots(p.visits)}</td></tr>`).join("")}</tbody>`).join("");
   $("#reg-cards").innerHTML = groupsReg.map(([label, , ps]) => `<li class="grp"><span>${label}</span><b>${ps.length}</b></li>${ps.map((p) => `<li class="m-${markOf(p)}"><div class="l1"><i class="mk" aria-hidden="true"></i><b>${who(p)}</b>${result(p)}</div><div class="l2">${esc(statusEn(p))}${p.last ? ` · last visit ${ago(p.last.at)} · ${p.visits} visit${p.visits === 1 ? "" : "s"}` : ""}</div>${stageBar(p)}</li>`).join("")}`).join("");
   firstPaint = false;
-  village.render(S);
   drawChips();
   // a new referral that arrived live is said out loud (only after a tap, so the browser allows sound)
   while (announce.length) {
@@ -265,9 +287,13 @@ async function mark(btn, id, to) {
   catch (e) { btn.disabled = false; btn.textContent = e.status === 404 && to === "open" ? "Can't undo here" : e.message; }
 }
 async function setOutcome(btn, id, outcome) {
-  const row = btn.closest(".outcome"); row.querySelectorAll("button").forEach((b) => (b.disabled = true));
-  try { await api(`/api/referrals/${encodeURIComponent(id)}/outcome`, { outcome, by: "Nurse", sid: sessionId() }); markJust(id); await refresh(); }
-  catch (e) { row.querySelectorAll("button").forEach((b) => (b.disabled = false)); row.querySelector(".faint").textContent = e.status === 404 ? "This server can't record outcomes yet." : e.message; }
+  const row = btn.closest(".outcome"), cur = row.dataset.out || "";
+  // "Referred", or the step she is already on, takes the outcome away (back to no outcome)
+  const clear = !outcome || outcome === cur;
+  if (clear && !cur) return;
+  row.querySelectorAll("button").forEach((b) => (b.disabled = true));
+  try { await api(`/api/referrals/${encodeURIComponent(id)}/outcome`, { outcome: clear ? null : outcome, by: "Nurse", sid: sessionId() }); markJust(id); await refresh(); }
+  catch (e) { row.querySelectorAll("button").forEach((b) => (b.disabled = false)); row.querySelector(".faint").textContent = e.status === 404 ? "This server can't record outcomes yet." : clear && e.status === 400 ? "This server can't clear an outcome yet." : e.message; }
 }
 async function refresh() { try { S = await api(`/api/state?sid=${encodeURIComponent(sessionId())}`); paint(); } catch (e) { $("#vmeta").textContent = e.message; } }
 

@@ -164,6 +164,14 @@
 :root[data-theme="dark"] #vmap .vh:not(.s-none) .hl { display: block; }
 :root[data-theme="dark"] #vmap .vh:not(.s-none) { --win: var(--vm-lit-win); }
 
+/* open referrals with no room for a house: one chip by the health centre, a tap away from the list */
+#vmap .vm-more { position: absolute; z-index: 6; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px 0 10px; border-radius: 99px; border: 1px solid color-mix(in srgb, var(--danger) 35%, var(--line)); background: color-mix(in srgb, var(--danger) 7%, var(--surface)); color: var(--danger-ink); font: 500 12.5px/1 var(--sans); white-space: nowrap; cursor: pointer; box-shadow: 0 1px 2px rgba(17, 20, 26, .08), 0 6px 16px -8px rgba(17, 20, 26, .3); transition: transform .15s ease-out, box-shadow .15s; }
+#vmap .vm-more i { width: 8px; height: 8px; border-radius: 50%; background: var(--danger); box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 18%, transparent); }
+#vmap .vm-more b { font: 600 12.5px/1 var(--mono); }
+#vmap .vm-more:hover { transform: translate(-50%, calc(-50% - 1px)); box-shadow: 0 2px 4px rgba(17, 20, 26, .1), 0 10px 20px -8px rgba(17, 20, 26, .35); }
+#vmap .vm-more:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#vmap[data-filter]:not([data-filter=""]):not([data-filter="refer"]) .vm-more { opacity: .22; }
+
 /* stop number on today's round */
 #vmap .vh .rn { position: absolute; z-index: 4; top: 3px; left: -3px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 99px; background: var(--vm-round); color: var(--on-accent); font: 700 10.5px/17px var(--sans); text-align: center; box-shadow: 0 0 0 2px var(--vm-halo); font-variant-numeric: tabular-nums; }
 #vmap .vh .rn:empty { display: none; }
@@ -241,6 +249,10 @@
   #vmap #vmap-key button { padding: 0 9px; font-size: 12.5px; }
 }
 
+/* the floating back-to-top button sits over the right end of the key when the map spans the screen: the key keeps that corner free */
+@media (max-width: 1080px) { #vmap #vmap-key { padding-right: 64px; } }
+@media (max-width: 680px) { #vmap #vmap-key { padding-right: 58px; } }
+
 /* ---------- calm for those who ask for it ---------- */
 @media (prefers-reduced-motion: reduce) {
   #vmap .r-flow path, #vmap .r-halo { animation: none !important; }
@@ -248,3 +260,81 @@
   #vmap .vh.land .hg { animation: none; }
   #vmap .vh, #vmap .vh .hg, #vmap .vm-routes, #vmap .vm-round { transition: none; }
 }
+
+/* ---------- the light follows the local time (light theme; the dark theme is already night) ---------- */
+#vmap[data-tod="dawn"] { --vm-ground: #F4F1EC; --vm-ground-hi: #FAF7F2; --vm-ground-lo: #EEEAE3; --vm-field: #E9E8DC; --vm-row: #DAD9C9; --vm-tree-sh: rgba(70, 60, 50, .12); }
+#vmap[data-tod="afternoon"] { --vm-ground: #F3F3EA; --vm-ground-hi: #FAFAF3; --vm-ground-lo: #ECECE0; --vm-field: #E8EBD6; --vm-row: #D6DCC0; }
+#vmap[data-tod="evening"] { --vm-ground: #F3EEE4; --vm-ground-hi: #F9F4EA; --vm-ground-lo: #ECE5D8; --vm-field: #EBE4D2; --vm-row: #DDD3BC;
+  --vm-tree: #CCD3B5; --vm-tree-2: #DCE0C8; --vm-tree-sh: rgba(80, 60, 30, .16); --vm-lane: #FFFCF6; --vm-lane-edge: #E6DFD2; --vm-lane-mid: #EAE3D6; --vm-sh: rgba(70, 50, 30, .2);
+  --vm-water-hi: #E0E7E6; --vm-water-lo: #C9D8DA; --vm-bank: #E8E2D6; }
+#vmap[data-tod="night"] { --vm-ground: #E8EBEF; --vm-ground-hi: #EEF0F3; --vm-ground-lo: #E2E5EA; --vm-field: #E0E5E3; --vm-row: #D1D8D6;
+  --vm-tree: #C2CDC0; --vm-tree-2: #D1DBD0; --vm-lane: #F7F8FA; --vm-lane-edge: #D5DAE0; --vm-lane-mid: #DDE1E6; --vm-bank: #DFE3E8;
+  --vm-lit: rgba(236, 170, 70, .3); --vm-lit-win: #E2A443; }
+/* after dark, a light in every home that has been visited (in either theme) */
+#vmap[data-tod="night"] .vh:not(.s-none) .hl { display: block; }
+#vmap[data-tod="night"] .vh:not(.s-none) { --win: var(--vm-lit-win); }
+/* the sun's side: shadows lean away from it, long in the morning and evening */
+#vmap .m-trees-sh { transform: translate(calc(var(--sh-x, .3) * 8px), calc(var(--sh-l, .6) * 3px)); transition: transform 2s ease; }
+#vmap .vh .hs { transform-box: fill-box; transform-origin: 50% 50%; transform: translateX(calc(var(--sh-x, 0) * 3px)) scaleX(calc(.85 + var(--sh-l, .5) * .4)); }
+#vmap .m-phc-sh { transform-box: fill-box; transform-origin: 50% 50%; transform: translateX(calc(var(--sh-x, 0) * 9px)) scaleX(calc(.85 + var(--sh-l, .5) * .4)); }
+
+/* the clock in the map's corner, where the nurse looks first */
+.vm-clock { flex: none; display: inline-flex; align-items: center; gap: 10px; margin: 0; padding: 5px 12px 5px 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); font-size: 13px; color: var(--ink-2); line-height: 1.2; }
+.vm-clock:empty { display: none; }
+.vm-clock .vc-arc { flex: none; overflow: visible; }
+.vm-clock .vc-sky { fill: none; stroke: var(--line); stroke-width: 1.4; stroke-dasharray: 1.5 2.5; stroke-linecap: round; }
+.vm-clock .vc-hz { stroke: var(--ink-4); stroke-width: 1.4; stroke-linecap: round; }
+.vm-clock .vc-sun { fill: #E3A33A; stroke: var(--surface); stroke-width: 1.5; }
+.vm-clock .vc-moon { fill: var(--ink-3); }
+.vm-clock .vc-t { display: grid; }
+.vm-clock .vc-t b { font-weight: 600; font-size: 14px; letter-spacing: -.01em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.vm-clock .vc-t span { font-size: 11.5px; color: var(--ink-3); }
+.vm-clock .vc-n { padding-left: 10px; border-left: 1px solid var(--line); color: var(--ink-3); }
+.vm-clock .vc-n.on { color: var(--danger-ink); font-weight: 600; }
+
+/* ---------- a referral's journey ---------- */
+/* refused or no contact: the way leaves her door and stops */
+#vmap .r-flow .r-stop { stroke: var(--danger); stroke-width: 2.6; opacity: .85; }
+#vmap .r-bars path { fill: none; stroke: var(--danger); stroke-width: 3.2; stroke-linecap: round; }
+#vmap .r-bars [data-fresh] { transform-box: fill-box; transform-origin: center; animation: vm-bar .35s 1.1s cubic-bezier(.3, 1.4, .5, 1) both; }
+@keyframes vm-bar { from { transform: scale(.1); opacity: 0; } }
+#vmap .vh.door-shut { --door: var(--danger); }
+#vmap .vh.door-shut .hn { color: var(--danger-ink); }
+/* reached care: the house takes the health centre's colour while the referral is still open */
+#vmap .vh.in-care { --roof: var(--accent); --wall: var(--vm-wall); --wline: color-mix(in srgb, var(--accent) 40%, var(--vm-wall-line)); }
+#vmap .vh.in-care .hn { color: color-mix(in srgb, var(--accent) 70%, var(--ink)); }
+#vmap .vh .hn[data-note]::after, #vmap .vh.s-refer.go .hn[data-note]::after { content: attr(data-note); display: block; margin-top: 1px; font-size: 10px; font-weight: 600; letter-spacing: 0; text-transform: none; text-align: center; color: inherit; }
+#vmap .r-flow .r-done { transition: opacity .3s; }
+/* the 108 on its way */
+#vmap .ride .van-sh { fill: var(--vm-sh); }
+#vmap .ride .van-body { fill: #FFFFFF; stroke: #4A525C; stroke-width: 1; }
+#vmap .ride .van-glass { fill: #2F3742; }
+#vmap .ride .van-bar { fill: var(--danger); }
+#vmap .ride .van-cross { stroke: var(--danger); stroke-width: 2.2; stroke-linecap: round; fill: none; }
+#vmap .ride.fade { opacity: 0; transition: opacity .9s ease; }
+#vmap .m-phc.phc-in .m-phc-ring { animation: vm-phc-in 1.3s ease-out; }
+@keyframes vm-phc-in { 25% { fill: color-mix(in srgb, var(--accent) 30%, transparent); } }
+
+/* ---------- the map and the lists point at each other ---------- */
+#vmap.vm-focus .vh:not(.is-hl) { opacity: .32; }
+#vmap.vm-focus .vm-routes [data-h]:not(.is-hl), #vmap.vm-focus .r-halos { opacity: .12; }
+#vmap.vm-focus .vm-round { opacity: .25; }
+#vmap .vm-routes [data-h] { transition: opacity .2s ease; }
+#vmap .vh.is-hl::before { content: ""; position: absolute; inset: -3px; border-radius: 50%; border: 2px solid var(--ink); z-index: 1; background: color-mix(in srgb, var(--ink) 5%, transparent); }
+#vmap .vh.is-hl .hn { color: var(--ink); font-weight: 650; }
+#vmap .vh.ping { --rip: var(--ink); }
+#vmap .vh.ping::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--rip); animation: vm-ripple 1.2s ease-out 2; z-index: 0; }
+@media (prefers-reduced-motion: reduce) {
+  #vmap .vh.ping::after, #vmap .r-bars [data-fresh], #vmap .m-phc.phc-in .m-phc-ring { animation: none; }
+  #vmap .m-trees-sh { transition: none; }
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) #vmap .ride .van-body { fill: #E6E9ED; stroke: #0E1315; }
+}
+:root[data-theme="dark"] #vmap .ride .van-body { fill: #E6E9ED; stroke: #0E1315; }
+@media (max-width: 640px) {
+  .vm-clock { padding: 4px 10px 4px 6px; gap: 8px; }
+}
+#vmap #vmap-key .k-stop i { width: 12px; background: var(--danger); opacity: .85; position: relative; }
+#vmap #vmap-key .k-stop i::after { content: ""; position: absolute; right: -1px; top: -4px; width: 2px; height: 10px; border-radius: 2px; background: var(--danger); }
+.vm-clock .vc-sky { stroke: var(--ink-4); opacity: .7; }

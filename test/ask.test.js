@@ -81,11 +81,50 @@ test("urgent referrals come first in the spoken answer; outcomes and undo are un
     { id: "v2", status: "open", type: "anc", name: "Meena", urgent: true, flags: [{ code: "anc_imminent_eclampsia", title: "Very high BP", urgent: true }] }] };
   const a = answer("Aaj kaun kaun refer hua?", S2);
   assert.match(a.en, /^1 go now\. 2 open referrals: Meena, go now/);
-  assert.match(a.hi, /Meena, तुरंत/);
+  assert.match(a.hi, /^2 रेफरल बाकी हैं, इनमें से 1 तुरंत भेजना है। Meena, बहुत ज़्यादा बीपी, तुरंत।/); // Dec 13: count first, "तुरंत" after the reason
   for (const [q, o] of [["Sunita PHC pahunchi", "reached"], ["Sunita gaye nahi", "refused"], ["सुनीता पहुंची नहीं", "refused"], ["Meena bharti ho gayi", "admitted"], ["Meena ka phone nahi lag raha", "not_reachable"]]) {
     const r = answer(q, S2);
     assert.equal(r.intent, "outcome", q); assert.equal(r.outcome, o, q);
   }
   assert.equal(answer("wapas", S2).intent, "undo");
   assert.equal(answer("Kal kaun refer hua tha?", S2).intent, "help");
+});
+
+test("asking about a name that is not on the board says so, in Hindi, Marathi and English (Dec 13 QA)", () => {
+  for (const q of ["Priyanka ka BP?", "प्रियंका का बीपी?", "Priyankacha BP kiti hota?", "What was Priyanka's BP?", "Priyanka?", "प्रियंका?", "How is Priyanka?"]) {
+    const a = answer(q, S);
+    assert.equal(a.intent, "nobody", q);
+    assert.equal(a.en, "No one named Priyanka on the board.", q);
+    assert.equal(a.hi, "बोर्ड पर Priyanka नाम का कोई नहीं है।", q);
+    assert.equal(a.mr, "बोर्डवर Priyanka नावाचं कोणी नाही.", q);
+  }
+  // a seen or outcome command for a name nobody has
+  assert.equal(answer("Priyanka dekh liya", S).en, "No one named Priyanka on the board.");
+  assert.equal(answer("Priyanka PHC pahunchi", S).en, "No one named Priyanka on the board.");
+  assert.equal(answer("Priyanka PHC pahunchi", S).id, undefined);
+  // no name at all still gets the help, and known names still answer
+  for (const q of ["hello", "नमस्ते", "ok"]) assert.equal(answer(q, S).intent, "help", q);
+  assert.match(answer("PHC pahunchi", S).en, /^Say whose referral/);
+  assert.equal(answer("Meena ka BP?", S).intent, "person");
+});
+
+test("asking about one person names her open danger sign and the outcome when one is set (Dec 13 QA)", () => {
+  const people = [...S.people.filter((p) => p.id !== "c"), { id: "c", kind: "mother", name: "Sudha", dayAfter: 3, dueToday: false, last: { refer: true } }];
+  const heavy = { code: "pnc_heavy_bleeding", title: "Heavy bleeding", urgent: true };
+  const base = { id: "r9", personId: "c", status: "open", type: "pnc", name: "Sudha", urgent: true, flags: [heavy], at: 2 };
+  let a = answer("Sudha?", { people, referrals: [...S.referrals, base] });
+  assert.equal(a.intent, "person"); assert.equal(a.id, "r9");
+  assert.match(a.en, /^Sudha: day 3 after birth, referred after the last visit\. Open referral, go now: heavy bleeding\. No outcome yet\.$/);
+  assert.match(a.hi, /रेफरल बाकी है: बहुत खून जाना, तुरंत भेजना है।$/);
+  assert.match(a.mr, /रेफरल बाकी आहे: जास्त रक्तस्राव, तातडीने पाठवायचा आहे\.$/);
+  a = answer("सुधा कैसी है?", { people, referrals: [...S.referrals, { ...base, outcome: "refused" }] });
+  assert.match(a.en, /Open referral, go now: heavy bleeding\. After the referral: did not go\.$/);
+  assert.match(a.hi, /अस्पताल नहीं गईं।$/);
+  // a seen referral with an outcome is still told; a field question stays short
+  a = answer("Sudha?", { people, referrals: [{ ...base, status: "seen", outcome: "admitted" }] });
+  assert.match(a.en, /Referral for heavy bleeding: admitted\.$/);
+  assert.match(a.mr, /दाखल झाली\.$/);
+  assert.doesNotMatch(answer("Sudha ka BP?", { people, referrals: [base] }).en, /referral:/i);
+  // without a person id the referral is matched by name, and a baby's referral is not her mother's
+  assert.match(answer("Sunita ka baby?", S).en, /Open referral: chest indrawing\. No outcome yet\./);
 });

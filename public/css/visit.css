@@ -712,7 +712,6 @@ body:has(#dock) footer.foot { padding-bottom: calc(var(--cap-h, 64px) + 48px); }
 .vcap:has(#ask.urgent:not([hidden])), .vcap:has(#ask[data-urgent]:not([hidden])) {
   border-color: color-mix(in srgb, var(--vx-strip) 70%, transparent);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--vx-strip) 32%, transparent), 0 0 34px -6px color-mix(in srgb, var(--vx-strip) 70%, transparent), 0 18px 40px -12px rgba(10, 12, 16, .45);
-  animation: vx-urgent-ring 2.4s ease-in-out infinite;
 }
 @keyframes vx-urgent-ring { 50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--vx-strip) 18%, transparent), 0 0 44px -4px color-mix(in srgb, var(--vx-strip) 60%, transparent), 0 18px 40px -12px rgba(10, 12, 16, .45); } }
 :is(#ask.urgent, #ask[data-urgent]) .v-ask-q::before { content: "Go now"; justify-self: start; display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 9px 0 8px; margin-bottom: 4px; border-radius: 6px; background: var(--vx-strip); color: #fff; font-size: 12px; font-weight: 600; letter-spacing: 0; line-height: 1; }
@@ -759,3 +758,263 @@ body:has(#dock) footer.foot { padding-bottom: calc(var(--cap-h, 64px) + 48px); }
 #fired > p.faint:only-child { display: block; margin: 0; padding: 12px 14px; border: 1px dashed var(--line); border-radius: 10px; font-size: 13px; color: var(--ink-3); background: color-mix(in srgb, var(--surface) 50%, transparent); }
 #fired > p.faint:only-child::before { content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 10px 1px 2px; border-radius: 50%; background: var(--ink-4); box-shadow: 0 0 0 3px var(--line-2); }
 #fired > p.faint:only-child::after { content: " Danger signs the rules find will be listed here, each with its source."; }
+
+/* =====================================================================
+   Flagship pass (Dec 13): the capsule lives in the stage (it rests at
+   the end of the stage on a wide screen, so it never covers the panels
+   below), glass capsule with a clear listening state, refined segmented
+   controls, an inviting empty state, a live "Heard" panel, a fill
+   highlight in the record, a stronger call button, a satisfying save.
+   ===================================================================== */
+:root {
+  --vx-glass: rgba(20, 22, 25, .94); --vx-seg-on: var(--surface); --vx-seg-in: inset 0 1px 2px rgba(17, 20, 26, .05);
+  --vx-seg-shadow: 0 1px 1px rgba(17, 20, 26, .05), 0 2px 8px -2px rgba(17, 20, 26, .12), 0 0 0 1px rgba(17, 20, 26, .07);
+  --vx-card-shadow: 0 1px 2px rgba(17, 20, 26, .04), 0 1px 0 rgba(17, 20, 26, .02), 0 16px 40px -24px rgba(17, 20, 26, .22);
+  --vx-cap-edge: rgba(255, 255, 255, .07);
+  --i-check-w: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4L18 8'/%3E%3C/svg%3E");
+  --i-play: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 5.2v13.6L18.8 12z' fill='black'/%3E%3C/svg%3E");
+  --i-keys: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Crect x='3' y='6' width='18' height='12' rx='2.5'/%3E%3Cpath d='M7 10h.01M10.5 10h.01M14 10h.01M17 10h.01M8 14h8'/%3E%3C/svg%3E");
+  --i-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4L18 8'/%3E%3C/svg%3E");
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --vx-glass: rgba(30, 34, 39, .9); --vx-seg-on: #22262B; --vx-seg-in: inset 0 1px 2px rgba(0, 0, 0, .35);
+  --vx-seg-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 1px 2px rgba(0, 0, 0, .5), 0 0 0 1px rgba(255, 255, 255, .06);
+  --vx-card-shadow: inset 0 1px 0 rgba(255, 255, 255, .03), 0 16px 40px -24px rgba(0, 0, 0, .8); --vx-cap-edge: rgba(255, 255, 255, .09); --i-check-w: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230B1416' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4L18 8'/%3E%3C/svg%3E"); } }
+:root[data-theme="dark"] {
+  --vx-glass: rgba(30, 34, 39, .9); --vx-seg-on: #22262B; --vx-seg-in: inset 0 1px 2px rgba(0, 0, 0, .35);
+  --vx-seg-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 1px 2px rgba(0, 0, 0, .5), 0 0 0 1px rgba(255, 255, 255, .06);
+  --vx-card-shadow: inset 0 1px 0 rgba(255, 255, 255, .03), 0 16px 40px -24px rgba(0, 0, 0, .8); --vx-cap-edge: rgba(255, 255, 255, .09); --i-check-w: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230B1416' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4L18 8'/%3E%3C/svg%3E"); }
+
+/* ---------- segmented controls ---------- */
+.vx-bar .seg { border-radius: 12px; padding: 3px; gap: 2px; box-shadow: var(--vx-seg-in); }
+.vx-bar .seg button { border-radius: 9px; transition: background .18s ease, color .18s ease, box-shadow .18s ease; }
+.vx-bar .seg button:not([aria-pressed="true"]):hover { background: color-mix(in srgb, var(--surface) 55%, transparent); }
+.vx-bar .seg button[aria-pressed="true"] { background: var(--vx-seg-on); box-shadow: var(--vx-seg-shadow); }
+.vx-bar .seg button[aria-pressed="true"] .pict { color: var(--accent); }
+@media (min-width: 1024px) {
+  .vx-bar .type-seg .pict { display: block; width: 18px; height: 18px; color: var(--ink-4); transition: color .18s; }
+  .vx-bar .type-seg button { padding-left: 10px; }
+}
+
+/* ---------- the stage cards ---------- */
+.body-col { border-radius: 18px; box-shadow: var(--vx-card-shadow); }
+.body-host { border-radius: 14px; background: radial-gradient(56% 48% at 50% 46%, color-mix(in srgb, var(--accent-bg) 75%, transparent), transparent 72%); transition: background .6s; }
+body.is-danger .body-host { background: radial-gradient(56% 48% at 50% 46%, color-mix(in srgb, var(--danger-bg) 85%, transparent), transparent 72%); }
+.sheet { border-radius: 16px; box-shadow: var(--vx-card-shadow); }
+.sh h2 { letter-spacing: -.02em; }
+
+/* ---------- empty state: one obvious next step ---------- */
+#said:has(> .said.faint:only-of-type) { min-height: 0; }
+#said > .said.faint { font-size: 17px; line-height: 1.5; color: var(--ink-2); letter-spacing: -.01em; }
+.empty-acts { margin-top: 16px; gap: 8px; }
+.empty-acts .btn.small { gap: 8px; padding: 0 14px 0 12px; border-radius: 11px; box-shadow: 0 1px 2px rgba(17, 20, 26, .05); transition: border-color .15s, background .15s, transform .1s; }
+.empty-acts .btn.small::before, .q-chip::before { content: ""; width: 16px; height: 16px; flex: none; background: currentColor; -webkit-mask: var(--i-keys) center / contain no-repeat; mask: var(--i-keys) center / contain no-repeat; }
+.empty-acts .btn.small[href="#examples"]::before, .q-chip[data-quick="ex"]::before { width: 12px; height: 12px; -webkit-mask-image: var(--i-play); mask-image: var(--i-play); }
+.empty-acts .btn.small[href="#examples"], .q-chip[data-quick="ex"] { background: var(--accent-bg); border-color: var(--accent-line); color: var(--accent); }
+.empty-acts .btn.small:hover { border-color: var(--ink-4); }
+.empty-acts .btn.small[href="#examples"]:hover, .q-chip[data-quick="ex"]:hover { border-color: var(--accent); color: var(--accent); }
+.q-chip { gap: 8px; }
+
+/* ---------- heard: alive while she speaks ---------- */
+.v-said .rh h2 { display: inline-flex; align-items: center; gap: 8px; }
+body.is-listening .v-said .rh h2::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent-2); box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent-2) 45%, transparent); animation: vx-live 1.6s ease-out infinite; }
+@keyframes vx-live { 70% { box-shadow: 0 0 0 7px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+#said mark { background: color-mix(in srgb, var(--accent-bg) 70%, transparent); border-radius: 4px; padding: 0 2px; margin: 0 -2px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+#said mark.danger { background: color-mix(in srgb, var(--danger-bg) 85%, transparent); }
+#said mark.neg { background: color-mix(in srgb, var(--ok-bg) 70%, transparent); }
+#said .said:last-of-type:not(.faint):not(.interim) { animation: vx-rise .45s cubic-bezier(.2, .7, .2, 1); }
+@keyframes vx-rise { from { opacity: .3; } to { opacity: 1; } }
+
+/* ---------- the record: a value that just filled glows once ---------- */
+#tiles .tile.new:not(.danger):not(.watch):not(.asking), #syms .sym.new:not(.yes) { animation: vx-fill 1.6s ease-out; }
+@keyframes vx-fill { from { background: var(--accent-bg); box-shadow: inset 2px 0 0 var(--accent); } to { background: transparent; box-shadow: inset 2px 0 0 transparent; } }
+.sheet.is-compact #tiles .tile, .sheet.is-compact #syms .sym { transition: background .35s; }
+.sheet.is-compact #tiles .tile.filled:not(.danger):not(.watch) .fv { color: var(--ink); }
+
+/* ---------- the referral: unmistakable, calm ---------- */
+#alert:not(:empty) { border-radius: 16px; }
+#alert:has(.alert.refer) { box-shadow: 0 1px 2px rgba(17, 20, 26, .04), 0 22px 44px -26px color-mix(in srgb, var(--vx-strip) 60%, transparent); }
+#alert .alert-head { min-height: 48px; background-image: linear-gradient(180deg, rgba(255, 255, 255, .08), transparent); }
+#alert .alert-acts .btn.call { min-height: 56px; font-size: 16px; border-radius: 12px; background-image: linear-gradient(180deg, rgba(255, 255, 255, .12), transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 1px 2px rgba(120, 20, 10, .3), 0 10px 22px -10px color-mix(in srgb, var(--vx-strip) 75%, transparent); }
+#alert .alert-acts .hear { min-height: 56px; border-radius: 12px; }
+
+/* ---------- the voice capsule: glass, depth, a clear listening state ---------- */
+.vcap { background-color: var(--vx-glass); -webkit-backdrop-filter: saturate(1.6) blur(22px); backdrop-filter: saturate(1.6) blur(22px); border: 1px solid var(--vx-cap-edge);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 2px 4px rgba(10, 12, 16, .14), 0 12px 24px -8px rgba(10, 12, 16, .28), 0 32px 64px -24px rgba(10, 12, 16, .5);
+  transition: box-shadow .35s ease, border-color .35s ease; }
+.vcap .mic { background-image: linear-gradient(180deg, rgba(255, 255, 255, .18), rgba(255, 255, 255, 0) 60%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 6px 16px -4px color-mix(in srgb, var(--vx-mic) 70%, transparent); transition: transform .15s ease, filter .15s; }
+.vcap .mic:active { transform: scale(.95); }
+.vcap .mic::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; border: 2px solid var(--vx-mic); opacity: 0; pointer-events: none; }
+/* idle, nothing said yet: the mic gently invites a tap */
+body:not(:has(#said .said:not(.faint))) .vcap[data-mode="idle"] .mic::after { animation: vx-invite 2.8s ease-out 1.2s 3; }
+@keyframes vx-invite { 0% { opacity: .55; transform: scale(1); } 70%, 100% { opacity: 0; transform: scale(1.45); } }
+/* listening: a teal ring on the capsule, a breathing halo on the mic */
+.vcap[data-mode="listening"] { border-color: color-mix(in srgb, var(--accent-2) 55%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 0 0 4px color-mix(in srgb, var(--accent-2) 16%, transparent), 0 0 32px -6px color-mix(in srgb, var(--accent-2) 55%, transparent), 0 32px 64px -24px rgba(10, 12, 16, .5); }
+.vcap .mic.on::after { animation: vx-halo 1.8s ease-out infinite; }
+@keyframes vx-halo { 0% { opacity: .6; transform: scale(1); } 100% { opacity: 0; transform: scale(1.6); } }
+.vcap[data-mode="ask"] { border-color: color-mix(in srgb, var(--accent-2) 35%, var(--vx-cap-edge)); }
+#ask .v-ask-btns .btn, #ask .v-ask-btns .hear { transition: background .15s, transform .1s; }
+#ask .v-ask-btns .btn:active, #ask .v-ask-btns .hear:active { transform: scale(.97); }
+#ask .v-ask-btns #answer, #ask .v-ask-btns #yes { box-shadow: inset 0 -1px 0 rgba(0, 0, 0, .08), 0 4px 12px -4px rgba(0, 0, 0, .35); }
+
+/* wide screens: the capsule belongs to the body column; it floats while the stage is on screen and rests at its end */
+@media (min-width: 1024px) {
+  .vx-grid { grid-template-rows: auto auto auto 1fr calc(var(--cap-h, 64px) + 28px); }
+  .vx-grid > .dock { position: sticky; bottom: 16px; left: auto; right: auto; width: auto; grid-column: 2; grid-row: 1 / -1; align-self: end; padding: 0; z-index: 30; }
+  .vx { padding-bottom: 72px; }
+  body:has(#dock) footer.foot { padding-bottom: 40px; }
+  .v-more { margin-top: 40px; }
+}
+@media (min-width: 1024px) and (max-width: 1279px) { .vx-grid > .dock { grid-column: 1; } }
+
+/* ---------- saved: a clear, satisfying confirmation ---------- */
+#saved .saved-box { border-radius: 18px; box-shadow: var(--vx-card-shadow); animation: vx-saved .5s cubic-bezier(.2, .7, .2, 1); }
+@keyframes vx-saved { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+#saved .register .reg-head { padding: 18px 20px; font-size: 15px; letter-spacing: -.01em; }
+#saved .register .reg-head > span:first-child { display: grid; grid-template-columns: 28px minmax(0, 1fr); column-gap: 10px; align-items: center; }
+#saved .register .reg-head > span:first-child::before { grid-row: span 2; width: 28px; height: 28px; margin: 0; border-radius: 50%; vertical-align: 0;
+  background: var(--ok) var(--i-check-w) center / 16px no-repeat; box-shadow: 0 0 0 4px color-mix(in srgb, var(--ok) 18%, transparent); animation: vx-pop .5s cubic-bezier(.3, 1.6, .5, 1) .1s both; }
+#saved .register .reg-head small { margin-left: 0; }
+@keyframes vx-pop { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* ---------- below the stage: one calm card ---------- */
+.v-side { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--vx-card-shadow); padding: 4px 24px 12px; }
+.note-col:first-child { padding-left: 0; }
+.note-col:last-child { padding-right: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  body.is-listening .v-said .rh h2::before, #said .said:last-of-type, #tiles .tile.new, #syms .sym.new, .vcap .mic::after, .vcap .mic.on::after,
+  body:not(:has(#said .said:not(.faint))) .vcap[data-mode="idle"] .mic::after, #saved .saved-box, #saved .register .reg-head > span:first-child::before { animation: none !important; }
+  .vcap .mic:active, #ask .v-ask-btns .btn:active { transform: none; }
+}
+/* the sticky body column stops above the capsule's resting row, so the two never overlap at the end of the stage */
+@media (min-width: 1024px) and (min-height: 760px) {
+  .vx-grid:not(:has(#saved:not(:empty))) .body-col.fits { margin-bottom: calc(var(--cap-h, 64px) + 28px); }
+}
+
+/* =====================================================================
+   Creative pass (Dec 13, finale): three moments from the subject.
+   1. Her words become the record: the phrase and its field carry the
+      same numbered chip; hover or focus either and both light; a value
+      that just filled lights its phrase and both chips once.
+   2. The record reads like the official visit form: section bands,
+      dotted leaders from label to value, tabular figures, a quiet
+      "filled by voice" tick on every row her words filled.
+   3. Go now: the stage takes one red rule, the record's head turns red,
+      Call 108 is the clear primary. Nothing flashes.
+   ===================================================================== */
+:root {
+  --tie: var(--accent); --tie-bg: color-mix(in srgb, var(--accent) 14%, var(--surface)); --tie-line: var(--accent-line);
+  --i-voice-tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 12.5l4.5 4.5L19.5 6.5'/%3E%3C/svg%3E");
+}
+
+/* ---------- 1. the numbered chip, the same in her words and in the record ---------- */
+#said sup.cite, #tiles .tile.filled .fno, #syms .sym .fno {
+  display: inline-grid; place-items: center; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 5px;
+  font-family: var(--mono); font-size: 10.5px; font-weight: 500; line-height: 1; letter-spacing: 0; font-variant-numeric: tabular-nums;
+  background: var(--accent-bg); color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent-line);
+  transition: background .2s, color .2s, box-shadow .2s; }
+#said sup.cite { vertical-align: 7px; margin-left: 3px; }
+#tiles .tile.filled .fno, #syms .sym .fno { width: auto; padding-top: 0; justify-self: start; }
+#said sup.cite.danger, #tiles .tile.filled.danger .fno, #syms .sym.yes:not(.watch):not(.noted) .fno { background: var(--danger-bg); color: var(--danger-ink); box-shadow: inset 0 0 0 1px var(--danger-line); }
+#said sup.cite.neg, #syms .sym.no .fno { background: var(--ok-bg); color: var(--ok); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ok) 30%, transparent); }
+#tiles .tile.filled.watch .fno, #syms .sym.yes:is(.watch, .noted) .fno { background: var(--watch-bg); color: var(--watch); box-shadow: inset 0 0 0 1px var(--watch-line); }
+/* a field not said yet keeps the plain printed number of a blank form */
+#tiles .tile.empty .fno { color: var(--ink-4); }
+#tiles .tile.empty.hot:not(.asking) { background: transparent; }
+/* the full sheet (phones, "Show full record"): values line up under the label, past the chip */
+.sheet:not(.is-compact) .fno { min-width: 17px; text-align: center; }
+.sheet:not(.is-compact) #tiles .tile .fv, .sheet:not(.is-compact) .fs, .sheet:not(.is-compact) .freason, .sheet:not(.is-compact) #syms .sv { padding-left: 25px; }
+.sheet:not(.is-compact) #tiles .tile .fv.empty { padding-left: 0; margin-left: 25px; }
+
+/* hover or focus a phrase or a field: both chips turn solid, the phrase is inked, the row takes a rule */
+#said mark { transition: background-color .2s, text-decoration-color .2s, box-shadow .2s; }
+#said mark.hot, #said mark.flash { background: var(--tie-bg); box-shadow: 0 0 0 2px var(--tie-bg); text-decoration-color: var(--tie); }
+#said mark:is(.hot, .flash) + sup.cite, #tiles .tile.filled.hot .fno, #syms .sym.hot .fno { background: var(--accent); color: var(--on-accent); box-shadow: none; }
+#said mark.danger:is(.hot, .flash) { background: color-mix(in srgb, var(--danger) 14%, var(--surface)); box-shadow: 0 0 0 2px color-mix(in srgb, var(--danger) 14%, var(--surface)); }
+#said mark.danger:is(.hot, .flash) + sup.cite, #tiles .tile.filled.danger.hot .fno, #syms .sym.yes:not(.watch):not(.noted).hot .fno { background: var(--vx-strip); color: #fff; }
+#said mark.neg:is(.hot, .flash) + sup.cite, #syms .sym.no.hot .fno { background: var(--ok); color: var(--on-accent); }
+#tiles .tile.filled.hot:not(.danger):not(.asking), #syms .sym.no.hot { background: var(--accent-bg); box-shadow: inset 3px 0 0 var(--accent); }
+#tiles .tile.danger.hot, #syms .sym.yes.hot:not(.watch):not(.noted) { box-shadow: inset 3px 0 0 var(--danger); background: color-mix(in srgb, var(--danger) 9%, var(--surface)); }
+#tiles .tile.tap, #syms .sym { cursor: pointer; }
+
+/* a value that just filled: its phrase is inked and both chips go solid together, once */
+@keyframes vx-tie-mark { 0%, 35% { background-color: var(--tie-bg); box-shadow: 0 0 0 2px var(--tie-bg); text-decoration-color: var(--tie); } }
+@keyframes vx-tie-chip { 0%, 35% { background-color: var(--accent); color: var(--on-accent); box-shadow: none; } }
+#tiles .tile.new:not(.danger):not(.watch):not(.asking) .fno { animation: vx-tie-chip 1.8s ease-out; }
+#stage:has(#tiles .tile.new[data-f="name"]) #said mark[data-f="name"],
+#stage:has(#tiles .tile.new[data-f="day"]) #said mark[data-f="day"],
+#stage:has(#tiles .tile.new[data-f="weight_g"]) #said mark[data-f="weight_g"],
+#stage:has(#tiles .tile.new[data-f="weight_kg"]) #said mark[data-f="weight_kg"],
+#stage:has(#tiles .tile.new[data-f="temp_c"]) #said mark:is([data-f="temp_c"], [data-f="temp_f"], [data-f="temp"]),
+#stage:has(#tiles .tile.new[data-f="resp_rate"]) #said mark[data-f="resp_rate"],
+#stage:has(#tiles .tile.new[data-f="feeding"]) #said mark[data-f="feeding"],
+#stage:has(#tiles .tile.new[data-f="weeks"]) #said mark:is([data-f="weeks"], [data-f="month"]),
+#stage:has(#tiles .tile.new[data-f="bp_sys"]) #said mark:is([data-f="bp_sys"], [data-f="bp_dia"], [data-f="bp"]),
+#stage:has(#tiles .tile.new[data-f="hb"]) #said mark[data-f="hb"],
+#stage:has(#tiles .tile.new[data-f="albumin"]) #said mark[data-f="albumin"],
+#stage:has(#tiles .tile.new[data-f="fetal_movement"]) #said mark[data-f="fetal_movement"],
+#stage:has(#tiles .tile.new[data-f="pads"]) #said mark[data-f="pads"],
+#stage:has(#tiles .tile.new[data-f="ifa_tablets"]) #said mark[data-f="ifa_tablets"] { animation: vx-tie-mark 1.8s ease-out; }
+#stage:has(#tiles .tile.new[data-f="name"]) #said mark[data-f="name"] + sup.cite,
+#stage:has(#tiles .tile.new[data-f="day"]) #said mark[data-f="day"] + sup.cite,
+#stage:has(#tiles .tile.new[data-f="weight_g"]) #said mark[data-f="weight_g"] + sup.cite,
+#stage:has(#tiles .tile.new[data-f="weight_kg"]) #said mark[data-f="weight_kg"] + sup.cite,
+#stage:has(#tiles .tile.new[data-f="temp_c"]) #said mark:is([data-f="temp_c"], [data-f="temp_f"], [data-f="temp"]) + sup.cite,
+#stage:has(#tiles .tile.new[data-f="resp_rate"]) #said mark[data-f="resp_rate"] + sup.cite,
+#stage:has(#tiles .tile.new[data-f="feeding"]) #said mark[data-f="feeding"] + sup.cite,
+#stage:has(#tiles .tile.new[data-f="weeks"]) #said mark:is([data-f="weeks"], [data-f="month"]) + sup.cite,
+#stage:has(#tiles .tile.new[data-f="bp_sys"]) #said mark:is([data-f="bp_sys"], [data-f="bp_dia"], [data-f="bp"]) + sup.cite,
+#stage:has(#tiles .tile.new[data-f="hb"]) #said mark[data-f="hb"] + sup.cite,
+#stage:has(#tiles .tile.new[data-f="albumin"]) #said mark[data-f="albumin"] + sup.cite,
+#stage:has(#tiles .tile.new[data-f="fetal_movement"]) #said mark[data-f="fetal_movement"] + sup.cite,
+#stage:has(#tiles .tile.new[data-f="pads"]) #said mark[data-f="pads"] + sup.cite,
+#stage:has(#tiles .tile.new[data-f="ifa_tablets"]) #said mark[data-f="ifa_tablets"] + sup.cite { animation: vx-tie-chip 1.8s ease-out; }
+
+/* ---------- 2. the record, ruled like the official form ---------- */
+.sh-form { display: flex; margin: 6px 0 0 !important; font-size: 12px !important; color: var(--ink-3); }
+.sh-form span { display: none; }
+.sh-form span[data-form="newborn"] { display: inline; }
+body:has(.type-seg [data-type="anc"][aria-pressed="true"]) .sh-form span[data-form="newborn"],
+body:has(.type-seg [data-type="pnc"][aria-pressed="true"]) .sh-form span[data-form="newborn"] { display: none; }
+body:has(.type-seg [data-type="anc"][aria-pressed="true"]) .sh-form span[data-form="anc"],
+body:has(.type-seg [data-type="pnc"][aria-pressed="true"]) .sh-form span[data-form="pnc"] { display: inline; }
+.sh-form::before { content: ""; flex: none; width: 13px; height: 15px; margin: 1px 7px 0 0; border: 1.5px solid currentColor; border-radius: 2px; opacity: .7;
+  background: linear-gradient(currentColor, currentColor) 2px 4px / 6px 1.5px no-repeat, linear-gradient(currentColor, currentColor) 2px 8px / 6px 1.5px no-repeat; }
+
+/* each section is a printed band across the sheet */
+.sheet .sec-h, .sheet.is-compact .sec-h, .sheet.is-compact .sec-signs .sec-h { padding: 7px 18px 6px; background: var(--sunk); border-bottom: 1px solid var(--line-2); }
+.sheet .sec-h b, .sheet.is-compact .sec-h b { font-size: 12px; font-weight: 600; color: var(--ink-2); letter-spacing: .005em; }
+
+/* compact rows: label, a dotted leader, the value in tabular figures, the voice tick */
+.sheet.is-compact #tiles .tile, .sheet.is-compact #syms .sym { grid-template-columns: 22px minmax(0, 1fr) auto auto; }
+.sheet.is-compact .fl { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.sheet.is-compact .fl::after { content: ""; flex: 1 1 12px; min-width: 12px; border-bottom: 1px dotted color-mix(in srgb, var(--ink-4) 75%, transparent); transform: translateY(-4px); }
+.sheet.is-compact #tiles .tile .fv, .sheet.is-compact #syms .sv { font-variant-numeric: tabular-nums lining-nums; }
+.sheet.is-compact #tiles .tile.filled .fv { gap: 4px; }
+
+/* filled by voice: a quiet tick after every value her words filled */
+#tiles .tile.filled .fv::after, #syms .sym .sv::after {
+  content: ""; flex: none; align-self: center; width: 11px; height: 11px; margin-left: 6px; background: var(--ink-4);
+  -webkit-mask: var(--i-voice-tick) center / contain no-repeat; mask: var(--i-voice-tick) center / contain no-repeat; }
+#syms .sym .sv { display: inline-flex; align-items: center; }
+#tiles .tile.filled:is(.danger, .watch) .fv::after, #syms .sym.yes .sv::after { background: currentColor; opacity: .55; }
+#tiles .tile.filled .fv { font-variant-numeric: tabular-nums lining-nums; }
+
+/* ---------- 3. Go now: one red rule, a red head on the record, Call 108 first ---------- */
+body.is-danger .vx-bar { box-shadow: inset 0 -3px 0 var(--vx-strip); }
+body.is-danger .sheet { border-color: var(--danger-line); }
+body.is-danger .sheet .sh { box-shadow: inset 0 3px 0 var(--vx-strip); }
+.body-host, body.is-danger .body-host { background: none; }
+#alert .alert.refer .alert-acts { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); }
+#alert .alert.refer .alert-acts .hear { border-color: var(--line); color: var(--ink-2); background: var(--surface); }
+#alert .alert.refer .alert-acts .hear:hover { border-color: var(--danger-line); color: var(--danger-ink); }
+@media (max-width: 680px) { #alert .alert.refer .alert-acts { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 1023px) and (min-width: 681px) { #alert .alert.refer .alert-acts { grid-template-columns: minmax(0, 1fr); } }
+
+@media (prefers-reduced-motion: reduce) {
+  #stage #said mark, #stage #said sup.cite, #tiles .tile .fno { animation: none !important; }
+}

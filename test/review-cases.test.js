@@ -786,3 +786,56 @@ test("monotonic: higher BP or lower Hb never lowers where she is sent, card or n
     for (const type of ["anc", "pnc"]) { prev = -1; for (const hb of [12, 10.5, 9, 7.5, 6.9, 6]) { const t = top({ type, hb, ...(src ? { hb_source: src } : {}) }); assert.ok(t >= prev, `${type} Hb ${hb} (${src}): ${t} < ${prev}`); prev = t; } }
   }
 });
+
+/* Dec 13 QA (finale day): off-script phrasings mentors are likely to try */
+test("dec13: headache said with dukh / paining reads like 'sar dard'", () => {
+  for (const s of ["sar bahut dukh raha hai", "sir dukh raha hai", "सिर बहुत दुख रहा है", "doke khup dukhte", "her head is paining a lot", "sar dard hai"]) assert.equal(rec(s, "anc").symptoms?.severe_headache, true, s);
+  assert.equal(rec("sir dukh nahi raha", "anc").symptoms?.severe_headache, false);
+});
+test("dec13: newborn fits said as convulsing, mirgi, stiff, आखडते", () => {
+  for (const s of ["baby is convulsing", "baby ko mirgi aayi", "बच्चे को मिर्गी आई", "baby stiff ho jata hai", "bal athadte", "बाळ आखडते"]) assert.equal(rec(s, "newborn").symptoms?.convulsions, true, s);
+  assert.ok(flags("baby is convulsing", "newborn").includes("nb_convulsions"));
+});
+test("dec13: waters, Roman Marathi signs, breathless after birth", () => {
+  assert.equal(rec("paani ki theli phat gayi", "anc").symptoms?.leaking_fluid, true);
+  assert.equal(rec("talhat pivle", "newborn").symptoms?.jaundice_palms_soles, true);
+  assert.equal(rec("bal jor jorat shwas gheto", "newborn").symptoms?.difficulty_breathing, true);
+  assert.equal(rec("bal hatpay halvat nahi", "newborn").symptoms?.lethargy, true);
+  assert.equal(rec("बाळ हातपाय हलवतं", "newborn").symptoms?.lethargy, false, "moving the limbs is still active");
+  assert.equal(rec("saans lene me taklif", "pnc").symptoms?.breathless, true);
+});
+test("dec13: the app's own question wordings, said back, map to their own sign", () => {
+  const cases = [["pnc", "घाण वासाचं पाणी जातं", "foul_discharge"], ["pnc", "घाण वासाचा स्राव आहे", "foul_discharge"], ["newborn", "हात लावल्यावरच हालचाल करतं", "lethargy"],
+    ["newborn", "बाळ बारीक आवाजात रडतं", "weak_cry"], ["newborn", "बच्चा छूने पर ही हाथ-पैर चलाता है", "lethargy"], ["newborn", "स्पर्शाला थंड आहे", "cold_to_touch"], ["newborn", "स्पर्शाला गरम आहे", "hot_to_touch"],
+    ["newborn", "बाळ जोरात रडत नाही", "weak_cry"], ["newborn", "त्वचेवर पू आहे", "skin_pustules"], ["anc", "लघवीला जळजळ आहे", "burning_urine"], ["anc", "पीलापन है", "pallor"], ["pnc", "स्तनाचा त्रास आहे", "breast_problem"],
+    ["pnc", "आपोआप लघवी होते", "incontinence"], ["pnc", "अपने आप पेशाब निकलता है", "incontinence"]];
+  for (const [t, s, code] of cases) { const r = rec(s, t); assert.equal(r.symptoms?.[code], true, s); assert.equal(r.name, undefined, `${s}: no name`); }
+  assert.equal(rec("पोटरीत दुखणे आहे", "pnc").symptoms?.abdominal_pain, undefined, "the calf (पोटरी) is not the stomach");
+  const m = rec("पेट में बच्चे का सिर नीचे की तरफ़ नहीं है", "anc");
+  assert.equal(m.malpresentation, true); assert.equal(m.name, undefined);
+  assert.ok(flags("Sunita 37 hafte, bachche ka sir neeche nahi hai", "anc").includes("anc_malpresentation"));
+  assert.equal(rec("5 days since delivery", "pnc").day, 5);
+  assert.equal(rec("she has fever since 2 days", "pnc").day, undefined, "a duration is still not the day");
+});
+test("dec13: a name that is a sign word raises no alarm", () => {
+  const r = rec("Thandi ka baby, 5 din, wajan 3 kilo, doodh achha pee raha", "newborn");
+  assert.equal(r.name, "Thandi"); assert.equal(r.symptoms?.cold_to_touch, undefined);
+  assert.deepEqual(flags("Thandi ka baby, 5 din, wajan 3 kilo, doodh achha pee raha", "newborn"), []);
+  assert.equal(rec("Thandi ka baby thanda hai", "newborn").symptoms?.cold_to_touch, true, "her baby said cold still counts");
+  assert.equal(rec("Breasts soft, no pain", "pnc").symptoms?.breast_problem, false, "a weak first-word name guess masks nothing");
+});
+test("dec13: BP said high with no number, impossible values and the unit she used are asked back", () => {
+  for (const [t, s] of [["anc", "BP high hai"], ["anc", "BP jast ahe"], ["anc", "her BP is very high"], ["pnc", "BP high hai"]]) assert.ok(read(s, t).doubts.some((d) => d.field === "bp" && d.saidHigh), s);
+  assert.ok(!read("BP normal hai", "anc").doubts.length);
+  assert.ok(!read("BP high nahi hai", "anc").doubts.some((d) => d.saidHigh));
+  const bp = read("BP 300 by 200", "anc").doubts.find((d) => d.field === "bp");
+  assert.equal(bp.heard, "300/200"); assert.match(bp.say_en, /BP 300 by 200\?/);
+  const imp = (s, t, field, heard) => { const d = read(s, t).doubts.find((x) => x.field === field); assert.ok(d && d.impossible && d.heard === heard, `${s}: ${JSON.stringify(read(s, t).doubts)}`); };
+  imp("temp 45", "newborn", "temp", "45"); imp("breathing 200", "newborn", "resp_rate", "200"); imp("weight 50 g", "newborn", "weight_g", "50");
+  imp("day 400", "newborn", "day", "400"); imp("month 15", "anc", "month", "15"); imp("50 hafte", "anc", "weeks", "50");
+  const w = read("wajan 15 kilo", "newborn").doubts.find((d) => d.field === "weight_g");
+  assert.equal(w.heard, "15000"); assert.match(w.say_hi, /15 किलो/); assert.match(w.say_en, /15 kilos/);
+  assert.match(read("wajan 15000 gram", "newborn").doubts.find((d) => d.field === "weight_g").say_en, /15000 grams/);
+  assert.equal(rec("baby 7 din, saans 45, temp 37", "newborn").resp_rate, 45);
+  assert.ok(!read("100 din se dast", "newborn").doubts.length, "a duration is not an impossible day");
+});

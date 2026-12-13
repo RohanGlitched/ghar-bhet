@@ -6,6 +6,7 @@
 <title>Speak a visit · Ghar Bhet</title>
 <meta name="description" content="Speak a home visit in Hindi, Marathi or English. The visit record fills itself and danger signs are flagged by fixed government rules.">
 <link rel="canonical" href="https://gharbhet.in/visit"><meta property="og:type" content="website"><meta property="og:site_name" content="Ghar Bhet"><meta property="og:title" content="Speak a visit · Ghar Bhet"><meta property="og:description" content="Speak a home visit in Hindi, Marathi or English. The visit record fills itself and danger signs are flagged by fixed government rules."><meta property="og:url" content="https://gharbhet.in/visit"><meta property="og:image" content="https://gharbhet.in/og.png"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:site_name" content="Ghar Bhet">
 <meta name="theme-color" content="#F4F5F6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0E1012" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -75,7 +76,7 @@
     </aside>
 
     <section class="body-col" aria-labelledby="body-h">
-      <div class="rh"><h2 id="body-h" class="body-title">On the baby</h2><span class="meta">Drawn live from what she says</span></div>
+      <div class="rh"><h2 id="body-h" class="body-title">On the baby</h2></div>
       <div id="body-desk" class="body-host"></div>
     </section>
 
@@ -85,6 +86,7 @@
           <div class="sh-t">
             <h2 id="record-title">Newborn visit</h2>
             <p id="record-sub">Home-based newborn care</p>
+            <p class="sh-form"><span data-form="newborn">Fields as on SSBSK Form 3, the ASHA newborn visit</span><span data-form="anc">Fields as on the MCP card, antenatal section</span><span data-form="pnc">Fields as on SSBSK Form 4 and the MCP card</span></p>
           </div>
           <div class="stat">
             <span class="prog"><span class="tk" id="ticks" aria-hidden="true"></span><span class="filled-count" id="filled-count"></span></span>
@@ -108,6 +110,20 @@
       </article>
     </div>
     <div id="saved" class="saved-zone" aria-live="polite"></div>
+    <div class="dock" id="dock">
+      <div class="v-mic vcap" id="mic-panel" data-mode="idle">
+        <button class="mic" id="mic" aria-label="Start speaking the visit" aria-pressed="false"><svg class="i-mic" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="3" width="6" height="11.5" rx="3" fill="currentColor" stroke="none"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/></svg><svg class="i-stop" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3" fill="currentColor"/></svg><svg class="i-speak" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></button>
+        <div class="wave" id="wave" aria-hidden="true"></div>
+        <div class="cap-main">
+          <p class="v-status" id="status" role="status" aria-live="polite">Tap the mic and say the visit, the way you would tell the nurse.</p>
+          <p class="cap-words" id="cap-words" aria-hidden="true"></p>
+          <div id="ask" class="v-ask" hidden aria-live="polite"></div>
+        </div>
+        <span class="cap-time" id="cap-time" aria-hidden="true"></span>
+        <span class="mic-label" id="mic-label" aria-hidden="true">Tap to speak</span>
+        <p class="mic-mode" id="mic-mode" aria-live="off"></p>
+      </div>
+    </div>
   </div>
 
   <div class="vx-wrap v-more">
@@ -144,20 +160,6 @@
   </div>
 </main>
 
-<div class="dock" id="dock">
-  <div class="v-mic vcap" id="mic-panel" data-mode="idle">
-    <button class="mic" id="mic" aria-label="Start speaking the visit" aria-pressed="false"><svg class="i-mic" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="3" width="6" height="11.5" rx="3" fill="currentColor" stroke="none"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/></svg><svg class="i-stop" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3" fill="currentColor"/></svg><svg class="i-speak" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></button>
-    <div class="wave" id="wave" aria-hidden="true"></div>
-    <div class="cap-main">
-      <p class="v-status" id="status" role="status" aria-live="polite">Tap the mic and say the visit, the way you would tell the nurse.</p>
-      <p class="cap-words" id="cap-words" aria-hidden="true"></p>
-      <div id="ask" class="v-ask" hidden aria-live="polite"></div>
-    </div>
-    <span class="cap-time" id="cap-time" aria-hidden="true"></span>
-    <span class="mic-label" id="mic-label" aria-hidden="true">Tap to speak</span>
-    <p class="mic-mode" id="mic-mode" aria-live="off"></p>
-  </div>
-</div>
 <footer id="foot"></footer>
 <script>
 // a tap on the mic before the app has loaded (slow 3G) is remembered and acted on once it's ready

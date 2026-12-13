@@ -6,6 +6,7 @@
 <title>Live demo: the ASHA's phone and the nurse's board · Ghar Bhet</title>
 <meta name="description" content="The ASHA's phone and the nurse's board side by side: speak a visit on the phone and watch the referral arrive on the board.">
 <link rel="canonical" href="https://gharbhet.in/demo"><meta property="og:type" content="website"><meta property="og:site_name" content="Ghar Bhet"><meta property="og:title" content="Live demo: the ASHA's phone and the nurse's board · Ghar Bhet"><meta property="og:description" content="The ASHA's phone and the nurse's board side by side: speak a visit on the phone and watch the referral arrive on the board."><meta property="og:url" content="https://gharbhet.in/demo"><meta property="og:image" content="https://gharbhet.in/og.png"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:site_name" content="Ghar Bhet">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15181B" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -23,38 +24,45 @@
   .d-stage { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 72px; align-items: start; align-content: center; justify-content: center; padding: 20px 40px 28px; min-height: 0; }
   .dev { position: relative; z-index: 2; }
   .dev-label { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; color: var(--ink-2); margin: 0 0 12px 2px; }
-  .dev-label i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg); }
-  .dev-label.nurse i { background: var(--ink-2); box-shadow: 0 0 0 3px var(--line); }
+  .dev-label i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+  .dev-label.nurse i { background: var(--ink-3); }
   .dev-label span { color: var(--ink-3); font-weight: 400; }
-  /* a phone: graphite bezel, a thin highlight, the island */
-  .phone { width: calc(390px * var(--ps) + 22px); height: calc(844px * var(--ps) + 22px); padding: 11px; border-radius: calc(52px * var(--ps) + 11px); background: #1A1C20; box-shadow: inset 0 0 0 1.5px #3A3D44, inset 0 0 0 3px #0D0E10, 0 1px 2px rgba(17, 20, 26, .1), 0 40px 80px -36px rgba(17, 20, 26, .45); position: relative; }
-  .phone::before { content: ""; position: absolute; top: calc(11px + 10px * var(--ps)); left: 50%; width: calc(110px * var(--ps)); height: calc(30px * var(--ps)); transform: translateX(-50%); background: #0D0E10; border-radius: 999px; z-index: 3; }
+  /* a budget Android phone: a plain bezel, a punch-hole camera, an Android status bar */
+  .phone { width: calc(390px * var(--ps) + 22px); height: calc(844px * var(--ps) + 22px); padding: 11px; border-radius: calc(30px * var(--ps) + 11px); background: #1A1C20; box-shadow: inset 0 0 0 1.5px #3A3D44, 0 1px 2px rgba(17, 20, 26, .1), 0 24px 48px -28px rgba(17, 20, 26, .4); position: relative; }
+  .phone::before { content: ""; position: absolute; top: calc(11px + 11px * var(--ps)); left: 50%; width: calc(12px * var(--ps)); height: calc(12px * var(--ps)); transform: translateX(-50%); background: #0D0E10; border-radius: 50%; box-shadow: 0 0 0 calc(2px * var(--ps)) #26292E; z-index: 3; }
   .phone::after { content: ""; position: absolute; right: -3px; top: 22%; width: 3px; height: 64px; border-radius: 0 2px 2px 0; background: #2A2D33; }
-  .screen { width: 100%; height: 100%; border-radius: calc(42px * var(--ps)); overflow: hidden; position: relative; background: var(--bg); }
+  .screen { width: 100%; height: 100%; border-radius: calc(22px * var(--ps)); overflow: hidden; position: relative; background: var(--bg); }
   .screen iframe, .window iframe { border: 0; position: absolute; top: 0; left: 0; transform-origin: 0 0; background: var(--bg); }
-  .screen iframe { top: calc(46px * var(--ps)); width: 390px; height: 798px; transform: scale(var(--ps)); }
-  .status { position: absolute; top: 0; left: 0; right: 0; height: calc(46px * var(--ps)); display: flex; align-items: center; justify-content: space-between; padding: calc(6px * var(--ps)) calc(30px * var(--ps)) 0; font-family: var(--mono); font-size: calc(13px * var(--ps)); font-weight: 500; color: var(--ink); background: var(--surface); }
-  .status i { width: calc(22px * var(--ps)); height: calc(11px * var(--ps)); border: 1.5px solid var(--ink-3); border-radius: 3px; position: relative; }
-  .status i::after { content: ""; position: absolute; inset: 1.5px; right: 30%; background: var(--ink); border-radius: 1px; }
-  /* a browser window */
-  .window { width: calc(var(--bw) * var(--bs)); height: calc(var(--bh) * var(--bs) + 40px); border-radius: 12px; overflow: hidden; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(17, 20, 26, .06), 0 40px 80px -40px rgba(17, 20, 26, .4); display: grid; grid-template-rows: 40px auto; }
-  .bar { display: flex; align-items: center; gap: 7px; padding: 0 14px; background: var(--surface); border-bottom: 1px solid var(--line); }
-  .bar i { width: 11px; height: 11px; border-radius: 50%; background: var(--line); }
-  .bar span { margin: 0 auto; font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); background: var(--bg); border: 1px solid var(--line-2); padding: 3px 14px; border-radius: 7px; min-width: 260px; text-align: center; }
-  .wscreen { position: relative; overflow: hidden; height: calc(var(--bh) * var(--bs)); }
+  .screen iframe { top: calc(34px * var(--ps)); width: 390px; height: 810px; transform: scale(var(--ps)); }
+  .status { position: absolute; top: 0; left: 0; right: 0; height: calc(34px * var(--ps)); display: flex; align-items: center; justify-content: space-between; padding: 0 calc(18px * var(--ps)); font-family: var(--sans); font-variant-numeric: tabular-nums; font-size: calc(12.5px * var(--ps)); font-weight: 500; color: var(--ink); background: var(--surface); }
+  .status .sys { display: inline-flex; align-items: center; gap: calc(5px * var(--ps)); }
+  .status .sys svg { width: calc(14px * var(--ps)); height: calc(10px * var(--ps)); fill: currentColor; }
+  .status .sys b { font-size: calc(10.5px * var(--ps)); font-weight: 600; }
+  .status i { width: calc(9px * var(--ps)); height: calc(14px * var(--ps)); border: 1.2px solid var(--ink-2); border-radius: 2px; position: relative; }
+  .status i::after { content: ""; position: absolute; inset: 1.5px; top: 35%; background: var(--ink); border-radius: 1px; }
+  /* the sub-centre's laptop: a plain lid with a webcam dot, then the keyboard deck seen edge-on */
+  .window { position: relative; width: calc(var(--bw) * var(--bs) + 24px); padding: 12px; border-radius: 16px 16px 4px 4px; background: #1A1C20; box-shadow: inset 0 0 0 1.5px #3A3D44; }
+  .window::before { content: ""; position: absolute; top: 4.5px; left: 50%; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: #3A3D44; }
+  .wscreen { position: relative; overflow: hidden; height: calc(var(--bh) * var(--bs)); border-radius: 3px; background: var(--bg); }
+  .deck { position: relative; width: calc(100% + 64px); margin: 0 -32px; height: 14px; border-radius: 0 0 14px 14px; background: #BFC3C9; box-shadow: inset 0 1px 0 #D9DCE0, 0 18px 30px -22px rgba(17, 20, 26, .6); }
+  .deck::before { content: ""; position: absolute; left: 50%; top: 0; width: 96px; height: 5px; margin-left: -48px; border-radius: 0 0 6px 6px; background: #9A9EA6; }
+  :root[data-theme="dark"] .window { background: #24272C; box-shadow: inset 0 0 0 1.5px #4A4E56; }
+  :root[data-theme="dark"] .deck { background: #33363C; box-shadow: inset 0 1px 0 #44474E; }
+  :root[data-theme="dark"] .deck::before { background: #1F2226; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .window { background: #24272C; box-shadow: inset 0 0 0 1.5px #4A4E56; } :root:not([data-theme="light"]) .deck { background: #33363C; box-shadow: inset 0 1px 0 #44474E; } :root:not([data-theme="light"]) .deck::before { background: #1F2226; } }
   .window iframe { width: var(--bw); height: var(--bh); transform: scale(var(--bs)); }
   .link { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; overflow: visible; }
   .link path { fill: none; stroke: var(--ink-4); stroke-width: 1.25; stroke-dasharray: 2 6; stroke-linecap: round; }
   .link circle.pkt { stroke: var(--surface); stroke-width: 3; }
   .link circle.end { fill: var(--surface); stroke: var(--ink-4); stroke-width: 1.25; }
-  .toast { position: absolute; left: 50%; bottom: 22px; transform: translate(-50%, 16px); opacity: 0; z-index: 4; display: flex; align-items: center; gap: 12px; padding: 0 20px 0 16px; height: 52px; border-radius: 999px; background: var(--cap); color: var(--cap-ink); box-shadow: 0 1px 0 rgba(255, 255, 255, .08) inset, 0 18px 40px -12px rgba(10, 12, 16, .45); font-size: 14px; transition: transform .35s ease-out, opacity .3s; white-space: nowrap; }
+  .toast { position: absolute; left: 50%; bottom: 22px; transform: translate(-50%, 16px); opacity: 0; z-index: 4; display: flex; align-items: center; gap: 12px; padding: 0 20px 0 16px; height: 52px; border-radius: var(--r-m); background: var(--cap); color: var(--cap-ink); box-shadow: 0 1px 0 rgba(255, 255, 255, .08) inset, 0 18px 40px -12px rgba(10, 12, 16, .45); font-size: 14px; transition: transform .35s ease-out, opacity .3s; white-space: nowrap; }
   .toast.show { transform: translate(-50%, 0); opacity: 1; }
   .toast::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent-2); flex: none; }
-  .toast.refer::before { background: var(--danger); box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 30%, transparent); }
+  .toast.refer::before { background: var(--danger); }
   .toast b { font-weight: 600; }
   .toast span { color: var(--cap-ink-2); }
-  :root[data-theme="dark"] .phone { background: #24272C; box-shadow: inset 0 0 0 1.5px #4A4E56, inset 0 0 0 3px #0D0E10, 0 40px 80px -36px rgba(0, 0, 0, .8); }
-  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .phone { background: #24272C; box-shadow: inset 0 0 0 1.5px #4A4E56, inset 0 0 0 3px #0D0E10, 0 40px 80px -36px rgba(0, 0, 0, .8); } }
+  :root[data-theme="dark"] .phone { background: #24272C; box-shadow: inset 0 0 0 1.5px #4A4E56, 0 24px 48px -28px rgba(0, 0, 0, .8); }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .phone { background: #24272C; box-shadow: inset 0 0 0 1.5px #4A4E56, 0 24px 48px -28px rgba(0, 0, 0, .8); } }
   .d-head .btn .ic { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .d-head .play[disabled] { opacity: .6; }
   .pick { display: none; }
@@ -71,7 +79,8 @@
     /* one device at a time: a Phone | Board switch instead of a thumbnail */
     .pick { display: flex; justify-content: center; position: sticky; top: 0; z-index: 3; padding: 10px 0; background: var(--bg); }
     .d-stage[data-show="phone"] .dev.nurse-dev, .d-stage[data-show="board"] .dev.phone-dev { display: none; }
-    .window { width: calc(100vw - 32px); height: auto; }
+    .window { width: calc(100vw - 32px); padding: 8px; border-radius: 12px 12px 3px 3px; }
+    .deck { width: calc(100% + 20px); margin: 0 -10px; height: 10px; }
     .wscreen { height: calc(100vh - 190px); min-height: 520px; }
     .window iframe { width: 100%; height: 100%; transform: none; }
   }
@@ -90,12 +99,12 @@
   <div class="pick"><div class="seg" role="group" aria-label="Show"><button type="button" data-show="phone" aria-pressed="true">Phone</button><button type="button" data-show="board" aria-pressed="false">Board</button></div></div>
   <svg class="link" id="link" aria-hidden="true"><path id="link-path"/><circle class="end" id="link-a" r="4"/><circle class="end" id="link-b" r="4"/></svg>
   <section class="dev phone-dev" aria-label="The ASHA's phone">
-    <p class="dev-label"><i></i>The ASHA's phone<span>in the village</span></p>
-    <div class="phone" id="phone"><div class="screen"><div class="status" aria-hidden="true"><span>9:41</span><i></i></div><iframe id="f-phone" title="The ASHA's phone: speak a visit" src="/visit?embed=1" allow="microphone; autoplay"></iframe></div></div>
+    <p class="dev-label"><i></i>The ASHA's phone<span>at Sunita's home</span></p>
+    <div class="phone" id="phone"><div class="screen"><div class="status" aria-hidden="true"><span>10:42</span><span class="sys"><svg viewBox="0 0 14 10"><rect x="0" y="7" width="2.4" height="3" rx=".6"/><rect x="3.8" y="5" width="2.4" height="5" rx=".6"/><rect x="7.6" y="2.6" width="2.4" height="7.4" rx=".6"/><rect x="11.4" y="0" width="2.4" height="10" rx=".6" opacity=".35"/></svg><b>4G</b><i></i></span></div><iframe id="f-phone" title="The ASHA's phone: speak a visit" src="/visit?embed=1" allow="microphone; autoplay"></iframe></div></div>
   </section>
   <section class="dev nurse-dev" aria-label="The nurse's board">
-    <p class="dev-label nurse"><i></i>The nurse's board<span>at the health sub-centre</span></p>
-    <div class="window" id="win"><div class="bar" aria-hidden="true"><i></i><i></i><i></i><span>ghar-bhet / anm</span></div><div class="wscreen"><iframe id="f-board" title="The nurse's board" src="/anm?embed=1" allow="microphone; autoplay"></iframe></div></div>
+    <p class="dev-label nurse"><i></i>The nurse's board<span>on the sub-centre laptop</span></p>
+    <div class="window" id="win"><div class="wscreen"><iframe id="f-board" title="The nurse's board" src="/anm?embed=1" allow="microphone; autoplay"></iframe></div></div><div class="deck" aria-hidden="true"></div>
   </section>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </main>
@@ -111,7 +120,7 @@ function fit() {
   const H = stage.clientHeight - 60, W = stage.clientWidth;
   const ps = Math.max(.5, Math.min(1, (stage.clientHeight - 48 - 34 - 22) / 844));
   const phoneW = 390 * ps + 24;
-  const bs = Math.max(.35, Math.min((W - phoneW - 72 - 80) / BW, (H - 40) / BH, 1));
+  const bs = Math.max(.35, Math.min((W - phoneW - 72 - 80 - 24) / BW, (H - 40) / BH, 1)); // the lid's bezel and the deck take the room the old title bar had
   if (innerWidth <= 900) { const m = Math.min(1, (W - 32 - 22) / 390, (innerHeight - 56 - 76 - 34 - 22 - 40) / 844); /* header, Phone|Board switch, label, bezel, margin: the whole phone fits on screen */ root.style.setProperty("--ps", Math.max(.6, m).toFixed(4)); return; }
   root.style.setProperty("--ps", ps.toFixed(4));
   root.style.setProperty("--bs", bs.toFixed(4)); root.style.setProperty("--bw", BW + "px"); root.style.setProperty("--bh", BH + "px");

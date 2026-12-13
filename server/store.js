@@ -478,6 +478,14 @@ export class Store {
   }
   /** What happened after the referral: reached / admitted / refused / not_reachable. */
   setOutcome(vid, outcome, by, sid = null) {
+    // a misclick can be undone: an empty outcome clears it (null, not deleted, so the sample overlay overrides it too)
+    if (outcome == null || outcome === "") {
+      if (!this.visit(vid)?.referral) return null;
+      return this.changeReferral(vid, sid, (r, now) => {
+        const who = cleanBy(by, "ASHA");
+        return logged({ ...r, outcome: null, outcomeAt: null, outcomeBy: null, changedAt: now }, "outcome:cleared", who, now);
+      });
+    }
     if (!Object.hasOwn(OUTCOMES, outcome)) {
       if (!this.visit(vid)?.referral) return null;
       throw badRequest(`outcome must be one of: ${Object.keys(OUTCOMES).join(", ")}.`);

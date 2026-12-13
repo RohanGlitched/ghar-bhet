@@ -442,7 +442,7 @@ await run("nahi cancels a voice save", async () => {
   await say(page, "नहीं");
   await sleep(300);
   const s = await gb(page);
-  const missSaid = (await spoken(page)).some((t) => /तापमान/.test(t) && /अभी बाकी हैं?/.test(t));
+  const missSaid = (await spoken(page)).some((t) => /तापमान/.test(t) && /अभी बाकी/.test(t));
   const back = await until(page, () => window.__gb().asking === "temp_c" && window.__spoken.some((x) => /बाकी सवाल पूछती हूँ/.test(x.text)));
   ok("save with fields missing: the phone names them first; nahi goes back to the questions instead of cancelling", missSaid && back && !s.saved, JSON.stringify({ missSaid, back, pending: s.pending, saved: s.saved }));
   await until(page, () => window.__sr.current?.running && !window.speechSynthesis.speaking);
@@ -593,7 +593,7 @@ await run("hands-free", async () => {
   // read back by voice, in Hindi; the screen stays Roman
   await until(page, () => window.__sr.current?.running);
   await say(page, "padh ke sunao");
-  const rb = await until(page, () => window.__spoken.some((x) => /वज़न 2200 ग्राम/.test(x.text)));
+  const rb = await until(page, () => window.__spoken.some((x) => /वज़न 2 किलो 200 ग्राम/.test(x.text)));
   const dev = await page.evaluate(() => /[\u0900-\u097F]/.test(document.body.innerText));
   ok("'padh ke sunao' reads the record back in Hindi", rb);
   ok("no Devanagari on screen", !dev);
@@ -651,6 +651,50 @@ await run("noted", async () => {
   await page.click('[data-type="pnc"]');
   const tiles = await page.evaluate(() => [...document.querySelectorAll("#tiles .tile small span")].map((s) => s.textContent));
   ok("after-birth visit has BP and Hb tiles", tiles.includes("Blood pressure") && tiles.includes("Hb (g/dl)"), tiles.join(", "));
+  await ctx.close();
+});
+
+/* 9c. Dec 13 QA: a second person's visit never inherits the first one's signs; a type tap never moves the baby's signs to the mother */
+await run("edge: second person before saving", async () => {
+  const { ctx, page } = await open("/visit?type=newborn&lang=hi");
+  const type = async (t) => { await page.evaluate(() => (document.querySelector("#type-box").open = true)); await page.fill("#typed", t); await page.click("#typed-go"); await sleep(350); };
+  await type("Rekha ka baby, 3 din, wajan 2 kilo, jhatke aa rahe hain");
+  await type("Pooja ka baby, 10 din, wajan 3 kilo, doodh achha pee raha hai");
+  let g = await gb(page);
+  const asked = g.pending === "newPerson" && g.record.name === "Rekha" && g.record.day === 3 && g.record.symptoms?.convulsions === true;
+  await page.click("#yes"); await sleep(350);
+  g = await gb(page);
+  const fresh = g.record.name === "Pooja" && g.record.day === 10 && g.record.weight_g === 3000 && !g.record.symptoms?.convulsions && !g.flags.some((c) => /convuls/.test(c)) && g.banner === "cleared";
+  ok("a different name in an unsaved visit asks 'new visit for Pooja?'; yes starts a clean visit (Pooja has no fits)", asked && fresh, JSON.stringify({ asked, rec: g.record, flags: g.flags, banner: g.banner }));
+  await page.click("#undo-clear"); await sleep(300);
+  g = await gb(page);
+  const back = g.record.name === "Rekha" && g.record.symptoms?.convulsions === true;
+  // after Undo, the next person's words are still not merged into the restored visit
+  await type("Pooja ka baby, 10 din, wajan 3 kilo, doodh achha pee raha hai");
+  const g2 = await gb(page);
+  await page.click("#no"); await sleep(300);
+  const g3 = await gb(page);
+  ok("Undo brings Rekha's visit back; typing Pooja's visit after Undo asks again; 'no' keeps Rekha's name", back && g2.pending === "newPerson" && g2.record.name === "Rekha" && g3.record.name === "Rekha" && !g3.pending, JSON.stringify({ back, p2: g2.pending, n2: g2.record.name, n3: g3.record.name }));
+  await ctx.close();
+});
+await run("edge: type tab with a visit on screen", async () => {
+  const { ctx, page } = await open("/visit?type=newborn&lang=hi");
+  await page.evaluate(() => (document.querySelector("#type-box").open = true));
+  await page.fill("#typed", "Rekha ka baby, 3 din, wajan 2 kilo, jhatke aa rahe hain"); await page.click("#typed-go"); await sleep(350);
+  await page.click('[data-type="anc"]'); await sleep(300);
+  let g = await gb(page);
+  const clean = g.TYPE === "anc" && !g.flags.length && !Object.keys(g.record.symptoms || {}).length && g.utter === 0 && g.banner === "cleared";
+  await page.click("#undo-clear"); await sleep(300);
+  const g2 = await gb(page);
+  ok("tapping Pregnancy with a baby's fits on screen puts the visit aside (no anc_convulsions); Undo brings it back as the newborn visit", clean && g2.TYPE === "newborn" && g2.record.symptoms?.convulsions === true, JSON.stringify({ type: g.TYPE, flags: g.flags, rec: g.record, banner: g.banner, back: g2.TYPE, sym: g2.record.symptoms }));
+  await ctx.close();
+});
+await run("edge: BP said high with no number", async () => {
+  const { ctx, page } = await open("/visit?type=anc&lang=en");
+  await page.evaluate(() => (document.querySelector("#type-box").open = true));
+  await page.fill("#typed", "Meena, 30 weeks, BP high hai"); await page.click("#typed-go"); await sleep(400);
+  const r = await page.evaluate(() => ({ noted: document.querySelector(".alert.noted")?.innerText || "", doubts: window.__gb().doubts }));
+  ok("'BP high hai' with no number asks for it and shows 'BP said to be high, not measured' for the nurse", /BP said to be high, not measured/.test(r.noted) && r.doubts.includes("bp"), JSON.stringify(r));
   await ctx.close();
 });
 
@@ -755,7 +799,7 @@ await run("name", async () => {
   await tapMic(p2.page);
   await say(p2.page, "saat din ka baby, wajan do kilo");
   await say(p2.page, "save karo");
-  const askName = await until(p2.page, () => window.__gb().pending === "save" && window.__spoken.some((x) => /नाम/.test(x.text) && /अभी बाकी हैं?/.test(x.text)) && window.__sr.current?.running);
+  const askName = await until(p2.page, () => window.__gb().pending === "save" && window.__spoken.some((x) => /नाम/.test(x.text) && /अभी बाकी/.test(x.text)) && window.__sr.current?.running);
   await say(p2.page, "Rekha");
   const named = await until(p2.page, () => window.__gb().record.name === "Rekha" && window.__gb().pending === "save");
   await until(p2.page, () => window.__sr.current?.running);
@@ -1010,7 +1054,7 @@ await run("save flow r4", async () => {
   await say(page, "save karo");
   await until(page, () => window.__gb().pending === "save" && window.__spoken.some((x) => /सेव करूँ/.test(x.text)));
   const rb = (await spoken(page)).find((t) => /Sunita/.test(t) && /लक्षण/.test(t)) || "";
-  const short = /Sunita/.test(rb) && /वज़न 2800/.test(rb) && /तापमान 37/.test(rb); // Dec 12 ASHA judge: the numbers are read back so she can catch a mishearing
+  const short = /Sunita/.test(rb) && /वज़न 2 किलो 800 ग्राम/.test(rb) && /तापमान 37/.test(rb); // Dec 12 ASHA judge: the numbers are read back so she can catch a mishearing
   await until(page, () => window.__sr.current?.running);
   await say(page, "हाँ");
   await until(page, () => window.__gb().saved && window.__gb().saved !== "queued");

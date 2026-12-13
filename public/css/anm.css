@@ -323,6 +323,12 @@ button.tr-step:hover { background: var(--surface); border-color: var(--line); co
 button.tr-step:hover i { border-color: var(--ok); }
 .tr-start { padding-left: 0; color: var(--ink); }
 .tr-start i { background: var(--ink); border-color: var(--ink); }
+/* "Referred" is a button too: with an outcome set, it takes the referral back to no outcome */
+button.tr-start:hover, button.tr-start[aria-pressed="true"] { background: none; border-color: transparent; }
+button.tr-start:hover i { border-color: var(--ink); }
+button.tr-start[aria-pressed="false"]:hover span { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--ink-4); }
+button.tr-start[aria-pressed="true"] { cursor: default; }
+button.tr-step:focus-visible, .tr-ramp:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .at-1 .tr-main li:nth-child(2)::before, .at-2 .tr-main li:nth-child(n+2)::before { background: var(--ok); }
 .at-1 .tr-main li:nth-child(2) i, .at-2 .tr-main li:nth-child(n+2) i { background: var(--ok); border-color: var(--ok); }
 .tr-step.on { color: var(--ok); font-weight: 600; }
@@ -579,3 +585,64 @@ button.tr-step:hover i { border-color: var(--ok); }
 @media (prefers-reduced-motion: reduce) {
   .ref.arrive, .ref.flash, .track.just *, .track.just *::before, .seen-line.just .sl-dot, .seen-line.just > summary { animation: none !important; }
 }
+
+/* ================= board header as an app bar (Dec 13) =================
+   The village as the app's title: a teal mark, the place, the live connection
+   and the room button on the right, on one bar above the map. */
+.b-head { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; margin-bottom: 20px; padding: 18px 20px 18px 18px; border: 1px solid var(--line); border-radius: 18px;
+  background: radial-gradient(60% 140% at 0% 0%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 60%), var(--surface);
+  box-shadow: 0 1px 2px rgba(17,20,26,.04), 0 18px 40px -30px rgba(17,20,26,.25); }
+.b-head::before { content: ""; position: absolute; left: 18px; right: 40%; top: -1px; height: 1px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent) 70%, transparent), transparent); }
+.b-id { display: flex; align-items: center; gap: 16px; min-width: 0; flex: 1 1 420px; }
+.b-logo { flex: none; width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; color: var(--on-accent);
+  background: linear-gradient(160deg, var(--accent-2), var(--accent)); box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 8px 20px -8px color-mix(in srgb, var(--accent) 75%, transparent); }
+.b-id-t { min-width: 0; display: grid; gap: 3px; }
+.b-crumb { margin: 0; display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ink-3); font-weight: 500; }
+.b-crumb svg { flex: none; color: var(--accent); }
+.b-head h1 { font-size: clamp(22px, 2vw, 28px); line-height: 1.15; letter-spacing: -.028em; max-width: none; }
+.b-sub { margin: 0; font-size: 14px; color: var(--ink-2); line-height: 1.45; }
+.b-note { margin: 2px 0 0; font-size: 12.5px; }
+.b-acts { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; }
+.b-acts .b-intro { display: contents; }
+.b-acts .room-btn { margin-top: 0; height: 40px; border-radius: 11px; background: var(--surface); box-shadow: 0 1px 2px rgba(17,20,26,.04); }
+.b-acts .room-btn:hover { background: var(--accent-bg); }
+#live-pill { height: 32px; padding: 0 12px; font-size: 12.5px; gap: 8px; background: var(--sunk); border-color: var(--line); color: var(--ink-3); }
+#live-pill::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--ink-4); }
+#live-pill.live { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 35%, var(--line)); background: var(--ok-bg); }
+#live-pill.live::before { background: var(--ok); box-shadow: none; animation: none; }
+@keyframes bpulse { 50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--ok) 8%, transparent), 0 0 14px color-mix(in srgb, var(--ok) 50%, transparent); } }
+
+/* stat tiles: refined numerals, a colour edge only where it means something */
+.stats { border-radius: 16px; box-shadow: 0 1px 2px rgba(17,20,26,.04); }
+.stat { position: relative; padding: 18px 20px; }
+.stat b { font-size: 34px; letter-spacing: -.045em; }
+.stat.hot::before, .stat.warm::before { content: ""; position: absolute; left: 20px; top: 0; width: 28px; height: 2px; border-radius: 0 0 2px 2px; background: var(--danger); }
+.stat.warm::before { background: var(--watch); }
+
+@media (max-width: 900px) { .b-head { display: flex; } }
+@media (max-width: 640px) {
+  .b-head { padding: 14px; gap: 12px; border-radius: 16px; margin-bottom: 16px; }
+  .b-id { flex-basis: 100%; gap: 12px; align-items: flex-start; }
+  .b-logo { width: 42px; height: 42px; border-radius: 12px; }
+  .b-head h1 { font-size: 22px; }
+  .b-acts { justify-content: flex-start; width: 100%; }
+  .b-acts .room-btn { flex: 1 1 auto; justify-content: center; }
+  .stat b { font-size: 28px; }
+}
+.embed .b-head { padding: 12px 14px; }
+.embed .b-sub, .embed .b-logo { display: none; }
+@media (prefers-reduced-motion: reduce) { #live-pill.live::before { animation: none; } }
+
+/* ---------- quiet states, drawn in the map's shapes ---------- */
+.empty.quiet-state { display: flex; align-items: center; gap: 18px; padding: 18px 20px; border-style: solid; border-color: var(--line-2); background: var(--surface); }
+.quiet-state .qs-art { flex: none; color: var(--ink-4); }
+.quiet-state .qs-x { stroke: var(--accent); stroke-width: 2; }
+.quiet-state .qs-r { stroke: var(--danger); opacity: .7; }
+.quiet-state .qs-t { margin: 0 0 3px; font-size: 15px; font-weight: 600; color: var(--ink); }
+.quiet-state .qs-s { margin: 0; font-size: 13.5px; color: var(--ink-3); line-height: 1.45; }
+@media (max-width: 480px) { .empty.quiet-state { flex-direction: column; align-items: flex-start; gap: 10px; } }
+
+/* ---------- a house on the map points at her cards ---------- */
+.ref.map-hl, .due.map-hl, .fu-row.map-hl { outline: 2px solid var(--ink); outline-offset: 2px; }
+.vmap-head .vm-clock { align-self: center; margin-bottom: 4px; }
+@media (max-width: 640px) { .vmap-head { flex-wrap: wrap; } .vmap-head .vm-clock { margin: -4px 0 8px; } }

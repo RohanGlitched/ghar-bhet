@@ -45,6 +45,7 @@ const I = {
 };
 
 /* ---------- build the sheet once ---------- */
+const heroDemo = $("hero-demo");
 const stage = $("demo"), said = $("d-said"), fieldsEl = $("d-fields"), ticks = $("d-ticks"), cap = $("d-cap"), wave = $("d-wave"), tick = $("d-tick");
 for (const f of FIELDS) {
   const el = document.createElement("div");
@@ -134,13 +135,15 @@ function render() {
   $("d-board").classList.toggle("on", S.banner);
   $("d-gloss").classList.toggle("on", S.done);
   stage.classList.toggle("fired", S.banner);
-  $("d-meta").textContent = S.w ? `Hindi  ${S.t}` : "Hindi";
+  // the floating cards around the window follow the replay: the map lights at the verdict, the board toast at the save
+  if (heroDemo) { heroDemo.dataset.phase = S.mode; heroDemo.classList.toggle("fired", S.banner); }
+  $("d-meta").textContent = S.w ? `Hindi, ${S.t}` : "Hindi";
   // the voice capsule
   cap.dataset.mode = S.mode;
   $("d-mic").innerHTML = S.mode === "checking" ? `<span class="spin"></span>` : S.mode === "ready" || S.mode === "saved" ? I.check : I.mic;
   $("d-tm").textContent = S.mode === "listening" ? S.t : "";
   if (S.mode === "listening") fitTick();
-  $("d-lbl").innerHTML = { idle: "Speak the visit<em>in Hindi</em>", checking: "Checking government rules", ready: "Visit heard<em>Say “save karo”</em>", saved: "Saved<em>On the nurse's board</em>", listening: "" }[S.mode];
+  $("d-lbl").innerHTML = { idle: "Speak the visit<em>in Hindi</em>", checking: "Checking government rules", ready: "Visit heard<em>Say “save karo”</em>", saved: "Saved<em>Sent to the nurse</em>", listening: "" }[S.mode];
 }
 
 /* the referral, from the rules that fired: the action and the source, not the values again */
@@ -209,7 +212,7 @@ async function story() {
     }
     S.mode = "listening"; render();
     const t0 = performance.now() - (start ? 2000 : 0);
-    const clock = setInterval(() => { S.t = `0:0${Math.min(9, Math.floor((performance.now() - t0) / 1000))}`; $("d-meta").textContent = `Hindi  ${S.t}`; $("d-tm").textContent = S.mode === "listening" ? S.t : ""; }, 250);
+    const clock = setInterval(() => { S.t = `0:0${Math.min(9, Math.floor((performance.now() - t0) / 1000))}`; $("d-meta").textContent = `Hindi, ${S.t}`; $("d-tm").textContent = S.mode === "listening" ? S.t : ""; }, 250);
     const pend = [];
     await sleep(start ? 250 : 400);
     for (let i = start; i < WORDS.length; i++) {
@@ -282,22 +285,52 @@ const seen = (el, fn, opts = { threshold: 0.35 }) => {
   seen(host, (v) => { if (!v || done) return; done = true; host.querySelectorAll("circle.wait").forEach((c) => c.classList.remove("wait")); host.classList.add("on"); });
 })();
 
-/* she says / the record reads: tap a phrase, or watch them turn over */
+/* her words onto the visit form: each phrase is read live by the same reader, and the
+   words it read are underlined where the value came from */
 (function converter() {
   const box = $("conv"); if (!box) return;
-  const chips = [...box.querySelectorAll(".conv-chips button")], q = $("cv-q"), v = $("cv-v"), note = $("cv-note");
-  let at = 0, user = false, on = false, hover = false;
+  const chips = [...box.querySelectorAll(".conv-chips button")], q = $("cv-q"), note = $("cv-note"), rows = $("cv-rows");
+  const FORMS = {
+    newborn: { name: "Newborn home visit", src: "SSBSK 2026, Form 3 (ASHA)", what: "newborn visit", rows: [
+      ["weight_g", "Weight (grams)", (r) => r.weight_g, "g"],
+      ["temp_c", "Temperature", (r) => r.temp_c, "°C"],
+      ["resp_rate", "Breaths in one minute", (r) => r.resp_rate, "/min"],
+    ] },
+    anc: { name: "Pregnancy visit", src: "MCP card, antenatal", what: "pregnancy visit", rows: [
+      ["bp_sys", "Blood pressure", (r) => (r.bp_sys != null && r.bp_dia != null ? `${r.bp_sys}/${r.bp_dia}` : null), "mmHg"],
+      ["hb", "Haemoglobin (Hb)", (r) => r.hb, "g/dL"],
+      ["weight_kg", "Weight (kg)", (r) => r.weight_kg, "kg"],
+    ] },
+  };
+  const fmt = (v) => (typeof v === "number" && v >= 1000 ? v.toLocaleString("en-IN") : String(v));
+  let at = 0, user = false, on = false, hover = false, typing = 0;
   const show = (i) => {
-    at = i; const b = chips[i];
+    at = i; const b = chips[i], text = b.textContent, F = FORMS[b.dataset.t] || FORMS.newborn;
     chips.forEach((c) => c.setAttribute("aria-pressed", String(c === b)));
-    q.textContent = b.textContent; q.lang = b.lang || "en"; note.textContent = b.dataset.note; v.textContent = b.dataset.v;
-    if (!reduce) for (const el of [q, v]) { el.classList.remove("swap"); void el.offsetWidth; el.classList.add("swap"); }
+    const { record, evidence } = understand(text, b.dataset.t);
+    // underline the words the value was read from
+    const spans = Object.values(evidence || {}).filter(Boolean).sort((x, y) => x.start - y.start);
+    let out = "", k = 0;
+    for (const s of spans) { if (s.start < k) continue; out += esc(text.slice(k, s.start)) + `<span class="ev">${esc(text.slice(s.start, s.end))}</span>`; k = s.end; }
+    q.innerHTML = out + esc(text.slice(k)); q.lang = b.lang || "en";
+    note.textContent = `${b.dataset.note}, ${F.what}`;
+    $("cv-fn").textContent = F.name; $("cv-fs").textContent = F.src;
+    rows.innerHTML = F.rows.map(([key, label, get, unit]) => {
+      const v = get(record);
+      return `<div class="${v != null ? "on" : ""}"><dt>${label}</dt><dd>${v != null ? `<span class="fv-t" data-v="${esc(fmt(v))}">${reduce ? esc(fmt(v)) : ""}</span><small>${unit}</small>` : ""}</dd></div>`;
+    }).join("");
+    if (!reduce) {
+      q.classList.remove("swap"); void q.offsetWidth; q.classList.add("swap");
+      const t = rows.querySelector(".fv-t"), run = ++typing;
+      if (t) { const v = t.dataset.v; let n = 0; const step = () => { if (run !== typing) return; t.textContent = v.slice(0, ++n); if (n < v.length) setTimeout(step, 85); }; setTimeout(step, 260); }
+    }
   };
   chips.forEach((c, i) => c.addEventListener("click", () => { user = true; show(i); }));
   box.addEventListener("pointerenter", () => (hover = true)); box.addEventListener("pointerleave", () => (hover = false));
+  show(0);
   if (reduce) return;
   seen(box, (vis) => (on = vis));
-  setInterval(() => { if (on && !user && !hover && !document.hidden && !box.contains(document.activeElement)) show((at + 1) % chips.length); }, 2600);
+  setInterval(() => { if (on && !user && !hover && !document.hidden && !box.contains(document.activeElement)) show((at + 1) % chips.length); }, 3200);
 })();
 
 /* results: written text, then real speech through two mics; the danger visits as squares */

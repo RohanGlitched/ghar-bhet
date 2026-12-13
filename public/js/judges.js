@@ -132,7 +132,7 @@ function run() {
 
   // timing: measured, on this device
   const t = ms < 0.1 ? "under 0.1" : ms < 10 ? ms.toFixed(2) : ms.toFixed(1);
-  $("#b-time").textContent = `${t} ms on this device · no server, no AI model`;
+  $("#b-time").textContent = `${t} ms on this device, no server, no AI model`;
   $("#b-time").title = `Read in ${t} ms${n > 1 ? `, average of ${n} runs` : ""}. No server call; no AI model reads it.`;
 
   // the body
@@ -204,7 +204,7 @@ function boardPane(d) {
   const who = has(r.name) ? (r.type === "newborn" ? `${r.name}'s baby` : r.name) : r.type === "newborn" ? "A newborn" : "A mother";
   const when = r.type === "newborn" ? (has(r.day) ? `day ${r.day}` : "") : r.type === "anc" ? (has(r.weeks) ? `${r.weeks} weeks` : has(r.month) ? `month ${r.month}` : "") : has(r.day) ? `day ${r.day} after birth` : "";
   const titles = flags.slice(0, 4).map((f) => `<span class="bd-t ${SEV(f)[0]}">${esc(f.title)}</span>`).join("") + (flags.length > 4 ? `<span class="bd-t">+${flags.length - 4}</span>` : "");
-  el.innerHTML = `<div class="bd-row ${v.cls}"><span class="bd-dot" aria-hidden="true"></span><span class="bd-who"><b>${esc(who)}</b><small>${esc([TYPE_LABEL[r.type], when].filter(Boolean).join(" · "))}</small></span><span class="vchip ${v.cls}">${esc(v.word)}</span>${v.where && flags.length ? `<span class="bd-where">${esc(v.where)}</span>` : ""}${titles ? `<span class="bd-ts">${titles}</span>` : ""}</div><a class="lnk bd-go" href="/anm">Open the nurse's board</a>`;
+  el.innerHTML = `<div class="bd-row ${v.cls}"><span class="bd-dot" aria-hidden="true"></span><span class="bd-who"><b>${esc(who)}</b><small>${esc([TYPE_LABEL[r.type], when].filter(Boolean).join(", "))}</small></span><span class="vchip ${v.cls}">${esc(v.word)}</span>${v.where && flags.length ? `<span class="bd-where">${esc(v.where)}</span>` : ""}${titles ? `<span class="bd-ts">${titles}</span>` : ""}</div><a class="lnk bd-go" href="/anm">Open the nurse's board</a>`;
 }
 
 // hovering or focusing a record row lights up the words it came from
@@ -224,7 +224,7 @@ $("#b-clear").addEventListener("click", () => { if (mic) mic.stop(); ta.value = 
 $("#b-hear").addEventListener("click", () => {
   if (!last || !last.flags.length) return;
   const f = last.flags[0];
-  const line = LANG === "en" ? f.say?.en || f.title : f.sayTts?.[LANG] || f.say?.[LANG] || f.say?.en || f.title;
+  const line = LANG === "en" ? f.say?.en || f.title : f.say?.[LANG] || f.sayTts?.[LANG] || f.say?.en || f.title; // her script: the voice reads Devanagari correctly
   hush(); speak(line, LANG);
 });
 
@@ -380,7 +380,7 @@ function renderCases() {
         <div class="case-more">
           <q class="case-say" id="case-${i}" lang="${ql}">${esc(c.text)}</q>
           <p class="case-look">${esc(c.look)}</p>
-          <p class="case-meta"><span class="tl">${LANGS[c.lang].label} · ${TYPE_LABEL[c.type].toLowerCase()}${c.known ? " · <b>known limit</b>" : ""}</span><a class="lnk" href="${esc(visitURL(c.text, c.type, c.lang))}">Run the voice loop</a></p>
+          <p class="case-meta"><span class="tl">${LANGS[c.lang].label}, ${TYPE_LABEL[c.type].toLowerCase()}${c.known ? ", <b>known limit</b>" : ""}</span><a class="lnk" href="${esc(visitURL(c.text, c.type, c.lang))}">Run the voice loop</a></p>
         </div>
       </details>
       <button type="button" class="case-load" data-i="${i}" aria-label="Load into the bench: ${esc(c.text)}"><svg width="16" height="16" aria-hidden="true"><use href="#j-up"/></svg></button>
@@ -399,27 +399,61 @@ function renderCases() {
   const normal = CASES.length - limits;
   $("#tally").classList.toggle("has-bad", pass < normal);
   $("#tally").innerHTML = `<b class="mono">${pass} of ${normal}</b> behave as described, checked live on this device when the page opened.${limits ? ` Plus ${limits} known limit, shown as it is.` : ""}`;
+  // the hero badge: the same live count, worded the same way
+  const live = $("#j-live");
+  if (live) {
+    live.dataset.state = pass < normal ? "bad" : "ok";
+    $("#j-live-t").innerHTML = `<b>${pass} of ${normal}</b> behave as described, checked live on this device`;
+  }
   return { repeat, total: CASES.length };
 }
 
-/* exact thresholds: the line, and one step across it */
+/* exact thresholds: a dial for each line. Every step on the scale is read and checked live,
+   so the colours are the rules' own answer, not a drawing. */
 const LINES = [
-  { code: "nb_very_low_weight", type: "newborn", probes: ["baby 12 din ka, weight 1800 gram", "baby 12 din ka, weight 1799 gram"], val: (r) => `${r.weight_g} g` },
-  { code: "nb_fast_breathing", type: "newborn", probes: ["baby 10 din ka, saans 60 per minute", "baby 10 din ka, saans 59 per minute"], val: (r) => `${r.resp_rate} a minute` },
-  { code: "nb_fever", type: "newborn", probes: ["baby 10 din ka, temperature 37.5", "baby 10 din ka, temperature 37.4"], val: (r) => `${r.temp_c} °C` },
-  { code: "anc_hypertension", type: "anc", probes: ["7 mahine ki pregnant, aaj BP 140/90", "7 mahine ki pregnant, aaj BP 139/89"], val: (r) => `${r.bp_sys}/${r.bp_dia}` },
+  { code: "nb_very_low_weight", type: "newborn", probes: ["baby 12 din ka, weight 1800 gram", "baby 12 din ka, weight 1799 gram"], val: (r) => `${r.weight_g} g`,
+    min: 1790, max: 1810, step: 1, start: 1799, say: (v) => `baby 12 din ka, weight ${v} gram` },
+  { code: "nb_fast_breathing", type: "newborn", probes: ["baby 10 din ka, saans 60 per minute", "baby 10 din ka, saans 59 per minute"], val: (r) => `${r.resp_rate} a minute`,
+    min: 54, max: 66, step: 1, start: 60, say: (v) => `baby 10 din ka, saans ${v} per minute` },
+  { code: "nb_fever", type: "newborn", probes: ["baby 10 din ka, temperature 37.5", "baby 10 din ka, temperature 37.4"], val: (r) => `${r.temp_c} °C`,
+    min: 36.9, max: 38.1, step: 0.1, start: 37.5, say: (v) => `baby 10 din ka, temperature ${v.toFixed(1)}` },
+  { code: "anc_hypertension", type: "anc", probes: ["7 mahine ki pregnant, aaj BP 140/90", "7 mahine ki pregnant, aaj BP 139/89"], val: (r) => `${r.bp_sys}/${r.bp_dia}`,
+    min: 132, max: 148, step: 1, start: 139, say: (v) => `7 mahine ki pregnant, aaj BP ${v}/${v - 50}` },
 ];
+const lnSteps = (L) => { const out = []; for (let k = 0; ; k++) { const v = +(L.min + k * L.step).toFixed(2); if (v > L.max + 1e-9) break; out.push(v); } return out; };
+function lnRead(L, v) {
+  const { res, flags, notes } = read(L.say(v), L.type);
+  return { shown: L.val(res.record), v: verdictOf(flags, notes) };
+}
 function renderLines() {
-  $("#lines").innerHTML = `<div class="ln ln-h" role="row"><span role="columnheader">Rule and threshold</span><span role="columnheader">On the line</span><span role="columnheader">One step across</span></div>` + LINES.map((L, i) => {
+  $("#lines").innerHTML = `<div class="ln ln-h" role="row"><span role="columnheader">Rule and threshold</span><span role="columnheader">Every step on this scale, read and checked live</span><span role="columnheader">Reads as</span></div>` + LINES.map((L, i) => {
     const rule = RULE_TABLE.find((r) => r.code === L.code);
-    const cells = L.probes.map((p, j) => {
-      const { res, flags, notes } = read(p, L.type);
-      const v = verdictOf(flags, notes);
-      return `<span role="cell"><button type="button" class="probe ${v.cls}" data-l="${i}" data-p="${j}" aria-label="Load: ${esc(p)}"><b class="mono">${esc(L.val(res.record))}</b><span>${esc(v.word)}</span></button></span>`;
-    }).join("");
-    return `<div class="ln" role="row"><span role="rowheader"><b>${esc(rule?.title || L.code)}</b><small>${esc(rule?.threshold || "")}</small></span>${cells}</div>`;
+    const steps = lnSteps(L), reads = steps.map((v) => lnRead(L, v));
+    L.steps = steps; L.reads = reads;
+    // where the answer changes, mark the two values either side
+    const edges = [];
+    reads.forEach((r, k) => { if (k && r.v.cls !== reads[k - 1].v.cls) edges.push(k); });
+    const pct = (k) => (k / steps.length) * 100;
+    const cells = reads.map((r) => `<i class="${r.v.cls}"></i>`).join("");
+    const marks = edges.map((k) => `<span class="dl-edge" style="left:${pct(k)}%"><span class="dl-lo mono">${esc(reads[k - 1].shown)}</span><span class="dl-hi mono">${esc(reads[k].shown)}</span></span>`).join("");
+    const s0 = steps.indexOf(L.start);
+    return `<div class="ln" role="row" data-l="${i}"><span role="rowheader"><b>${esc(rule?.title || L.code)}</b><small>${esc(rule?.threshold || "")}</small></span>
+      <span role="cell" class="dl"><span class="dl-scale" aria-hidden="true"><span class="dl-cells">${cells}</span>${marks}<span class="dl-pin" style="left:${pct(s0) + pct(1) / 2}%"></span></span>
+        <input type="range" class="dl-in" min="0" max="${steps.length - 1}" step="1" value="${s0}" aria-label="${esc(rule?.title || L.code)}: move the value" aria-valuetext="${esc(reads[s0].shown)}: ${esc(reads[s0].v.word)}"></span>
+      <span role="cell" class="dl-out"><b class="mono">${esc(reads[s0].shown)}</b><span class="vchip ${reads[s0].v.cls}">${esc(reads[s0].v.word)}</span><button type="button" class="dl-load" aria-label="Load this value into the bench"><svg width="16" height="16" aria-hidden="true"><use href="#j-up"/></svg></button></span></div>`;
   }).join("");
-  for (const b of document.querySelectorAll(".probe")) b.addEventListener("click", () => { const L = LINES[+b.dataset.l]; load({ type: L.type, lang: "hi", text: L.probes[+b.dataset.p] }); });
+  for (const row of document.querySelectorAll("#lines .ln[data-l]")) {
+    const L = LINES[+row.dataset.l], inp = row.querySelector(".dl-in"), pin = row.querySelector(".dl-pin"), out = row.querySelector(".dl-out");
+    const set = () => {
+      const k = +inp.value, r = L.reads[k];
+      pin.style.left = `${((k + 0.5) / L.steps.length) * 100}%`;
+      out.querySelector("b").textContent = r.shown;
+      const ch = out.querySelector(".vchip"); ch.className = `vchip ${r.v.cls}`; ch.textContent = r.v.word;
+      inp.setAttribute("aria-valuetext", `${r.shown}: ${r.v.word}`);
+    };
+    inp.addEventListener("input", set);
+    row.querySelector(".dl-load").addEventListener("click", () => load({ type: L.type, lang: "hi", text: L.say(L.steps[+inp.value]) }));
+  }
 }
 
 /* ---------------- what holds it up ---------------- */
@@ -445,9 +479,9 @@ function renderStats() {
   const refer = RULE_TABLE.filter((r) => r.severity === "refer_now" && !r.urgent).length;
   const watch = RULE_TABLE.filter((r) => r.severity === "watch").length;
   const checks = Object.values(ASK_CHECKS).reduce((a, l) => a + l.length, 0);
-  const per = ["newborn", "anc", "pnc"].map((t) => `${RULE_TABLE.filter((r) => r.type === t).length} ${TYPE_LABEL[t].toLowerCase()}`).join(" · ");
+  const per = ["newborn", "anc", "pnc"].map((t) => `${RULE_TABLE.filter((r) => r.type === t).length} ${TYPE_LABEL[t].toLowerCase()}`).join(", ");
   $("#rs-n").textContent = n;
-  $("#rs-per").textContent = `${per} · rule set ${RULESET.id}`;
+  $("#rs-per").textContent = `${per}; rule set ${RULESET.id}`;
   $("#rs-checks").textContent = checks;
   const seg = [["urgent", urgent, "Go now", "Leave at once, call 108"], ["refer", refer, "Refer today", "A doctor or the PHC today"], ["watch", watch, "Watch", "Advise, check again, tell the nurse"]];
   const bar = $("#rs-bar");
@@ -490,13 +524,13 @@ $("#m-tests").textContent = "From the published eval files. Unit and browser voi
 /* ---------------- criteria map ---------------- */
 const L = (href, t) => `<a href="${href}">${esc(t)}</a>`;
 const CRIT = [
-  ["Round 1 · Mentors, 100 points", [
+  ["Round 1: mentors, 100 points", [
     ["Build depth", "50%", "The logic, data and fallbacks you built beyond the APIs", [L("#bench", "Test bench"), L("#depth", "How it works"), L("/how#rules-title", "Every rule"), L("https://github.com/RohanGlitched/ghar-bhet", "Source code")]],
     ["Live reliability", "20%", "Mentors use it themselves, off-script, and it holds up", [L("#break", "Break it"), L("/visit", "Speak a visit"), L("#offline", "Offline")]],
     ["Voice-first flow", "15%", "How much of the core task runs on voice", [L("/visit", "Answer loop"), L("#cmds", "Commands"), L("/anm#ask", "Ask the board")]],
     ["User fit for voice", "15%", "A clear user, a real pain point, and why voice wins", [L("/#problem", "The problem"), L("/#voice", "Why voice")]],
   ]],
-  ["Round 2 · Investor jury, top 15", [
+  ["Round 2: investor jury, top 15", [
     ["Problem and market", "", "", [L("/#problem", "The problem"), L("/#business", "Who pays")]],
     ["Competitive edge and adoption", "", "", [L("#compare", "Compare"), L("/#business", "Next 90 days"), L("#risks", "Dependencies")]],
     ["Technical depth", "", "", [L("#depth", "How it works"), L("/evidence", "Test results"), L("/how", "Method")]],

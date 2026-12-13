@@ -64,7 +64,7 @@ export const GLOSSARY = [
 export function roomCode() {
   try {
     const q = new URLSearchParams(location.search).get("room");
-    if (q !== null) { if (/^[a-z0-9]{3,20}$/i.test(q)) sessionStorage.setItem("gb-room", q.toLowerCase()); else sessionStorage.removeItem("gb-room"); }
+    if (q !== null) { if (q.toLowerCase() === "off") sessionStorage.removeItem("gb-room"); else if (/^[a-z0-9]{3,20}$/i.test(q)) sessionStorage.setItem("gb-room", q.toLowerCase()); else sessionStorage.removeItem("gb-room"); }
     return sessionStorage.getItem("gb-room");
   } catch { return null; }
 }
@@ -133,10 +133,41 @@ export function glossaryHTML({ only = null, open = false } = {}) {
 
 const CRUMB = { "/anm": "Nurse's board", "/evidence": "Test results", "/how": "Rules and method", "/visit": "New visit" };
 const theme = () => document.documentElement.getAttribute("data-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+const GH = `<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>`;
+const REPO = "https://github.com/RohanGlitched/ghar-bhet";
+const ARROW = `<svg class="ext" width="10" height="10" viewBox="0 0 12 12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2.5h5.5V8M9.5 2.5 2.5 9.5"/></svg>`;
+
+/* The footer's product line: the version, the rule table the server reports, and a dot that is
+   green only when a real GET /api/health answers ok (never a fixed "all good"). */
+const VERSION = "1.0.0";
+const footLine = (h) => h.state === "ok" ? `v${VERSION}${h.ruleset ? ` · rule table ${h.ruleset}` : ""}` : h.state === "down" ? `v${VERSION} · server not reachable` : `v${VERSION}`;
+let healthTimer = 0;
+function paintHealth(h) {
+  for (const el of document.querySelectorAll("[data-health]")) {
+    el.dataset.state = h.state;
+    const label = el.querySelector(".hl-text");
+    if (label) label.textContent = footLine(h);
+    const when = h.at ? new Date(h.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
+    el.title = h.state === "ok" ? `Server health check passed at ${when}${h.ruleset ? ` · rules ${h.ruleset}` : ""}`
+      : h.state === "down" ? `The server health check failed at ${when}` : "Checking the server";
+  }
+}
+function checkHealth() {
+  if (!document.querySelector("[data-health]")) return;
+  const signal = typeof AbortSignal !== "undefined" && AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined;
+  fetch("/api/health", { cache: "no-store", signal })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((j) => (j && j.ok === true ? { state: "ok", ruleset: typeof j.ruleset === "string" ? j.ruleset : "" } : { state: "down" }))
+    .catch(() => ({ state: "down" }))
+    .then((h) => paintHealth({ ...h, at: Date.now() }));
+  clearTimeout(healthTimer);
+  healthTimer = setTimeout(() => { if (document.visibilityState === "visible") checkHealth(); }, 60000);
+}
 
 export function mountChrome(active) {
   // inside the /demo page's device frames: no site chrome
   if (new URLSearchParams(location.search).get("embed") === "1") document.documentElement.classList.add("embed");
+  const embed = document.documentElement.classList.contains("embed");
   const forced = new URLSearchParams(location.search).get("theme");
   const saved = ["light", "dark"].includes(forced) ? forced : store.get("gb-theme");
   if (saved) document.documentElement.setAttribute("data-theme", saved);
@@ -150,44 +181,69 @@ export function mountChrome(active) {
     document.body.prepend(skip);
   }
   const top = document.getElementById("top");
+  let tint = () => {};
   if (top) {
     top.className = "top";
     top.innerHTML = `<div class="wrap">
       <a class="mark" href="/" aria-label="Ghar Bhet home">${LOGO}<span>Ghar Bhet</span></a>
       ${CRUMB[active] ? `<span class="crumb" aria-hidden="true"><span class="sl">/</span><b>${CRUMB[active]}</b></span>` : ""}
-      <nav class="nav" aria-label="Main">${link("/judges", "For judges")}${link("/anm", "Nurse's board")}${link("/evidence", "Test results")}${link("/how", "Rules and method", "hide-sm")}${link("/demo", "Live demo", "hide-sm")}${link("/visit", `${MIC}Speak a visit`, "keep")}</nav>
+      <nav class="nav" aria-label="Main">${link("/judges", "For judges")}${link("/anm", "Nurse's board")}${link("/evidence", "Test results")}${link("/how", "Rules and method", "hide-sm")}${link("/demo", "Live demo", "hide-sm")}<span class="nav-sep" aria-hidden="true"></span>${link("/visit", `${MIC}Speak a visit`, "keep")}</nav>
       ${roomCode() ? `<a class="room-pill" href="/anm" title="Visits saved here go to the shared board for room ${esc(roomCode())}"><i aria-hidden="true"></i>Room ${esc(roomCode())}</a>` : ""}
       <button class="icon-btn" id="theme" aria-label="Switch light or dark"></button>
     </div>`;
+    // at the very top the bar takes the colour of what sits under it (no seam); once the page scrolls it turns to glass with a hairline
+    tint = () => {
+      if (scrollY > 2) return;
+      const y = top.getBoundingClientRect().bottom + 3;
+      let el = document.elementFromPoint(innerWidth / 2, y), c = "";
+      while (el && el !== document.documentElement && !top.contains(el)) {
+        const bg = getComputedStyle(el).backgroundColor;
+        if (bg && !/^rgba\(0, 0, 0, 0\)$|^transparent$/.test(bg)) { c = bg; break; }
+        el = el.parentElement;
+      }
+      if (c) top.style.setProperty("--under", c); else top.style.removeProperty("--under");
+    };
     const btn = top.querySelector("#theme");
     const paint = () => { btn.innerHTML = theme() === "dark" ? SUN : MOON; btn.title = theme() === "dark" ? "Daylight" : "Night"; };
     paint();
-    btn.addEventListener("click", () => { const n = theme() === "dark" ? "light" : "dark"; document.documentElement.setAttribute("data-theme", n); store.set("gb-theme", n); paint(); });
+    btn.addEventListener("click", () => { const n = theme() === "dark" ? "light" : "dark"; document.documentElement.setAttribute("data-theme", n); store.set("gb-theme", n); paint(); tint(); });
+    try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { paint(); tint(); }); } catch {}
   }
   const bar = document.createElement("nav");
   bar.className = "bottom-bar"; bar.setAttribute("aria-label", "Sections");
   bar.innerHTML = [["/", "Home", I.home], ["/visit", "Speak a visit", I.visit], ["/anm", "Nurse's board", I.anm], ["/evidence", "Test results", I.ev]]
-    .map(([h, l, ic]) => `<a href="${h}"${active === h ? ' aria-current="page"' : ""}>${ic}<span>${l}</span></a>`).join("");
+    .map(([h, l, ic]) => `<a href="${h}"${active === h ? ' aria-current="page"' : ""}><span class="bb-ic">${ic}</span><span>${l}</span></a>`).join("");
   document.body.appendChild(bar);
   const foot = document.getElementById("foot");
   if (foot) {
     foot.className = "foot";
+    const col = (h, items) => `<div class="foot-col"><h4>${h}</h4><ul>${items.map(([href, label, ext]) => `<li><a href="${href}"${ext ? ' rel="noopener"' : ""}>${label}${ext ? ARROW : ""}</a></li>`).join("")}</ul></div>`;
     foot.innerHTML = `<div class="wrap"><div class="foot-grid">
-      <div><a class="mark foot-brand" href="/" aria-label="Ghar Bhet home">${LOGO}<span>Ghar Bhet</span></a>
-      <p>An ASHA speaks a home visit in Hindi, Marathi or English. The official record fills itself, and fixed government rules flag danger signs for mothers and newborns.</p>
-      <p class="faint">Ghar Bhet means "home visit". The village on the nurse's board is a sample. Decision support for the nurse and doctor, not a medical device. <a href="/how#privacy">Privacy</a></p></div>
-      <div><h4>Use it</h4><ul><li><a href="/visit">Speak a visit</a></li><li><a href="/visit?example=1">Try an example</a></li><li><a href="/anm">Nurse's board</a></li><li><a href="/demo">Live demo</a></li></ul></div>
-      <div><h4>Proof</h4><ul><li><a href="/evidence">Test results</a></li><li><a href="/how">Rules and method</a></li><li><a href="https://github.com/RohanGlitched/ghar-bhet">Source code</a></li></ul></div>
-      <div><h4>Sources</h4><ul><li><a href="https://nhm.gov.in/New-Update-2025-26/Guidelines/SSBSK/SSBSK_Operational%20Guidline_Final_06-08-2026.pdf">SSBSK guidelines 2026</a></li><li><a href="https://nhsrcindia.org/sites/default/files/2021-12/Care%20During%20Pregnancy%20and%20Childbirth%20Training%20Manual%20for%20CHO%20at%20AB-HWC.pdf">CHO pregnancy manual</a></li><li><a href="https://pib.gov.in/PressReleasePage.aspx?PRID=2096075">10.29 lakh ASHAs (PIB)</a></li></ul></div>
+      <div class="foot-lead"><a class="mark foot-brand" href="/" aria-label="Ghar Bhet home">${LOGO}<span>Ghar Bhet</span></a>
+      <p class="foot-mission">Voice records for ASHA home visits, with fixed government rules that flag danger for mothers and newborns.</p>
+      <p class="foot-status" data-health="foot" data-state="checking" role="status"><i aria-hidden="true"></i><span class="hl-text">v${VERSION}</span></p>
+      <div class="foot-cta"><a class="btn small voice" href="/visit">${MIC}Speak a visit</a><a class="btn small ghost" href="${REPO}" rel="noopener">${GH}GitHub</a></div></div>
+      ${col("Product", [["/visit", "Speak a visit"], ["/visit?example=1", "Try an example"], ["/anm", "Nurse's board"], ["/demo", "Live demo"], ["/judges", "For judges"]])}
+      ${col("Proof", [["/evidence", "Test results"], ["/how", "Rules and method"], ["/dictation.html", "Real speech test"], [REPO, "Source code", 1]])}
+      ${col("Sources", [["https://nhm.gov.in/New-Update-2025-26/Guidelines/SSBSK/SSBSK_Operational%20Guidline_Final_06-08-2026.pdf", "SSBSK guidelines 2026", 1], ["https://nhsrcindia.org/sites/default/files/2021-12/Care%20During%20Pregnancy%20and%20Childbirth%20Training%20Manual%20for%20CHO%20at%20AB-HWC.pdf", "CHO pregnancy manual", 1], ["https://pib.gov.in/PressReleasePage.aspx?PRID=2096075", "10.29 lakh ASHAs (PIB)", 1]])}
+      ${col("Built with", [["https://wisprflow.ai", "Wispr Flow", 1], ["https://developer.mozilla.org/en-US/docs/Web/API/Web_Speech_API", "Web Speech API", 1], ["https://cloud.google.com/text-to-speech", "Google Text-to-Speech", 1], ["https://nodejs.org", "Node.js", 1]])}
     </div>
-    <div class="foot-base"><p style="margin:0">Built for the Scaler × Wispr Flow "India Runs on Voice" hackathon, 2026.</p><span>MIT licence</span></div></div>`;
+    <p class="foot-note">Ghar Bhet means "home visit". The village on the nurse's board is a sample. Decision support for the nurse and doctor, not a medical device. <a href="/how#privacy">Privacy</a></p>
+    <div class="foot-base"><p class="foot-made">Made for India's ASHA workers</p><p class="foot-event">Built for the Scaler × Wispr Flow "India Runs on Voice" hackathon, 2026</p><p class="foot-legal"><span>MIT licence</span><a href="${REPO}" rel="noopener" aria-label="Ghar Bhet on GitHub">${GH}</a></p></div></div>`;
   }
   const t = document.createElement("button");
   t.className = "totop"; t.setAttribute("aria-label", "Back to top");
   t.innerHTML = svgI('<path d="M12 19V5M6 11l6-6 6 6"/>');
   t.addEventListener("click", () => scrollTo({ top: 0, behavior: "smooth" }));
   document.body.appendChild(t);
-  addEventListener("scroll", () => t.classList.toggle("show", scrollY > 700), { passive: true });
+  const onScroll = () => { t.classList.toggle("show", scrollY > 700); if (top) { const s = scrollY > 2; if (top.classList.contains("scrolled") !== s) { top.classList.toggle("scrolled", s); if (!s) tint(); } } };
+  addEventListener("scroll", onScroll, { passive: true });
+  if (top) { requestAnimationFrame(() => { tint(); onScroll(); }); addEventListener("load", tint); setTimeout(tint, 700); addEventListener("resize", tint, { passive: true }); }
+  if (!embed) {
+    checkHealth();
+    addEventListener("online", checkHealth); addEventListener("offline", () => paintHealth({ state: "down", at: Date.now() }));
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkHealth(); });
+  }
   mountPath();
 }
 

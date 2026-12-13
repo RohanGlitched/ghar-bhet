@@ -6,6 +6,7 @@
 <title>Test results · Ghar Bhet</title>
 <meta name="description" content="Every Ghar Bhet test result and every miss. First run on 60 unseen visit transcripts: 96.6% of record fields read right, 37 of 38 danger visits flagged, 1 of 22 false alarms; independent sets, real speech through Wispr Flow, and a comparison with Gemini 3.5 Flash.">
 <link rel="canonical" href="https://gharbhet.in/evidence"><meta property="og:type" content="website"><meta property="og:site_name" content="Ghar Bhet"><meta property="og:title" content="Test results · Ghar Bhet"><meta property="og:description" content="Every Ghar Bhet test result and every miss. First run on 60 unseen visit transcripts: 96.6% of record fields read right, 37 of 38 danger visits flagged, 1 of 22 false alarms; independent sets, real speech through Wispr Flow, and a comparison with Gemini 3.5 Flash."><meta property="og:url" content="https://gharbhet.in/evidence"><meta property="og:image" content="https://gharbhet.in/og.png"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:site_name" content="Ghar Bhet">
 <meta name="theme-color" content="#F4F5F6">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 
@@ -18,7 +19,7 @@
 <header id="top"></header>
 <main class="wrap ev">
 
-  <section class="ev-sec" data-nav="Headline" aria-labelledby="ev-title">
+  <section class="ev-sec ev-hero" data-nav="Headline" aria-labelledby="ev-title">
     <h1 id="ev-title">How accurately it reads a visit</h1>
     <p class="ev-lead" id="headline">The first run on sealed visit transcripts it had never seen, before any fix.</p>
     <dl class="ev-stats" id="stats"><!--pre:stats--><div><dt>of record fields read right</dt><dd><span class="big">96.6<small>%</small></span><span class="stat-trk" aria-hidden="true"><i style="width:96.6%"></i></span><span class="stat-sub">281<span class="of"> of 291</span> fields</span></dd></div><div><dt>danger visits flagged</dt><dd><span class="big">37<span class="of"> of 38</span></span><span class="dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="mx"></i></span></dd></div><div><dt>normal visits wrongly flagged</dt><dd><span class="big">1<span class="of"> of 22</span></span><span class="dots" aria-hidden="true"><i class="fa"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i></span></dd></div><!--/pre:stats--></dl>
@@ -245,7 +246,7 @@
       <summary><b>Every miss</b><span id="misses-n"><!--pre:misses-n-->8 visits on the first sealed run<!--/pre:misses-n--></span></summary>
       <div class="xp-body">
         <p class="miss-key"><span><i class="d"></i>Missed danger or false alarm</span><span><i></i>Field read wrong</span><span>Shown in Roman letters</span></p>
-        <div id="misses"><!--pre:misses--><div class="miss "><p class="said">guriya ki bachchi ikkis din ki hai, ankh se pani aur kichar a raha, badan bhi garam hai, par roti zor se hai.</p><p>Name: should be "Gudiya", read "Guriya" <code>name</code></p><p>Weak cry: should be “no”, read empty <code>symptoms.weak_cry</code></p><p class="id">h-nb-010</p></div><div class="miss "><p class="said">vrishalichan bal tisarya divsachan, vajan did kilo, dudh pit nahi, ang thand lagtany.</p><p>Name: should be "Vrushali", read "Vrishali" <code>name</code></p><p class="id">h-nb-015</p></div><div class="miss danger"><p class="said">bal phakt hat lavla tarach haltan, radnan kami, julab pan hotayat. anuradhachan bal, sahava divas, vajan don kilo.</p><p>Lethargy: should be “yes”, read empty <code>symptoms.lethargy</code></p><p>Weak cry: should be “yes”, read empty <code>symptoms.weak_cry</code></p><p><b>Missed danger sign:</b> Moves only when touched <code>nb_lethargy</code></p><p class="id">h-nb-021</p></div><div class="miss "><p class="said">Jayashree cha bal, chauda divas, vajan don kilo charshe, taap nahi, pan shwas 64 ahe minitala, dudh kami pitay</p><p>Day: should be 14, read empty <code>day</code></p><p class="id">h-nb-022</p></div><div class="miss danger"><p class="said">BP 170 by 115, chehra suja hua, albumin teen plus, 36 hafte, Champa</p><p>Swelling face hands: should be “yes”, read empty <code>symptoms.swelling_face_hands</code></p><p><b>Missed danger sign:</b> Swelling of face or hands <code>anc_swelling</code></p><p class="id">h-anc-010</p></div><div class="miss "><p class="said">Umm, Tabassum ka BP 140 by 88 hai, swelling kahin nahi, headache nahi, 27 weeks</p><p>Name: should be "Tabassum", read "Umm" <code>name</code></p><p class="id">h-anc-020</p></div><div class="miss danger"><p class="said">Temperature 38.9 hai, bas, aur kuch nahi. Paanch pad lag rahe hain din mein... nahi, chaar. Day 5, Jamuna.</p><p>Pads a day: should be 4, read 5 <code>pads</code></p><p><b>False alarm:</b> Heavy bleeding <code>pnc_heavy_bleeding</code></p><p class="id">h-pnc-006</p></div><div class="miss "><p class="said">Shalan tai, chautha divas, taap 99 degree, srav la vas yeto</p><p>Foul discharge: should be “yes”, read empty <code>symptoms.foul_discharge</code></p><p class="id">h-pnc-010</p></div><!--/pre:misses--></div>
+        <div id="misses"><!--pre:misses--><div class="miss "><p class="said">gudiya ki bachchi ikkis din ki hai, aankh se paani aur kichad aa raha, badan bhi garam hai, par roti zor se hai.</p><p>Name: should be "Gudiya", read "Guriya" <code>name</code></p><p>Weak cry: should be “no”, read empty <code>symptoms.weak_cry</code></p><p class="id">h-nb-010</p></div><div class="miss "><p class="said">vrishalicha baal tisarya divsacha, vajan did kilo, doodh pit nahi, ang thand lagtay.</p><p>Name: should be "Vrushali", read "Vrishali" <code>name</code></p><p class="id">h-nb-015</p></div><div class="miss danger"><p class="said">baal phakt haat lavla tarach halta, radna kami, julab pan hotayat. anuradhacha baal, sahava divas, vajan don kilo.</p><p>Lethargy: should be “yes”, read empty <code>symptoms.lethargy</code></p><p>Weak cry: should be “yes”, read empty <code>symptoms.weak_cry</code></p><p><b>Missed danger sign:</b> Moves only when touched <code>nb_lethargy</code></p><p class="id">h-nb-021</p></div><div class="miss "><p class="said">Jayashree cha bal, chauda divas, vajan don kilo charshe, taap nahi, pan shwas 64 ahe minitala, dudh kami pitay</p><p>Day: should be 14, read empty <code>day</code></p><p class="id">h-nb-022</p></div><div class="miss danger"><p class="said">BP 170 by 115, chehra suja hua, albumin teen plus, 36 hafte, Champa</p><p>Swelling face hands: should be “yes”, read empty <code>symptoms.swelling_face_hands</code></p><p><b>Missed danger sign:</b> Swelling of face or hands <code>anc_swelling</code></p><p class="id">h-anc-010</p></div><div class="miss "><p class="said">Umm, Tabassum ka BP 140 by 88 hai, swelling kahin nahi, headache nahi, 27 weeks</p><p>Name: should be "Tabassum", read "Umm" <code>name</code></p><p class="id">h-anc-020</p></div><div class="miss danger"><p class="said">Temperature 38.9 hai, bas, aur kuch nahi. Paanch pad lag rahe hain din mein... nahi, chaar. Day 5, Jamuna.</p><p>Pads a day: should be 4, read 5 <code>pads</code></p><p><b>False alarm:</b> Heavy bleeding <code>pnc_heavy_bleeding</code></p><p class="id">h-pnc-006</p></div><div class="miss "><p class="said">Shalan tai, chautha divas, taap 99 degree, srav la vas yeto</p><p>Foul discharge: should be “yes”, read empty <code>symptoms.foul_discharge</code></p><p class="id">h-pnc-010</p></div><!--/pre:misses--></div>
       </div>
     </details>
     <details class="xp">
@@ -456,11 +457,57 @@ if (r1) {
   };
   const ms = r1.typed.misses;
   const isDanger = (m) => m.flags_want.some((c) => !m.flags_got.includes(c)) || m.flags_got.some((c) => !m.flags_want.includes(c));
+  // the ledger: all 60 sealed visits, each miss as a card that opens to what was said and what was read
   {
-    const n = r1.typed.items, nd = ms.filter(isDanger).length, nf = ms.length - nd, ok = n - ms.length;
-    $("miss-sum").hidden = false;
-    $("miss-sum").innerHTML = `<figure class="ms-map"><span class="dots sq big" aria-hidden="true">${`<i class="on"></i>`.repeat(ok)}${`<i class="fd"></i>`.repeat(nf)}${`<i class="mx"></i>`.repeat(nd)}</span><figcaption>Each square is one of the ${n} sealed visits, first run.</figcaption></figure>
-      <dl class="ms-nums"><div><dt>whole visit exactly right</dt><dd>${of(ok, n)}</dd></div><div><dt>a field read wrong, flags right</dt><dd>${of(nf, n)}</dd></div><div><dt>a danger sign missed or extra</dt><dd>${of(nd, n)}</dd></div></dl>`;
+    const n = r1.typed.items, after = later(r1, r2), ms2 = after ? after.typed.misses : null;
+    const TY = { nb: "Newborn", anc: "Pregnancy", pnc: "Mother after birth" };
+    const tyOf = (id) => TY[(String(id).match(/^h-(\w+)-/) || [])[1]] || "Visit";
+    const still = (id) => ms2 ? ms2.find((m) => m.id === id) : null;
+    const kind = (m) => {
+      const missed = m.flags_want.some((c) => !m.flags_got.includes(c)), extra = m.flags_got.some((c) => !m.flags_want.includes(c));
+      return missed ? ["mx", "Danger sign missed"] : extra ? ["mx", "False alarm"] : ["fd", "Field read wrong"];
+    };
+    const diff = (m) => m.wrong.map((w) => {
+      const x = String(w).match(/^([\w.]+): want (.*?) got (.*)$/); if (!x) return "";
+      const [, fl, want, got] = x, label = fl.startsWith("symptoms.") ? fl.slice(9).replace(/_/g, " ") : (NAMES[fl] || fl);
+      return `<tr><th scope="row">${esc(label[0].toUpperCase() + label.slice(1))}</th><td>${esc(val(want))}</td><td class="rd">${esc(val(got))}</td></tr>`;
+    }).join("");
+    const flagDiff = (m) => {
+      const missed = m.flags_want.filter((c) => !m.flags_got.includes(c)), extra = m.flags_got.filter((c) => !m.flags_want.includes(c));
+      return missed.map((c) => `<tr class="dz"><th scope="row">Danger sign</th><td>${esc(RULE_TITLE[c] || c)}</td><td class="rd">not raised</td></tr>`).join("")
+        + extra.map((c) => `<tr class="dz"><th scope="row">Danger sign</th><td>not in the answer</td><td class="rd">${esc(RULE_TITLE[c] || c)}</td></tr>`).join("");
+    };
+    let mode = "first", sel = (ms.find((m) => kind(m)[0] === "mx") || ms[0]).id;
+    const box = $("miss-sum");
+    const draw = () => {
+      const fixed = (m) => mode === "after" && ms2 && !still(m.id);
+      const okN = mode === "after" && ms2 ? n - ms2.length : n - ms.length;
+      const cards = ms.map((m) => {
+        const [k, word] = kind(m), fx = fixed(m);
+        return `<button type="button" class="lg-card ${fx ? "fixed" : k}" data-id="${esc(m.id)}" aria-pressed="${m.id === sel}"><span class="lg-id num">${esc(m.id)}</span><span class="lg-ty">${esc(tyOf(m.id))}</span><span class="lg-w">${fx ? "Read right after a fix" : word}</span></button>`;
+      }).join("");
+      const m = ms.find((x) => x.id === sel), [k, word] = kind(m), s2 = mode === "after" && ms2 ? still(m.id) : null;
+      const rom = romanize(m.said), dev = /[ऀ-ॿ]/.test(m.said);
+      const detail = `<div class="lg-d-top"><b class="num">${esc(m.id)}</b><span>${esc(tyOf(m.id))}, ${dev ? "Devanagari" : "Roman script"}</span><span class="lg-tag ${k}">${word}</span></div>
+        <p class="lg-said">${esc(rom)}</p>${dev ? `<p class="lg-rom">Spoken in Devanagari script; shown here in Roman letters.</p>` : ""}
+        <table class="lg-t"><thead><tr><th>First run</th><th>Should be</th><th>Read</th></tr></thead><tbody>${diff(m)}${flagDiff(m)}</tbody></table>
+        ${mode === "after" && ms2 ? `<p class="lg-after ${s2 ? "still" : "fixed"}">${s2 ? `After the fixes, still wrong: ${s2.wrong.map((w) => { const x = String(w).match(/^([\w.]+): want (.*?) got (.*)$/); if (!x) return esc(w); const lb = x[1].startsWith("symptoms.") ? x[1].slice(9).replace(/_/g, " ") : (NAMES[x[1]] || x[1]); return `${esc(lb.toLowerCase())} read ${esc(val(x[3]))}, should be ${esc(val(x[2]))}`; }).join("; ")}.` : "After the fixes, this visit reads right. The fix was tuned on it, so it no longer counts as an independent test."}</p>` : ""}`;
+      box.innerHTML = `<div class="lg-bar"><div class="lg-seg" role="group" aria-label="Which run">
+          <button type="button" data-mode="first" aria-pressed="${mode === "first"}">Sealed first run<small>${esc(day(r1.run_at))}, before any fix</small></button>
+          ${ms2 ? `<button type="button" data-mode="after" aria-pressed="${mode === "after"}">After fixes<small>tuned on these visits</small></button>` : ""}
+        </div><p class="lg-count"><b class="num">${okN}</b> of ${n} visits read exactly right</p></div>
+        <div class="lg-main"><div class="lg-field" role="group" aria-label="The ${n} sealed visits">
+          <span class="lg-ok" aria-hidden="true">${`<i></i>`.repeat(n - ms.length)}</span>
+          <p class="lg-cap">${n - ms.length} visits read exactly right on the first run. The ${ms.length} below were not; open one.</p>
+          <div class="lg-cards">${cards}</div></div>
+          <div class="lg-d" aria-live="polite">${detail}</div></div>`;
+    };
+    box.hidden = false; draw();
+    box.addEventListener("click", (e) => {
+      const c = e.target.closest(".lg-card"), md = e.target.closest("[data-mode]");
+      if (c) { sel = c.dataset.id; draw(); box.querySelector(`.lg-card[data-id="${CSS.escape(sel)}"]`)?.focus(); }
+      else if (md) { mode = md.dataset.mode; draw(); box.querySelector(`[data-mode="${mode}"]`)?.focus(); }
+    });
   }
   $("misses-n").textContent = `${ms.length} visits on the first sealed run`;
   $("misses").innerHTML = ms.map((m) => {

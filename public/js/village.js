@@ -37,7 +37,7 @@ const LAYOUTS = {
     trees: [[60, 290, 16], [84, 268, 12], [470, 250, 14], [494, 232, 10], [690, 120, 15], [712, 140, 11], [960, 420, 14], [330, 600, 13], [352, 620, 10], [170, 70, 12]],
     avoid: [[890, 190, 104], [890, 262, 80], [128, 170, 130], [515, 122, 88], [675, 548, 80], [880, 595, 70], [930, 344, 74]],
     marks: [{ x: 128, y: 170, t: "Pond", c: "lm-water" }, { x: 975, y: 346, t: "Main road", c: "lm-road" }],
-    phcLabel: [890, 120],
+    phcLabel: [890, 120], more: [890, 268],
   },
   tall: {
     W: 400, H: 600, step: 74, off: 42, minD: 70, margin: [40, 30, 40, 34],
@@ -54,7 +54,7 @@ const LAYOUTS = {
     trees: [[110, 200, 10], [126, 188, 7], [372, 350, 10], [360, 362, 7], [30, 220, 8]],
     avoid: [[334, 58, 62], [334, 100, 50], [66, 92, 64]],
     marks: [{ x: 66, y: 92, t: "Pond", c: "lm-water" }],
-    phcLabel: [334, 18],
+    phcLabel: [334, 18], more: [334, 128],
   },
 };
 
@@ -187,7 +187,7 @@ function groundSVG(L, k, G) {
     <ellipse class="m-glint" cx="${L.pond.x - L.pond.rx * 0.32}" cy="${L.pond.y - L.pond.ry * 0.38}" rx="${L.pond.rx * 0.22}" ry="${L.pond.ry * 0.12}"/></g>
   <g class="m-lanes">${lanes.map((d, i) => `<path class="m-lane-edge${L.lanes[i].main ? " main" : ""}" d="${d}"/>`).join("")}<path class="m-drive-edge" d="${drive}"/>
     ${lanes.map((d, i) => `<path class="m-lane${L.lanes[i].main ? " main" : ""}" d="${d}"/>`).join("")}<path class="m-drive" d="${drive}"/><path class="m-lane-mid" d="${lanes[0]}"/></g>
-  <g class="m-trees">${L.trees.map(([x, y, r]) => `<circle class="m-tree-sh" cx="${x + r * 0.28}" cy="${y + r * 0.42}" r="${r}"/>`).join("")}${L.trees.map(([x, y, r]) => `<circle class="m-tree" cx="${x}" cy="${y}" r="${r}"/><circle class="m-tree-2" cx="${x - r * .3}" cy="${y - r * .32}" r="${r * .5}"/>`).join("")}</g>
+  <g class="m-trees"><g class="m-trees-sh">${L.trees.map(([x, y, r]) => `<circle class="m-tree-sh" cx="${x}" cy="${y + r * 0.3}" r="${r}"/>`).join("")}</g>${L.trees.map(([x, y, r]) => `<circle class="m-tree" cx="${x}" cy="${y}" r="${r}"/><circle class="m-tree-2" cx="${x - r * .3}" cy="${y - r * .32}" r="${r * .5}"/>`).join("")}</g>
   <g class="m-phc" transform="translate(${px} ${py}) scale(${s})">
     <circle class="m-phc-ring2" r="74"/><circle class="m-phc-ring" r="50"/>
     <ellipse class="m-phc-sh" cx="5" cy="32" rx="38" ry="7"/>
@@ -201,6 +201,26 @@ function groundSVG(L, k, G) {
   <g id="vm-fx"></g>
 </svg>`;
 }
+
+/* ---------- the light follows the nurse's own clock ---------- */
+// the sun crosses the sky from the east (the map's right) at 6:00 to the west at 18:00; shadows fall away from it,
+// long in the morning and evening, short at noon. After dark there is no sun, only lit windows.
+function daylight(d = new Date()) {
+  const h = d.getHours() + d.getMinutes() / 60;
+  const phase = h < 5 || h >= 19 ? "night" : h < 8 ? "dawn" : h < 12 ? "morning" : h < 16 ? "afternoon" : "evening";
+  const t = Math.max(0, Math.min(1, (h - 6) / 12)), up = phase !== "night";
+  return { phase, t, up, sx: up ? 2 * t - 1 : 0, sl: up ? 0.35 + 0.65 * Math.abs(2 * t - 1) : 0.25 };
+}
+const hhmm = (d = new Date()) => d.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+/** A small arc of the day: the sun on it by the hour (left is morning), or the moon after dark. */
+function dayArc(L) {
+  const a = Math.PI * (1 - L.t), x = 20 + 15 * Math.cos(a), y = 17 - 13 * Math.sin(a);
+  return `<svg class="vc-arc" viewBox="0 0 40 20" width="40" height="20" aria-hidden="true"><path class="vc-sky" d="M5 17A15 13 0 0 1 35 17"/><path class="vc-hz" d="M2 17.5H38"/>${L.up
+    ? `<circle class="vc-sun" cx="${f1(x)}" cy="${f1(y)}" r="3.4"/>`
+    : `<path class="vc-moon" d="M22.6 4.2a5.2 5.2 0 1 0 5.6 7.4 4.3 4.3 0 0 1-5.6-7.4z"/>`}</svg>`;
+}
+// the 108 ambulance seen from above, nose to the right (it turns along the lane)
+const VAN = `<g class="van"><rect class="van-sh" x="-10" y="-4" width="22" height="11" rx="3"/><rect class="van-body" x="-11" y="-5.5" width="22" height="11" rx="2.6"/><rect class="van-glass" x="5.2" y="-4.3" width="3.8" height="8.6" rx="1.2"/><rect class="van-bar" x="1" y="-4.6" width="2.2" height="9.2" rx=".8"/><path class="van-cross" d="M-4.6 -2.8v5.6M-7.4 0h5.6"/></g>`;
 
 const HOUSE = `<svg class="hg" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><circle class="hl" cx="20" cy="27" r="17" fill="url(#vm-lit)"/><ellipse class="hs" cx="22" cy="35.4" rx="14.5" ry="3.4"/><path class="hw" d="M9 18.5h22V33a1.6 1.6 0 0 1-1.6 1.6H10.6A1.6 1.6 0 0 1 9 33z"/><path class="hr" d="M5.3 19.3 18.5 7.6a2.3 2.3 0 0 1 3 0l13.2 11.7c.6.55.2 1.55-.6 1.55H5.9c-.8 0-1.2-1-.6-1.55z"/><rect class="hwin" x="12.6" y="24" width="5.4" height="4.8" rx="1"/><rect class="hdoor" x="21.8" y="23.4" width="5.6" height="11.2" rx="1.2"/></svg>`;
 const KIND = { baby: "newborn baby", pregnant: "pregnant", mother: "mother after birth" };
@@ -246,6 +266,23 @@ export function mountVillage(root) {
   const pending = [], holding = new Map(); // personId -> latest state while its spark is in flight
   const states = new Map(), houseOf = new Map(), hhByKey = new Map(), knownRoutes = new Set();
   let routesPainted = false, routesSig = "";
+  const lastKind = new Map(); // referral id -> the way it was drawn last time (to see a journey happen)
+  let rideN = 0;
+  const clock = document.querySelector("#vm-clock");
+  /** Shadows, tint and the clock, from the local time. */
+  function paintLight() {
+    const D = daylight();
+    root.dataset.tod = D.phase;
+    root.style.setProperty("--sh-x", D.sx.toFixed(3));
+    root.style.setProperty("--sh-l", D.sl.toFixed(3));
+    if (!clock) return;
+    const n = (S?.referrals || []).filter((r) => r.status === "open").length;
+    const word = { night: "night", dawn: "early morning", morning: "morning", afternoon: "afternoon", evening: "evening" }[D.phase];
+    const refs = !S ? "" : n ? `${n} open referral${n === 1 ? "" : "s"}` : "No open referrals";
+    clock.innerHTML = `${dayArc(D)}<span class="vc-t"><b>${hhmm()}</b><span>${word}</span></span>${refs ? `<span class="vc-n${n ? " on" : ""}">${refs}</span>` : ""}`;
+  }
+  paintLight();
+  setInterval(paintLight, 30000);
 
   function build() {
     layoutKey = narrow.matches ? "tall" : "wide";
@@ -286,6 +323,26 @@ export function mountVillage(root) {
     if (mem) mem.innerHTML = h.members.map((m, i) => `<i class="${m.kind === "baby" ? "baby" : "adult"} s-${ss[i].st}${ss[i].go ? " go" : ""}"></i>`).join("");
   };
 
+  /**
+   * Which spot each home gets. A home keeps the spot of its place in the village order; when there are more
+   * homes than spots, a home with an open referral (then one due a visit today, then one to watch) takes the
+   * spot of the quietest, newest home, which stays in the register below.
+   */
+  function placeHomes(hhs) {
+    const out = new Map(), n = slots.length;
+    const cared = new Set((S.referrals || []).filter((r) => ["reached", "admitted"].includes(outcomeOf(r))).map((r) => r.personId));
+    const need = (h) => { const ss = h.members.map((m) => states.get(m.id) || {}); return ss.some((x) => x.st === "refer") ? 3 : ss.some((x) => x.due) ? 2 : ss.some((x) => x.st === "watch") || h.members.some((m) => cared.has(m.id)) ? 1 : 0; };
+    const at = hhs.slice(0, n);
+    if (hhs.length > n) {
+      const give = at.map((h, i) => ({ i, w: need(h) })).sort((a, b) => a.w - b.w || b.i - a.i);
+      const want = hhs.slice(n).map((h, j) => ({ h, j, w: need(h) })).filter((x) => x.w > 0).sort((a, b) => b.w - a.w || a.j - b.j);
+      let g = 0;
+      for (const x of want) { const y = give[g]; if (!y || y.w >= x.w) break; at[y.i] = x.h; g++; }
+    }
+    at.forEach((h, i) => out.set(h.key, slots[i]));
+    return out;
+  }
+
   function render(next) {
     S = next;
     if (!L) return build();
@@ -306,11 +363,12 @@ export function mountVillage(root) {
     houseOf.clear(); hhByKey.clear();
     const counts = { refer: 0, watch: 0, due: 0, fine: 0, none: 0 };
     let placed = 0;
-    hhs.forEach((h, i) => {
-      const pos = slots[i]; if (!pos) return;
+    const spot = placeHomes(hhs);
+    hhs.forEach((h) => {
+      const pos = spot.get(h.key); if (!pos) return;
       placed += h.members.length;
       h.pos = pos; hhByKey.set(h.key, h);
-      for (const m of h.members) { houseOf.set(m.id, h.key); const s = states.get(m.id); counts[s.st]++; if (s.due) counts.due++; }
+      for (const m of h.members) { houseOf.set(m.id, h.key); const s = states.get(m.id); if (s.st !== "refer") counts[s.st]++; if (s.due) counts.due++; }
       seen.add(h.key);
       let el = houses.get(h.key), fresh = false;
       // someone joined this home (a mother's first visit after her baby's): the house stays, its inside changes
@@ -337,6 +395,8 @@ export function mountVillage(root) {
       if (!held.length) el._prev = new Map(h.members.map((m) => [m.id, states.get(m.id)]));
     });
     for (const [k, el] of houses) if (!seen.has(k)) { el.remove(); houses.delete(k); }
+    // the key counts open referrals as the list does (any without a house wait in "+N more" by the health centre)
+    counts.refer = (S.referrals || []).filter((r) => r.status === "open").length;
     paintKey(counts, placed);
     paintGround();
     for (const [pid, v] of starts) fly(pid, v);
@@ -367,35 +427,41 @@ export function mountVillage(root) {
   function paintGround() {
     const gR = stage.querySelector("#vm-routes"), gT = stage.querySelector("#vm-round"); if (!gR) return;
     // one way per house: go now, then refer today, then a referral that reached care
-    const by = new Map(), RK = { go: 3, today: 2, done: 1 };
+    const by = new Map(), RK = { go: 4, today: 3, stop: 2, done: 1 };
     for (const r of S.referrals || []) {
       const k = houseOf.get(r.personId), h = k && hhByKey.get(k); if (!h || holding.has(r.personId)) continue;
       const out = outcomeOf(r);
-      const kind = out === "reached" || out === "admitted" ? "done" : r.status === "open" ? (isUrgentRef(r) ? "go" : "today") : null;
+      // reached care: the way is travelled; refused or no contact: the way stops at her door
+      const kind = out === "reached" || out === "admitted" ? "done" : out === "refused" || out === "not_reachable" ? "stop" : r.status === "open" ? (isUrgentRef(r) ? "go" : "today") : null;
       if (!kind) continue;
       if (!by.has(k) || RK[kind] > RK[by.get(k).kind]) by.set(k, { kind, r, h });
     }
     const list = [...by.values()].sort((a, b) => RK[a.kind] - RK[b.kind]);
     const side = layoutKey === "tall" ? -3.5 : -5;
-    const under = [], flow = [], halos = [];
+    const under = [], flow = [], halos = [], bars = [], journeys = [];
     for (const w of list) {
       const pts = toPHC(w.h); if (!pts) continue;
-      const d = smoothD(offsetPts(pts, side));
+      const full = offsetPts(pts, side);
+      let d = smoothD(full);
       // a new way draws itself in; on the first paint they all do, one after another
       const cls = `r-${w.kind}`, fresh = !routesPainted || !knownRoutes.has(w.r.id + w.kind);
       knownRoutes.add(w.r.id + w.kind);
+      // the outcome just changed while the board was open: the journey plays once
+      if (routesPainted && lastKind.get(w.r.id) !== w.kind && (w.kind === "done" || w.kind === "stop")) journeys.push(w);
       const i = flow.length;
-      if (w.kind !== "done") under.push(`<path class="${cls}" data-i="${i}" d="${d}"/>`);
-      flow.push(`<path class="${cls}" data-i="${i}" data-h="${esc(w.h.key)}" d="${d}"${fresh ? ' data-fresh="1"' : ""}/>`);
+      if (w.kind === "stop") { const st = stub(full, layoutKey === "tall" ? 24 : 38); d = st.d; bars.push(`<path class="r-bar" data-h="${esc(w.h.key)}" d="${st.bar}"${fresh ? ' data-fresh="1"' : ""}/>`); }
+      if (w.kind !== "done" && w.kind !== "stop") under.push(`<path class="${cls}" data-i="${i}" data-h="${esc(w.h.key)}" d="${d}"/>`);
+      flow.push(`<path class="${cls}" data-i="${i}" data-h="${esc(w.h.key)}" data-r="${esc(w.r.id)}" d="${d}"${fresh ? ' data-fresh="1"' : ""}/>`);
       if (w.kind === "go") halos.push(`<circle class="r-halo" cx="${f1(w.h.pos.x)}" cy="${f1(w.h.pos.y)}" r="${layoutKey === "tall" ? 34 : 46}" fill="url(#vm-red)"/>`);
     }
     // unchanged ways stay as they are (a repaint must not restart their motion)
-    const sig = flow.join("").replace(/ data-fresh="1"/g, "") + halos.join("");
+    const sig = (flow.join("") + bars.join("")).replace(/ data-fresh="1"/g, "") + halos.join("");
     const first = !routesPainted;
     if (sig !== routesSig) {
       routesSig = sig;
-      gR.innerHTML = `<g class="r-halos">${halos.join("")}</g><g class="r-under">${under.join("")}</g><g class="r-flow">${flow.join("")}</g>`;
+      gR.innerHTML = `<g class="r-halos">${halos.join("")}</g><g class="r-under">${under.join("")}</g><g class="r-flow">${flow.join("")}</g><g class="r-bars">${bars.join("")}</g>`;
     }
+    lastKind.clear(); for (const w of list) lastKind.set(w.r.id, w.kind);
     // dashes keep step where ways share a lane: measure the phase from the health-centre end
     let nth = 0;
     gR.querySelectorAll(".r-flow path:not([data-done])").forEach((p) => {
@@ -407,11 +473,118 @@ export function mountVillage(root) {
     });
     const done = list.filter((w) => w.kind === "done").length, kd = key.querySelector(".k-done");
     if (kd) kd.remove();
+    const stopped = list.filter((w) => w.kind === "stop").length;
+    key.querySelector(".k-stop")?.remove();
     if (done) key.querySelector(".k-none")?.insertAdjacentHTML("afterend", `<li class="k-done"><span><i aria-hidden="true"></i>Reached care<b>${done}</b></span></li>`);
-    const open = (S.referrals || []).filter((r) => r.status === "open" && houseOf.has(r.personId)).length;
-    const pn = stage.querySelector(".phc-n"); if (pn) pn.textContent = open ? `${open} open referral${open === 1 ? "" : "s"}` : "";
+    if (stopped) (key.querySelector(".k-done") || key.querySelector(".k-none"))?.insertAdjacentHTML("afterend", `<li class="k-done k-stop"><span><i aria-hidden="true"></i>Stopped at her door<b>${stopped}</b></span></li>`);
+    // the health centre counts every open referral, the same number as the list; any without a house on the map wait in "+N more"
+    const openAll = (S.referrals || []).filter((r) => r.status === "open"), off = openAll.filter((r) => !houseOf.has(r.personId)).length;
+    const pn = stage.querySelector(".phc-n"); if (pn) pn.textContent = openAll.length ? `${openAll.length} open referral${openAll.length === 1 ? "" : "s"}` : "";
+    paintMore(off);
     routesPainted = true;
     paintRound(gT);
+    // after the round (which repaints the houses): a home whose referral reached care settles, a refused one shows a shut door
+    const note = new Map();
+    for (const w of list) if ((w.kind === "done" && w.r.status === "open") || w.kind === "stop") note.set(w.h.key, w);
+    houses.forEach((el, k) => {
+      const w = note.get(k), hn = el.querySelector(".hn");
+      el.classList.toggle("in-care", w?.kind === "done");
+      el.classList.toggle("door-shut", w?.kind === "stop");
+      if (hn) { if (w) hn.dataset.note = w.kind === "done" ? (outcomeOf(w.r) === "admitted" ? "Admitted" : "Reached care") : outcomeOf(w.r) === "refused" ? "Refused" : "No contact"; else delete hn.dataset.note; }
+    });
+    for (const w of journeys) journey(w, gR);
+    if (focusKey) focusHouse(focusKey);
+    paintLight();
+  }
+  /** The first `len` units of a way from her door, and a short bar across its end: the way stops there. */
+  function stub(pts, len) {
+    const out = [pts[0]]; let acc = 0;
+    for (let i = 1; i < pts.length; i++) {
+      const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], d = Math.hypot(x1 - x0, y1 - y0);
+      if (acc + d >= len) { const t = (len - acc) / d; out.push([x0 + (x1 - x0) * t, y0 + (y1 - y0) * t]); break; }
+      acc += d; out.push(pts[i]);
+    }
+    const a = out[Math.max(0, out.length - 3)], z = out[out.length - 1], dx = z[0] - a[0], dy = z[1] - a[1], l = Math.hypot(dx, dy) || 1, k = layoutKey === "tall" ? 6 : 8;
+    const nx = (-dy / l) * k, ny = (dx / l) * k;
+    return { d: smoothD(out, 4), bar: `M${f1(z[0] + nx)} ${f1(z[1] + ny)}L${f1(z[0] - nx)} ${f1(z[1] - ny)}` };
+  }
+  /** An outcome tapped on the board: the 108 drives her way from the house to the health centre, then the house settles. */
+  function journey(w, gR) {
+    const el = houses.get(w.h.key);
+    const settle = () => { if (!el) return; el.classList.remove("land", "land-ok", "land-refer"); void el.offsetWidth; el.classList.add("land", w.kind === "done" ? "land-ok" : "land-refer"); setTimeout(() => el.classList.remove("land", "land-ok", "land-refer"), 1600); };
+    if (w.kind === "stop" || reduce.matches) return settle();
+    const p = gR.querySelector(`.r-flow path[data-r="${CSS.escape(w.r.id)}"]`); if (!p) return settle();
+    const fx = stage.querySelector("#vm-fx"), id = `vm-ride-${++rideN}`, g = document.createElementNS(NS, "g");
+    g.setAttribute("class", "ride");
+    const dur = Math.min(3.4, Math.max(2, p.getTotalLength() / 240));
+    g.innerHTML = `<path id="${id}" d="${p.getAttribute("d")}" fill="none" stroke="none"/>${VAN.replace('<g class="van">', `<g class="van" transform="scale(${layoutKey === "tall" ? 1 : 1.4})"><animateMotion dur="${dur}s" fill="freeze" rotate="auto" calcMode="spline" keyPoints="0;1" keyTimes="0;1" keySplines=".45 0 .3 1"><mpath href="#${id}"/></animateMotion>`)}`;
+    fx.appendChild(g);
+    g.querySelectorAll("animateMotion").forEach((a) => a.beginElement?.());
+    settle();
+    const phc = stage.querySelector(".m-phc");
+    setTimeout(() => { phc?.classList.remove("phc-in"); void phc?.getBBox(); phc?.classList.add("phc-in"); g.classList.add("fade"); }, dur * 1000);
+    setTimeout(() => { g.remove(); phc?.classList.remove("phc-in"); }, dur * 1000 + 1400);
+  }
+
+  /* ---------- the map and the lists point at each other ---------- */
+  let focusKey = null, cardsLit = [];
+  function focusHouse(k) {
+    focusKey = k;
+    root.classList.toggle("vm-focus", !!k);
+    houses.forEach((el, key) => el.classList.toggle("is-hl", key === k));
+    stage.querySelectorAll(".vm-routes [data-h]").forEach((p) => p.classList.toggle("is-hl", p.dataset.h === k));
+  }
+  const keyForCard = (c) => {
+    const pid = c.dataset.pid || (c.dataset.ref && (S?.referrals || []).find((r) => r.id === c.dataset.ref)?.personId);
+    return pid ? houseOf.get(pid) || null : null;
+  };
+  const CARD = ".ref[data-ref], [data-pid]";
+  function onCard(e) {
+    if (!S || showing) return;
+    if (e.target.closest?.("#vmap")) { if (focusKey) focusHouse(null); return; }
+    const c = e.target.closest?.(CARD), k = c ? keyForCard(c) : null;
+    if (k !== focusKey) focusHouse(k);
+  }
+  document.addEventListener("pointerover", onCard);
+  document.addEventListener("focusin", onCard);
+  /** A house under the pointer lights up her cards in the lists. */
+  function litCards(k) {
+    cardsLit.forEach((c) => c.classList.remove("map-hl")); cardsLit = [];
+    const h = k && hhByKey.get(k); if (!h) return;
+    const ids = new Set(h.members.map((m) => m.id));
+    const refIds = new Set((S.referrals || []).filter((r) => ids.has(r.personId)).map((r) => r.id));
+    document.querySelectorAll(CARD).forEach((c) => { if (c.closest("#vmap")) return; if (refIds.has(c.dataset.ref) || ids.has(c.dataset.pid)) { c.classList.add("map-hl"); cardsLit.push(c); } });
+  }
+  stage.addEventListener("pointerover", (e) => { const el = e.target.closest(".vh"); litCards(el ? el.dataset.house : null); });
+  stage.addEventListener("pointerleave", () => litCards(null));
+  stage.addEventListener("focusin", (e) => { const el = e.target.closest(".vh"); litCards(el ? el.dataset.house : null); });
+  stage.addEventListener("focusout", () => litCards(null));
+  /** "On the map" from a card: bring the map into view and mark her house and her way for a moment. */
+  let showTimer = null, showing = false;
+  function show(pid) {
+    const k = houseOf.get(pid); if (!k) return false;
+    root.scrollIntoView({ behavior: reduce.matches ? "auto" : "smooth", block: "center" });
+    focusHouse(k); showing = true;
+    const el = houses.get(k);
+    el?.classList.remove("ping"); void el?.offsetWidth; el?.classList.add("ping");
+    clearTimeout(showTimer); showTimer = setTimeout(() => { el?.classList.remove("ping"); showing = false; if (focusKey === k) focusHouse(null); }, 3200);
+    return true;
+  }
+  function paintMore(off) {
+    let b = stage.querySelector(".vm-more");
+    if (!off) { b?.remove(); return; }
+    if (!b) {
+      b = document.createElement("button"); b.type = "button"; b.className = "vm-more";
+      b.addEventListener("click", () => { const t = document.querySelector("#refs") || document.querySelector("#open-h"); t?.scrollIntoView({ behavior: reduce.matches ? "auto" : "smooth", block: "start" }); });
+      stage.querySelector(".vm-houses").appendChild(b);
+    }
+    const [x, y] = L.more || L.phcLabel;
+    b.innerHTML = `<i aria-hidden="true"></i><b>+${off}</b><span>more referral${off === 1 ? "" : "s"}</span>`;
+    // keep the whole chip inside the map
+    const sw = stage.clientWidth, bw = b.offsetWidth;
+    const left = sw && bw ? Math.max(bw / 2 + 8, Math.min(sw - bw / 2 - 8, (x / L.W) * sw)) : null;
+    b.style.left = left != null ? `${((left / sw) * 100).toFixed(2)}%` : `${(x / L.W) * 100}%`; b.style.top = `${(y / L.H) * 100}%`;
+    b.setAttribute("aria-label", `${off} more open referral${off === 1 ? "" : "s"} with no room on the map. Show them in the list.`);
   }
   function drawIn(p, len, u, delay = 0) {
     for (const el of [u, p]) if (el) el.animate([{ strokeDasharray: `${len} ${len}`, strokeDashoffset: len }, { strokeDasharray: `${len} ${len}`, strokeDashoffset: 0 }], { duration: 1400, delay, easing: "cubic-bezier(.5,0,.2,1)", fill: "backwards" });
@@ -588,6 +761,6 @@ export function mountVillage(root) {
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && sheet && !sheet.hidden) { e.preventDefault(); closeSheet(); } });
 
   build();
-  return { render, arrive };
+  return { render, arrive, show, has: (pid) => houseOf.has(pid) };
 }
 const X = `<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>`;

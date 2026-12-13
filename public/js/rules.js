@@ -321,7 +321,7 @@ const RULES = [
     threshold: "Age under 18 or over 35, height under 145 cm, 4 or more births before, previous caesarean, PPH, APH, eclampsia, stillbirth or newborn death, preterm or small baby, diabetes, heart disease, epilepsy, Rh negative, HIV or syphilis positive",
     src: `${DOC.pmsma}, p.2-3 (High-Risk Pregnancy categories: HIV, syphilis, gestational diabetes, previous LSCS, history of stillbirth, negative blood group, teenage pregnancy, elderly primi, grand multipara, short stature); ${DOC.cho_anc}, p.18 (refer to the 24-hour PHC for ANC and delivery: stillbirth or neonatal loss, premature births, previous baby under 2500 g, Rh negative, past systemic illness) and p.21 Table 2 (under 18 years, under 145 cm). Epilepsy on medicine is a past systemic illness (CHO p.18). The PIB sheet gives no numbers for 'elderly' or 'grand multipara'; over 35 years and 4 or more births are used here`,
     when: (r) => (has(r.age) && (r.age < 18 || r.age > 35)) || (has(r.height_cm) && r.height_cm < 145) || (has(r.previous_births) && r.previous_births >= 4) || ["prev_caesarean", "prev_pph", "prev_aph", "prev_eclampsia", "prev_stillbirth", "prev_preterm", "diabetes", "heart_disease", "rh_negative", "hiv_syphilis", "epilepsy"].some((k) => r[k] === true),
-    title: "High-risk pregnancy", why: (r) => [has(r.age) && r.age < 18 && `age ${r.age}`, has(r.age) && r.age > 35 && `age ${r.age}`, has(r.height_cm) && r.height_cm < 145 && `height ${r.height_cm} cm`, r.prev_caesarean && "previous caesarean", r.prev_pph && "bleeding after a previous delivery", r.prev_aph && "bleeding in a previous pregnancy", r.prev_eclampsia && "fits or eclampsia before", r.prev_stillbirth && "a stillbirth or newborn death before", r.prev_preterm && "a preterm or small baby before", r.diabetes && "diabetes", r.heart_disease && "heart disease", r.epilepsy && "epilepsy (fits) on medicine", r.rh_negative && "Rh negative", r.hiv_syphilis && "HIV or syphilis positive", has(r.previous_births) && r.previous_births >= 4 && `${r.previous_births} births before`].filter(Boolean).join(", ") + ".",
+    title: "High-risk pregnancy", why: (r) => [has(r.age) && r.age < 18 && `age ${r.age}`, has(r.age) && r.age > 35 && `age ${r.age}`, has(r.height_cm) && r.height_cm < 145 && `height ${r.height_cm} cm`, r.prev_caesarean && "previous caesarean", r.prev_pph && "bleeding after a previous delivery", r.prev_aph && "bleeding in a previous pregnancy", r.prev_eclampsia && "fits or eclampsia before", r.prev_stillbirth && "a stillbirth or newborn death before", r.prev_preterm && "a preterm or small baby before", r.diabetes && "diabetes", r.heart_disease && "heart disease", r.epilepsy && "epilepsy (fits) on medicine", r.rh_negative && "Rh negative", r.hiv_syphilis && "HIV or syphilis positive", has(r.previous_births) && r.previous_births >= 4 && `${r.previous_births} births before`].filter(Boolean).join(", ").replace(/^[a-z]/, (c) => c.toUpperCase()) + ".",
     action: "High-risk pregnancy: tell the nurse (ANM) today. Plan her ANC and the delivery at the 24-hour PHC or FRU, with the PMSMA check-up (9th of the month) and extra visits.",
     say: { en: "This is a high-risk pregnancy. Tell the nurse today, and plan the delivery in a hospital.", hi: "यह ज़्यादा जोखिम वाली गर्भावस्था है। आज एएनएम को बताइए, और डिलीवरी अस्पताल में करवाइए।", mr: "हे जास्त जोखमीचे गरोदरपण आहे. आज एएनएमला कळवा, आणि प्रसूती दवाखान्यातच करा." } },
 
@@ -391,7 +391,7 @@ const RULES = [
     threshold: "Foul-smelling discharge with a temperature above 100 °F (fever said with no reading counts), or with stomach pain",
     src: `${DOC.hbnc}, p.19 (foul-smelling discharge with fever more than 100 F: refer); ${DOC.ssbsk}, Form 4 p.115 (vaginal infection: foul smelling white discharge, fever over 100 F); ${DOC.cho_bk}`,
     when: (r) => sepsis(r),
-    title: "Possible infection of the womb (sepsis)", why: (r) => S(r, "abdominal_pain") ? "Foul-smelling discharge with stomach pain." : has(tempC(r)) ? `Foul-smelling discharge with ${showT(r)}.` : "Foul-smelling discharge with fever.",
+    title: "Possible infection of the womb (sepsis)", why: (r) => S(r, "abdominal_pain") ? "Foul-smelling discharge with stomach pain." : has(tempC(r)) ? `Foul-smelling discharge with a temperature of ${showT(r)}.` : "Foul-smelling discharge with fever.",
     action: "Possible sepsis after delivery. Take her to the FRU (hospital with a doctor and blood) now. Call 108.",
     say: { en: "Foul discharge with fever after delivery can be a serious infection. Take her to the hospital now and call one zero eight.", hi: "डिलीवरी के बाद बदबूदार पानी और बुखार है। यह गंभीर इन्फ़ेक्शन हो सकता है। अभी अस्पताल ले जाइए और एक सौ आठ पर फ़ोन कीजिए।", mr: "प्रसूतीनंतर घाण वासाचा स्राव आणि ताप आहे. हा गंभीर संसर्ग असू शकतो. आत्ताच दवाखान्यात न्या आणि एकशे आठ ला फोन करा." } },
   { code: "pnc_infection", type: "pnc", severity: "refer_now", urgent: false, covers: ["foul_discharge", "fever"],
@@ -676,7 +676,7 @@ const RULES = [
   { code: "nb_sepsis_signs", type: "newborn", severity: "refer_now", urgent: true, covers: ["weak_cry", "vomiting", "abdominal_distension"],
     threshold: "Two or more signs of the HBNC sepsis checklist", src: `${DOC.hbnc}, sepsis checklist (at least two criteria: sepsis, refer to SNCU immediately)`,
     when: (r) => sepsisCount(r) >= 2,
-    title: "Signs of sepsis", why: (r) => `Signs of sepsis: ${sepsisSigns(r).join(" and ")}, ${sepsisCount(r)} signs on the sepsis checklist.`,
+    title: "Signs of sepsis", why: (r) => { const x = sepsisSigns(r); return `Signs of sepsis: ${x.length > 2 ? `${x.slice(0, -1).join("; ")}; and ${x[x.length - 1]}` : x.join(" and ")}, ${sepsisCount(r)} signs on the sepsis checklist.`; },
     action: "Take the baby to the newborn unit (SNCU) now. Call 108.",
     say: { en: "The baby has two or more signs of infection. Take the baby to the hospital now.", hi: "बच्चे में इन्फ़ेक्शन के दो या ज़्यादा लक्षण हैं। अभी अस्पताल ले जाइए।", mr: "बाळात संसर्गाची दोन किंवा जास्त लक्षणे आहेत. आत्ताच दवाखान्यात न्या." } },
   { code: "nb_weak_cry", type: "newborn", severity: "watch", urgent: false, covers: ["weak_cry"],
@@ -766,7 +766,7 @@ const DEV_PRE = [ // Devanagari words with a fixed Roman form, replaced before t
   [/(इमरजेंसी|इमर्जन्सी)/g, "emergency"], [/एमसीपी/g, "MCP"], [/बीपी/g, "BP"], [/एएनएम/g, "ANM"], [/पीएचसी/g, "PHC"], [/ओआरएस/g, "ORS"], [/एसएनसीयू/g, "SNCU"], [/एफआरयू/g, "FRU"], [/सीएचओ/g, "CHO"],
   [/कार्ड/g, "card"], [/डॉक्टर(?![ा-ौं])/g, "doctor"], [/आयरन/g, "iron"], [/(इन्फेक्शन|इंफेक्शन)/g, "infection"], [/(डिलीवरी|डिलिवरी)/g, "delivery"],
   [/(फ़ोन|फोन)/g, "phone"], [/(मिनट|मिनिट)/g, "minute"], [/(विज़िट|विजिट)/g, "visit"], [/(एल्ब्यूमिन|अल्ब्युमिन|एल्बुमिन|अल्ब्यूमिन)/g, "albumin"],
-  [/प्री-?एक्लेम्प्?सिया/g, "pre-eclampsia"], [/(हीमोग्लोबिन|हिमोग्लोबिन)/g, "hemoglobin"], [/(ग्राम|ग्रॅम)/g, "gram"], [/(माँ|मां)(?=[\s,.।]|$)/g, "maa"],
+  [/प्री-?एक्ल[ेॅ]म्प्?सिया/g, "pre-eclampsia"], [/बारे(?=\s)/g, "baare"], [/(हीमोग्लोबिन|हिमोग्लोबिन)/g, "hemoglobin"], [/(ग्राम|ग्रॅम)/g, "gram"], [/(माँ|मां)(?=[\s,.।]|$)/g, "maa"],
 ];
 const WORD_FIX = { // transliteration → how Roman Hindi and Marathi are usually written
   aj: "aaj", ajach: "aajach", attach: "aattach", ahe: "aahe", ahet: "aahet", jast: "jaast", sath: "saath", pas: "paas", bad: "baad", khun: "khoon",
@@ -782,6 +782,8 @@ const WORD_FIX = { // transliteration → how Roman Hindi and Marathi are usuall
   ap: "aap", hath: "haath", paid: "pad", ped: "pad", poti: "potty", mavad: "mawad", kartan: "karta", pitan: "pita", radtan: "radta", lagtan: "lagta",
   "hath-pair": "haath-pair", phuglan: "phugla", svathhun: "swatahun", chiz: "cheez", nit: "neet", tap: "taap", pilapan: "peelapan", apoap: "aapoaap",
   tankon: "taankon", at: "aat", vo: "woh", bare: "bade", kapra: "kapda", kapre: "kapde", ankhon: "aankhon", aram: "aaram", samne: "saamne", nars: "nurse", narsane: "nursene", doktaranni: "doctoranni", jancha: "jaancha", lagae: "lagaye", mahsus: "mehsoos", janm: "janam", nalela: "naalela", "bar-bar": "baar-baar", gai: "gayi", vah: "woh",
+  pida: "peeda", ghan: "ghaan", nadi: "naadi", janchiye: "jaanchiye", janchvaiye: "jaanchvaiye", dhimi: "dheemi", pit: "peet", pita: "peeta", pite: "peete",
+  niklana: "nikalna", badlati: "badalti", badlate: "badalte",
 };
 const roman = (t) => {
   let s = String(t);

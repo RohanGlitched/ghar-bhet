@@ -6,6 +6,7 @@
 <title>Rules and method · Ghar Bhet</title>
 <meta name="description" content="All 100 Ghar Bhet danger rules with their thresholds and government sources (SSBSK 2026, MoHFW and NHSRC manuals), how a spoken visit becomes a checked record, and what happens to her data.">
 <link rel="canonical" href="https://gharbhet.in/how"><meta property="og:type" content="website"><meta property="og:site_name" content="Ghar Bhet"><meta property="og:title" content="Rules and method · Ghar Bhet"><meta property="og:description" content="All 100 Ghar Bhet danger rules with their thresholds and government sources (SSBSK 2026, MoHFW and NHSRC manuals), how a spoken visit becomes a checked record, and what happens to her data."><meta property="og:url" content="https://gharbhet.in/how"><meta property="og:image" content="https://gharbhet.in/og.png"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:site_name" content="Ghar Bhet">
 <meta name="theme-color" content="#F4F5F6">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 
@@ -26,12 +27,15 @@
         <a class="btn" href="#rules-title">See every rule</a>
         <a class="btn ghost" href="/evidence">Test results</a>
       </div>
-      <dl class="hh-facts" id="facts"><!--pre:facts--><div><dt>fixed rules</dt><dd class="num">100</dd></div><div><dt>send her to hospital now</dt><dd class="num">47</dd></div><div><dt>languages read</dt><dd class="num">3</dd></div><!--/pre:facts--></dl>
     </div>
     <figure class="rmap" id="rmap">
+      <div class="rmap-chrome"><span class="rmap-file" id="rmap-file">Rule table</span><span class="rmap-n" id="rmap-n"></span></div>
+      <div class="rmap-in">
       <figcaption class="rmap-top"><b>Every rule, one square</b><span class="rmap-key"><span><i class="go"></i>Go now</span><span><i class="refer"></i>Refer today</span><span><i class="watch"></i>Watch</span></span></figcaption>
+      <div class="rmap-mix" id="rmap-mix" aria-hidden="true"></div>
       <div id="rmap-rows"></div>
-      <p class="rmap-peek" id="peek" aria-hidden="true"><span class="faint">Point at a square to read its rule. Tap to open it in the table.</span></p>
+      <div class="rmap-peek" id="peek" aria-hidden="true"></div>
+      </div>
     </figure>
   </section>
 
@@ -144,19 +148,62 @@ const LV = (k) => `<span class="lvl ${k}">${LVN[k]}</span>`;
 const ORDER = { go: 0, refer: 1, watch: 2 };
 
 // ---- hero: key figures and the rule map (one square per rule) ----
-$("facts").innerHTML = [[RULE_TABLE.length, "fixed rules"], [nNow, "send her to hospital now"], [3, "languages read"]]
-  .map(([n, l]) => `<div><dt>${l}</dt><dd class="num">${n}</dd></div>`).join("");
 $("rmap").setAttribute("aria-label", `${RULE_TABLE.length} rules: ${nNow} go now, ${nRef - nNow} refer today, ${RULE_TABLE.length - nRef} watch.`);
+$("rmap-file").textContent = `Rule table, ${RULESET.id}`;
+$("rmap-n").textContent = `${RULE_TABLE.length} rules`;
+{ const mix = [["go", nNow], ["refer", nRef - nNow], ["watch", RULE_TABLE.length - nRef]];
+  $("rmap-mix").innerHTML = `<span class="mix-bar">${mix.map(([k, n]) => `<i class="${k}" style="flex:${n}"></i>`).join("")}</span><span class="mix-n">${mix.map(([k, n]) => `<span><i class="${k}"></i><b class="num">${n}</b> ${LVN[k].toLowerCase()}</span>`).join("")}</span>`; }
 $("rmap-rows").innerHTML = TYPES.map((t) => {
   const list = RULE_TABLE.filter((r) => r.type === t).sort((a, b) => ORDER[lvOf(a)] - ORDER[lvOf(b)]);
   return `<div class="rmap-row"><span class="rmap-l">${T[t]}<b class="num">${list.length}</b></span><span class="rmap-sq" aria-hidden="true">${list.map((r) => `<i class="${lvOf(r)}" data-code="${esc(r.code)}"></i>`).join("")}</span></div>`;
 }).join("");
+// each square, cited the way a reference book cites: the document, then the page
+const DOCS = [
+  { m: "Skilled Attendance at Birth", t: "Guidelines for Antenatal Care and Skilled Attendance at Birth", by: "MoHFW, 2010" },
+  { m: "Care During Pregnancy and Childbirth", t: "Care During Pregnancy and Childbirth", by: "MoHFW/NHSRC, CHO training manual, 2021" },
+  { m: "Newborn and Child Health Services", t: "Newborn and Child Health Services", by: "MoHFW/NHSRC, CHO training manual, 2021" },
+  { m: "Maternal Near Miss", t: "Maternal Near Miss Review Operational Guidelines", by: "MoHFW, 2014" },
+  { m: "Mother and Child Protection card", t: "Mother and Child Protection card", by: "MoHFW/MoWCD" },
+  { m: "SSBSK Operational Guidelines", t: "SSBSK Operational Guidelines", by: "MoHFW, 2026" },
+  { m: "HBNC Operational Guidelines", t: "HBNC Operational Guidelines", by: "2014, ASHA home-visit form" },
+  { m: "HBYC job aid", t: "HBNC and HBYC job aid for ASHA", by: "MoHFW" },
+  { m: "PMSMA fact sheet", t: "PMSMA fact sheet", by: "PIB, June 2026" },
+  { m: "Advancing Mental Healthcare", t: "Advancing Mental Healthcare in India", by: "PIB/MoHFW, 2025" },
+  { m: "CHO booklet on maternal health", t: "CHO booklet on maternal health", by: "MoHFW" },
+  { m: "Anemia Mukt Bharat", t: "Anemia Mukt Bharat Operational Guidelines", by: "MoHFW, June 2026" },
+];
+const LOC = /(?:(?:Table|Annexure|Annex|Box|Chapter|Section)\s+[\w.]+\s+)?p\.\s?\d+(?:\s+table)?(?:\s*(?:,|and|-|–)\s*p\.\s?\d+(?:\s+table)?)*|danger signs panel|home-visit form/i;
+const cites = (r) => {
+  const src = String(r.source || ""), at = DOCS.map((d) => [d, src.indexOf(d.m)]).filter(([, i]) => i >= 0).sort((a, b) => a[1] - b[1]);
+  return at.map(([d, i], k) => {
+    const seg = src.slice(i + d.m.length, k + 1 < at.length ? at[k + 1][1] : src.length).split(/;\s/)[0];
+    const loc = (seg.match(LOC) || [""])[0];
+    const after = loc ? seg.slice(seg.indexOf(loc) + loc.length) : seg.replace(/^[^)]*\)/, "");
+    const note = (after.match(/^\s*\(([^)]*(?:\([^)]*\)[^)]*)*)\)/) || [])[1] || "";
+    return { d, loc, note };
+  });
+};
+const CITES = Object.fromEntries(RULE_TABLE.map((r) => [r.code, cites(r)]));
 {
-  const peek = $("peek"), byCode = Object.fromEntries(RULE_TABLE.map((r) => [r.code, r])), idle = peek.innerHTML;
-  const show = (r) => { peek.innerHTML = r ? `${LV(lvOf(r))}<b>${esc(r.title)}</b><span>${esc(r.threshold || "")}</span>` : idle; };
-  const sq = $("rmap-rows");
+  const peek = $("peek"), byCode = Object.fromEntries(RULE_TABLE.map((r) => [r.code, r])), sq = $("rmap-rows");
+  const squares = [...sq.querySelectorAll("i[data-code]")];
+  const first = RULE_TABLE.find((r) => r.type === "newborn" && lvOf(r) === "go") || RULE_TABLE[0];
+  const show = (r, hint) => {
+    const cs = CITES[r.code] || [], doc = cs[0]?.d;
+    const same = doc ? RULE_TABLE.filter((x) => (CITES[x.code] || []).some((c) => c.d === doc)).length : 0;
+    peek.innerHTML = `<div class="cc-head">${LV(lvOf(r))}<b>${esc(r.title)}</b></div>
+      <p class="cc-th"><span>Threshold</span><span class="num">${esc(r.threshold || "")}</span></p>
+      <ol class="cc-src">${cs.length ? cs.map((c, k) => `<li><sup class="num">${k + 1}</sup><span><cite>${esc(c.d.t)}</cite>, ${esc(c.d.by)}${c.loc ? `, <b class="num">${esc(c.loc)}</b>` : ""}${c.note ? `<q>${esc(c.note)}</q>` : ""}</span></li>`).join("") : `<li><span>${esc(r.source || "")}</span></li>`}</ol>
+      <p class="cc-foot">${ours(r) ? `<span class="cc-ours">Part of this line is our choice, pending a doctor's review.</span>` : ""}<span>${hint ? "Point at any square to read its source." : doc ? `Highlighted: the ${same} rules that cite the same document.` : ""}</span></p>`;
+    squares.forEach((i) => {
+      const on = !hint && doc && (CITES[i.dataset.code] || []).some((c) => c.d === doc);
+      i.classList.toggle("same", !!on); i.classList.toggle("cur", i.dataset.code === r.code);
+    });
+    sq.classList.toggle("tracing", !hint && !!doc);
+  };
+  show(first, true);
   sq.addEventListener("pointerover", (e) => { const c = e.target.dataset?.code; if (c) show(byCode[c]); });
-  sq.addEventListener("pointerleave", () => show(null));
+  sq.addEventListener("pointerleave", () => show(first, true));
   sq.addEventListener("click", (e) => { const c = e.target.dataset?.code; if (c) jumpTo(c); });
 }
 

@@ -1,6 +1,7 @@
 // Family advice (/care): the page loads for a visit's context, plays a story scene by scene
 // (the voice is stubbed so captions advance on their timer), shows no Devanagari, and the
 // visit page's saved box links here. Run: node test/e2e/care.e2e.mjs [base]
+if (process.env.NODE_TEST_CONTEXT) { console.log("care.e2e.mjs: run it directly with node; skipped under node --test"); process.exit(0); }
 import { pathToFileURL } from "url";
 const pw = await import("playwright").catch(async () => {
   if (process.env.GB_PLAYWRIGHT) return import(pathToFileURL(process.env.GB_PLAYWRIGHT).href);
